@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:math_mistakes/data/api/notebook_api.dart';
 import 'package:math_mistakes/config/environment.dart';
 import 'package:math_mistakes/core/models/auth.dart';
 import 'package:math_mistakes/core/models/curriculum.dart';
@@ -29,7 +30,31 @@ final math.Random _random = math.Random();
 
 Future<void> _defaultSleeper(Duration delay) => Future<void>.delayed(delay);
 
-class ApiClient implements SyncApi {
+class ApiClient implements SyncApi, NotebookApi {
+  @override
+  String get notebookEnvironment => _baseUrl;
+  @override
+  Future<Map<String, dynamic>> notebookRequest(
+    String path, {
+    String method = 'GET',
+    Map<String, dynamic>? body,
+    String? expectedScope,
+  }) async {
+    final uri = Uri.parse(path);
+    final response = await _performRequest(
+      method: method,
+      path: uri.path,
+      queryParameters: uri.queryParameters,
+      data: body,
+      retryBudget: 0,
+      expectedNotebookScope: expectedScope,
+    );
+    _ensureSuccess(response);
+    return response.data is Map
+        ? Map<String, dynamic>.from(response.data as Map)
+        : <String, dynamic>{};
+  }
+
   ApiClient({
     String? baseUrl,
     required this.deviceId,
@@ -1364,6 +1389,7 @@ class ApiClient implements SyncApi {
     ResponseType? responseType,
     void Function(int sent, int total)? onSendProgress,
     CancelToken? cancelToken,
+    String? expectedNotebookScope,
   }) async {
     final effectiveCancelToken =
         cancelToken ?? (path.startsWith('/sync/') ? _syncCancelToken : null);
@@ -1375,19 +1401,27 @@ class ApiClient implements SyncApi {
         path: path,
         cancelToken: effectiveCancelToken,
         onAttempt: (tokens) => attemptedTokens = tokens,
-        send: (tokens) => _send(
-          method: method,
-          path: path,
-          accessToken: sendBearer ? tokens?.accessToken : null,
-          data: data,
-          contentType: contentType,
-          queryParameters: queryParameters,
-          headers: headers,
-          timeout: timeout,
-          responseType: responseType,
-          onSendProgress: onSendProgress,
-          cancelToken: effectiveCancelToken,
-        ),
+        send: (tokens) {
+          if (expectedNotebookScope != null &&
+              (tokens == null ||
+                  '$_baseUrl|${notebookAccountFromToken(tokens.accessToken) ?? tokens.user?.id}' !=
+                      expectedNotebookScope)) {
+            throw StateError('账号已改变；旧草稿不会发送');
+          }
+          return _send(
+            method: method,
+            path: path,
+            accessToken: sendBearer ? tokens?.accessToken : null,
+            data: data,
+            contentType: contentType,
+            queryParameters: queryParameters,
+            headers: headers,
+            timeout: timeout,
+            responseType: responseType,
+            onSendProgress: onSendProgress,
+            cancelToken: effectiveCancelToken,
+          );
+        },
       );
     }
 

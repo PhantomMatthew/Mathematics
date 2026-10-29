@@ -525,14 +525,15 @@ func (x *RubricPoint) GetReason() string {
 }
 
 type CreatePracticeSetRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Source        PracticeSource         `protobuf:"varint,1,opt,name=source,proto3,enum=practice.v1.PracticeSource" json:"source,omitempty"`
-	MistakeIds    []string               `protobuf:"bytes,2,rep,name=mistake_ids,json=mistakeIds,proto3" json:"mistake_ids,omitempty"`  // MANUAL 必填
-	KpId          int64                  `protobuf:"varint,3,opt,name=kp_id,json=kpId,proto3" json:"kp_id,omitempty"`                   // KP 必填
-	PerMistake    int32                  `protobuf:"varint,4,opt,name=per_mistake,json=perMistake,proto3" json:"per_mistake,omitempty"` // 1~5，默认 2
-	TimeLimitS    *int32                 `protobuf:"varint,5,opt,name=time_limit_s,json=timeLimitS,proto3,oneof" json:"time_limit_s,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Source         PracticeSource         `protobuf:"varint,1,opt,name=source,proto3,enum=practice.v1.PracticeSource" json:"source,omitempty"`
+	MistakeIds     []string               `protobuf:"bytes,2,rep,name=mistake_ids,json=mistakeIds,proto3" json:"mistake_ids,omitempty"`  // MANUAL 必填
+	KpId           int64                  `protobuf:"varint,3,opt,name=kp_id,json=kpId,proto3" json:"kp_id,omitempty"`                   // KP 必填
+	PerMistake     int32                  `protobuf:"varint,4,opt,name=per_mistake,json=perMistake,proto3" json:"per_mistake,omitempty"` // 1~5，默认 2
+	TimeLimitS     *int32                 `protobuf:"varint,5,opt,name=time_limit_s,json=timeLimitS,proto3,oneof" json:"time_limit_s,omitempty"`
+	CheckRequestId *string                `protobuf:"bytes,6,opt,name=check_request_id,json=checkRequestId,proto3,oneof" json:"check_request_id,omitempty"` // 学习检查幂等键：MANUAL 单错题、per_mistake=1
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreatePracticeSetRequest) Reset() {
@@ -598,6 +599,13 @@ func (x *CreatePracticeSetRequest) GetTimeLimitS() int32 {
 		return *x.TimeLimitS
 	}
 	return 0
+}
+
+func (x *CreatePracticeSetRequest) GetCheckRequestId() string {
+	if x != nil && x.CheckRequestId != nil {
+		return *x.CheckRequestId
+	}
+	return ""
 }
 
 type CreatePracticeSetResponse struct {
@@ -1840,7 +1848,7 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"\vRubricPoint\x12\x14\n" +
 	"\x05point\x18\x01 \x01(\tR\x05point\x12\x18\n" +
 	"\aawarded\x18\x02 \x01(\bR\aawarded\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xde\x01\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xa2\x02\n" +
 	"\x18CreatePracticeSetRequest\x123\n" +
 	"\x06source\x18\x01 \x01(\x0e2\x1b.practice.v1.PracticeSourceR\x06source\x12\x1f\n" +
 	"\vmistake_ids\x18\x02 \x03(\tR\n" +
@@ -1849,8 +1857,10 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"\vper_mistake\x18\x04 \x01(\x05R\n" +
 	"perMistake\x12%\n" +
 	"\ftime_limit_s\x18\x05 \x01(\x05H\x00R\n" +
-	"timeLimitS\x88\x01\x01B\x0f\n" +
-	"\r_time_limit_s\"j\n" +
+	"timeLimitS\x88\x01\x01\x12-\n" +
+	"\x10check_request_id\x18\x06 \x01(\tH\x01R\x0echeckRequestId\x88\x01\x01B\x0f\n" +
+	"\r_time_limit_sB\x13\n" +
+	"\x11_check_request_id\"j\n" +
 	"\x19CreatePracticeSetResponse\x12\x15\n" +
 	"\x06set_id\x18\x01 \x01(\tR\x05setId\x126\n" +
 	"\x06status\x18\x02 \x01(\x0e2\x1e.practice.v1.PracticeSetStatusR\x06status\"'\n" +

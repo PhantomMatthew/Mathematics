@@ -19,6 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	MistakeService_Notebook_FullMethodName           = "/mistake.v1.MistakeService/Notebook"
 	MistakeService_GetMistake_FullMethodName         = "/mistake.v1.MistakeService/GetMistake"
 	MistakeService_ListMistakes_FullMethodName       = "/mistake.v1.MistakeService/ListMistakes"
 	MistakeService_BatchGetMistakes_FullMethodName   = "/mistake.v1.MistakeService/BatchGetMistakes"
@@ -41,6 +42,8 @@ const (
 //
 // mistake-svc：错题 CRUD 查询 + 同步（user_data 域）
 type MistakeServiceClient interface {
+	// Online-only notebook domain. Typed, validated JSON operations, not database commands.
+	Notebook(ctx context.Context, in *NotebookRequest, opts ...grpc.CallOption) (*NotebookResponse, error)
 	// 查询
 	GetMistake(ctx context.Context, in *GetMistakeRequest, opts ...grpc.CallOption) (*Mistake, error)
 	ListMistakes(ctx context.Context, in *ListMistakesRequest, opts ...grpc.CallOption) (*ListMistakesResponse, error)
@@ -70,6 +73,16 @@ type mistakeServiceClient struct {
 
 func NewMistakeServiceClient(cc grpc.ClientConnInterface) MistakeServiceClient {
 	return &mistakeServiceClient{cc}
+}
+
+func (c *mistakeServiceClient) Notebook(ctx context.Context, in *NotebookRequest, opts ...grpc.CallOption) (*NotebookResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(NotebookResponse)
+	err := c.cc.Invoke(ctx, MistakeService_Notebook_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *mistakeServiceClient) GetMistake(ctx context.Context, in *GetMistakeRequest, opts ...grpc.CallOption) (*Mistake, error) {
@@ -218,6 +231,8 @@ func (c *mistakeServiceClient) CreateMistake(ctx context.Context, in *CreateMist
 //
 // mistake-svc：错题 CRUD 查询 + 同步（user_data 域）
 type MistakeServiceServer interface {
+	// Online-only notebook domain. Typed, validated JSON operations, not database commands.
+	Notebook(context.Context, *NotebookRequest) (*NotebookResponse, error)
 	// 查询
 	GetMistake(context.Context, *GetMistakeRequest) (*Mistake, error)
 	ListMistakes(context.Context, *ListMistakesRequest) (*ListMistakesResponse, error)
@@ -249,6 +264,9 @@ type MistakeServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedMistakeServiceServer struct{}
 
+func (UnimplementedMistakeServiceServer) Notebook(context.Context, *NotebookRequest) (*NotebookResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Notebook not implemented")
+}
 func (UnimplementedMistakeServiceServer) GetMistake(context.Context, *GetMistakeRequest) (*Mistake, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetMistake not implemented")
 }
@@ -310,6 +328,24 @@ func RegisterMistakeServiceServer(s grpc.ServiceRegistrar, srv MistakeServiceSer
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&MistakeService_ServiceDesc, srv)
+}
+
+func _MistakeService_Notebook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NotebookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MistakeServiceServer).Notebook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MistakeService_Notebook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MistakeServiceServer).Notebook(ctx, req.(*NotebookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _MistakeService_GetMistake_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -571,6 +607,10 @@ var MistakeService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "mistake.v1.MistakeService",
 	HandlerType: (*MistakeServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Notebook",
+			Handler:    _MistakeService_Notebook_Handler,
+		},
 		{
 			MethodName: "GetMistake",
 			Handler:    _MistakeService_GetMistake_Handler,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:math_mistakes/features/family/family_workspace.dart';
+import 'package:math_mistakes/features/notebook/notebook_workspace.dart';
 import 'package:math_mistakes/data/repository/app_repository.dart';
 import 'package:math_mistakes/features/classes/class_home_page.dart';
 import 'package:math_mistakes/features/settings/curriculum_page.dart';
@@ -57,6 +59,16 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          ListTile(
+            leading: const Icon(Icons.family_restroom),
+            title: const Text('家庭与家长'),
+            subtitle: const Text('孩子档案、邀请授权、家长协助与共享管理（在线）'),
+            onTap: _loggingOut
+                ? null
+                : () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(builder: (_) => const FamilyWorkspace()),
+                  ),
+          ),
           Card(
             child: ListTile(
               key: const ValueKey('profileTile'),
@@ -78,6 +90,16 @@ class _SettingsPageState extends State<SettingsPage> {
           Card(
             child: Column(
               children: [
+                ListTile(
+                  leading: const Icon(Icons.library_books_outlined),
+                  title: const Text('笔记工作区'),
+                  subtitle: const Text('档案、重做、笔记本、计划、回收站与备份（在线）'),
+                  onTap: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => const NotebookWorkspace(),
+                    ),
+                  ),
+                ),
                 ListTile(
                   key: const ValueKey('curriculumTile'),
                   leading: const Icon(Icons.menu_book_outlined),

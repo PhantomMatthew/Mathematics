@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:math_mistakes/core/models/mistake.dart';
+import 'package:math_mistakes/features/capture/sheet_import_page.dart';
 import 'package:math_mistakes/features/capture/image_capture_controller.dart';
 import 'package:math_mistakes/features/capture/image_capture_service.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
 
 class ImageCapturePage extends StatefulWidget {
-  const ImageCapturePage({super.key});
+  const ImageCapturePage({super.key, this.initialMistake});
+  final Mistake? initialMistake;
 
   @override
   State<ImageCapturePage> createState() => _ImageCapturePageState();
@@ -32,7 +35,12 @@ class _ImageCapturePageState extends State<ImageCapturePage> {
     );
     _controller = controller;
     controller.addListener(_updateEditors);
-    unawaited(controller.loadCatalog());
+    unawaited(() async {
+      await controller.loadCatalog();
+      if (widget.initialMistake != null) {
+        await controller.resumeUploadedMistake(widget.initialMistake!);
+      }
+    }());
   }
 
   @override
@@ -78,6 +86,16 @@ class _ImageCapturePageState extends State<ImageCapturePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.initialMistake == null)
+          OutlinedButton.icon(
+            icon: const Icon(Icons.document_scanner_outlined),
+            label: const Text('整页试卷导入 / 人工多题裁切（在线）'),
+            onPressed: controller.isBusy
+                ? null
+                : () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(builder: (_) => const SheetImportPage()),
+                  ),
+          ),
         const Text('图片识别需要联网；离线时可先保存到上传队列，联网后自动上传。'),
         if (controller.loadingCatalog) ...[
           const SizedBox(height: 12),

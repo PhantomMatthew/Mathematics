@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:typed_data';
+import 'package:math_mistakes/data/api/notebook_api.dart';
 
 import 'package:dio/dio.dart';
 import 'package:math_mistakes/core/models/auth.dart';
@@ -267,6 +269,57 @@ List<KnowledgePoint> filterKnowledgePointsByCurriculum(
 }
 
 class AppRepository {
+  String? _notebookAccountId;
+  Future<String> uploadLearningImage(
+    Uint8List bytes,
+    String extension,
+    String scope,
+  ) async {
+    if (notebookScope != scope) throw StateError('账号已改变');
+    final ext = extension == 'jpeg' ? 'jpg' : extension;
+    if (!['jpg', 'png', 'webp', 'heic'].contains(ext) ||
+        bytes.isEmpty ||
+        bytes.length > 5 * 1024 * 1024) {
+      throw const FormatException('请选择不超过 5 MB 的 JPG / PNG / WebP / HEIC 图片');
+    }
+    final sts = await _api.requestSts(purpose: 'mistake_image', fileExt: ext);
+    if (notebookScope != scope) throw StateError('账号已改变');
+    await _api.uploadToSts(
+      sts.credential.url,
+      bytes,
+      ext == 'jpg' ? 'image/jpeg' : 'image/$ext',
+    );
+    if (notebookScope != scope) throw StateError('账号已改变');
+    return sts.objectKey;
+  }
+
+  String? get notebookScope {
+    final api = _api;
+    final account = _currentUser?.id ?? _notebookAccountId;
+    if (!isAuthenticated || account == null || api is! NotebookApi) {
+      return null;
+    }
+    return '${(api as NotebookApi).notebookEnvironment}|$account';
+  }
+
+  Future<Map<String, dynamic>> notebookRequest(
+    String path, {
+    String method = 'GET',
+    Map<String, dynamic>? body,
+    String? expectedScope,
+  }) {
+    final api = _api;
+    if (api is! NotebookApi) {
+      throw StateError('笔记工作区需要在线服务，请连接网络后重试');
+    }
+    return (api as NotebookApi).notebookRequest(
+      path,
+      method: method,
+      body: body,
+      expectedScope: expectedScope,
+    );
+  }
+
   AppRepository({
     required AppApi api,
     required LocalStore store,
@@ -677,11 +730,36 @@ class AppRepository {
     CapturedImage image, {
     required int subjectId,
     int difficulty = 3,
+    CapturedImage? originalImage,
+    String? id,
     CancelToken? cancelToken,
   }) async {
+    if (id != null) {
+      for (final existing in await _store.fetchMistakes()) {
+        if (existing.id == id) {
+          return existing;
+        }
+      }
+    }
     _validateImageMistakeInput(image, subjectId, difficulty);
     await _requireCatalogSubject(subjectId);
     _throwIfOcrCancelled(cancelToken);
+    String? originalKey;
+    if (originalImage != null) {
+      _validateImageMistakeInput(originalImage, subjectId, difficulty);
+      final originalSts = await _api.requestSts(
+        purpose: 'mistake_image',
+        fileExt: originalImage.fileExtension,
+        cancelToken: cancelToken,
+      );
+      await _api.uploadToSts(
+        originalSts.credential.url,
+        originalImage.bytes,
+        originalImage.mimeType,
+        cancelToken: cancelToken,
+      );
+      originalKey = originalSts.objectKey;
+    }
     final sts = await _api.requestSts(
       purpose: 'mistake_image',
       fileExt: image.fileExtension,
@@ -702,9 +780,11 @@ class AppRepository {
     _throwIfOcrCancelled(cancelToken);
     final now = _clock().toUtc();
     final mistake = Mistake(
-      id: _idGenerator(),
+      id: id ?? _idGenerator(),
       subjectId: subjectId,
-      content: MistakeContent(images: [sts.objectKey]),
+      content: MistakeContent(
+        images: [sts.objectKey, if (originalKey != null) originalKey],
+      ),
       ocrStatus: 'RECOGNIZING',
       source: 'capture',
       difficulty: difficulty,
@@ -1370,6 +1450,8 @@ class AppRepository {
     await _syncExecutor(() async {
       _syncEngine.resume();
       _currentUser = tokens.user;
+      _notebookAccountId =
+          tokens.user?.id ?? notebookAccountFromToken(tokens.accessToken);
       _lastSyncError = null;
       _setSessionState(AppSessionState.authenticated);
     });
@@ -1394,6 +1476,7 @@ class AppRepository {
         ? _logoutIgnoringNetworkErrors()
         : Future<void>.value();
     _currentUser = null;
+    _notebookAccountId = null;
     _lastSyncError = null;
     _knowledgeRepository.resetSelections();
     _setSessionState(AppSessionState.unauthenticated);

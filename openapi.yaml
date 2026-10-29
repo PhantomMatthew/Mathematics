@@ -6,8 +6,8 @@ info:
     草案。配套文档：ARCHITECTURE.md（架构基准 v1.1）、SYNC_PROTOCOL.md（同步协议 v1.0）。
 
     全局约定：
-    - **数据变更一律走 /sync/push**（离线优先）；本文件中资源类 POST/PATCH/DELETE 仅用于
-      「即时动作」（创建套卷、请求生成、确认 OCR 等必须在线的操作），见 SYNC_PROTOCOL.md §7
+    - 基础同步实体的变更走 /sync/push；学习工作台与 /learning/** 使用独立鉴权接口。
+      客户端可持久化待提交请求，但不代表这些记录已加入旧的增量同步实体集，见 SYNC_PROTOCOL.md §7。
     - 时间字段一律 RFC 3339 带时区偏移；传输字段 snake_case
     - 列表分页统一 cursor 制：`?cursor=&limit=` → `{items, next_cursor, has_more}`
     - 错误统一 Error schema；限流 429 + Retry-After
@@ -29,8 +29,226 @@ tags:
   - { name: stats,     description: 统计分析（stats-svc） }
   - { name: export,    description: 导出（export-svc） }
   - { name: notification, description: 推送设备令牌（notification-svc） }
+  - { name: family, description: 家庭授权与家长协助；监护声明并非法律身份核验，不签发孩子登录令牌 }
 
 paths:
+  # ========== family (online only) ==========
+  /family/profile:
+    get:
+      tags: [family]
+      summary: 当前账号家庭资料
+      responses:
+        '200': { description: 'enabled、display_name、verification（none/self_declared）；Cache-Control:no-store' }
+    put:
+      tags: [family]
+      summary: 声明监护责任并启用家庭资料，不增加全局组织权限
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [display_name, guardian_declaration]
+              properties:
+                display_name: { type: string }
+                guardian_declaration: { type: boolean, enum: [true] }
+      responses:
+        '200': { description: 已启用的家庭资料 }
+  /family/children:
+    get:
+      tags: [family]
+      summary: 有效关联孩子，包含授权范围和受管理状态
+      responses:
+        '200': { description: '{items,next_cursor}；支持 limit 与 cursor；不含孩子登录凭证' }
+    post:
+      tags: [family]
+      summary: 创建免手机号的受管理学习档案；同 ID 同请求可重试
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, nickname, grade, guardian_declaration]
+              properties:
+                id: { type: string, format: uuid }
+                nickname: { type: string }
+                grade: { type: integer, minimum: 1, maximum: 12 }
+                guardian_declaration: { type: boolean, enum: [true] }
+      responses:
+        '200': { description: 孩子关系；独立数据档案，不提供独立登录令牌 }
+        '409': { description: 同 ID 不同创建内容 }
+  /family/invitations:
+    get:
+      tags: [family]
+      summary: 本人邀请列表；不返回明文邀请码
+      responses:
+        '200': { description: '{items,next_cursor}' }
+    post:
+      tags: [family]
+      summary: 在线生成一次性邀请；明文仅本次返回，不自动离线重试
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [requested_scopes, relationship]
+              properties:
+                requested_scopes: { $ref: '#/components/schemas/FamilyScopes' }
+                relationship: { type: string, enum: [parent, guardian] }
+      responses:
+        '200': { description: 'id、code、expires_at、requested_scopes、parent_name、verification；24 小时、最多 10 个未到期邀请，数据库只存码哈希' }
+  /family/invitations/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    delete:
+      tags: [family]
+      summary: 撤销本人邀请
+      responses:
+        '200': { description: 已撤销 }
+  /family/invitations/preview:
+    post:
+      tags: [family]
+      summary: 已登录学习者预览邀请，不自动关联
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, writeOnly: true }
+      responses:
+        '200': { description: 邀请方名称、请求范围与自声明身份；不含任意孩子信息 }
+  /family/invitations/accept:
+    post:
+      tags: [family]
+      summary: 学习者主动接受并选择授权子集；不能指定他人 child_id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [code, granted_scopes, confirmed]
+              properties:
+                code: { type: string, writeOnly: true }
+                granted_scopes: { $ref: '#/components/schemas/FamilyScopes' }
+                confirmed: { type: boolean, enum: [true] }
+      responses:
+        '200': { description: 新关联关系；邀请码一次使用，拒绝自身关联与环 }
+  /family/relationships:
+    get:
+      tags: [family]
+      summary: 当前账号参与的关系，含已撤销关系
+      responses:
+        '200': { description: '{items,next_cursor}；支持 limit 与 cursor' }
+  /family/relationships/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [family]
+      summary: 学习者调整本人共享；受管理档案仅创建者管理，家长不得扩大独立账号授权
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [granted_scopes, base_updated_at]
+              properties:
+                granted_scopes: { $ref: '#/components/schemas/FamilyScopes' }
+                base_updated_at: { type: string, format: date-time }
+      responses:
+        '200': { description: 更新后的关系 }
+        '409': { description: 关系版本冲突，保留原编辑以便刷新核对 }
+    delete:
+      tags: [family]
+      summary: 关系任一参与方解除关联，阻止后续委托；已在途操作可能完成
+      responses:
+        '200': { description: 已解除，既有学习数据不转归家长 }
+  /family/children/{child_id}/summary:
+    parameters:
+      - { name: child_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [family]
+      summary: 按 read_summary 授权查看统计与近 30 天自报报告；不含原始作答或图片
+      responses:
+        '200': { description: '{child_id,actor:"parent",overview,report}；非客观掌握认证' }
+        '403': { description: 未授权、已撤销或非本人家庭关系 }
+  /family/children/{child_id}/plans:
+    parameters:
+      - { name: child_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [family]
+      summary: 按 manage_plans 授权查看计划
+      responses:
+        '200': { description: '{items:[studyPlan]}；无家长代完成接口' }
+    post:
+      tags: [family]
+      summary: 按 manage_plans 授权创建考前计划
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, name, exam_date, time_zone, minutes_per_day]
+              properties:
+                id: { type: string, format: uuid }
+                name: { type: string }
+                exam_date: { type: string, format: date }
+                time_zone: { type: string }
+                minutes_per_day: { type: integer }
+                estimated_minutes_per_question: { type: integer }
+                subject_id: { type: integer }
+                notebook_id: { type: string, format: uuid }
+                kp_ids: { type: array, items: { type: integer, format: int64 } }
+      responses:
+        '200': { description: studyPlan；同 ID 同内容可重试 }
+        '409': { description: 请求 ID 重用但内容变化 }
+  /family/children/{child_id}/mistakes:
+    parameters:
+      - { name: child_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [family]
+      summary: 按 assist_capture 授权代录，强制 PARENT_ASSISTED，不创建作答或掌握证据
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id]
+              properties:
+                id: { type: string, format: uuid }
+                source_mistake_id: { type: string, format: uuid, description: '复制本人已有题目，与手工 content/subject_id/kp_ids 互斥；不复制原作答、个人笔记、掌握状态或历史' }
+                subject_id: { type: integer }
+                content: { type: object, description: 'ProblemContent；手工录题必填，图片仅允许家长本人受信存储引用' }
+                kp_ids: { type: array, items: { type: integer, format: int64 } }
+      responses:
+        '200': { description: '{id,mistake_id,child_id,source:"PARENT_ASSISTED",assisted:true,independent:false}；图片实际复制到孩子名下，同 ID 同内容可重试' }
+        '409': { description: 请求 ID 冲突，不覆盖已有题目 }
+        '503': { description: '审计确认失败，操作可能已生效；保留原请求 ID 重试确认' }
+  /family/audit:
+    get:
+      tags: [family]
+      summary: 本人参与的家长委托记录，孩子可见实际操作者
+      parameters:
+        - { name: child_id, in: query, schema: { type: string, format: uuid } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        '200': { description: '{items,next_cursor}；含 actor_id/actor_name、child_id、relationship_id、action、resource_id、status 和时间，不返回请求私密内容' }
+
   # ========== auth ==========
   /auth/sms-code:
     post:
@@ -1333,6 +1551,493 @@ paths:
       responses:
         '200': { description: '{items:[...]}', content: { application/json: { schema: { type: object, additionalProperties: true } } } }
 
+  /captures/segment:
+    post:
+      summary: 整页图片旋转、手动纠偏与留白分题建议（必须确认）
+      description: 不拉取外部URL。输入10MiB、20MP、20区域上限；版式置信度不是OCR正确率。返回JPEG裁剪，客户端另存原图。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [image_base64]
+              properties:
+                image_base64: { type: string, format: byte }
+                rotation: { type: integer, enum: [0, 90, 180, 270] }
+                deskew_degrees: { type: number, minimum: -15, maximum: 15 }
+                auto_split: { type: boolean }
+                regions:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: object
+                    required: [x, y, width, height]
+                    properties:
+                      x: { type: number, minimum: 0, maximum: 1 }
+                      y: { type: number, minimum: 0, maximum: 1 }
+                      width: { type: number, exclusiveMinimum: true, minimum: 0, maximum: 1 }
+                      height: { type: number, exclusiveMinimum: true, minimum: 0, maximum: 1 }
+      responses:
+        '200': { description: '{width,height,rotation,deskew_degrees,regions:[{x,y,width,height,image_base64,confidence}],needs_review:true,warnings:[]}' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: 图片、像素、区域或输出过大 }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /mistakes/{id}/learning-record:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 原始快照与可编辑错题档案（在线）
+      responses:
+        '200': { description: '{mistake_id,original_content,dossier,created_at,updated_at,original_provenance}' }
+    put:
+      summary: 更新档案；不覆盖原始题目或原始错误
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dossier]
+              properties:
+                base_updated_at: { type: string, format: date-time }
+                dossier:
+                  type: object
+                  properties:
+                    term: { type: string }
+                    chapter: { type: string }
+                    source_title: { type: string }
+                    question_number: { type: string }
+                    original_answer: { type: string }
+                    correct_answer: { type: string }
+                    correction_note: { type: string }
+                    personal_note: { type: string }
+                    hints: { type: array, items: { type: string } }
+                    causes:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          code: { type: string, enum: [concept, reading, method, calculation, expression, memory, other] }
+                          step: { type: string }
+                          note: { type: string }
+                          confirmed: { type: boolean, enum: [true] }
+      responses:
+        '200': { description: 更新后的档案 }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /mistakes/{id}/attempts:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 重做与订正历史（不覆盖原答案）
+      responses:
+        '200': { description: '{items:[],next_cursor?}' }
+    post:
+      summary: 记录一次作答；同UUID相同内容幂等，不认证掌握度
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, kind, answer]
+              properties:
+                id: { type: string, format: uuid }
+                kind: { type: string, enum: [redo, correction] }
+                answer: { type: string }
+                note: { type: string }
+                is_correct: { type: boolean, nullable: true }
+                independent: { type: boolean }
+                hints_used: { type: boolean }
+                duration_seconds: { type: integer, minimum: 0 }
+      responses:
+        '200': { description: 作答记录 }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /mistakes/{id}/duplicates:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 本人同科同题候选；不自动合并或删除变式题
+      responses:
+        '200': { description: '{items:[]}' }
+  /mistakes/{id}/merge:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      summary: 显式合并至target_id；保留原始记录与学习历史
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [target_id]
+              properties:
+                target_id: { type: string, format: uuid }
+      responses:
+        '200': { description: '{source_id,target_id}' }
+
+  /notebooks:
+    get:
+      summary: 手动与智能专题题本
+      responses:
+        '200': { description: '{items:[],next_cursor?}' }
+    post:
+      summary: 创建题本；智能题本保存筛选条件
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, kind]
+              properties:
+                name: { type: string }
+                kind: { type: string, enum: [manual, smart] }
+                filters: { type: object, description: 'subject_id/q/tag_ids/kp_id/mastery/archived' }
+      responses:
+        '200': { description: 题本 }
+  /notebooks/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 读取题本
+      responses:
+        '200': { description: 题本 }
+    put:
+      summary: 更新题本名称与筛选条件
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200': { description: 题本 }
+    delete:
+      summary: 删除题本，不删除其中错题
+      responses:
+        '200': { description: '{deleted:true}' }
+  /notebooks/{id}/mistakes:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 题本中的错题
+      responses:
+        '200': { description: '{items:[],next_cursor?}' }
+  /notebooks/{id}/mistakes/{mistake_id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: mistake_id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      summary: 加入手动题本（同题可加入多个题本）
+      responses:
+        '200': { description: '{changed:true|false}' }
+    delete:
+      summary: 移出手动题本，不删除错题
+      responses:
+        '200': { description: '{changed:true|false}' }
+
+  /recycle-bin/mistakes:
+    get:
+      summary: 查看尚在保留期内的已软删错题
+      responses:
+        '200': { description: '{items:[],next_cursor?}' }
+  /recycle-bin/mistakes/{id}/restore:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      summary: 恢复本人错题并传播同步状态
+      responses:
+        '200': { description: 已恢复错题 }
+
+  /backups/notebook:
+    get:
+      summary: 下载含图片字节的版本化JSON备份
+      description: '含SHA-256；外链、缺图或超限则失败，不生成伪完整备份。文件48MiB、元数据3MiB、20000数据行、总图24MiB、512引用。文件未加密，须安全保存。'
+      responses:
+        '200': { description: '{format_version:1,...,assets:[{reference,content_base64,sha256}]}', content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '422': { description: 图片缺失、外链或超过完整备份上限 }
+  /backups/notebook/restore:
+    post:
+      summary: 校验图片、格式和所有权后恢复；不覆盖冲突图片
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: true }
+      responses:
+        '200': { description: 恢复结果 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '413': { description: 文件过大 }
+
+  /study/plans:
+    get:
+      summary: 考前复习计划列表（在线）
+      responses:
+        '200': { description: '{items:[]}' }
+    post:
+      summary: 按日期、范围、时长创建计划，显式返回未排入题目
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, exam_date, minutes_per_day]
+              properties:
+                id: { type: string, format: uuid, description: 可选幂等键 }
+                name: { type: string, maxLength: 100 }
+                exam_date: { type: string, format: date }
+                time_zone: { type: string, default: UTC, description: IANA时区 }
+                minutes_per_day: { type: integer, minimum: 5, maximum: 240 }
+                estimated_minutes_per_question: { type: integer, minimum: 1, maximum: 60, default: 5 }
+                subject_id: { type: integer }
+                notebook_id: { type: string, format: uuid }
+                kp_ids: { type: array, maxItems: 100, items: { type: integer, format: int64 } }
+      responses:
+        '200': { description: '{id,name,exam_date,time_zone,minutes_per_day,tasks:[{id,date,mistake_id,estimated_minutes,status}],unscheduled:[],warnings:[]}' }
+  /study/plans/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 计划详情
+      responses:
+        '200': { description: 计划及任务 }
+    delete:
+      summary: 删除计划，不删除错题或学习记录
+      responses:
+        '200': { description: '{deleted:true}' }
+  /study/plans/{id}/tasks/{task_id}/complete:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: task_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      summary: 完成或重新打开任务；不认证答对或掌握
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [completed]
+              properties:
+                completed: { type: boolean }
+      responses:
+        '200': { description: 更新后的计划 }
+  /study/report:
+    get:
+      summary: 重做、独立答对及订正后复发报告，明确为自报证据
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 365, default: 30 } }
+        - { name: subject_id, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: '{window_days,attempts,independent_attempts,independent_correct,assessed_independent_attempts,repeat_wrong_mistakes,correction_recurrence,mastery_evidence:self_reported,recommendations:[]}' }
+  /mistakes/{id}/hints:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 分层学习提示；第三级显式请求才返回记录的答案/解析
+      parameters:
+        - { name: level, in: query, required: true, schema: { type: integer, minimum: 1, maximum: 3 } }
+      responses:
+        '200': { description: '{level,hint,answer_revealed,source:recorded_content|study_prompt}' }
+
+  /learning/papers:
+    get:
+      summary: 我的完整作业与试卷，包含正确题及未作答题
+      responses:
+        '200': { description: '{items,next_cursor}，每份含题数、分值与得分完整性摘要' }
+    post:
+      summary: 创建完整作业或试卷；客户端 UUID 保持重试幂等
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LearningPaperInput' }
+      responses:
+        '200': { description: 已持久化的试卷 }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /learning/papers/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 完整试卷、共用材料、原卷位置与逐题成绩
+      responses:
+        '200': { description: 试卷及 updated_at 版本 }
+    put:
+      summary: 更新试卷；携带读取的 base_updated_at 防止覆盖其他设备修改
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LearningPaperInput' }
+      responses:
+        '200': { description: 更新后的试卷 }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      summary: 删除本人试卷；有关联作答时按服务端引用规则拒绝删除
+      responses:
+        '200': { description: 删除结果 }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /learning/works:
+    get:
+      summary: 本人的分步骤作答历史
+      responses:
+        '200': { description: '{items,next_cursor}' }
+    post:
+      summary: 保存一次不可覆写的作答，正确与否和信心状态分开记录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LearningWorkInput' }
+      responses:
+        '200': { description: 作答及分步骤记录；不自动改变掌握度 }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /learning/works/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 作答步骤、反馈来源与复核历史
+      responses:
+        '200': { description: 完整作答记录 }
+  /learning/works/{id}/feedback:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      summary: 追加分步骤反馈；来源权限由服务端核验，不能自行声明教师认证
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [feedback_id, step_id, comment, source]
+              properties:
+                feedback_id: { type: string, format: uuid }
+                step_id: { type: string, format: uuid }
+                comment: { type: string }
+                source: { type: string, description: 本人反馈使用 self_reported；其他来源按服务端授权规则校验 }
+                is_correct: { type: boolean, nullable: true }
+                earned_score: { type: number, nullable: true, minimum: 0 }
+                max_score: { type: number, nullable: true, minimum: 0 }
+      responses:
+        '200': { description: 追加反馈后的记录，保留原始作答 }
+  /learning/works/{id}/review-requests:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      summary: 提出或处理反馈复核；请求复核不代表已获得教师答复
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [request_id]
+              properties:
+                request_id: { type: string, format: uuid }
+                action: { type: string, enum: [request, resolve], default: request }
+                feedback_id: { type: string, format: uuid }
+                reason: { type: string }
+                resolution: { type: string }
+      responses:
+        '200': { description: 作答及复核历史 }
+  /learning/checks:
+    get:
+      summary: 迁移与延迟自测列表；未到期不返回题面，未提交或揭晓不返回答案
+      responses:
+        '200': { description: '{items,next_cursor}' }
+    post:
+      summary: 从本人已交叉验证的变式池选择未被已知练习记录使用的题目
+      description: 排除原题、重复题干和已知使用记录；不保证学习者从未在系统外见过该题。题池为空时通过现有变式生成管线请求新题，返回 generating 并以同一自测 UUID 保持生成幂等；生成受配额限制，不伪造题目。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, mistake_id, kind]
+              properties:
+                id: { type: string, format: uuid }
+                mistake_id: { type: string, format: uuid }
+                kind: { type: string, enum: [transfer, delayed] }
+                delay_days: { type: integer, minimum: 0, maximum: 30, description: delayed 默认 7，范围 1–30；transfer 为 0 }
+      responses:
+        '200': { description: 自测及 available_at；状态可能为 generating，后续读取解析生成结果；不返回标准答案 }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /learning/checks/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 读取自测状态及当前允许展示的题面／答案
+      responses:
+        '200': { description: '{id,mistake_id,kind,status,generation_status?,available_at,problem?,submission?,answer_revealed,answer?,analysis?,novelty_scope:recorded_activity_only,mastery_changed:false}；生成失败明确 generation_failed，不返回假题目' }
+  /learning/checks/{id}/submit:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      summary: 不可覆写地提交自测；客观比较、自评与待复核分开
+      description: 选项键和可精确比较的纯数字／分数可作客观比较；其他答案不假装已客观批改。使用提示、先揭晓或非独立作答不计入独立证据。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [submission_id, answer, independent, hints_used]
+              properties:
+                submission_id: { type: string, format: uuid }
+                answer: { type: string, minLength: 1, maxLength: 20000 }
+                independent: { type: boolean }
+                hints_used: { type: boolean }
+                self_correct: { type: boolean, nullable: true }
+      responses:
+        '200': { description: 自测及 submission（graded_by、is_correct、eligible、reasons）；不自动认证掌握度 }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /learning/checks/{id}/reveal:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      summary: 显式揭晓答案；提交前揭晓将使本次作答失去独立证据资格
+      responses:
+        '200': { description: 自测及答案／解析 }
+  /mistakes/{id}/evidence:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 汇总迁移和延迟检查证据；剔除提示、自评及已失效题目来源
+      responses:
+        '200': { description: '{transfer_correct,delayed_correct,eligible_attempts,self_reported_attempts,pending_review,excluded_attempts,evidence_level,mastery_changed:false}' }
+  /mistakes/{id}/remediation:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 本人错题的已确认知识点、已审核先修关系、现有讲解和个人补学材料
+      responses:
+        '200': { description: '{mistake_id,knowledge_points:[{id,name,summary,detail,content_status,prerequisites,materials}],warnings,next_action,mastery_changed:false,limits}；缺内容明确提示，不编造完整课程' }
+  /learning/materials:
+    get:
+      summary: 本人补学材料，支持 cursor、limit、subject_id、q
+      responses:
+        '200': { description: '{items,next_cursor}' }
+    post:
+      summary: 保存个人补学材料；不得自称教师审核内容
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LearningMaterialInput' }
+      responses:
+        '200': { description: 材料及 provenance:personal_note、updated_at }
+  /learning/materials/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      summary: 读取本人补学材料、例题及短练习参考答案
+      responses:
+        '200': { description: 补学材料；客户端短练习答案需显式展开 }
+    put:
+      summary: 更新材料，携带 base_updated_at；过期版本不覆盖
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LearningMaterialInput' }
+      responses:
+        '200': { description: 更新后的材料 }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /learning/materials/{id}/complete:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      summary: 标记已学习；不等于已掌握，也不替代独立自测
+      responses:
+        '200': { description: completed:true 的材料 }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1390,6 +2095,79 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
 
   schemas:
+    LearningPaperInput:
+      type: object
+      required: [id, name, subject_id, kind, occurred_on, questions]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        subject_id: { type: integer }
+        kind: { type: string, enum: [homework, exam] }
+        occurred_on: { type: string, format: date }
+        source_title: { type: string }
+        materials: { type: string }
+        images: { type: array, items: { type: string } }
+        base_updated_at: { type: string, format: date-time }
+        questions:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            required: [id, number, stem_text, max_score, omitted]
+            properties:
+              id: { type: string, format: uuid }
+              number: { type: string }
+              stem_text: { type: string }
+              material: { type: string }
+              images: { type: array, items: { type: string } }
+              max_score: { type: number, minimum: 0 }
+              earned_score: { type: number, minimum: 0, nullable: true }
+              mistake_id: { type: string, format: uuid }
+              answer: { type: string }
+              analysis: { type: string }
+              original_location: { type: string }
+              omitted: { type: boolean }
+    LearningWorkInput:
+      type: object
+      required: [id, status, confidence, independent, hints_used, steps]
+      description: 至少关联本人 mistake_id 或 paper_id+question_id；允许正确但猜对、不确定或未能作答。
+      properties:
+        id: { type: string, format: uuid }
+        mistake_id: { type: string, format: uuid }
+        paper_id: { type: string, format: uuid }
+        question_id: { type: string, format: uuid }
+        answer: { type: string }
+        status: { type: string, enum: [answered, guessed, uncertain, unable, slow] }
+        confidence: { type: integer, minimum: 0, maximum: 100 }
+        duration_seconds: { type: integer, minimum: 0, maximum: 86400 }
+        independent: { type: boolean }
+        hints_used: { type: boolean }
+        steps:
+          type: array
+          items:
+            type: object
+            required: [id, text]
+            properties:
+              id: { type: string, format: uuid }
+              text: { type: string }
+              images: { type: array, items: { type: string } }
+    LearningMaterialInput:
+      type: object
+      required: [id, kp_id, title, explanation]
+      properties:
+        id: { type: string, format: uuid }
+        kp_id: { type: integer, format: int64, minimum: 1 }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        explanation: { type: string, minLength: 1, maxLength: 20000 }
+        worked_example: { type: string, maxLength: 20000 }
+        practice_prompt: { type: string, maxLength: 20000 }
+        practice_answer: { type: string, maxLength: 20000 }
+        source_title: { type: string, maxLength: 500 }
+        base_updated_at: { type: string, format: date-time }
+    FamilyScopes:
+      type: array
+      uniqueItems: true
+      items: { type: string, enum: [read_summary, assist_capture, manage_plans] }
     Error:
       type: object
       required: [code, message]

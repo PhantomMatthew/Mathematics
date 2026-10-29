@@ -23,6 +23,102 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type NotebookRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Operation     string                 `protobuf:"bytes,1,opt,name=operation,proto3" json:"operation,omitempty"`
+	Payload       []byte                 `protobuf:"bytes,2,opt,name=payload,proto3" json:"payload,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotebookRequest) Reset() {
+	*x = NotebookRequest{}
+	mi := &file_mistake_v1_mistake_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotebookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotebookRequest) ProtoMessage() {}
+
+func (x *NotebookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mistake_v1_mistake_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotebookRequest.ProtoReflect.Descriptor instead.
+func (*NotebookRequest) Descriptor() ([]byte, []int) {
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *NotebookRequest) GetOperation() string {
+	if x != nil {
+		return x.Operation
+	}
+	return ""
+}
+
+func (x *NotebookRequest) GetPayload() []byte {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+type NotebookResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Payload       []byte                 `protobuf:"bytes,1,opt,name=payload,proto3" json:"payload,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotebookResponse) Reset() {
+	*x = NotebookResponse{}
+	mi := &file_mistake_v1_mistake_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotebookResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotebookResponse) ProtoMessage() {}
+
+func (x *NotebookResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mistake_v1_mistake_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotebookResponse.ProtoReflect.Descriptor instead.
+func (*NotebookResponse) Descriptor() ([]byte, []int) {
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *NotebookResponse) GetPayload() []byte {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
 type CreateMistakeRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // UUID，调用方生成（幂等键）
@@ -38,7 +134,7 @@ type CreateMistakeRequest struct {
 
 func (x *CreateMistakeRequest) Reset() {
 	*x = CreateMistakeRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[0]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -50,7 +146,7 @@ func (x *CreateMistakeRequest) String() string {
 func (*CreateMistakeRequest) ProtoMessage() {}
 
 func (x *CreateMistakeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[0]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -63,7 +159,7 @@ func (x *CreateMistakeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateMistakeRequest.ProtoReflect.Descriptor instead.
 func (*CreateMistakeRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{0}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CreateMistakeRequest) GetId() string {
@@ -127,7 +223,7 @@ type ApplyOcrResultRequest struct {
 
 func (x *ApplyOcrResultRequest) Reset() {
 	*x = ApplyOcrResultRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[1]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -139,7 +235,7 @@ func (x *ApplyOcrResultRequest) String() string {
 func (*ApplyOcrResultRequest) ProtoMessage() {}
 
 func (x *ApplyOcrResultRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[1]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -152,7 +248,7 @@ func (x *ApplyOcrResultRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyOcrResultRequest.ProtoReflect.Descriptor instead.
 func (*ApplyOcrResultRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{1}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ApplyOcrResultRequest) GetMistakeId() string {
@@ -193,7 +289,7 @@ type GetKpStatsRequest struct {
 
 func (x *GetKpStatsRequest) Reset() {
 	*x = GetKpStatsRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[2]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -205,7 +301,7 @@ func (x *GetKpStatsRequest) String() string {
 func (*GetKpStatsRequest) ProtoMessage() {}
 
 func (x *GetKpStatsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[2]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -218,7 +314,7 @@ func (x *GetKpStatsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetKpStatsRequest.ProtoReflect.Descriptor instead.
 func (*GetKpStatsRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{2}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetKpStatsRequest) GetSubjectId() int32 {
@@ -247,7 +343,7 @@ type KpStat struct {
 
 func (x *KpStat) Reset() {
 	*x = KpStat{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[3]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -259,7 +355,7 @@ func (x *KpStat) String() string {
 func (*KpStat) ProtoMessage() {}
 
 func (x *KpStat) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[3]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -272,7 +368,7 @@ func (x *KpStat) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KpStat.ProtoReflect.Descriptor instead.
 func (*KpStat) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{3}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *KpStat) GetKpId() int64 {
@@ -312,7 +408,7 @@ type GetKpStatsResponse struct {
 
 func (x *GetKpStatsResponse) Reset() {
 	*x = GetKpStatsResponse{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[4]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -324,7 +420,7 @@ func (x *GetKpStatsResponse) String() string {
 func (*GetKpStatsResponse) ProtoMessage() {}
 
 func (x *GetKpStatsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[4]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -337,7 +433,7 @@ func (x *GetKpStatsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetKpStatsResponse.ProtoReflect.Descriptor instead.
 func (*GetKpStatsResponse) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{4}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetKpStatsResponse) GetStats() []*KpStat {
@@ -369,7 +465,7 @@ type Mistake struct {
 
 func (x *Mistake) Reset() {
 	*x = Mistake{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[5]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -381,7 +477,7 @@ func (x *Mistake) String() string {
 func (*Mistake) ProtoMessage() {}
 
 func (x *Mistake) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[5]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -394,7 +490,7 @@ func (x *Mistake) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mistake.ProtoReflect.Descriptor instead.
 func (*Mistake) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{5}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Mistake) GetId() string {
@@ -504,7 +600,7 @@ type GetMistakeRequest struct {
 
 func (x *GetMistakeRequest) Reset() {
 	*x = GetMistakeRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[6]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -516,7 +612,7 @@ func (x *GetMistakeRequest) String() string {
 func (*GetMistakeRequest) ProtoMessage() {}
 
 func (x *GetMistakeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[6]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -529,7 +625,7 @@ func (x *GetMistakeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMistakeRequest.ProtoReflect.Descriptor instead.
 func (*GetMistakeRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{6}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetMistakeRequest) GetId() string {
@@ -557,7 +653,7 @@ type ListMistakesRequest struct {
 
 func (x *ListMistakesRequest) Reset() {
 	*x = ListMistakesRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[7]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -569,7 +665,7 @@ func (x *ListMistakesRequest) String() string {
 func (*ListMistakesRequest) ProtoMessage() {}
 
 func (x *ListMistakesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[7]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -582,7 +678,7 @@ func (x *ListMistakesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMistakesRequest.ProtoReflect.Descriptor instead.
 func (*ListMistakesRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{7}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListMistakesRequest) GetSubjectId() int32 {
@@ -673,7 +769,7 @@ type Tag struct {
 
 func (x *Tag) Reset() {
 	*x = Tag{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[8]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -685,7 +781,7 @@ func (x *Tag) String() string {
 func (*Tag) ProtoMessage() {}
 
 func (x *Tag) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[8]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -698,7 +794,7 @@ func (x *Tag) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Tag.ProtoReflect.Descriptor instead.
 func (*Tag) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{8}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Tag) GetId() string {
@@ -772,7 +868,7 @@ type ListTagsRequest struct {
 
 func (x *ListTagsRequest) Reset() {
 	*x = ListTagsRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[9]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -784,7 +880,7 @@ func (x *ListTagsRequest) String() string {
 func (*ListTagsRequest) ProtoMessage() {}
 
 func (x *ListTagsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[9]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -797,7 +893,7 @@ func (x *ListTagsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTagsRequest.ProtoReflect.Descriptor instead.
 func (*ListTagsRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{9}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{11}
 }
 
 type ListTagsResponse struct {
@@ -809,7 +905,7 @@ type ListTagsResponse struct {
 
 func (x *ListTagsResponse) Reset() {
 	*x = ListTagsResponse{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[10]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -821,7 +917,7 @@ func (x *ListTagsResponse) String() string {
 func (*ListTagsResponse) ProtoMessage() {}
 
 func (x *ListTagsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[10]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -834,7 +930,7 @@ func (x *ListTagsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTagsResponse.ProtoReflect.Descriptor instead.
 func (*ListTagsResponse) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{10}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListTagsResponse) GetItems() []*Tag {
@@ -855,7 +951,7 @@ type CreateTagRequest struct {
 
 func (x *CreateTagRequest) Reset() {
 	*x = CreateTagRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[11]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -867,7 +963,7 @@ func (x *CreateTagRequest) String() string {
 func (*CreateTagRequest) ProtoMessage() {}
 
 func (x *CreateTagRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[11]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -880,7 +976,7 @@ func (x *CreateTagRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTagRequest.ProtoReflect.Descriptor instead.
 func (*CreateTagRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{11}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CreateTagRequest) GetId() string {
@@ -915,7 +1011,7 @@ type UpdateTagRequest struct {
 
 func (x *UpdateTagRequest) Reset() {
 	*x = UpdateTagRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[12]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -927,7 +1023,7 @@ func (x *UpdateTagRequest) String() string {
 func (*UpdateTagRequest) ProtoMessage() {}
 
 func (x *UpdateTagRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[12]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -940,7 +1036,7 @@ func (x *UpdateTagRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTagRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTagRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{12}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UpdateTagRequest) GetId() string {
@@ -973,7 +1069,7 @@ type DeleteTagRequest struct {
 
 func (x *DeleteTagRequest) Reset() {
 	*x = DeleteTagRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[13]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -985,7 +1081,7 @@ func (x *DeleteTagRequest) String() string {
 func (*DeleteTagRequest) ProtoMessage() {}
 
 func (x *DeleteTagRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[13]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -998,7 +1094,7 @@ func (x *DeleteTagRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTagRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTagRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{13}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *DeleteTagRequest) GetId() string {
@@ -1017,7 +1113,7 @@ type DeleteTagResponse struct {
 
 func (x *DeleteTagResponse) Reset() {
 	*x = DeleteTagResponse{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[14]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1029,7 +1125,7 @@ func (x *DeleteTagResponse) String() string {
 func (*DeleteTagResponse) ProtoMessage() {}
 
 func (x *DeleteTagResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[14]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1042,7 +1138,7 @@ func (x *DeleteTagResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTagResponse.ProtoReflect.Descriptor instead.
 func (*DeleteTagResponse) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{14}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DeleteTagResponse) GetDetachedMistakes() int32 {
@@ -1064,7 +1160,7 @@ type BatchMistakeActionRequest struct {
 
 func (x *BatchMistakeActionRequest) Reset() {
 	*x = BatchMistakeActionRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[15]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1076,7 +1172,7 @@ func (x *BatchMistakeActionRequest) String() string {
 func (*BatchMistakeActionRequest) ProtoMessage() {}
 
 func (x *BatchMistakeActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[15]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1089,7 +1185,7 @@ func (x *BatchMistakeActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchMistakeActionRequest.ProtoReflect.Descriptor instead.
 func (*BatchMistakeActionRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{15}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *BatchMistakeActionRequest) GetIds() []string {
@@ -1127,7 +1223,7 @@ type BatchItemResult struct {
 
 func (x *BatchItemResult) Reset() {
 	*x = BatchItemResult{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[16]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1139,7 +1235,7 @@ func (x *BatchItemResult) String() string {
 func (*BatchItemResult) ProtoMessage() {}
 
 func (x *BatchItemResult) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[16]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1152,7 +1248,7 @@ func (x *BatchItemResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchItemResult.ProtoReflect.Descriptor instead.
 func (*BatchItemResult) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{16}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *BatchItemResult) GetId() string {
@@ -1206,7 +1302,7 @@ type BatchMistakeActionResponse struct {
 
 func (x *BatchMistakeActionResponse) Reset() {
 	*x = BatchMistakeActionResponse{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[17]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1218,7 +1314,7 @@ func (x *BatchMistakeActionResponse) String() string {
 func (*BatchMistakeActionResponse) ProtoMessage() {}
 
 func (x *BatchMistakeActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[17]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1231,7 +1327,7 @@ func (x *BatchMistakeActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchMistakeActionResponse.ProtoReflect.Descriptor instead.
 func (*BatchMistakeActionResponse) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{17}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *BatchMistakeActionResponse) GetResults() []*BatchItemResult {
@@ -1251,7 +1347,7 @@ type ListMistakesResponse struct {
 
 func (x *ListMistakesResponse) Reset() {
 	*x = ListMistakesResponse{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[18]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1263,7 +1359,7 @@ func (x *ListMistakesResponse) String() string {
 func (*ListMistakesResponse) ProtoMessage() {}
 
 func (x *ListMistakesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[18]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1276,7 +1372,7 @@ func (x *ListMistakesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMistakesResponse.ProtoReflect.Descriptor instead.
 func (*ListMistakesResponse) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{18}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListMistakesResponse) GetItems() []*Mistake {
@@ -1302,7 +1398,7 @@ type BatchGetMistakesRequest struct {
 
 func (x *BatchGetMistakesRequest) Reset() {
 	*x = BatchGetMistakesRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[19]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1314,7 +1410,7 @@ func (x *BatchGetMistakesRequest) String() string {
 func (*BatchGetMistakesRequest) ProtoMessage() {}
 
 func (x *BatchGetMistakesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[19]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1327,7 +1423,7 @@ func (x *BatchGetMistakesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetMistakesRequest.ProtoReflect.Descriptor instead.
 func (*BatchGetMistakesRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{19}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *BatchGetMistakesRequest) GetIds() []string {
@@ -1346,7 +1442,7 @@ type BatchGetMistakesResponse struct {
 
 func (x *BatchGetMistakesResponse) Reset() {
 	*x = BatchGetMistakesResponse{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[20]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1358,7 +1454,7 @@ func (x *BatchGetMistakesResponse) String() string {
 func (*BatchGetMistakesResponse) ProtoMessage() {}
 
 func (x *BatchGetMistakesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[20]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1371,7 +1467,7 @@ func (x *BatchGetMistakesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetMistakesResponse.ProtoReflect.Descriptor instead.
 func (*BatchGetMistakesResponse) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{20}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *BatchGetMistakesResponse) GetItems() []*Mistake {
@@ -1393,7 +1489,7 @@ type ConfirmOcrRequest struct {
 
 func (x *ConfirmOcrRequest) Reset() {
 	*x = ConfirmOcrRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[21]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1405,7 +1501,7 @@ func (x *ConfirmOcrRequest) String() string {
 func (*ConfirmOcrRequest) ProtoMessage() {}
 
 func (x *ConfirmOcrRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[21]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1418,7 +1514,7 @@ func (x *ConfirmOcrRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmOcrRequest.ProtoReflect.Descriptor instead.
 func (*ConfirmOcrRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{21}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ConfirmOcrRequest) GetId() string {
@@ -1465,7 +1561,7 @@ type Mutation struct {
 
 func (x *Mutation) Reset() {
 	*x = Mutation{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[22]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1477,7 +1573,7 @@ func (x *Mutation) String() string {
 func (*Mutation) ProtoMessage() {}
 
 func (x *Mutation) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[22]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1490,7 +1586,7 @@ func (x *Mutation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mutation.ProtoReflect.Descriptor instead.
 func (*Mutation) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{22}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Mutation) GetMutationId() string {
@@ -1557,7 +1653,7 @@ type MutationResult struct {
 
 func (x *MutationResult) Reset() {
 	*x = MutationResult{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[23]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1569,7 +1665,7 @@ func (x *MutationResult) String() string {
 func (*MutationResult) ProtoMessage() {}
 
 func (x *MutationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[23]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1582,7 +1678,7 @@ func (x *MutationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MutationResult.ProtoReflect.Descriptor instead.
 func (*MutationResult) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{23}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *MutationResult) GetMutationId() string {
@@ -1643,7 +1739,7 @@ type SyncPushRequest struct {
 
 func (x *SyncPushRequest) Reset() {
 	*x = SyncPushRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[24]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1655,7 +1751,7 @@ func (x *SyncPushRequest) String() string {
 func (*SyncPushRequest) ProtoMessage() {}
 
 func (x *SyncPushRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[24]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1668,7 +1764,7 @@ func (x *SyncPushRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncPushRequest.ProtoReflect.Descriptor instead.
 func (*SyncPushRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{24}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *SyncPushRequest) GetMutations() []*Mutation {
@@ -1688,7 +1784,7 @@ type SyncPushResponse struct {
 
 func (x *SyncPushResponse) Reset() {
 	*x = SyncPushResponse{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[25]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1700,7 +1796,7 @@ func (x *SyncPushResponse) String() string {
 func (*SyncPushResponse) ProtoMessage() {}
 
 func (x *SyncPushResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[25]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1713,7 +1809,7 @@ func (x *SyncPushResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncPushResponse.ProtoReflect.Descriptor instead.
 func (*SyncPushResponse) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{25}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SyncPushResponse) GetResults() []*MutationResult {
@@ -1744,7 +1840,7 @@ type Change struct {
 
 func (x *Change) Reset() {
 	*x = Change{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[26]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1756,7 +1852,7 @@ func (x *Change) String() string {
 func (*Change) ProtoMessage() {}
 
 func (x *Change) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[26]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1769,7 +1865,7 @@ func (x *Change) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Change.ProtoReflect.Descriptor instead.
 func (*Change) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{26}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Change) GetSyncSeq() int64 {
@@ -1824,7 +1920,7 @@ type SyncPullRequest struct {
 
 func (x *SyncPullRequest) Reset() {
 	*x = SyncPullRequest{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[27]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1836,7 +1932,7 @@ func (x *SyncPullRequest) String() string {
 func (*SyncPullRequest) ProtoMessage() {}
 
 func (x *SyncPullRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[27]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1849,7 +1945,7 @@ func (x *SyncPullRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncPullRequest.ProtoReflect.Descriptor instead.
 func (*SyncPullRequest) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{27}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *SyncPullRequest) GetCursor() int64 {
@@ -1878,7 +1974,7 @@ type SyncPullResponse struct {
 
 func (x *SyncPullResponse) Reset() {
 	*x = SyncPullResponse{}
-	mi := &file_mistake_v1_mistake_proto_msgTypes[28]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1890,7 +1986,7 @@ func (x *SyncPullResponse) String() string {
 func (*SyncPullResponse) ProtoMessage() {}
 
 func (x *SyncPullResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_mistake_v1_mistake_proto_msgTypes[28]
+	mi := &file_mistake_v1_mistake_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1903,7 +1999,7 @@ func (x *SyncPullResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncPullResponse.ProtoReflect.Descriptor instead.
 func (*SyncPullResponse) Descriptor() ([]byte, []int) {
-	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{28}
+	return file_mistake_v1_mistake_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SyncPullResponse) GetChanges() []*Change {
@@ -1939,7 +2035,12 @@ var File_mistake_v1_mistake_proto protoreflect.FileDescriptor
 const file_mistake_v1_mistake_proto_rawDesc = "" +
 	"\n" +
 	"\x18mistake/v1/mistake.proto\x12\n" +
-	"mistake.v1\x1a\x16common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe2\x01\n" +
+	"mistake.v1\x1a\x16common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"I\n" +
+	"\x0fNotebookRequest\x12\x1c\n" +
+	"\toperation\x18\x01 \x01(\tR\toperation\x12\x18\n" +
+	"\apayload\x18\x02 \x01(\fR\apayload\",\n" +
+	"\x10NotebookResponse\x12\x18\n" +
+	"\apayload\x18\x01 \x01(\fR\apayload\"\xe2\x01\n" +
 	"\x14CreateMistakeRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -2109,8 +2210,9 @@ const file_mistake_v1_mistake_proto_rawDesc = "" +
 	"nextCursor\x12\x19\n" +
 	"\bhas_more\x18\x03 \x01(\bR\ahasMore\x12;\n" +
 	"\vserver_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"serverTime2\xa1\b\n" +
-	"\x0eMistakeService\x12@\n" +
+	"serverTime2\xe8\b\n" +
+	"\x0eMistakeService\x12E\n" +
+	"\bNotebook\x12\x1b.mistake.v1.NotebookRequest\x1a\x1c.mistake.v1.NotebookResponse\x12@\n" +
 	"\n" +
 	"GetMistake\x12\x1d.mistake.v1.GetMistakeRequest\x1a\x13.mistake.v1.Mistake\x12Q\n" +
 	"\fListMistakes\x12\x1f.mistake.v1.ListMistakesRequest\x1a .mistake.v1.ListMistakesResponse\x12]\n" +
@@ -2141,101 +2243,105 @@ func file_mistake_v1_mistake_proto_rawDescGZIP() []byte {
 	return file_mistake_v1_mistake_proto_rawDescData
 }
 
-var file_mistake_v1_mistake_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
+var file_mistake_v1_mistake_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_mistake_v1_mistake_proto_goTypes = []any{
-	(*CreateMistakeRequest)(nil),       // 0: mistake.v1.CreateMistakeRequest
-	(*ApplyOcrResultRequest)(nil),      // 1: mistake.v1.ApplyOcrResultRequest
-	(*GetKpStatsRequest)(nil),          // 2: mistake.v1.GetKpStatsRequest
-	(*KpStat)(nil),                     // 3: mistake.v1.KpStat
-	(*GetKpStatsResponse)(nil),         // 4: mistake.v1.GetKpStatsResponse
-	(*Mistake)(nil),                    // 5: mistake.v1.Mistake
-	(*GetMistakeRequest)(nil),          // 6: mistake.v1.GetMistakeRequest
-	(*ListMistakesRequest)(nil),        // 7: mistake.v1.ListMistakesRequest
-	(*Tag)(nil),                        // 8: mistake.v1.Tag
-	(*ListTagsRequest)(nil),            // 9: mistake.v1.ListTagsRequest
-	(*ListTagsResponse)(nil),           // 10: mistake.v1.ListTagsResponse
-	(*CreateTagRequest)(nil),           // 11: mistake.v1.CreateTagRequest
-	(*UpdateTagRequest)(nil),           // 12: mistake.v1.UpdateTagRequest
-	(*DeleteTagRequest)(nil),           // 13: mistake.v1.DeleteTagRequest
-	(*DeleteTagResponse)(nil),          // 14: mistake.v1.DeleteTagResponse
-	(*BatchMistakeActionRequest)(nil),  // 15: mistake.v1.BatchMistakeActionRequest
-	(*BatchItemResult)(nil),            // 16: mistake.v1.BatchItemResult
-	(*BatchMistakeActionResponse)(nil), // 17: mistake.v1.BatchMistakeActionResponse
-	(*ListMistakesResponse)(nil),       // 18: mistake.v1.ListMistakesResponse
-	(*BatchGetMistakesRequest)(nil),    // 19: mistake.v1.BatchGetMistakesRequest
-	(*BatchGetMistakesResponse)(nil),   // 20: mistake.v1.BatchGetMistakesResponse
-	(*ConfirmOcrRequest)(nil),          // 21: mistake.v1.ConfirmOcrRequest
-	(*Mutation)(nil),                   // 22: mistake.v1.Mutation
-	(*MutationResult)(nil),             // 23: mistake.v1.MutationResult
-	(*SyncPushRequest)(nil),            // 24: mistake.v1.SyncPushRequest
-	(*SyncPushResponse)(nil),           // 25: mistake.v1.SyncPushResponse
-	(*Change)(nil),                     // 26: mistake.v1.Change
-	(*SyncPullRequest)(nil),            // 27: mistake.v1.SyncPullRequest
-	(*SyncPullResponse)(nil),           // 28: mistake.v1.SyncPullResponse
-	(*v1.ProblemContent)(nil),          // 29: common.v1.ProblemContent
-	(v1.MasteryStatus)(0),              // 30: common.v1.MasteryStatus
-	(*timestamppb.Timestamp)(nil),      // 31: google.protobuf.Timestamp
-	(*v1.PageRequest)(nil),             // 32: common.v1.PageRequest
-	(*v1.PageResponse)(nil),            // 33: common.v1.PageResponse
+	(*NotebookRequest)(nil),            // 0: mistake.v1.NotebookRequest
+	(*NotebookResponse)(nil),           // 1: mistake.v1.NotebookResponse
+	(*CreateMistakeRequest)(nil),       // 2: mistake.v1.CreateMistakeRequest
+	(*ApplyOcrResultRequest)(nil),      // 3: mistake.v1.ApplyOcrResultRequest
+	(*GetKpStatsRequest)(nil),          // 4: mistake.v1.GetKpStatsRequest
+	(*KpStat)(nil),                     // 5: mistake.v1.KpStat
+	(*GetKpStatsResponse)(nil),         // 6: mistake.v1.GetKpStatsResponse
+	(*Mistake)(nil),                    // 7: mistake.v1.Mistake
+	(*GetMistakeRequest)(nil),          // 8: mistake.v1.GetMistakeRequest
+	(*ListMistakesRequest)(nil),        // 9: mistake.v1.ListMistakesRequest
+	(*Tag)(nil),                        // 10: mistake.v1.Tag
+	(*ListTagsRequest)(nil),            // 11: mistake.v1.ListTagsRequest
+	(*ListTagsResponse)(nil),           // 12: mistake.v1.ListTagsResponse
+	(*CreateTagRequest)(nil),           // 13: mistake.v1.CreateTagRequest
+	(*UpdateTagRequest)(nil),           // 14: mistake.v1.UpdateTagRequest
+	(*DeleteTagRequest)(nil),           // 15: mistake.v1.DeleteTagRequest
+	(*DeleteTagResponse)(nil),          // 16: mistake.v1.DeleteTagResponse
+	(*BatchMistakeActionRequest)(nil),  // 17: mistake.v1.BatchMistakeActionRequest
+	(*BatchItemResult)(nil),            // 18: mistake.v1.BatchItemResult
+	(*BatchMistakeActionResponse)(nil), // 19: mistake.v1.BatchMistakeActionResponse
+	(*ListMistakesResponse)(nil),       // 20: mistake.v1.ListMistakesResponse
+	(*BatchGetMistakesRequest)(nil),    // 21: mistake.v1.BatchGetMistakesRequest
+	(*BatchGetMistakesResponse)(nil),   // 22: mistake.v1.BatchGetMistakesResponse
+	(*ConfirmOcrRequest)(nil),          // 23: mistake.v1.ConfirmOcrRequest
+	(*Mutation)(nil),                   // 24: mistake.v1.Mutation
+	(*MutationResult)(nil),             // 25: mistake.v1.MutationResult
+	(*SyncPushRequest)(nil),            // 26: mistake.v1.SyncPushRequest
+	(*SyncPushResponse)(nil),           // 27: mistake.v1.SyncPushResponse
+	(*Change)(nil),                     // 28: mistake.v1.Change
+	(*SyncPullRequest)(nil),            // 29: mistake.v1.SyncPullRequest
+	(*SyncPullResponse)(nil),           // 30: mistake.v1.SyncPullResponse
+	(*v1.ProblemContent)(nil),          // 31: common.v1.ProblemContent
+	(v1.MasteryStatus)(0),              // 32: common.v1.MasteryStatus
+	(*timestamppb.Timestamp)(nil),      // 33: google.protobuf.Timestamp
+	(*v1.PageRequest)(nil),             // 34: common.v1.PageRequest
+	(*v1.PageResponse)(nil),            // 35: common.v1.PageResponse
 }
 var file_mistake_v1_mistake_proto_depIdxs = []int32{
-	29, // 0: mistake.v1.CreateMistakeRequest.content:type_name -> common.v1.ProblemContent
-	29, // 1: mistake.v1.ApplyOcrResultRequest.recognized:type_name -> common.v1.ProblemContent
-	3,  // 2: mistake.v1.GetKpStatsResponse.stats:type_name -> mistake.v1.KpStat
-	29, // 3: mistake.v1.Mistake.content:type_name -> common.v1.ProblemContent
-	30, // 4: mistake.v1.Mistake.mastery:type_name -> common.v1.MasteryStatus
-	31, // 5: mistake.v1.Mistake.created_at:type_name -> google.protobuf.Timestamp
-	31, // 6: mistake.v1.Mistake.updated_at:type_name -> google.protobuf.Timestamp
-	31, // 7: mistake.v1.Mistake.archived_at:type_name -> google.protobuf.Timestamp
-	30, // 8: mistake.v1.ListMistakesRequest.mastery:type_name -> common.v1.MasteryStatus
-	32, // 9: mistake.v1.ListMistakesRequest.page:type_name -> common.v1.PageRequest
-	31, // 10: mistake.v1.ListMistakesRequest.created_from:type_name -> google.protobuf.Timestamp
-	31, // 11: mistake.v1.ListMistakesRequest.created_to:type_name -> google.protobuf.Timestamp
-	31, // 12: mistake.v1.Tag.created_at:type_name -> google.protobuf.Timestamp
-	31, // 13: mistake.v1.Tag.updated_at:type_name -> google.protobuf.Timestamp
-	8,  // 14: mistake.v1.ListTagsResponse.items:type_name -> mistake.v1.Tag
-	16, // 15: mistake.v1.BatchMistakeActionResponse.results:type_name -> mistake.v1.BatchItemResult
-	5,  // 16: mistake.v1.ListMistakesResponse.items:type_name -> mistake.v1.Mistake
-	33, // 17: mistake.v1.ListMistakesResponse.page:type_name -> common.v1.PageResponse
-	5,  // 18: mistake.v1.BatchGetMistakesResponse.items:type_name -> mistake.v1.Mistake
-	29, // 19: mistake.v1.ConfirmOcrRequest.content:type_name -> common.v1.ProblemContent
-	31, // 20: mistake.v1.Mutation.client_updated_at:type_name -> google.protobuf.Timestamp
-	22, // 21: mistake.v1.SyncPushRequest.mutations:type_name -> mistake.v1.Mutation
-	23, // 22: mistake.v1.SyncPushResponse.results:type_name -> mistake.v1.MutationResult
-	31, // 23: mistake.v1.SyncPushResponse.server_time:type_name -> google.protobuf.Timestamp
-	31, // 24: mistake.v1.Change.updated_at:type_name -> google.protobuf.Timestamp
-	26, // 25: mistake.v1.SyncPullResponse.changes:type_name -> mistake.v1.Change
-	31, // 26: mistake.v1.SyncPullResponse.server_time:type_name -> google.protobuf.Timestamp
-	6,  // 27: mistake.v1.MistakeService.GetMistake:input_type -> mistake.v1.GetMistakeRequest
-	7,  // 28: mistake.v1.MistakeService.ListMistakes:input_type -> mistake.v1.ListMistakesRequest
-	19, // 29: mistake.v1.MistakeService.BatchGetMistakes:input_type -> mistake.v1.BatchGetMistakesRequest
-	9,  // 30: mistake.v1.MistakeService.ListTags:input_type -> mistake.v1.ListTagsRequest
-	11, // 31: mistake.v1.MistakeService.CreateTag:input_type -> mistake.v1.CreateTagRequest
-	12, // 32: mistake.v1.MistakeService.UpdateTag:input_type -> mistake.v1.UpdateTagRequest
-	13, // 33: mistake.v1.MistakeService.DeleteTag:input_type -> mistake.v1.DeleteTagRequest
-	15, // 34: mistake.v1.MistakeService.BatchMistakeAction:input_type -> mistake.v1.BatchMistakeActionRequest
-	21, // 35: mistake.v1.MistakeService.ConfirmOcr:input_type -> mistake.v1.ConfirmOcrRequest
-	24, // 36: mistake.v1.MistakeService.SyncPush:input_type -> mistake.v1.SyncPushRequest
-	27, // 37: mistake.v1.MistakeService.SyncPull:input_type -> mistake.v1.SyncPullRequest
-	2,  // 38: mistake.v1.MistakeService.GetKpStats:input_type -> mistake.v1.GetKpStatsRequest
-	1,  // 39: mistake.v1.MistakeService.ApplyOcrResult:input_type -> mistake.v1.ApplyOcrResultRequest
-	0,  // 40: mistake.v1.MistakeService.CreateMistake:input_type -> mistake.v1.CreateMistakeRequest
-	5,  // 41: mistake.v1.MistakeService.GetMistake:output_type -> mistake.v1.Mistake
-	18, // 42: mistake.v1.MistakeService.ListMistakes:output_type -> mistake.v1.ListMistakesResponse
-	20, // 43: mistake.v1.MistakeService.BatchGetMistakes:output_type -> mistake.v1.BatchGetMistakesResponse
-	10, // 44: mistake.v1.MistakeService.ListTags:output_type -> mistake.v1.ListTagsResponse
-	8,  // 45: mistake.v1.MistakeService.CreateTag:output_type -> mistake.v1.Tag
-	8,  // 46: mistake.v1.MistakeService.UpdateTag:output_type -> mistake.v1.Tag
-	14, // 47: mistake.v1.MistakeService.DeleteTag:output_type -> mistake.v1.DeleteTagResponse
-	17, // 48: mistake.v1.MistakeService.BatchMistakeAction:output_type -> mistake.v1.BatchMistakeActionResponse
-	5,  // 49: mistake.v1.MistakeService.ConfirmOcr:output_type -> mistake.v1.Mistake
-	25, // 50: mistake.v1.MistakeService.SyncPush:output_type -> mistake.v1.SyncPushResponse
-	28, // 51: mistake.v1.MistakeService.SyncPull:output_type -> mistake.v1.SyncPullResponse
-	4,  // 52: mistake.v1.MistakeService.GetKpStats:output_type -> mistake.v1.GetKpStatsResponse
-	5,  // 53: mistake.v1.MistakeService.ApplyOcrResult:output_type -> mistake.v1.Mistake
-	5,  // 54: mistake.v1.MistakeService.CreateMistake:output_type -> mistake.v1.Mistake
-	41, // [41:55] is the sub-list for method output_type
-	27, // [27:41] is the sub-list for method input_type
+	31, // 0: mistake.v1.CreateMistakeRequest.content:type_name -> common.v1.ProblemContent
+	31, // 1: mistake.v1.ApplyOcrResultRequest.recognized:type_name -> common.v1.ProblemContent
+	5,  // 2: mistake.v1.GetKpStatsResponse.stats:type_name -> mistake.v1.KpStat
+	31, // 3: mistake.v1.Mistake.content:type_name -> common.v1.ProblemContent
+	32, // 4: mistake.v1.Mistake.mastery:type_name -> common.v1.MasteryStatus
+	33, // 5: mistake.v1.Mistake.created_at:type_name -> google.protobuf.Timestamp
+	33, // 6: mistake.v1.Mistake.updated_at:type_name -> google.protobuf.Timestamp
+	33, // 7: mistake.v1.Mistake.archived_at:type_name -> google.protobuf.Timestamp
+	32, // 8: mistake.v1.ListMistakesRequest.mastery:type_name -> common.v1.MasteryStatus
+	34, // 9: mistake.v1.ListMistakesRequest.page:type_name -> common.v1.PageRequest
+	33, // 10: mistake.v1.ListMistakesRequest.created_from:type_name -> google.protobuf.Timestamp
+	33, // 11: mistake.v1.ListMistakesRequest.created_to:type_name -> google.protobuf.Timestamp
+	33, // 12: mistake.v1.Tag.created_at:type_name -> google.protobuf.Timestamp
+	33, // 13: mistake.v1.Tag.updated_at:type_name -> google.protobuf.Timestamp
+	10, // 14: mistake.v1.ListTagsResponse.items:type_name -> mistake.v1.Tag
+	18, // 15: mistake.v1.BatchMistakeActionResponse.results:type_name -> mistake.v1.BatchItemResult
+	7,  // 16: mistake.v1.ListMistakesResponse.items:type_name -> mistake.v1.Mistake
+	35, // 17: mistake.v1.ListMistakesResponse.page:type_name -> common.v1.PageResponse
+	7,  // 18: mistake.v1.BatchGetMistakesResponse.items:type_name -> mistake.v1.Mistake
+	31, // 19: mistake.v1.ConfirmOcrRequest.content:type_name -> common.v1.ProblemContent
+	33, // 20: mistake.v1.Mutation.client_updated_at:type_name -> google.protobuf.Timestamp
+	24, // 21: mistake.v1.SyncPushRequest.mutations:type_name -> mistake.v1.Mutation
+	25, // 22: mistake.v1.SyncPushResponse.results:type_name -> mistake.v1.MutationResult
+	33, // 23: mistake.v1.SyncPushResponse.server_time:type_name -> google.protobuf.Timestamp
+	33, // 24: mistake.v1.Change.updated_at:type_name -> google.protobuf.Timestamp
+	28, // 25: mistake.v1.SyncPullResponse.changes:type_name -> mistake.v1.Change
+	33, // 26: mistake.v1.SyncPullResponse.server_time:type_name -> google.protobuf.Timestamp
+	0,  // 27: mistake.v1.MistakeService.Notebook:input_type -> mistake.v1.NotebookRequest
+	8,  // 28: mistake.v1.MistakeService.GetMistake:input_type -> mistake.v1.GetMistakeRequest
+	9,  // 29: mistake.v1.MistakeService.ListMistakes:input_type -> mistake.v1.ListMistakesRequest
+	21, // 30: mistake.v1.MistakeService.BatchGetMistakes:input_type -> mistake.v1.BatchGetMistakesRequest
+	11, // 31: mistake.v1.MistakeService.ListTags:input_type -> mistake.v1.ListTagsRequest
+	13, // 32: mistake.v1.MistakeService.CreateTag:input_type -> mistake.v1.CreateTagRequest
+	14, // 33: mistake.v1.MistakeService.UpdateTag:input_type -> mistake.v1.UpdateTagRequest
+	15, // 34: mistake.v1.MistakeService.DeleteTag:input_type -> mistake.v1.DeleteTagRequest
+	17, // 35: mistake.v1.MistakeService.BatchMistakeAction:input_type -> mistake.v1.BatchMistakeActionRequest
+	23, // 36: mistake.v1.MistakeService.ConfirmOcr:input_type -> mistake.v1.ConfirmOcrRequest
+	26, // 37: mistake.v1.MistakeService.SyncPush:input_type -> mistake.v1.SyncPushRequest
+	29, // 38: mistake.v1.MistakeService.SyncPull:input_type -> mistake.v1.SyncPullRequest
+	4,  // 39: mistake.v1.MistakeService.GetKpStats:input_type -> mistake.v1.GetKpStatsRequest
+	3,  // 40: mistake.v1.MistakeService.ApplyOcrResult:input_type -> mistake.v1.ApplyOcrResultRequest
+	2,  // 41: mistake.v1.MistakeService.CreateMistake:input_type -> mistake.v1.CreateMistakeRequest
+	1,  // 42: mistake.v1.MistakeService.Notebook:output_type -> mistake.v1.NotebookResponse
+	7,  // 43: mistake.v1.MistakeService.GetMistake:output_type -> mistake.v1.Mistake
+	20, // 44: mistake.v1.MistakeService.ListMistakes:output_type -> mistake.v1.ListMistakesResponse
+	22, // 45: mistake.v1.MistakeService.BatchGetMistakes:output_type -> mistake.v1.BatchGetMistakesResponse
+	12, // 46: mistake.v1.MistakeService.ListTags:output_type -> mistake.v1.ListTagsResponse
+	10, // 47: mistake.v1.MistakeService.CreateTag:output_type -> mistake.v1.Tag
+	10, // 48: mistake.v1.MistakeService.UpdateTag:output_type -> mistake.v1.Tag
+	16, // 49: mistake.v1.MistakeService.DeleteTag:output_type -> mistake.v1.DeleteTagResponse
+	19, // 50: mistake.v1.MistakeService.BatchMistakeAction:output_type -> mistake.v1.BatchMistakeActionResponse
+	7,  // 51: mistake.v1.MistakeService.ConfirmOcr:output_type -> mistake.v1.Mistake
+	27, // 52: mistake.v1.MistakeService.SyncPush:output_type -> mistake.v1.SyncPushResponse
+	30, // 53: mistake.v1.MistakeService.SyncPull:output_type -> mistake.v1.SyncPullResponse
+	6,  // 54: mistake.v1.MistakeService.GetKpStats:output_type -> mistake.v1.GetKpStatsResponse
+	7,  // 55: mistake.v1.MistakeService.ApplyOcrResult:output_type -> mistake.v1.Mistake
+	7,  // 56: mistake.v1.MistakeService.CreateMistake:output_type -> mistake.v1.Mistake
+	42, // [42:57] is the sub-list for method output_type
+	27, // [27:42] is the sub-list for method input_type
 	27, // [27:27] is the sub-list for extension type_name
 	27, // [27:27] is the sub-list for extension extendee
 	0,  // [0:27] is the sub-list for field type_name
@@ -2246,14 +2352,14 @@ func file_mistake_v1_mistake_proto_init() {
 	if File_mistake_v1_mistake_proto != nil {
 		return
 	}
-	file_mistake_v1_mistake_proto_msgTypes[12].OneofWrappers = []any{}
+	file_mistake_v1_mistake_proto_msgTypes[14].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mistake_v1_mistake_proto_rawDesc), len(file_mistake_v1_mistake_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   29,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

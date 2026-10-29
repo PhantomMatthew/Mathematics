@@ -9,6 +9,8 @@ import "google/protobuf/timestamp.proto";
 
 // mistake-svc：错题 CRUD 查询 + 同步（user_data 域）
 service MistakeService {
+  // Online-only notebook domain. Typed, validated JSON operations, not database commands.
+  rpc Notebook(NotebookRequest) returns (NotebookResponse);
   // 查询
   rpc GetMistake(GetMistakeRequest) returns (Mistake);
   rpc ListMistakes(ListMistakesRequest) returns (ListMistakesResponse);
@@ -36,6 +38,15 @@ service MistakeService {
 
   // 内部：跨服务创建错题（practice-svc 答错转错题闭环，§9.4）
   rpc CreateMistake(CreateMistakeRequest) returns (Mistake);
+}
+
+message NotebookRequest {
+  string operation = 1;
+  bytes payload = 2;
+}
+
+message NotebookResponse {
+  bytes payload = 1;
 }
 
 message CreateMistakeRequest {

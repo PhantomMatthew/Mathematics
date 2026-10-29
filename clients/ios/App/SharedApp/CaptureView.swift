@@ -157,6 +157,12 @@ final class CaptureViewModel: ObservableObject {
     }
 
     /// 上传并识别：STS 直传 → 本地落库 PENDING 入队 → 30s 防抖同步（§9.1）
+    func resumeUploadedMistake(_ mistake: Mistake) {
+        self.mistake = mistake
+        self.subjectID = mistake.subjectID
+        self.editedStem = mistake.content.stemText ?? ""
+    }
+
     func uploadAndRecognize() {
         guard !isBusy, imageData != nil else { return }
         guard let subjectID else {
@@ -275,6 +281,7 @@ final class CaptureViewModel: ObservableObject {
 struct CaptureView: View {
     @EnvironmentObject private var env: AppEnvironment
     @State private var vm: CaptureViewModel?
+    var initialMistake: Mistake?
 
     var body: some View {
         NavigationStack {
@@ -286,11 +293,17 @@ struct CaptureView: View {
                 }
             }
             .navigationTitle("录入")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    NavigationLink("整页裁切导入（在线）") { SheetImportView() }
+                }
+            }
         }
         .onAppear {
             if vm == nil {
                 vm = CaptureViewModel(capture: env.capture, sync: env.sync,
                                       knowledge: env.knowledge, onDeviceOCR: env.onDeviceOCR)
+                if let initialMistake { vm?.resumeUploadedMistake(initialMistake) }
             }
         }
     }

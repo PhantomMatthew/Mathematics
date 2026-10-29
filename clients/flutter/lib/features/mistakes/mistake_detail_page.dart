@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:math_mistakes/features/notebook/notebook_workspace.dart';
 import 'package:math_mistakes/core/models/catalog.dart';
 import 'package:math_mistakes/core/models/mistake.dart';
 import 'package:math_mistakes/core/upload/pending_upload.dart';
@@ -95,6 +96,16 @@ class _MistakeDetailPageState extends State<MistakeDetailPage> {
       appBar: AppBar(
         title: const Text('错题详情'),
         actions: [
+          if (_pending == null)
+            IconButton(
+              tooltip: '档案、重做、错因与分级提示（在线）',
+              icon: const Icon(Icons.menu_book_outlined),
+              onPressed: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => NotebookWorkspace(mistakeId: _mistake.id),
+                ),
+              ),
+            ),
           if (_pending == null)
             IconButton(
               key: const ValueKey('archiveMistakeButton'),

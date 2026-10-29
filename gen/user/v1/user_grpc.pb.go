@@ -26,6 +26,7 @@ const (
 	UserService_DeleteAccount_FullMethodName = "/user.v1.UserService/DeleteAccount"
 	UserService_GetMe_FullMethodName         = "/user.v1.UserService/GetMe"
 	UserService_UpdateMe_FullMethodName      = "/user.v1.UserService/UpdateMe"
+	UserService_Family_FullMethodName        = "/user.v1.UserService/Family"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -42,6 +43,9 @@ type UserServiceClient interface {
 	DeleteAccount(ctx context.Context, in *DeleteAccountRequest, opts ...grpc.CallOption) (*DeleteAccountResponse, error)
 	GetMe(ctx context.Context, in *GetMeRequest, opts ...grpc.CallOption) (*User, error)
 	UpdateMe(ctx context.Context, in *UpdateMeRequest, opts ...grpc.CallOption) (*User, error)
+	// Family profile, consent-based relationships and scoped assistance reservations.
+	// The operation whitelist and strict JSON payloads are validated by user-svc.
+	Family(ctx context.Context, in *FamilyRequest, opts ...grpc.CallOption) (*FamilyResponse, error)
 }
 
 type userServiceClient struct {
@@ -122,6 +126,16 @@ func (c *userServiceClient) UpdateMe(ctx context.Context, in *UpdateMeRequest, o
 	return out, nil
 }
 
+func (c *userServiceClient) Family(ctx context.Context, in *FamilyRequest, opts ...grpc.CallOption) (*FamilyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FamilyResponse)
+	err := c.cc.Invoke(ctx, UserService_Family_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
@@ -136,6 +150,9 @@ type UserServiceServer interface {
 	DeleteAccount(context.Context, *DeleteAccountRequest) (*DeleteAccountResponse, error)
 	GetMe(context.Context, *GetMeRequest) (*User, error)
 	UpdateMe(context.Context, *UpdateMeRequest) (*User, error)
+	// Family profile, consent-based relationships and scoped assistance reservations.
+	// The operation whitelist and strict JSON payloads are validated by user-svc.
+	Family(context.Context, *FamilyRequest) (*FamilyResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -166,6 +183,9 @@ func (UnimplementedUserServiceServer) GetMe(context.Context, *GetMeRequest) (*Us
 }
 func (UnimplementedUserServiceServer) UpdateMe(context.Context, *UpdateMeRequest) (*User, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateMe not implemented")
+}
+func (UnimplementedUserServiceServer) Family(context.Context, *FamilyRequest) (*FamilyResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Family not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
 func (UnimplementedUserServiceServer) testEmbeddedByValue()                     {}
@@ -314,6 +334,24 @@ func _UserService_UpdateMe_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_Family_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FamilyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).Family(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_Family_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).Family(ctx, req.(*FamilyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserService_ServiceDesc is the grpc.ServiceDesc for UserService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -348,6 +386,10 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateMe",
 			Handler:    _UserService_UpdateMe_Handler,
+		},
+		{
+			MethodName: "Family",
+			Handler:    _UserService_Family_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

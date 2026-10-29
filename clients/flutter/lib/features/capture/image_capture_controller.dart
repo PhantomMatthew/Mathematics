@@ -341,6 +341,7 @@ class ImageCaptureController extends ChangeNotifier {
     if (uploaded == null) {
       return;
     }
+
     final generation = _beginOperation();
     _stage = ImageCaptureStage.recognizing;
     _notify();
@@ -349,6 +350,11 @@ class ImageCaptureController extends ChangeNotifier {
     } catch (error) {
       _handleOperationError(generation, error);
     }
+  }
+
+  Future<void> resumeUploadedMistake(Mistake mistake) async {
+    _uploadedMistake = mistake;
+    await _recognizeUploadedMistake();
   }
 
   Future<void> _pollUploadedMistake(int generation) async {

@@ -107,6 +107,12 @@ func (s *PracticeServer) CreatePracticeSet(ctx context.Context, req *practicev1.
 	if err != nil {
 		return nil, err
 	}
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "practice set request required")
+	}
+	if req.GetCheckRequestId() != "" {
+		return s.createCheckPracticeSet(ctx, uid, req)
+	}
 
 	// 生成配额：每次组卷消耗一次（§9.5），在跨服务取数前拦截
 	today, err := sqlcdb.New(s.pool).CountSetsCreatedToday(ctx, uid)
@@ -320,6 +326,9 @@ func (s *PracticeServer) GetPracticeSet(ctx context.Context, req *practicev1.Get
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "get set: %v", err)
 	}
+	if set.Status == sqlcdb.PracticeStatusGENERATING {
+		return &practicev1.GetPracticeSetResponse{Set: setToProto(set)}, nil
+	}
 
 	// 首次打开即进入答题中
 	if set.Status == sqlcdb.PracticeStatusREADY {
@@ -330,6 +339,13 @@ func (s *PracticeServer) GetPracticeSet(ctx context.Context, req *practicev1.Get
 	items, err := q.ListSetItems(ctx, id)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "list items: %v", err)
+	}
+	if len(items) > 0 && set.Status == sqlcdb.PracticeStatusINPROGRESS {
+		if _, err := s.pool.Exec(ctx, `UPDATE practice_sets
+			SET first_opened_at=coalesce(first_opened_at,clock_timestamp())
+			WHERE id=$1 AND user_id=$2 AND status IN ('READY','IN_PROGRESS') AND first_opened_at IS NULL`, id, uid); err != nil {
+			return nil, status.Errorf(codes.Internal, "record practice exposure: %v", err)
+		}
 	}
 
 	resp := &practicev1.GetPracticeSetResponse{Set: setToProto(set)}

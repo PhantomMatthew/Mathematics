@@ -740,6 +740,11 @@ struct MistakeDetailView: View {
         }
         .navigationTitle("错题详情")
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                NavigationLink("档案 / 重做 / 错因 / 提示") {
+                    NotebookWorkspace(mistakeID: mistake.id.uuidString.lowercased())
+                }
+            }
             #if os(macOS)
             // 桌面独有交互（§4.4）：在独立窗口打开本题详情
             ToolbarItem(placement: .primaryAction) {

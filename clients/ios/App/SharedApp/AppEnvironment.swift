@@ -26,6 +26,7 @@ final class AppEnvironment: ObservableObject {
     let sync: SyncTriggerService
     /// 班级/教师端（在线 REST，不属于 sync SSOT）
     let org: OrgService
+    var notebook: (any NotebookService)?
     /// 端侧文字识别（Vision，录入页即时预览；只作预览不写库/不同步，服务端 OCR 权威）
     let onDeviceOCR: OnDeviceTextRecognizing
     /// 生产环境的同步调度器（iOS 端注册 BGTaskScheduler 用；mock 环境为 nil）
@@ -343,6 +344,11 @@ protocol CaptureService: Sendable {
     /// 确认/放弃 OCR 结果（在线动作）；成功后本地回写 content/ocr_status 并标 SYNCED
     /// （confirm 非本地编辑，不入上行队列，不破坏同步语义）
     func confirmOCR(id: UUID, content: MistakeContent, kpIDs: [Int64], accepted: Bool) async throws -> Mistake
+}
+
+protocol SheetCaptureService: Sendable {
+    func createSheetMistake(id: UUID, subjectID: Int, crop: Data, original: Data,
+                            originalExtension: String, originalContentType: String) async throws -> Mistake
 }
 
 /// 练习（ARCHITECTURE.md §4.2 Practice 模块）：均为即时 REST 调用（openapi.yaml /practice/*）。

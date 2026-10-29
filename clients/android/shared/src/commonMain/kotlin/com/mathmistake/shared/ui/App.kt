@@ -84,10 +84,13 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
                     Screen.Stats -> ConstrainedWidth(wide) { StatsScreen(state) }
                     Screen.Export -> ConstrainedWidth(wide) { ExportScreen(state, onOpenUrl) }
                     Screen.Settings -> ConstrainedWidth(wide) { SettingsScreen(state) }
+                    Screen.Family -> ConstrainedWidth(wide) { FamilyWorkspace(state) }
                     Screen.Profile -> ConstrainedWidth(wide) { ProfileScreen(state) }
                     Screen.Curricula -> ConstrainedWidth(wide) { CurriculaScreen(state) }
                     Screen.Notifications -> ConstrainedWidth(wide) { NotificationSettingsScreen(state) }
                     Screen.Classes -> ConstrainedWidth(wide) { ClassesScreen(state) }
+                    Screen.Notebook -> ConstrainedWidth(wide) { NotebookWorkspace(state) }
+                    Screen.SheetImport -> ConstrainedWidth(wide) { SheetImportScreen(state) }
                 }
             }
         }
@@ -126,6 +129,8 @@ private fun SettingsScreen(state: AppState) {
     var confirmDeletion by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("设置", style = MaterialTheme.typography.titleLarge)
+        OutlinedButton(onClick = { state.navigate(Screen.Family) }, enabled = !busy) { Text("家庭与家长") }
+        OutlinedButton(onClick = { state.openNotebook() }, enabled = !busy) { Text("笔记与学习工作区") }
         OutlinedButton(onClick = { state.openProfile() }, enabled = !busy) { Text("个人资料") }
         OutlinedButton(onClick = { state.openCurricula() }, enabled = !busy) { Text("教材版本") }
         OutlinedButton(onClick = { state.openNotificationSettings() }, enabled = !busy) { Text("通知与免打扰") }
@@ -517,6 +522,7 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
                 onEdit = { editingMistakeId = m.id },
                 onDelete = { deletingMistakeId = m.id },
                 onDismiss = { detailMistakeId = null },
+                onNotebook = { detailMistakeId = null; state.openNotebook(m.id) },
             )
         }
     }
@@ -658,6 +664,7 @@ private fun MistakeDetailPane(
     var selected by remember(mistake.id) { mutableStateOf(mistake.tagIds.toSet()) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         MistakeDetailContent(mistake, kpNames, subjectName)
+        OutlinedButton(onClick = { state.openNotebook(mistake.id) }) { Text("档案 / 重做 / 错因 / 提示（在线）") }
         Text(
             mistake.tagIds.mapNotNull { tags.firstOrNull { t -> t.id == it }?.name }
                 .let { if (it.isEmpty()) "未打标签" else "已打标签：${it.joinToString("、")}" },
@@ -731,12 +738,14 @@ private fun MistakeDetailDialog(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
+    onNotebook: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("错题详情") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedButton(onClick = onNotebook) { Text("档案 / 重做 / 错因 / 提示（在线）") }
                 MistakeDetailContent(mistake, kpNames, subjectName)
                 Text(
                     mistake.tagIds.mapNotNull { tagNames[it] }
@@ -1000,6 +1009,9 @@ private fun CaptureScreen(state: AppState, onCapture: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("录入错题", style = MaterialTheme.typography.headlineSmall)
+        OutlinedButton(onClick = { state.navigate(Screen.SheetImport) }, enabled = !busy) {
+            Text("整页试卷导入 / 人工多题裁切（在线）")
+        }
         Spacer(Modifier.height(16.dp))
         when {
             // 上传中（全局 busy：STS 申请 + 对象存储直传）

@@ -6,12 +6,12 @@ import SwiftUI
 /// → 清 Keychain → resetAll 清本地库 + 游标归零 → isLoggedIn=false 回登录页；
 /// 与 AuthSession 会话失效触发的自动登出是同一条路径。
 private struct CloseSettingsKey: EnvironmentKey {
-    static let defaultValue: () -> Void = {}
+    static let defaultValue: @MainActor @Sendable () -> Void = {}
 }
 
 extension EnvironmentValues {
     /// 关闭设置 sheet（嵌套页面跳转到练习等主 Tab 前调用）
-    var closeSettings: () -> Void {
+    var closeSettings: @MainActor @Sendable () -> Void {
         get { self[CloseSettingsKey.self] }
         set { self[CloseSettingsKey.self] = newValue }
     }
@@ -31,6 +31,8 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("学习") {
+                    NavigationLink("家庭与家长") { FamilyWorkspace() }
+                    NavigationLink("笔记与学习工作区") { NotebookWorkspace() }
                     NavigationLink("教材版本") { CurriculumSettingsView() }
                     NavigationLink("班级") { ClassesView() }
                 }

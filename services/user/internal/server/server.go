@@ -303,6 +303,9 @@ func (s *UserServer) DeleteAccount(ctx context.Context, _ *userv1.DeleteAccountR
 	}
 	defer tx.Rollback(ctx)
 	q := sqlcdb.New(tx)
+	if err := revokeFamilyForDeletedUser(ctx, tx, claims.UserID); err != nil {
+		return nil, status.Errorf(codes.Internal, "revoke family consent: %v", err)
+	}
 	if _, err := q.SoftDeleteUser(ctx, claims.UserID); err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return nil, status.Errorf(codes.Internal, "soft delete user: %v", err)
 	}

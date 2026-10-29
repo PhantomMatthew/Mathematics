@@ -3,7 +3,7 @@
 #
 #   scripts/devstack.sh up      # 建库迁移+种子 → 编译 → 起全部服务（含 gateway:9080）
 #   scripts/devstack.sh e2e     # 端到端联调脚本（登录→同步→录入→OCR→复习→练习→导出→知识→统计）
-#   scripts/devstack.sh e2e-extra  # 仅跑扩展步骤 9-15（含 K12 学段与跨学段错题）
+#   scripts/devstack.sh e2e-extra  # 仅跑扩展步骤 9-18（含 K12、错题闭环、优先补齐功能与家庭授权）
 #   scripts/devstack.sh status  # 端口/进程检查
 #   scripts/devstack.sh down    # 停全部服务
 #
@@ -423,7 +423,7 @@ JSON
     echo "e2e: ALL GREEN"
 }
 
-# ---------- e2e 扩展（9-15）：每步断言 HTTP 状态与关键字段，失败打印响应并退出非 0 ----------
+# ---------- e2e 扩展（9-18）：每步断言 HTTP 状态与关键字段，失败打印响应并退出非 0 ----------
 # 全部使用随机手机号新用户，可重复运行；不依赖步骤 1-8 的状态。
 
 # call TOKEN METHOD PATH [BODY] → 设置 HTTP（状态码）与 BODY（响应体）
@@ -774,6 +774,190 @@ cmd_e2e_extra() {
         expect_json '([.. | objects | .kp? // empty | select(.level==3)] | length) >= 27'
     done
     echo "K12 ✓（三个学段、综合课程与发布元数据，跨学段保留原错题关联）"
+
+    step "16. 错题学习闭环（档案/订正/题本/提示/计划/回收站/图片备份）"
+    local NB_STEM="Notebook e2e $RANDOM" NB_MID NB_DUP NB_ID NB_PLAN NB_TASK NB_ATTEMPT
+    new_mistake "$UT" "$NB_STEM"; NB_MID="$NM_ID"
+    new_mistake "$UT" "$NB_STEM"; NB_DUP="$NM_ID"
+    call "$UT" GET "/mistakes/$NB_MID/learning-record"; expect_http 200
+    expect_json '.original_content.stem_text == $stem' --arg stem "$NB_STEM"
+    call "$UT" PUT "/mistakes/$NB_MID/learning-record" \
+        '{"dossier":{"term":"2026秋","chapter":"复习","source_title":"端到端测试","correct_answer":"NOTEBOOK_ANSWER","correction_note":"重新检查条件","causes":[{"code":"reading","step":"审题","note":"遗漏条件","confirmed":true}]}}'
+    expect_http 200
+    NB_ATTEMPT="$(uuidgen | tr 'A-Z' 'a-z')"
+    local NB_ANSWER="{\"id\":\"$NB_ATTEMPT\",\"kind\":\"redo\",\"answer\":\"first try\",\"note\":\"independent attempt\",\"is_correct\":false,\"independent\":true,\"hints_used\":false,\"duration_seconds\":45}"
+    call "$UT" POST "/mistakes/$NB_MID/attempts" "$NB_ANSWER"; expect_http 200
+    call "$UT" POST "/mistakes/$NB_MID/attempts" "$NB_ANSWER"; expect_http 200
+    call "$UT" GET "/mistakes/$NB_MID/attempts"; expect_http 200
+    expect_json '(.items | length) == 1'
+    call "$UT" GET "/mistakes/$NB_MID/hints?level=1"; expect_http 200
+    expect_json '.answer_revealed == false and (.hint | contains("NOTEBOOK_ANSWER") | not)'
+    call "$UT" GET "/mistakes/$NB_MID/hints?level=3"; expect_http 200
+    expect_json '.answer_revealed == true and (.hint | contains("NOTEBOOK_ANSWER"))'
+    call "$UT" POST /notebooks '{"name":"端到端专题","kind":"manual","filters":{}}'; expect_http 200
+    NB_ID="$(echo "$BODY" | jq -r '.id')"
+    call "$UT" PUT "/notebooks/$NB_ID/mistakes/$NB_MID" '{}'; expect_http 200
+    call "$UT" GET "/notebooks/$NB_ID/mistakes"; expect_http 200
+    expect_json '[.items[] | select(.id==$id)] | length == 1' --arg id "$NB_MID"
+    call "$UT" GET "/mistakes/$NB_MID/duplicates"; expect_http 200
+    expect_json '[.items[] | select(.id==$id)] | length == 1' --arg id "$NB_DUP"
+    call "$UT" POST "/mistakes/$NB_DUP/merge" "{\"target_id\":\"$NB_MID\"}"; expect_http 200
+    call "$UT" POST /study/plans "{\"name\":\"考前复习\",\"exam_date\":\"$(date -u +%F)\",\"time_zone\":\"UTC\",\"minutes_per_day\":10,\"notebook_id\":\"$NB_ID\"}"
+    expect_http 200
+    expect_json '(.tasks | length) == 1 and (.unscheduled | length) == 0'
+    NB_PLAN="$(echo "$BODY" | jq -r '.id')"; NB_TASK="$(echo "$BODY" | jq -r '.tasks[0].id')"
+    call "$UT" POST "/study/plans/$NB_PLAN/tasks/$NB_TASK/complete" '{"completed":true}'; expect_http 200
+    expect_json '.tasks[0].status == "done"'
+    call "$UT" GET /study/report?days=30; expect_http 200
+    expect_json '.attempts >= 1 and .mastery_evidence == "self_reported"'
+    call "$UT" GET '/sync/pull?scope=user_data&cursor=0&limit=500'; expect_http 200
+    expect_json '.has_more == false'
+    local NB_SEQ; NB_SEQ="$(echo "$BODY" | jq -er --arg id "$NB_MID" '[.changes[] | select(.entity_type=="mistake" and .entity_id==$id) | .sync_seq | tonumber] | max | select(. > 0)')"
+    call "$UT" POST /sync/push "{\"scope\":\"user_data\",\"mutations\":[{\"mutation_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"entity_type\":\"mistake\",\"entity_id\":\"$NB_MID\",\"op\":\"delete\",\"base_seq\":$NB_SEQ,\"client_updated_at\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"payload\":{}}]}"
+    expect_http 200
+    expect_json '.results[0].status == "applied"'
+    call "$UT" GET /recycle-bin/mistakes; expect_http 200
+    expect_json '[.items[] | select(.id==$id)] | length == 1' --arg id "$NB_MID"
+    call "$UT" POST "/recycle-bin/mistakes/$NB_MID/restore" '{}'; expect_http 200
+    call "$UT" GET "/mistakes/$NB_MID"; expect_http 200
+    local NB_ORIGINAL NB_CROP NB_UPLOAD NB_UPLOAD_CODE NB_PNG
+    call "$UT" GET '/sync/pull?scope=user_data&cursor=0&limit=500'; expect_http 200
+    expect_json '.has_more == false'
+    NB_SEQ="$(echo "$BODY" | jq -er --arg id "$NB_MID" '[.changes[] | select(.entity_type=="mistake" and .entity_id==$id) | .sync_seq | tonumber] | max | select(. > 0)')"
+    NB_PNG='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+    call "$UT" POST /captures/segment "{\"image_base64\":\"$NB_PNG\",\"rotation\":90,\"auto_split\":false}"; expect_http 200
+    expect_json '.needs_review == true and (.regions | length) == 1'
+    echo "$BODY" | jq -r '.regions[0].image_base64' | base64 -d > "$TMPD/notebook-crop.jpg"
+    printf '%s' "$NB_PNG" | base64 -d > "$TMPD/notebook-original.png"
+    call "$UT" POST /uploads/sts '{"purpose":"mistake_image","file_ext":"png"}'; expect_http 200
+    NB_ORIGINAL="$(echo "$BODY" | jq -r '.object_key')"; NB_UPLOAD="$(echo "$BODY" | jq -r '.credential.url')"
+    NB_UPLOAD_CODE="$(curl -sS -o "$TMPD/upload-result" -w '%{http_code}' -X PUT -H 'Content-Type: image/png' -H "Authorization: Bearer $UT" --data-binary @"$TMPD/notebook-original.png" "$NB_UPLOAD")"
+    [ "$NB_UPLOAD_CODE" = 200 ] || [ "$NB_UPLOAD_CODE" = 201 ] || [ "$NB_UPLOAD_CODE" = 204 ] || die "原图上传失败: $NB_UPLOAD_CODE"
+    call "$UT" POST /uploads/sts '{"purpose":"mistake_image","file_ext":"jpg"}'; expect_http 200
+    NB_CROP="$(echo "$BODY" | jq -r '.object_key')"; NB_UPLOAD="$(echo "$BODY" | jq -r '.credential.url')"
+    NB_UPLOAD_CODE="$(curl -sS -o "$TMPD/upload-result" -w '%{http_code}' -X PUT -H 'Content-Type: image/jpeg' -H "Authorization: Bearer $UT" --data-binary @"$TMPD/notebook-crop.jpg" "$NB_UPLOAD")"
+    [ "$NB_UPLOAD_CODE" = 200 ] || [ "$NB_UPLOAD_CODE" = 201 ] || [ "$NB_UPLOAD_CODE" = 204 ] || die "裁剪图上传失败: $NB_UPLOAD_CODE"
+    call "$UT" POST /sync/push "{\"scope\":\"user_data\",\"mutations\":[{\"mutation_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"entity_type\":\"mistake\",\"entity_id\":\"$NB_MID\",\"op\":\"update\",\"base_seq\":$NB_SEQ,\"client_updated_at\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"payload\":{\"subject_id\":$SUBJECT_ID,\"content\":{\"stem_text\":\"$NB_STEM\",\"images\":[\"$NB_CROP\",\"$NB_ORIGINAL\"]},\"kp_ids\":[$KP_ID],\"tag_ids\":[]}}]}"
+    expect_http 200
+    expect_json '.results[0].status == "applied"'
+    call "$UT" GET /backups/notebook; expect_http 200
+    expect_json '.format_version == 1 and (.mistakes | length) > 0 and (.assets | length) >= 2'
+    printf '%s' "$BODY" > "$TMPD/notebook-backup.json"
+    call "$UT" POST /backups/notebook/restore "$(cat "$TMPD/notebook-backup.json")"; expect_http 200
+    call "$UT" GET "/mistakes/$NB_MID/attempts"; expect_http 200
+    expect_json '(.items | length) == 1'
+    echo "错题学习闭环 ✓（原始档案、幂等作答、显式答案、题本计划及恢复）"
+
+    step "17. 优先学习功能（完整试卷/信心/步骤反馈/真实生成自测/补学）"
+    new_user
+    local PR_TOKEN="$NU_TOKEN" PR_MID PR_PAPER PR_Q1 PR_Q2 PR_WORK PR_STEP PR_FEEDBACK PR_REVIEW PR_CHECK PR_MATERIAL PR_BODY
+    new_mistake "$PR_TOKEN" "Independent check original $RANDOM"; PR_MID="$NM_ID"
+    PR_PAPER="$(uuidgen | tr 'A-Z' 'a-z')"; PR_Q1="$(uuidgen | tr 'A-Z' 'a-z')"; PR_Q2="$(uuidgen | tr 'A-Z' 'a-z')"
+    PR_BODY="{\"id\":\"$PR_PAPER\",\"name\":\"完整试卷\",\"subject_id\":$SUBJECT_ID,\"kind\":\"exam\",\"occurred_on\":\"$(date -u +%F)\",\"source_title\":\"课堂测验\",\"materials\":\"共同材料\",\"questions\":[{\"id\":\"$PR_Q1\",\"number\":\"1\",\"stem_text\":\"正确但猜对的题\",\"max_score\":2,\"earned_score\":2,\"omitted\":false,\"original_location\":\"第1页上半部\"},{\"id\":\"$PR_Q2\",\"number\":\"2\",\"stem_text\":\"未作答的题\",\"max_score\":3,\"earned_score\":0,\"omitted\":true}]}"
+    call "$PR_TOKEN" POST /learning/papers "$PR_BODY"; expect_http 200
+    call "$PR_TOKEN" POST /learning/papers "$PR_BODY"; expect_http 200
+    call "$PR_TOKEN" GET "/learning/papers/$PR_PAPER"; expect_http 200
+    expect_json '(.questions | length) == 2 and .questions[1].omitted == true'
+    PR_WORK="$(uuidgen | tr 'A-Z' 'a-z')"; PR_STEP="$(uuidgen | tr 'A-Z' 'a-z')"
+    PR_BODY="{\"id\":\"$PR_WORK\",\"paper_id\":\"$PR_PAPER\",\"question_id\":\"$PR_Q1\",\"answer\":\"B\",\"status\":\"guessed\",\"confidence\":20,\"duration_seconds\":45,\"independent\":true,\"hints_used\":false,\"steps\":[{\"id\":\"$PR_STEP\",\"text\":\"先检查已知条件\",\"images\":[]}]}"
+    call "$PR_TOKEN" POST /learning/works "$PR_BODY"; expect_http 200
+    call "$PR_TOKEN" POST /learning/works "$PR_BODY"; expect_http 200
+    expect_json '.status == "guessed" and .confidence == 20 and (.steps | length) == 1'
+    PR_FEEDBACK="$(uuidgen | tr 'A-Z' 'a-z')"; PR_REVIEW="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$PR_TOKEN" POST "/learning/works/$PR_WORK/feedback" "{\"feedback_id\":\"$PR_FEEDBACK\",\"step_id\":\"$PR_STEP\",\"source\":\"self_reported\",\"comment\":\"没有充分说明条件\",\"earned_score\":1,\"max_score\":2,\"is_correct\":false}"; expect_http 200
+    call "$PR_TOKEN" POST "/learning/works/$PR_WORK/review-requests" "{\"request_id\":\"$PR_REVIEW\",\"feedback_id\":\"$PR_FEEDBACK\",\"reason\":\"需要重新检查扣分理由\",\"action\":\"request\"}"; expect_http 200
+    call "$PR_TOKEN" GET "/learning/works/$PR_WORK"; expect_http 200
+    expect_json '(.feedback | length) == 1 and (.review_requests | length) == 1'
+    PR_CHECK="$(uuidgen | tr 'A-Z' 'a-z')"
+    PR_BODY="{\"id\":\"$PR_CHECK\",\"mistake_id\":\"$PR_MID\",\"kind\":\"transfer\"}"
+    call "$PR_TOKEN" POST /learning/checks "$PR_BODY"; expect_http 200
+    call "$PR_TOKEN" POST /learning/checks "$PR_BODY"; expect_http 200
+    local PR_READY=false
+    for _ in $(seq 1 180); do
+        call "$PR_TOKEN" GET "/learning/checks/$PR_CHECK"; expect_http 200
+        if echo "$BODY" | jq -e '.status == "ready"' >/dev/null; then PR_READY=true; break; fi
+        echo "$BODY" | jq -e '.status != "generation_failed"' >/dev/null || die "独立自测生成失败: $BODY"
+        sleep 1
+    done
+    [ "$PR_READY" = true ] || die "独立自测生成超时: $BODY"
+    expect_json '.answer_revealed == false and (has("answer") | not) and (.problem.stem_text | length) > 0'
+    call "$PR_TOKEN" POST "/learning/checks/$PR_CHECK/submit" "{\"submission_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"answer\":\"B\",\"independent\":true,\"hints_used\":false}"; expect_http 200
+    expect_json '.submission.graded_by == "objective" and .submission.eligible == true and .submission.is_correct == true'
+    call "$PR_TOKEN" GET "/mistakes/$PR_MID/evidence"; expect_http 200
+    expect_json '.transfer_correct == 1 and .mastery_changed == false'
+    PR_MATERIAL="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$PR_TOKEN" POST /learning/materials "{\"id\":\"$PR_MATERIAL\",\"kp_id\":$KP_ID,\"title\":\"课堂补学笔记\",\"explanation\":\"按课堂笔记复习定义与条件\",\"worked_example\":\"对照课堂例题逐步检查\",\"practice_prompt\":\"尝试独立说明本知识点\",\"practice_answer\":\"对照课本与老师说明\",\"source_title\":\"个人课堂笔记\"}"; expect_http 200
+    expect_json '.provenance == "personal_note"'
+    call "$PR_TOKEN" POST "/learning/materials/$PR_MATERIAL/complete" '{}'; expect_http 200
+    expect_json '.completed == true'
+    call "$PR_TOKEN" GET "/mistakes/$PR_MID/remediation"; expect_http 200
+    expect_json '[.knowledge_points[].materials[] | select(.id==$id)] | length == 1' --arg id "$PR_MATERIAL"
+    call "$PR_TOKEN" GET /backups/notebook; expect_http 200
+    expect_json '(.priority_documents | length) >= 4'
+    printf '%s' "$BODY" > "$TMPD/priority-backup.json"
+    call "$PR_TOKEN" POST /backups/notebook/restore "$(cat "$TMPD/priority-backup.json")"; expect_http 200
+    call "$PR_TOKEN" GET "/learning/works/$PR_WORK"; expect_http 200
+    expect_json '(.feedback | length) == 1 and (.review_requests | length) == 1'
+    echo "优先学习功能 ✓（实际生成管线、不可覆写作答、个人补学与新记录备份）"
+
+    step "18. 家庭工作台（多孩子/主动授权/代录图片归属/计划/审计/撤销）"
+    local FA_LEARNER="$NU_ID" FA_MANAGED FA_REL FA_BASE FA_CODE FA_INV FA_COPY FA_PLAN FA_REQUEST FA_CHILD_CREATE
+    call "$UT" GET /family/profile; expect_http 200
+    expect_json '.enabled == false and .verification == "none"'
+    call "$UT" PUT /family/profile '{"display_name":"家庭陪伴者","guardian_declaration":true}'; expect_http 200
+    expect_json '.enabled == true and .verification == "self_declared"'
+    FA_MANAGED="$(uuidgen | tr 'A-Z' 'a-z')"
+    FA_CHILD_CREATE="{\"id\":\"$FA_MANAGED\",\"nickname\":\"低年级学习档案\",\"grade\":2,\"guardian_declaration\":true}"
+    call "$UT" POST /family/children "$FA_CHILD_CREATE"; expect_http 200
+    expect_json '.managed_child == true and .child_id != $parent and (has("access_token") | not)' --arg parent "$UID_"
+    FA_MANAGED="$(echo "$BODY" | jq -r '.child_id')"
+    call "$UT" POST /family/children "$FA_CHILD_CREATE"; expect_http 200
+    expect_json '.child_id == $child' --arg child "$FA_MANAGED"
+    call "$UT" POST /family/invitations '{"requested_scopes":["read_summary","assist_capture","manage_plans"],"relationship":"parent"}'; expect_http 200
+    FA_CODE="$(echo "$BODY" | jq -er '.code')"; FA_INV="$(echo "$BODY" | jq -er '.id')"
+    call "$UT" GET /family/invitations; expect_http 200
+    expect_json 'all(.items[]; has("code") | not)'
+    call "$PR_TOKEN" POST /family/invitations/preview "{\"code\":\"$FA_CODE\"}"; expect_http 200
+    expect_json '.parent_name == "家庭陪伴者" and (.requested_scopes | length) == 3'
+    call "$PR_TOKEN" POST /family/invitations/accept "{\"code\":\"$FA_CODE\",\"granted_scopes\":[\"read_summary\"],\"confirmed\":true}"; expect_http 200
+    expect_json '.managed_child == false and .verification == "mutual_confirmation" and .child_id == $child' --arg child "$FA_LEARNER"
+    FA_REL="$(echo "$BODY" | jq -er '.relationship_id')"; FA_BASE="$(echo "$BODY" | jq -er '.updated_at')"
+    call "$OT" POST /family/invitations/accept "{\"code\":\"$FA_CODE\",\"granted_scopes\":[\"read_summary\"],\"confirmed\":true}"
+    [ "$HTTP" != 200 ] || die "邀请码被重复消费"
+    call "$UT" GET /family/children; expect_http 200
+    expect_json '(.items | length) == 2'
+    call "$UT" GET "/family/children/$FA_LEARNER/summary"; expect_http 200
+    expect_json '.child_id == $child and .actor == "parent" and .report.mastery_evidence == "self_reported"' --arg child "$FA_LEARNER"
+    call "$UT" GET "/family/children/$FA_LEARNER/plans"; expect_http 403
+    FA_REQUEST="{\"granted_scopes\":[\"read_summary\",\"assist_capture\",\"manage_plans\"],\"base_updated_at\":\"$FA_BASE\"}"
+    call "$UT" PUT "/family/relationships/$FA_REL" "$FA_REQUEST"; expect_http 403
+    call "$PR_TOKEN" PUT "/family/relationships/$FA_REL" "$FA_REQUEST"; expect_http 200
+    call "$OT" GET "/family/children/$FA_LEARNER/summary"; expect_http 403
+    FA_COPY="$(uuidgen | tr 'A-Z' 'a-z')"
+    FA_REQUEST="{\"id\":\"$FA_COPY\",\"source_mistake_id\":\"$NB_MID\"}"
+    call "$UT" POST "/family/children/$FA_LEARNER/mistakes" "$FA_REQUEST"; expect_http 200
+    expect_json '.source == "PARENT_ASSISTED" and .assisted == true and .independent == false'
+    call "$UT" POST "/family/children/$FA_LEARNER/mistakes" "$FA_REQUEST"; expect_http 200
+    call "$PR_TOKEN" GET "/mistakes/$FA_COPY"; expect_http 200
+    expect_json '.source == "PARENT_ASSISTED" and (.content.images | length) == 2 and all(.content.images[]; startswith($child+"/family/")) and (.content.my_answer // "") == ""' --arg child "$FA_LEARNER"
+    call "$UT" GET "/mistakes/$FA_COPY"; expect_http 404
+    call "$UT" POST "/family/children/$FA_LEARNER/mistakes" "{\"id\":\"$FA_COPY\",\"subject_id\":$SUBJECT_ID,\"content\":{\"stem_text\":\"Changed request\"}}"
+    expect_http 409
+    FA_PLAN="$(uuidgen | tr 'A-Z' 'a-z')"
+    FA_REQUEST="{\"id\":\"$FA_PLAN\",\"name\":\"共同安排复习\",\"exam_date\":\"$(date -u +%F)\",\"time_zone\":\"UTC\",\"minutes_per_day\":10}"
+    call "$UT" POST "/family/children/$FA_LEARNER/plans" "$FA_REQUEST"; expect_http 200
+    call "$UT" POST "/family/children/$FA_LEARNER/plans" "$FA_REQUEST"; expect_http 200
+    call "$UT" GET "/family/children/$FA_LEARNER/plans"; expect_http 200
+    expect_json '[.items[] | select(.id==$id)] | length == 1' --arg id "$FA_PLAN"
+    call "$UT" POST "/family/children/$FA_LEARNER/plans/$FA_PLAN/tasks/$(uuidgen)/complete" '{"completed":true}'; expect_http 404
+    call "$PR_TOKEN" GET "/family/audit?child_id=$FA_LEARNER"; expect_http 200
+    expect_json '[.items[] | select(.actor_id==$parent and .action=="assist_capture" and .status=="succeeded" and .resource_id==$copy)] | length == 1' --arg parent "$UID_" --arg copy "$FA_COPY"
+    call "$PR_TOKEN" DELETE "/family/relationships/$FA_REL"; expect_http 200
+    call "$UT" GET "/family/children/$FA_LEARNER/summary"; expect_http 403
+    call "$UT" POST "/family/children/$FA_LEARNER/mistakes" "{\"id\":\"$FA_COPY\",\"source_mistake_id\":\"$NB_MID\"}"; expect_http 403
+    call "$PR_TOKEN" GET "/mistakes/$FA_COPY"; expect_http 200
+    call "$UT" GET "/family/children/$FA_MANAGED/summary"; expect_http 200
+    echo "家庭工作台 ✓（真实孩子数据、最小授权、图片隔离、稳定重试、审计和即时阻止后续访问）"
 
     rm -rf "$TMPD"; trap - EXIT
 }

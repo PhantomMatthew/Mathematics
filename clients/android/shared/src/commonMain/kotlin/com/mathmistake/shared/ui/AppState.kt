@@ -75,10 +75,13 @@ enum class Screen(val label: String) {
     Stats("统计"),
     Export("导出"),
     Settings("设置"),
+    Family("家庭与家长"),
     Profile("个人资料"),
     Curricula("教材版本"),
     Notifications("通知设置"),
     Classes("班级"),
+    Notebook("笔记工作区"),
+    SheetImport("整页裁切导入"),
 }
 
 /**
@@ -94,6 +97,26 @@ class AppState(
     // SQLite 读写为阻塞 IO：默认调度器用 IO（Dispatchers.Default 是 CPU 池，阻塞调用会占满线程）
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) {
+    var notebookMistakeId: String? = null
+        private set
+    suspend fun notebookScope(): String? = repo.notebookScope()
+    suspend fun uploadLearningImage(bytes: ByteArray, extension: String, scope: String): String =
+        repo.uploadLearningImage(bytes, extension, scope)
+    fun openNotebook(mistakeId: String? = null) {
+        notebookMistakeId = mistakeId
+        navigate(Screen.Notebook)
+    }
+    suspend fun notebookRequest(
+        path: String, method: String = "GET", body: kotlinx.serialization.json.JsonElement? = null,
+        expectedScope: String? = null,
+    ): kotlinx.serialization.json.JsonObject = repo.notebookRequest(path, method, body, expectedScope)
+    suspend fun captureSheetMistake(id: String, crop: ByteArray, original: ByteArray, originalExt: String, subjectId: Int): Mistake =
+        repo.captureSheetMistake(id, crop, original, originalExt, subjectId)
+    fun resumeSheetMistake(mistake: Mistake) {
+        _captureMistake.value = mistake
+        _ocrPreview.value = null
+        navigate(Screen.Capture)
+    }
     private val _screen = MutableStateFlow(Screen.Login)
     val screen: StateFlow<Screen> = _screen
 

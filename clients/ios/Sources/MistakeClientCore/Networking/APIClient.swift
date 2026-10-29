@@ -71,23 +71,45 @@ public final class APIClient: @unchecked Sendable {
     private let config: Configuration
     private let session: URLSession
     private let tokenProvider: @Sendable () async -> String?
+    private let notebookIdentityProvider: (@Sendable () async -> String?)?
     /// 401 后的刷新回调（生产实现 AuthSession.refreshAfterUnauthorized）：
     /// 返回新 access token 则原请求重试一次；返回 nil（未登录）直接抛错。
     private let tokenRefresher: (@Sendable () async throws -> String?)?
     /// §12 重试退避策略（可注入虚拟时钟单测）
     private let retryPolicy: RetryPolicy
 
+    public func notebookScope() async -> String? {
+        let token: String?
+        if let notebookIdentityProvider { token = await notebookIdentityProvider() }
+        else { token = await tokenProvider() }
+        guard let token else { return nil }
+        return notebookScope(for: token)
+    }
+    private func notebookScope(for token: String) -> String? {
+        let parts = token.split(separator: ".")
+        guard parts.count == 3 else { return nil }
+        var payload = String(parts[1]).replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        payload += String(repeating: "=", count: (4 - payload.count % 4) % 4)
+        guard let bytes = Data(base64Encoded: payload),
+              let claims = try? JSONSerialization.jsonObject(with: bytes) as? [String: Any],
+              let account = claims["sub"] as? String, UUID(uuidString: account) != nil else { return nil }
+        return "\(config.baseURL.absoluteString)|\(account)"
+    }
+
     public init(
         configuration: Configuration,
         session: URLSession = .shared,
         tokenProvider: @escaping @Sendable () async -> String? = { nil },
         tokenRefresher: (@Sendable () async throws -> String?)? = nil,
+        notebookIdentityProvider: (@Sendable () async -> String?)? = nil,
         retryPolicy: RetryPolicy = RetryPolicy()
     ) {
         self.config = configuration
         self.session = session
         self.tokenProvider = tokenProvider
         self.tokenRefresher = tokenRefresher
+        self.notebookIdentityProvider = notebookIdentityProvider
         self.retryPolicy = retryPolicy
     }
 
@@ -554,12 +576,14 @@ public final class APIClient: @unchecked Sendable {
         query: [URLQueryItem] = [],
         body: Req?,
         authorized: Bool,
-        retryTransientFailures: Bool = true
+        retryTransientFailures: Bool = true,
+        expectedNotebookScope: String? = nil
     ) async throws -> Resp {
         try await withRetries(authorized: authorized, retryTransientFailures: retryTransientFailures) { tokenOverride in
             try await performOnce(
                 path: path, method: method, query: query, body: body,
-                authorized: authorized, tokenOverride: tokenOverride
+                authorized: authorized, tokenOverride: tokenOverride,
+                expectedNotebookScope: expectedNotebookScope
             )
         }
     }
@@ -632,7 +656,8 @@ public final class APIClient: @unchecked Sendable {
         query: [URLQueryItem],
         body: Req?,
         authorized: Bool,
-        tokenOverride: String?
+        tokenOverride: String?,
+        expectedNotebookScope: String? = nil
     ) async throws -> Resp {
         var components = URLComponents(url: config.baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
         if !query.isEmpty { components?.queryItems = query }
@@ -653,6 +678,11 @@ public final class APIClient: @unchecked Sendable {
         var resolvedToken = tokenOverride
         if authorized, resolvedToken == nil {
             resolvedToken = await tokenProvider()
+        }
+        if let expectedNotebookScope {
+            guard let resolvedToken, notebookScope(for: resolvedToken) == expectedNotebookScope else {
+                throw APIError.unauthorized(code: "ACCOUNT_CHANGED")
+            }
         }
         if authorized, let resolvedToken {
             urlRequest.setValue("Bearer \(resolvedToken)", forHTTPHeaderField: "Authorization")

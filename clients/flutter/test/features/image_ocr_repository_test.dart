@@ -3,15 +3,85 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:math_mistakes/core/models/captured_image.dart';
 import 'package:math_mistakes/core/models/mistake.dart';
 import 'package:math_mistakes/core/models/sync.dart';
 import 'package:math_mistakes/data/db/local_store.dart';
+import 'package:math_mistakes/data/api/api_models.dart';
 import 'package:math_mistakes/data/repository/app_repository.dart';
 
 import 'test_doubles.dart';
 
 void main() {
+  test(
+    'sheet crop keeps original second and a stable retry ID avoids duplicate uploads',
+    () async {
+      final harness = AppWidgetHarness();
+      await _seedCatalog(harness);
+      final crop = testCapturedImage();
+      final originalBytes = img.encodePng(img.Image(width: 4, height: 4));
+      final original = CapturedImage(
+        bytes: originalBytes,
+        fileName: 'original.png',
+        fileExtension: 'png',
+        mimeType: 'image/png',
+        width: 4,
+        height: 4,
+        originalByteLength: originalBytes.length,
+      );
+      harness.api.stsResponses.addAll([
+        const StsResponse(
+          objectKey: 'sheet-original.png',
+          credential: StsCredential(url: 'https://upload.test/original.png'),
+        ),
+        const StsResponse(
+          objectKey: 'question-crop.jpg',
+          credential: StsCredential(url: 'https://upload.test/crop.jpg'),
+        ),
+      ]);
+      final result = await harness.repository.createImageMistake(
+        crop,
+        subjectId: 1,
+        originalImage: original,
+        id: 'sheet-region-id',
+      );
+      expect(result.content.images, [
+        'question-crop.jpg',
+        'sheet-original.png',
+      ]);
+      final mutation = (await harness.store.pendingMutations(
+        SyncScopes.userData,
+      )).single;
+      expect(mutation.payload?['content']?['images'], [
+        'question-crop.jpg',
+        'sheet-original.png',
+      ]);
+      expect(harness.api.uploadCalls, 2);
+      expect(harness.api.lastStsFileExt, 'jpg');
+      expect(harness.api.lastUploadContentType, 'image/jpeg');
+      expect(harness.api.lastUploadBytes, crop.bytes);
+      expect(harness.api.uploadedImages.first.contentType, 'image/png');
+      expect(harness.api.uploadedImages.first.bytes, original.bytes);
+      expect(harness.api.uploadedImages.last.bytes, crop.bytes);
+      expect(
+        img.decodeJpg(
+          Uint8List.fromList(harness.api.uploadedImages.last.bytes),
+        ),
+        isNotNull,
+      );
+      final retry = await harness.repository.createImageMistake(
+        crop,
+        subjectId: 1,
+        originalImage: original,
+        id: 'sheet-region-id',
+      );
+      expect(retry.id, result.id);
+      expect(harness.api.uploadCalls, 2);
+      expect(await harness.store.fetchMistakes(), hasLength(1));
+    },
+  );
+
   test('图片上传后错题和 create mutation 同为 PENDING，同步后轮询到 DONE', () async {
     final sleeps = <Duration>[];
     final harness = AppWidgetHarness(

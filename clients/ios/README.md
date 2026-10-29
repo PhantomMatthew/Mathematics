@@ -153,8 +153,8 @@ swift build --package-path .build/SwiftMath \
 GRDBMAP=.build/checkouts/GRDB.swift/Sources/GRDBSQLite/module.modulemap
 SWIFTMATH_MAC=.build/SwiftMath/.build/out/Intermediates.noindex/SwiftMath.build/Debug/SwiftMath-t.build/Objects-normal/arm64
 SWIFTMATH_IOS=.build/SwiftMath/.build/out/Intermediates.noindex/SwiftMath.build/Debug-iphonesimulator/SwiftMath-t.build/Objects-normal/arm64
-# macOS 13 SDK（Swift 6 默认模式；再追加 -swift-version 5 -strict-concurrency=complete 跑一遍，共四组合）
-xcrun swiftc -typecheck -target arm64-apple-macosx13 -sdk $(xcrun --show-sdk-path) \
+# macOS 13 SDK（显式 Swift 6；再以 Swift 5 严格并发模式跑一遍，共四组合）
+xcrun swiftc -typecheck -swift-version 6 -target arm64-apple-macosx13 -sdk $(xcrun --show-sdk-path) \
   -I .build/out/Products/Debug -I "$SWIFTMATH_MAC" -Xcc -fmodule-map-file=$GRDBMAP \
   App/SharedApp/*.swift App/macOS/*.swift
 xcrun swiftc -typecheck -swift-version 5 -strict-concurrency=complete \
@@ -162,7 +162,7 @@ xcrun swiftc -typecheck -swift-version 5 -strict-concurrency=complete \
   -I .build/out/Products/Debug -I "$SWIFTMATH_MAC" -Xcc -fmodule-map-file=$GRDBMAP \
   App/SharedApp/*.swift App/macOS/*.swift
 # iOS 16 SDK（模拟器，同样两种语言模式各一遍）
-xcrun swiftc -typecheck -target arm64-apple-ios16.0-simulator \
+xcrun swiftc -typecheck -swift-version 6 -target arm64-apple-ios16.0-simulator \
   -sdk $(xcrun --sdk iphonesimulator --show-sdk-path) \
   -I .build/out/Products/Debug-iphonesimulator -I "$SWIFTMATH_IOS" -Xcc -fmodule-map-file=$GRDBMAP \
   App/SharedApp/*.swift App/iOS/*.swift
@@ -218,3 +218,47 @@ APNs：App 启动申请通知权限并注册远程通知，device token 经 `PUT
 
 - 拍照扫描多页逐页独立录入（多页拼接不做）；端侧识别只出纯文字（公式以服务端 OCR 为准）
 - macOS 不使用 APNs，异步任务完成靠应用内轮询与下次同步
+# 在线笔记工作区
+
+iOS / macOS 共用「设置 → 笔记工作区」，错题详情也可直接进入档案、错因、重做和分级提示。在线保存失败保留输入；原始快照只读，重做自评不改变掌握度。现有离线同步、复习、练习与打印导出保持不变。
+
+支持手动 / 智能本、同题多本、计划任务、明确标记自评证据的报告、回收站恢复，以及版本化 JSON 文件 / 文本导入、预览确认恢复和文件导出。智能筛选标签为 UUID；掌握度为 UNMASTERED / REVIEWING / MASTERED；归档策略 exclude / include / only。
+
+录入工具栏的「整页裁切导入」可选 JPG / PNG，旋转、纠斜、按空白建议或人工指定多区域，人工确认后上传裁切图与整页原图（依次保留），复用原有 OCR 编辑确认。布局置信度不是识别准确率。简明大字模式不测评实际能力。整页裁切会话仍需保留当前页面；下述学习工作区草稿则持久保存在本机。
+## 持久草稿与学习流程（iOS / macOS 共用）
+
+笔记工作区和错题档案均可打开「整卷 / 分步过程 / 逐步反馈 / 迁移与延迟 / 补救学习」：
+多题整卷保留正确题和漏答、来源/共享材料/得分完整度；作答历史追加多步骤文本和图片；
+逐步反馈与复核均明确为本人记录，不提供外部教师投递或教师认证。
+检查支持迁移、延迟和按不同原错题逐题打开的混合自测；`generating` 需稍后手动刷新，
+延迟到期前不展示问题，揭晓会失去独立证据资格，自由文本自评不等于验证掌握。
+补救路径只展示实际可用解释与已审核前置知识；个人材料标记 `personal_note`，
+练习答案明确打开后才显示，完成标记不改变掌握度。
+
+`LearningStore` 将草稿与不可变 REST 请求原子写入 Application Support 中按 API 地址和账号隔离的文件；
+不是旧 sync 协议，也不存令牌。输入立即持久化；页面进入/恢复自动按序处理最多 3 条请求，
+失败单条最多自动尝试 3 次。`queued/sending/failed/conflict` 可见，并提供明确保存、重试、丢弃；
+409 不会自动覆盖，须丢弃旧请求、重新读取版本后手动合并。进程中断恢复 sending→queued，
+复用相同 UUID 与载荷；旧确认不会清除提交后新编辑的草稿。登出隔离旧账号数据，不跨账号重放，
+发送时再次校验实际令牌所属账号。既有档案/作答及创建笔记本/计划亦使用队列。
+
+步骤图片通过文件选择器复制到草稿（单张 ≤5 MB），明确在线上传后写入对应步骤的对象引用。
+上传失败仍保留本机图片以便手动重试，不自动重放二进制、不做手写 OCR；
+备份恢复等破坏性操作仍需明确在线执行。
+**服务端完整备份不包括本机草稿、未上传图片或 REST 待发送请求**，跨设备前应先确认服务端已保存。
+# 家庭与家长（iOS / macOS）
+
+设置提供「家庭与家长」。普通学生可直接预览并主动接受邀请、选择权限、调整或解除本人共享，
+不必开启家长档案。家长开启时主动声明，仅为自我声明 / 双方确认，不是法定监护认证。
+托管孩子是无需手机号的独立学习档案，暂不提供孩子独立登录。多孩子选择始终标注协助对象，
+不切换成孩子账号。
+
+按授权查看统计摘要、手动文本协助录入、从家长自己的错题复制题目及图片、安排 / 查看计划、
+查看协助操作历史。可使用原录入页先拍照；复制保留原题，不复制已有作答及个人笔记。
+`PARENT_ASSISTED` 不生成独立作答或掌握证据，没有替孩子完成计划的按钮，也没有屏幕、
+浏览记录或教师权限。
+
+家庭请求使用带账号 / API 环境校验的在线 REST；不使用学习待发送队列。创建档案、录入和计划失败
+仅在当前页面保留冻结载荷及 UUID，手动重试，确认后清空输入；字段不跨页面持久保存。
+邀请码创建时只显示一次、接收码仅留页面内存、不落盘；孩子切换立即清摘要和计划，迟到响应不展示。
+用户可经确认明确放弃本机重试；服务端可能已保存，须先刷新检查再新增，放弃不删除服务端记录。

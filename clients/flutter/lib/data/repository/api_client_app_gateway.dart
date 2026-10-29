@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:math_mistakes/data/api/notebook_api.dart';
 import 'package:math_mistakes/core/models/auth.dart';
 import 'package:math_mistakes/core/models/curriculum.dart';
 import 'package:math_mistakes/core/models/export.dart';
@@ -15,10 +16,25 @@ import 'package:math_mistakes/data/api/api_client.dart';
 import 'package:math_mistakes/data/api/api_models.dart';
 import 'package:math_mistakes/data/repository/app_repository.dart';
 
-class ApiClientAppGateway implements AppApi {
+class ApiClientAppGateway implements AppApi, NotebookApi {
   const ApiClientAppGateway(this._client);
 
   final ApiClient _client;
+  @override
+  String get notebookEnvironment => _client.notebookEnvironment;
+
+  @override
+  Future<Map<String, dynamic>> notebookRequest(
+    String path, {
+    String method = 'GET',
+    Map<String, dynamic>? body,
+    String? expectedScope,
+  }) => _client.notebookRequest(
+    path,
+    method: method,
+    body: body,
+    expectedScope: expectedScope,
+  );
 
   @override
   Future<TokenPair?> currentTokens() => _client.reloadTokens();

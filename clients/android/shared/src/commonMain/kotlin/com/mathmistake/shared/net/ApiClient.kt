@@ -106,10 +106,14 @@ import io.ktor.http.Url
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import io.ktor.util.decodeBase64String
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.random.Random
 
 /** HTTP 410 + CURSOR_EXPIRED（协议 §8.2）：游标早于服务端保留窗口，需全量重建。 */
@@ -173,6 +177,30 @@ class ApiClient(
             socketTimeoutMillis = REQUEST_TIMEOUT_MS
         }
         expectSuccess = false // 逐状态码处理（协议 §12）
+    }
+
+    val notebookEnvironment: String get() = baseUrl
+    fun notebookAccount(token: String?): String? = runCatching {
+        val payload = token!!.split('.')[1].replace('-', '+').replace('_', '/')
+        val padded = payload + "=".repeat((4 - payload.length % 4) % 4)
+        ((json.parseToJsonElement(padded.decodeBase64String()) as JsonObject)["sub"] as? JsonPrimitive)?.content
+            ?.takeIf { it.matches(Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")) }
+    }.getOrNull()
+    suspend fun notebookRequest(path: String, method: String = "GET", body: JsonElement? = null, expectedScope: String? = null): JsonObject {
+        require(path.startsWith("/") && !path.startsWith("//")) { "Invalid notebook route" }
+        val response = authed(retries = 0, retry429 = false) { token ->
+            if (expectedScope != null) {
+                check("$baseUrl|${notebookAccount(token)}" == expectedScope) { "账号已改变；旧草稿不会发送" }
+            }
+            when (method) {
+                "POST" -> client.post("$baseUrl$path") { syncHeaders(token); if (body != null) setBody(body) }
+                "PUT" -> client.put("$baseUrl$path") { syncHeaders(token); if (body != null) setBody(body) }
+                "DELETE" -> client.delete("$baseUrl$path") { syncHeaders(token) }
+                else -> client.get("$baseUrl$path") { syncHeaders(token) }
+            }
+        }
+        if (response.status == HttpStatusCode.NoContent) return JsonObject(emptyMap())
+        return response.requireOk()
     }
 
     // ---------- 令牌状态 ----------

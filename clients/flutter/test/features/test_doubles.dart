@@ -138,6 +138,7 @@ class FakeAppApi implements AppApi {
   String? lastUploadUrl;
   String? lastUploadContentType;
   List<int>? lastUploadBytes;
+  final List<({List<int> bytes, String contentType})> uploadedImages = [];
   MistakeContent? lastConfirmContent;
   List<int>? lastConfirmKpIds;
   bool? lastConfirmAccepted;
@@ -145,6 +146,7 @@ class FakeAppApi implements AppApi {
     objectKey: 'user-1/2026-10/image.jpg',
     credential: StsCredential(url: 'https://upload.test/image.jpg'),
   );
+  final List<StsResponse> stsResponses = [];
   Mistake? confirmResponse;
   Object? requestStsError;
   Object? uploadError;
@@ -272,7 +274,7 @@ class FakeAppApi implements AppApi {
     if (error != null) {
       throw error;
     }
-    return stsResponse;
+    return stsResponses.isEmpty ? stsResponse : stsResponses.removeAt(0);
   }
 
   @override
@@ -288,6 +290,7 @@ class FakeAppApi implements AppApi {
     lastUploadUrl = url;
     lastUploadBytes = List<int>.unmodifiable(bytes);
     lastUploadContentType = contentType;
+    uploadedImages.add((bytes: List<int>.of(bytes), contentType: contentType));
     final error = uploadError;
     if (error != null) {
       throw error;

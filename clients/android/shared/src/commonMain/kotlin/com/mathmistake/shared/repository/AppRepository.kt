@@ -88,6 +88,25 @@ class AppRepository(
     private val nowEpochSec: () -> Long = { currentEpochSec() },
     private val beforeLogout: suspend () -> Unit = {},
 ) {
+    suspend fun notebookScope(): String? = tokenStore.load()?.let { tokens ->
+        (tokens.user?.id ?: api.notebookAccount(tokens.accessToken))?.let { "${api.notebookEnvironment}|$it" }
+    }
+    suspend fun uploadLearningImage(bytes: ByteArray, extension: String, scope: String): String {
+        check(notebookScope() == scope) { "账号已改变" }
+        val ext = if (extension == "jpeg") "jpg" else extension
+        require(ext in listOf("jpg", "png", "webp", "heic") && bytes.isNotEmpty() && bytes.size <= 5 * 1024 * 1024) {
+            "请选择 ≤5 MB 的 JPG / PNG / WebP / HEIC 图片"
+        }
+        val sts = api.requestSts(purpose = "mistake_image", fileExt = ext)
+        check(notebookScope() == scope) { "账号已改变" }
+        api.uploadToSts(sts.credential.url, bytes, imageContentType(ext))
+        check(notebookScope() == scope) { "账号已改变" }
+        return sts.objectKey
+    }
+    suspend fun notebookRequest(
+        path: String, method: String = "GET", body: kotlinx.serialization.json.JsonElement? = null,
+        expectedScope: String? = null,
+    ): kotlinx.serialization.json.JsonObject = api.notebookRequest(path, method, body, expectedScope)
 
     /**
      * 启动登录态恢复（对齐 iOS AppEnvironment.live）：
@@ -377,6 +396,20 @@ class AppRepository(
         api.uploadToSts(sts.credential.url, imageBytes, imageContentType(fileExt))
         requireCatalogSubject(subjectId)
         val mistake = store.createLocalMistake(subjectId = subjectId, difficulty = difficulty, objectKey = sts.objectKey)
+        scheduler.onLocalChange()
+        return mistake
+    }
+
+    suspend fun captureSheetMistake(id: String, crop: ByteArray, original: ByteArray, originalExt: String, subjectId: Int): Mistake {
+        requireCatalogSubject(subjectId)
+        store.fetchMistakes().firstOrNull { it.id == id }?.let { return it }
+        val originalSts = api.requestSts(purpose = "mistake_image", fileExt = originalExt)
+        api.uploadToSts(originalSts.credential.url, original, imageContentType(originalExt))
+        val cropSts = api.requestSts(purpose = "mistake_image", fileExt = "jpg")
+        api.uploadToSts(cropSts.credential.url, crop, imageContentType("jpg"))
+        val mistake = store.createLocalMistake(subjectId = subjectId, difficulty = 3,
+            objectKey = cropSts.objectKey, id = id,
+            content = MistakeContent(images = listOf(cropSts.objectKey, originalSts.objectKey)))
         scheduler.onLocalChange()
         return mistake
     }

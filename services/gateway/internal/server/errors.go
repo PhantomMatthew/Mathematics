@@ -96,7 +96,7 @@ func writeRPCError(w http.ResponseWriter, r *http.Request, err error) {
 			return
 		}
 		writeError(w, r, http.StatusConflict, code, msg)
-	case codes.AlreadyExists:
+	case codes.AlreadyExists, codes.Aborted:
 		if m := retryAfterRe.FindStringSubmatch(msg); m != nil {
 			secs, _ := strconv.ParseInt(m[1], 10, 64)
 			w.Header().Set("Retry-After", m[1])
@@ -129,7 +129,7 @@ func writeRPCError(w http.ResponseWriter, r *http.Request, err error) {
 		log.Printf("gateway upstream internal error (request_id=%s, grpc_code=%s): %s",
 			requestID(r), st.Code(), st.Message())
 		writeError(w, r, http.StatusInternalServerError, grpcCodeName(st.Code()), internalErrorMessage)
-	default: // Aborted / Unimplemented / Canceled ...
+	default: // Unimplemented / Canceled ...
 		writeError(w, r, http.StatusInternalServerError, code, msg)
 	}
 }

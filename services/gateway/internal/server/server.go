@@ -119,6 +119,11 @@ func stripIdentityHeaders(next http.Handler) http.Handler {
 }
 
 func (s *Server) routes() {
+	s.registerNotebookRoutes()
+	s.registerStudyRoutes()
+	s.registerPriorityLearningRoutes()
+	s.registerFamilyRoutes()
+	s.registerCaptureRoutes()
 	// auth（登录类，上游白名单免鉴权）
 	s.mux.HandleFunc("POST /auth/sms-code", s.handleSendSmsCode)
 	s.mux.HandleFunc("POST /auth/login", s.handleLogin)

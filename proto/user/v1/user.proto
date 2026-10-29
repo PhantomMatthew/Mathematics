@@ -16,6 +16,18 @@ service UserService {
   rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
   rpc GetMe(GetMeRequest) returns (User);
   rpc UpdateMe(UpdateMeRequest) returns (User);
+  // Family profile, consent-based relationships and scoped assistance reservations.
+  // The operation whitelist and strict JSON payloads are validated by user-svc.
+  rpc Family(FamilyRequest) returns (FamilyResponse);
+}
+
+message FamilyRequest {
+  string operation = 1;
+  bytes payload = 2;
+}
+
+message FamilyResponse {
+  bytes payload = 1;
 }
 
 message User {

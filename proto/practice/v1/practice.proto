@@ -91,6 +91,7 @@ message CreatePracticeSetRequest {
   int64 kp_id = 3;                       // KP 必填
   int32 per_mistake = 4;                 // 1~5，默认 2
   optional int32 time_limit_s = 5;
+  optional string check_request_id = 6;  // 学习检查幂等键：MANUAL 单错题、per_mistake=1
 }
 
 message CreatePracticeSetResponse {

@@ -303,7 +303,7 @@ final class LivePushTokenService: PushTokenService, @unchecked Sendable {
 
 /// 录入：STS 直传（/uploads/sts → PUT）→ 本地落库 PENDING 入队（离线优先，§4.1）
 /// → confirm-ocr 在线确认后本地回写标 SYNCED（不入上行队列，confirm 非本地编辑）
-final class LiveCaptureService: CaptureService, @unchecked Sendable {
+final class LiveCaptureService: CaptureService, SheetCaptureService, @unchecked Sendable {
     private let client: APIClient
     private let store: GRDBLocalStore
     private let scheduler: SyncScheduler
@@ -329,6 +329,18 @@ final class LiveCaptureService: CaptureService, @unchecked Sendable {
             subjectID: subjectID, imageObjectKeys: [objectKey], difficulty: difficulty
         )
         // 数据变更 → 30s 防抖触发同步（§9.1）
+        await scheduler.notifyChanged()
+        return mistake
+    }
+
+    func createSheetMistake(id: UUID, subjectID: Int, crop: Data, original: Data,
+                            originalExtension: String, originalContentType: String) async throws -> Mistake {
+        try await store.validateCatalogSelection(subjectID: subjectID)
+        if let existing = try await store.fetchMistake(id: id) { return existing }
+        let originalKey = try await uploadImage(data: original, fileExt: originalExtension, contentType: originalContentType)
+        let cropKey = try await uploadImage(data: crop, fileExt: "jpg", contentType: "image/jpeg")
+        let mistake = try await store.createLocalMistake(id: id, subjectID: subjectID,
+            imageObjectKeys: [cropKey, originalKey], difficulty: 3)
         await scheduler.notifyChanged()
         return mistake
     }
@@ -477,7 +489,8 @@ extension AppEnvironment {
         let client = APIClient(
             configuration: .init(baseURL: baseURL, deviceID: DeviceID.current),
             tokenProvider: { await box.session?.accessToken() },
-            tokenRefresher: { try await box.session?.refreshAfterUnauthorized() ?? nil }
+            tokenRefresher: { try await box.session?.refreshAfterUnauthorized() ?? nil },
+            notebookIdentityProvider: { try? tokenStore.load()?.accessToken }
         )
         // 会话失效 → 统一登出清理路径（协调器在下方创建，box 回填）
         final class SignOutBox: @unchecked Sendable { var coordinator: SignOutCoordinator? }
@@ -561,6 +574,7 @@ extension AppEnvironment {
             signOut: signOut,
             sessionRestorer: sessionRestorer
         )
+        env.notebook = client
         envBox.env = env
 
         if !needsRestore {

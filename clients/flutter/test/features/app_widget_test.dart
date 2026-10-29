@@ -170,6 +170,10 @@ void main() {
     await _pumpApp(tester, harness.repository);
     await tester.tap(find.text('设置'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('deleteAccountButton')),
+      150,
+    );
     await tester.tap(find.byKey(const ValueKey('deleteAccountButton')));
     await tester.pumpAndSettle();
     expect(find.textContaining('服务端冷静期规则'), findsOneWidget);
@@ -180,6 +184,10 @@ void main() {
     expect(await harness.store.fetchSubjects(), isNotEmpty);
 
     harness.api.deleteAccountError = StateError('offline');
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('deleteAccountButton')),
+      150,
+    );
     await tester.tap(find.byKey(const ValueKey('deleteAccountButton')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('confirmDeleteAccountButton')));
@@ -192,6 +200,10 @@ void main() {
     expect(harness.api.logoutCalls, 0);
 
     harness.api.deleteAccountError = null;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('deleteAccountButton')),
+      150,
+    );
     await tester.tap(find.byKey(const ValueKey('deleteAccountButton')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('confirmDeleteAccountButton')));
@@ -216,6 +228,10 @@ void main() {
 
     await tester.tap(find.text('设置'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('logoutButton')),
+      150,
+    );
     await tester.tap(find.byKey(const ValueKey('logoutButton')));
     await tester.pumpAndSettle();
 

@@ -1,0 +1,81 @@
+subject: politics
+curriculum: primary-framework
+points:
+  - {code: politics.primary.framework.1, name: 一年级道德与法治, level: 1, sort_order: 10}
+  - {code: politics.primary.framework.1.1, name: 自我照顾与求助, level: 2, parent: politics.primary.framework.1, sort_order: 10}
+  - {code: politics.primary.framework.1.1.1, name: 基本需要与感受表达, level: 3, parent: politics.primary.framework.1.1, grade_range: [1, 1], sort_order: 10, summary: 认识饥饿、疲倦和难过等需要或感受，用清楚话语告诉可信成人，而不是隐瞒不适。, detail: {examples: ["告诉老师我头晕，需要休息和帮助。"]}}
+  - {code: politics.primary.framework.1.1.2, name: 学习生活的自理步骤, level: 3, parent: politics.primary.framework.1.1, grade_range: [1, 1], sort_order: 20, summary: 把整理书包、洗手等适龄任务分成可完成步骤，自理不等于不能求助。, detail: {examples: ["按课程表收好书本，遇到找不到的材料请家人一起检查。"]}}
+  - {code: politics.primary.framework.1.1.3, name: 可信成人与求助路径, level: 3, parent: politics.primary.framework.1.1, grade_range: [1, 1], sort_order: 30, summary: 遇到受伤、迷路或不舒服的接触时及时向可信成人求助，首次未获帮助可继续寻找其他可靠支持。, detail: {examples: ["在校走失时到固定服务处求助，不跟随陌生人离开。"]}}
+  - {code: politics.primary.framework.1.2, name: 班级共同生活, level: 2, parent: politics.primary.framework.1, sort_order: 20}
+  - {code: politics.primary.framework.1.2.1, name: 他人也有需要, level: 3, parent: politics.primary.framework.1.2, grade_range: [1, 1], sort_order: 10, summary: 同伴也有休息、使用物品和被倾听的需要，行动前考虑是否影响他人。, detail: {examples: ["同桌在看书时，先询问能否一起讨论。"]}}
+  - {code: politics.primary.framework.1.2.2, name: 轮流与分享的边界, level: 3, parent: politics.primary.framework.1.2, grade_range: [1, 1], sort_order: 20, summary: 公共物品可按约定轮流使用，借用个人物品须先征得同意，分享不应被强迫。, detail: {examples: ["排队轮流使用跳绳，借私人彩笔前先问主人。"]}}
+  - {code: politics.primary.framework.1.2.3, name: 友善回应与修复, level: 3, parent: politics.primary.framework.1.2, grade_range: [1, 1], sort_order: 30, summary: 不取笑他人的困难，发生小冲突时说明影响、倾听回应，并采取实际补救。, detail: {examples: ["碰倒同伴积木后道歉，并询问是否需要帮助重搭。"]}}
+  - {code: politics.primary.framework.1.3, name: 规则与日常安全, level: 2, parent: politics.primary.framework.1, sort_order: 30}
+  - {code: politics.primary.framework.1.3.1, name: 规则的保护作用, level: 3, parent: politics.primary.framework.1.3, grade_range: [1, 1], sort_order: 10, summary: 共同生活中的规则用于保护安全和秩序，理解目的比机械背诵更有帮助。, detail: {examples: ["走廊慢行是为了减少碰撞，不是比赛谁走得最慢。"]}}
+  - {code: politics.primary.framework.1.3.2, name: 识别常见安全标志, level: 3, parent: politics.primary.framework.1.3, grade_range: [1, 1], sort_order: 20, summary: 辨认常见禁止、警示和疏散标志，并在成人指导下按标志行动。, detail: {examples: ["认出安全出口方向，但不把标志当作任何情况下都可独自探路的许可。"]}}
+  - {code: politics.primary.framework.1.3.3, name: 安全通行与远离危险, level: 3, parent: politics.primary.framework.1.3, grade_range: [1, 1], sort_order: 30, summary: 按交通信号和成人指导通行，远离水边、施工区等危险场所，不冒险展示勇敢。, detail: {examples: ["球滚到车道上时停止追赶，先请成人帮助。"]}}
+  - {code: politics.primary.framework.2, name: 二年级道德与法治, level: 1, sort_order: 20}
+  - {code: politics.primary.framework.2.1, name: 家庭关怀与责任, level: 2, parent: politics.primary.framework.2, sort_order: 10}
+  - {code: politics.primary.framework.2.1.1, name: 家庭成员与多样家庭, level: 3, parent: politics.primary.framework.2.1, grade_range: [2, 2], sort_order: 10, summary: 家庭结构可能不同，尊重不同照护安排，不用家庭形式评价同伴价值。, detail: {examples: ["同学由祖辈照顾时，不追问其不愿分享的家庭情况。"]}}
+  - {code: politics.primary.framework.2.1.2, name: 适龄家务与合作, level: 3, parent: politics.primary.framework.2.1, grade_range: [2, 2], sort_order: 20, summary: 按能力参与安全的家务并理解相互照顾，责任分工不应仅按性别决定。, detail: {examples: ["共同商量谁摆餐具、谁收书桌，危险电器由成人操作。"]}}
+  - {code: politics.primary.framework.2.1.3, name: 表达感谢与合理请求, level: 3, parent: politics.primary.framework.2.1, grade_range: [2, 2], sort_order: 30, summary: 对照护表达感谢，也可清楚提出休息、隐私或帮助的合理需要，感恩不等于无条件服从。, detail: {examples: ["谢谢你陪我练习，我想先休息十分钟再继续。"]}}
+  - {code: politics.primary.framework.2.2, name: 公物与社区, level: 2, parent: politics.primary.framework.2, sort_order: 20}
+  - {code: politics.primary.framework.2.2.1, name: 公共与私人物品, level: 3, parent: politics.primary.framework.2.2, grade_range: [2, 2], sort_order: 10, summary: 区分供大家使用的公共物品与个人物品，公共物品同样需要维护而非可以随意占有。, detail: {examples: ["阅览室的书可按规则借阅，不能撕下喜欢的图画带走。"]}}
+  - {code: politics.primary.framework.2.2.2, name: 发现公共设施问题, level: 3, parent: politics.primary.framework.2.2, grade_range: [2, 2], sort_order: 20, summary: 发现设施损坏或风险时保持距离，向管理者或可信成人准确报告，不自行处理危险装置。, detail: {examples: ["发现秋千链条松动，停止使用并告诉老师。"]}}
+  - {code: politics.primary.framework.2.2.3, name: 社区服务与尊重劳动, level: 3, parent: politics.primary.framework.2.2, grade_range: [2, 2], sort_order: 30, summary: 认识清洁、交通、医疗等劳动对共同生活的支持，用礼貌与配合表达尊重。, detail: {examples: ["按要求分类放好垃圾，而不只对保洁人员说辛苦了。"]}}
+  - {code: politics.primary.framework.2.3, name: 诚信与情绪调节, level: 2, parent: politics.primary.framework.2, sort_order: 30}
+  - {code: politics.primary.framework.2.3.1, name: 事实陈述与承认失误, level: 3, parent: politics.primary.framework.2.3, grade_range: [2, 2], sort_order: 10, summary: 诚实是尽量如实说明所知情况，分清知道、猜测与记不清，失误可以通过补救改进。, detail: {examples: ["我看见书掉在地上，但不知道是谁碰掉的。"]}}
+  - {code: politics.primary.framework.2.3.2, name: 守约与变更说明, level: 3, parent: politics.primary.framework.2.3, grade_range: [2, 2], sort_order: 20, summary: 承诺前考虑能力，无法履行时及时说明并协商补救，不以守约为由参与危险行为。, detail: {examples: ["答应周六还书但生病了，及时联系对方商量归还方式。"]}}
+  - {code: politics.primary.framework.2.3.3, name: 情绪与行为的区分, level: 3, parent: politics.primary.framework.2.3, grade_range: [2, 2], sort_order: 30, summary: 生气或难过是可表达的感受，但不能因此伤害他人，可先停下、离开冲突并求助。, detail: {examples: ["失约让人生气，可说出影响并请老师协调，而不推搡同伴。"]}}
+  - {code: politics.primary.framework.3, name: 三年级道德与法治, level: 1, sort_order: 30}
+  - {code: politics.primary.framework.3.1, name: 自我认识与学习, level: 2, parent: politics.primary.framework.3, sort_order: 10}
+  - {code: politics.primary.framework.3.1.1, name: 优势困难与成长, level: 3, parent: politics.primary.framework.3.1, grade_range: [3, 3], sort_order: 10, summary: 用具体表现认识优势和困难，能力可通过练习与支持发展，不用一次成绩固定评价自己。, detail: {examples: ["把我不行改为我读长句较慢，需要分段练习。"]}}
+  - {code: politics.primary.framework.3.1.2, name: 可执行的学习计划, level: 3, parent: politics.primary.framework.3.1, grade_range: [3, 3], sort_order: 20, summary: 将目标分成可执行任务，安排休息与反馈，并依据实际完成情况调整。, detail: {examples: ["每天练习十分钟朗读，一周后比较是否更流畅。"]}}
+  - {code: politics.primary.framework.3.1.3, name: 面对挫折与支持网络, level: 3, parent: politics.primary.framework.3.1, grade_range: [3, 3], sort_order: 30, summary: 遇到挫折可分析原因、调整方法并寻找支持，持续困扰时及时告诉可信成人。, detail: {examples: ["比赛失利后与老师复盘练习安排，不把失败理解为没有价值。"]}}
+  - {code: politics.primary.framework.3.2, name: 同伴差异与协作, level: 2, parent: politics.primary.framework.3, sort_order: 20}
+  - {code: politics.primary.framework.3.2.1, name: 尊重差异与平等参与, level: 3, parent: politics.primary.framework.3.2, grade_range: [3, 3], sort_order: 10, summary: 外貌、语言习惯或身体能力差异不应成为排斥理由，平等参与有时需要不同支持。, detail: {examples: ["为行动不便同伴调整活动路线，而不是直接取消其参加资格。"]}}
+  - {code: politics.primary.framework.3.2.2, name: 合作分工与协商, level: 3, parent: politics.primary.framework.3.2, grade_range: [3, 3], sort_order: 20, summary: 合作时围绕任务协商角色，确保每个人知道职责并有机会表达意见。, detail: {examples: ["做海报时分资料、绘图和检查角色，允许轮换。"]}}
+  - {code: politics.primary.framework.3.2.3, name: 欺凌识别与安全报告, level: 3, parent: politics.primary.framework.3.2, grade_range: [3, 3], sort_order: 30, summary: 反复羞辱、排斥或伤害以及力量不对等可能提示欺凌，旁观者应安全报告，不要求受害者独自解决。, detail: {examples: ["看到同伴长期被堵路取笑，离开危险后向老师具体报告。"]}}
+  - {code: politics.primary.framework.3.3, name: 家乡与公共空间, level: 2, parent: politics.primary.framework.3, sort_order: 30}
+  - {code: politics.primary.framework.3.3.1, name: 公共空间的共同需求, level: 3, parent: politics.primary.framework.3.3, grade_range: [3, 3], sort_order: 10, summary: 公园、道路和阅览室服务不同人群，使用时应考虑安全、安静与通行等共同需求。, detail: {examples: ["不在无障碍坡道堆放自行车。"]}}
+  - {code: politics.primary.framework.3.3.2, name: 观察家乡变化, level: 3, parent: politics.primary.framework.3.3, grade_range: [3, 3], sort_order: 20, summary: 通过旧照片、访谈和实地观察比较家乡变化，区分个人记忆与可核查记录。, detail: {examples: ["比较河边旧照与现状，标明照片年代和拍摄位置。"]}}
+  - {code: politics.primary.framework.3.3.3, name: 提出社区小建议, level: 3, parent: politics.primary.framework.3.3, grade_range: [3, 3], sort_order: 30, summary: 从真实公共问题出发，说明受影响人群并向适当管理者提出可行建议。, detail: {examples: ["发现路口导向牌被枝叶挡住，请成人协助反馈而不自行登高修剪。"]}}
+  - {code: politics.primary.framework.4, name: 四年级道德与法治, level: 1, sort_order: 40}
+  - {code: politics.primary.framework.4.1, name: 消费与劳动, level: 2, parent: politics.primary.framework.4, sort_order: 10}
+  - {code: politics.primary.framework.4.1.1, name: 需要愿望与预算, level: 3, parent: politics.primary.framework.4.1, grade_range: [4, 4], sort_order: 10, summary: 区分基本需要与个人愿望，在有限预算中比较选择，不用价格衡量人的价值。, detail: {examples: ["先安排必要文具，再考虑装饰贴纸是否超出预算。"]}}
+  - {code: politics.primary.framework.4.1.2, name: 商品信息与理性选择, level: 3, parent: politics.primary.framework.4.1, grade_range: [4, 4], sort_order: 20, summary: 购物时核对规格、价格、安全提示与保质信息，不把广告夸赞当作效果保证。, detail: {examples: ["比较两盒画笔的支数、单价和适用年龄，而不只看包装。"]}}
+  - {code: politics.primary.framework.4.1.3, name: 生产链与劳动价值, level: 3, parent: politics.primary.framework.4.1, grade_range: [4, 4], sort_order: 30, summary: 一件商品常凝结种植、制造、运输和销售等多种劳动，尊重劳动包含合理使用与减少浪费。, detail: {examples: ["追踪一本练习本从原料到书桌的过程，理解节约纸张的意义。"]}}
+  - {code: politics.primary.framework.4.2, name: 数字生活与信息边界, level: 2, parent: politics.primary.framework.4, sort_order: 20}
+  - {code: politics.primary.framework.4.2.1, name: 个人信息与公开风险, level: 3, parent: politics.primary.framework.4.2, grade_range: [4, 4], sort_order: 10, summary: 姓名、住址、定位及可识别人脸的照片等可能涉及个人信息，分享前需考虑必要性与同意。, detail: {examples: ["活动展示图遮住学生证号码，并先征求被拍摄者及监护人适当同意。"]}}
+  - {code: politics.primary.framework.4.2.2, name: 网络交往与拒绝诱导, level: 3, parent: politics.primary.framework.4.2, grade_range: [4, 4], sort_order: 20, summary: 网络身份可能不真实，不向陌生账号提供隐私、转账或单独赴约，遇到诱导及时求助。, detail: {examples: ["对方以游戏奖励索要家庭地址时停止回应并告诉可信成人。"]}}
+  - {code: politics.primary.framework.4.2.3, name: 媒介使用与时间安排, level: 3, parent: politics.primary.framework.4.2, grade_range: [4, 4], sort_order: 30, summary: 根据学习、休息与活动需要共同商定媒介使用安排，注意情绪和身体反馈，不靠羞辱控制行为。, detail: {examples: ["与家人约定完成任务后的使用时段，并保留睡眠和户外活动时间。"]}}
+  - {code: politics.primary.framework.4.3, name: 规则制定与公平, level: 2, parent: politics.primary.framework.4, sort_order: 30}
+  - {code: politics.primary.framework.4.3.1, name: 规则目标与适用对象, level: 3, parent: politics.primary.framework.4.3, grade_range: [4, 4], sort_order: 10, summary: 评价规则时说明它解决什么问题、适用于谁以及是否造成不必要的排斥。, detail: {examples: ["借书规则要保护流转，也要考虑阅读速度不同的同学。"]}}
+  - {code: politics.primary.framework.4.3.2, name: 共同讨论与形成约定, level: 3, parent: politics.primary.framework.4.3, grade_range: [4, 4], sort_order: 20, summary: 制定班级约定应听取不同意见，明确执行方法，多数决定不能侵犯基本尊严和安全。, detail: {examples: ["讨论值日轮换时，不以投票决定让某个同学承担全部任务。"]}}
+  - {code: politics.primary.framework.4.3.3, name: 监督执行与合理修订, level: 3, parent: politics.primary.framework.4.3, grade_range: [4, 4], sort_order: 30, summary: 依据实际执行效果检查约定，发现不合理之处通过讨论和正当渠道修订，而非随意不遵守。, detail: {examples: ["试行借球制度一周后，根据排队记录调整借还时段。"]}}
+  - {code: politics.primary.framework.5, name: 五年级道德与法治, level: 1, sort_order: 50}
+  - {code: politics.primary.framework.5.1, name: 公共参与与责任, level: 2, parent: politics.primary.framework.5, sort_order: 10}
+  - {code: politics.primary.framework.5.1.1, name: 公共利益与多方立场, level: 3, parent: politics.primary.framework.5.1, grade_range: [5, 5], sort_order: 10, summary: 公共事务可能涉及不同群体需求，应识别利益与影响，不能简单把个人偏好当作公共利益。, detail: {examples: ["操场晚间开放需同时考虑运动需求、附近居民休息与管理安全。"]}}
+  - {code: politics.primary.framework.5.1.2, name: 调查证据与表达建议, level: 3, parent: politics.primary.framework.5.1, grade_range: [5, 5], sort_order: 20, summary: 用观察、访谈和可靠资料支持公共建议，说明样本范围并保护受访者隐私。, detail: {examples: ["向管理者反映饮水排队问题，记录时段和人数而不公开同学姓名。"]}}
+  - {code: politics.primary.framework.5.1.3, name: 志愿行动与能力边界, level: 3, parent: politics.primary.framework.5.1, grade_range: [5, 5], sort_order: 30, summary: 公益行动应自愿、适龄并经过安全安排，帮助前了解真实需求，不以善意代替专业能力。, detail: {examples: ["成人组织下整理社区图书，不独自入水参与救援。"]}}
+  - {code: politics.primary.framework.5.2, name: 文化理解与共同体, level: 2, parent: politics.primary.framework.5, sort_order: 20}
+  - {code: politics.primary.framework.5.2.1, name: 文化传统与历史语境, level: 3, parent: politics.primary.framework.5.2, grade_range: [5, 5], sort_order: 10, summary: 理解节日、语言与技艺时联系历史和生活条件，传统会传承与变化，不等于所有旧习都应照搬。, detail: {examples: ["比较同一节日在不同家庭的过法，说明共同意义和差异。"]}}
+  - {code: politics.primary.framework.5.2.2, name: 文化多样性与平等尊重, level: 3, parent: politics.primary.framework.5.2, grade_range: [5, 5], sort_order: 20, summary: 不同民族、地区和社群的文化值得平等尊重，不依据服饰、口音等概括一个群体所有成员。, detail: {examples: ["介绍饮食习惯时使用有些家庭，而不说某群体人人如此。"]}}
+  - {code: politics.primary.framework.5.2.3, name: 文化遗产与保护责任, level: 3, parent: politics.primary.framework.5.2, grade_range: [5, 5], sort_order: 30, summary: 文化遗产包括物质和非物质形式，保护需尊重持有者、场所规则与真实记录，不能随意占用或改造。, detail: {examples: ["采访手艺人前征求同意，展示时标明技艺来源。"]}}
+  - {code: politics.primary.framework.5.3, name: 环境与可持续生活, level: 2, parent: politics.primary.framework.5, sort_order: 30}
+  - {code: politics.primary.framework.5.3.1, name: 资源有限与代际责任, level: 3, parent: politics.primary.framework.5.3, grade_range: [5, 5], sort_order: 10, summary: 资源利用既影响当下生活，也影响未来人群，应考虑节约、再利用和环境承受能力。, detail: {examples: ["讨论换新书包时，同时考虑旧包能否继续使用。"]}}
+  - {code: politics.primary.framework.5.3.2, name: 减量分类与地方规则, level: 3, parent: politics.primary.framework.5.3, grade_range: [5, 5], sort_order: 20, summary: 减少产生、重复使用和按当地规则分类共同支持废弃物管理，不同地区分类口径可能不同。, detail: {examples: ["先减少一次性用品，再查本地电池回收规定，不徒手处理破损电池。"]}}
+  - {code: politics.primary.framework.5.3.3, name: 环保行动的效果评估, level: 3, parent: politics.primary.framework.5.3, grade_range: [5, 5], sort_order: 30, summary: 环保行动要核对是否真正减少浪费、转移负担或增加风险，依据记录改进而不只做宣传。, detail: {examples: ["回收活动后确认去向，不把堆积在角落误当作已经循环利用。"]}}
+  - {code: politics.primary.framework.6, name: 六年级道德与法治, level: 1, sort_order: 60}
+  - {code: politics.primary.framework.6.1, name: 宪法与法治初识, level: 2, parent: politics.primary.framework.6, sort_order: 10}
+  - {code: politics.primary.framework.6.1.1, name: 法律与日常规则的区别, level: 3, parent: politics.primary.framework.6.1, grade_range: [6, 6], sort_order: 10, summary: 法律由国家依照法定程序制定或认可并保障实施，与班级约定的制定主体和效力不同。, detail: {examples: ["班级借书约定不能改变法律规定的未成年人保护要求。"]}}
+  - {code: politics.primary.framework.6.1.2, name: 宪法的根本法地位, level: 3, parent: politics.primary.framework.6.1, grade_range: [6, 6], sort_order: 20, summary: 宪法规定国家根本制度和根本任务，具有最高法律效力，其他法律法规不得与宪法相抵触。, detail: {examples: ["阅读法律资料时，区分宪法的根本规范与具体领域法律的细化规定。"]}}
+  - {code: politics.primary.framework.6.1.3, name: 权利义务与依法行使, level: 3, parent: politics.primary.framework.6.1, grade_range: [6, 6], sort_order: 30, summary: 依法享有权利并履行义务，行使自身权利时应尊重他人合法权益，不能把权利当成不受约束的许可。, detail: {examples: ["可以表达不同意见，但不能以表达为名散布侮辱或隐私。"]}}
+  - {code: politics.primary.framework.6.2, name: 未成年人保护, level: 2, parent: politics.primary.framework.6, sort_order: 20}
+  - {code: politics.primary.framework.6.2.1, name: 人格尊严与身体边界, level: 3, parent: politics.primary.framework.6.2, grade_range: [6, 6], sort_order: 10, summary: 未成年人的人格尊严与人身安全应受保护，对令人不适或不当的接触、羞辱有权拒绝并求助。, detail: {examples: ["有人要求保守让自己不安的身体接触秘密时，及时告诉可信成人。"]}}
+  - {code: politics.primary.framework.6.2.2, name: 多方保护与求助渠道, level: 3, parent: politics.primary.framework.6.2, grade_range: [6, 6], sort_order: 20, summary: 家庭、学校、社会与有关机关共同承担保护职责，求助应选择适当渠道，紧急危险优先保障安全。, detail: {examples: ["受到威胁时先到安全处，请成人协助联系学校或警方；不要求儿童自行取证对抗。"]}}
+  - {code: politics.primary.framework.6.2.3, name: 网络侵害与安全保存线索, level: 3, parent: politics.primary.framework.6.2, grade_range: [6, 6], sort_order: 30, summary: 遭遇网络辱骂、诈骗或隐私泄露应停止危险互动，请成人协助保存必要线索并向平台或有关部门求助。, detail: {examples: ["请监护人记录账号和时间后投诉，不转发受害同学的私密图片。"]}}
+  - {code: politics.primary.framework.6.3, name: 公民参与与全球联系, level: 2, parent: politics.primary.framework.6, sort_order: 30}
+  - {code: politics.primary.framework.6.3.1, name: 公共机构职责与服务, level: 3, parent: politics.primary.framework.6.3, grade_range: [6, 6], sort_order: 10, summary: 不同公共机构依法承担不同职责，反映问题前应了解事项与受理渠道，不把任何机构视为万能。, detail: {examples: ["反映路灯损坏前查当地公开维修渠道。"]}}
+  - {code: politics.primary.framework.6.3.2, name: 有序表达与公共监督, level: 3, parent: politics.primary.framework.6.3, grade_range: [6, 6], sort_order: 20, summary: 依据事实通过适当渠道表达建议和监督，注意语言、隐私和程序，不以传言替代证据。, detail: {examples: ["在成人协助下提交设施改进建议，写清地点和观察而非指责具体个人。"]}}
+  - {code: politics.primary.framework.6.3.3, name: 全球问题与合作意识, level: 3, parent: politics.primary.framework.6.3, grade_range: [6, 6], sort_order: 30, summary: 气候、公共卫生和文化交流等议题具有跨地区联系，理解合作必要性并选择适龄、可落实的行动。, detail: {examples: ["比较不同地区节水做法，讨论校园可借鉴之处而不假定一套方案适用所有地方。"]}}

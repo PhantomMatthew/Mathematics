@@ -1,0 +1,21 @@
+edges:
+  - {from: politics.senior.framework.10.1.1, to: politics.senior.framework.10.1.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 社会发展理论为理解理论与实践关系提供视角。}
+  - {from: politics.senior.framework.10.1.2, to: politics.senior.framework.10.1.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 中国道路需联系一般原理与具体历史实践。}
+  - {from: politics.senior.framework.10.2.1, to: politics.senior.framework.10.2.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 政策分析先区分市场配置与政府职能。}
+  - {from: politics.senior.framework.10.2.2, to: politics.senior.framework.10.2.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 宏观与公共政策影响分配及发展质量。}
+  - {from: politics.senior.framework.10.3.1, to: politics.senior.framework.10.3.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 具体制度体现政治生活的基本原则。}
+  - {from: politics.senior.framework.10.3.2, to: politics.senior.framework.10.3.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 区分国家权力机关和基层自治组织的职责。}
+  - {from: politics.senior.framework.11.1.1, to: politics.senior.framework.11.1.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 尊重客观条件与具体矛盾分析相联系。}
+  - {from: politics.senior.framework.11.1.2, to: politics.senior.framework.11.1.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 价值选择需分析社会联系与现实矛盾。}
+  - {from: politics.senior.framework.11.2.1, to: politics.senior.framework.11.2.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 依法行政以宪法法律和法治原则为依据。}
+  - {from: politics.senior.framework.11.2.2, to: politics.senior.framework.11.2.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 行政程序与司法救济构成不同的权力约束环节。}
+  - {from: politics.senior.framework.11.3.1, to: politics.senior.framework.11.3.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 传统文化的当代使用需考察实际社会作用。}
+  - {from: politics.senior.framework.11.3.2, to: politics.senior.framework.11.3.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 文化创新既包含继承也包含交流互鉴。}
+  - {from: politics.senior.framework.12.1.1, to: politics.senior.framework.12.1.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 分析国际关系需先理解国家和主权。}
+  - {from: politics.senior.framework.12.1.2, to: politics.senior.framework.12.1.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 跨国联系与共同问题产生治理需求。}
+  - {from: politics.senior.framework.12.2.1, to: politics.senior.framework.12.2.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 具体法律关系涉及权利义务及其法定边界。}
+  - {from: politics.senior.framework.12.2.1, to: politics.senior.framework.12.2.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 先识别争议权利再选择救济与证据。}
+  - {from: politics.senior.framework.12.3.1, to: politics.senior.framework.12.3.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 推理有效性依赖概念和判断关系清楚。}
+  - {from: politics.senior.framework.12.3.2, to: politics.senior.framework.12.3.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 创新方案论证仍需可靠推理和实践检验。}
+  - {from: politics.senior.framework.11.1.1, to: politics.senior.framework.12.3.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 方案检验以实践与认识关系为方法基础。}
+  - {from: politics.senior.framework.11.2.3, to: politics.senior.framework.12.2.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 将权利救济原则用于具体民事争议。}

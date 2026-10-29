@@ -1,0 +1,11 @@
+curriculum: junior-framework
+name: 初中课程框架（待审核）
+publisher: ""
+stage: junior
+grade_min: 7
+grade_max: 9
+course_scope: mixed
+review_status: draft
+version: 1.0.0-draft
+based_on: 依据一般K12细胞、生命过程、遗传进化与生态健康概念结构原创起草；七至九年级配置仅为暂定范围，九年级含综合衔接与回访，不表示各地均在该年级单独开课，不对应特定出版社或教材，尚未经教师审核。
+maintainers: []

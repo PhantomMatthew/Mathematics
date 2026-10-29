@@ -1,0 +1,19 @@
+edges:
+  - {"from": "music.senior.framework.10.1.1", "to": "music.senior.framework.10.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐鉴赏方法情境中联系聆听问题与证据与调性与非调性视角，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.10.1.2", "to": "music.senior.framework.10.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐鉴赏方法情境中联系调性与非调性视角与曲式分析尺度，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.10.2.1", "to": "music.senior.framework.10.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在表演与创作基础情境中联系表演诠释选择与和声配置初步，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.10.2.2", "to": "music.senior.framework.10.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在表演与创作基础情境中联系和声配置初步与创作草稿管理，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.10.3.1", "to": "music.senior.framework.10.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐与历史语境情境中联系音乐史叙述视角与传统音乐的当代表达，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.10.3.2", "to": "music.senior.framework.10.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐与历史语境情境中联系传统音乐的当代表达与演出权利与伦理，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.11.1.1", "to": "music.senior.framework.11.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在深入聆听与研究情境中联系对位与模仿关系与音色设计与空间，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.11.1.2", "to": "music.senior.framework.11.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在深入聆听与研究情境中联系音色设计与空间与跨版本诠释比较，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.11.2.1", "to": "music.senior.framework.11.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐制作与合作情境中联系编配的功能分层与录音与听力保护，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.11.2.2", "to": "music.senior.framework.11.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐制作与合作情境中联系录音与听力保护与合作作品署名，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.11.3.1", "to": "music.senior.framework.11.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐社会议题情境中联系媒介与音乐消费与跨文化借鉴责任，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.11.3.2", "to": "music.senior.framework.11.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐社会议题情境中联系跨文化借鉴责任与研究访谈的同意，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.12.1.1", "to": "music.senior.framework.12.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐探究整合情境中联系研究问题的可行性与谱面录音与语境互证，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.12.1.2", "to": "music.senior.framework.12.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐探究整合情境中联系谱面录音与语境互证与音乐论证的反例，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.12.2.1", "to": "music.senior.framework.12.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在综合创作与策划情境中联系创作概念与约束与音乐项目进度，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.12.2.2", "to": "music.senior.framework.12.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在综合创作与策划情境中联系音乐项目进度与展演复盘，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.12.3.1", "to": "music.senior.framework.12.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在持续参与与公共责任情境中联系音乐职业角色与声音环境责任，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.senior.framework.12.3.2", "to": "music.senior.framework.12.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在持续参与与公共责任情境中联系声音环境责任与个人音乐学习规划，仅建议概念关联，不表示学习先后或能力达标。"}

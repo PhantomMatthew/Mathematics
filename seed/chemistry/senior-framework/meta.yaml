@@ -1,0 +1,9 @@
+curriculum: senior-framework
+name: 高中课程框架（待审核）
+publisher: ""
+stage: senior
+version: 1.0.0-draft
+based_on: 围绕普通高中化学必修及选择性必修的反应、物质结构、平衡和有机化学核心概念原创起草；10至12年级为暂定组织位置，不代表全国统一教学顺序，不对应任何出版社目录，内容与脉络均待教师审核。
+maintainers: []
+course_scope: mixed
+review_status: draft

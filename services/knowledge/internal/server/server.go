@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/phantommatthew/mathematics/pkg/auth"
+	"github.com/phantommatthew/mathematics/pkg/education"
 	"github.com/phantommatthew/mathematics/pkg/subjectprofile"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -62,7 +63,8 @@ func NewKnowledgeServer(pool *pgxpool.Pool, stats StatsProvider, options ...Opti
 }
 
 func (s *KnowledgeServer) GetSubjectProfile(ctx context.Context, req *knowledgev1.GetSubjectProfileRequest) (*knowledgev1.SubjectProfile, error) {
-	if _, err := userID(ctx); err != nil {
+	uid, err := userID(ctx)
+	if err != nil {
 		return nil, err
 	}
 	if req.GetSubjectId() < 1 || req.GetSubjectId() > 32767 {
@@ -75,7 +77,26 @@ func (s *KnowledgeServer) GetSubjectProfile(ctx context.Context, req *knowledgev
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "get subject: %v", err)
 	}
-	p := s.profiles.Resolve(subject.ID, subject.Name)
+	stage := ""
+	selected, err := sqlcdb.New(s.pool).GetUserCurriculum(ctx, sqlcdb.GetUserCurriculumParams{
+		UserID: uid, SubjectID: subject.ID,
+	})
+	if err == nil {
+		stage = selected.Stage
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		return nil, status.Errorf(codes.Internal, "user curriculum: %v", err)
+	}
+	if !education.ValidStage(stage) {
+		var grade pgtype.Int2
+		err = s.pool.QueryRow(ctx, "SELECT grade FROM users WHERE id = $1", uid).Scan(&grade)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return nil, status.Errorf(codes.Internal, "user grade: %v", err)
+		}
+		if grade.Valid {
+			stage = education.StageForGrade(int(grade.Int16))
+		}
+	}
+	p := s.profiles.ResolveForStage(subject.ID, subject.Name, stage)
 	return &knowledgev1.SubjectProfile{
 		SubjectId: int32(p.ID), Name: p.Name, Code: p.Code,
 		GenerationInstructions:   p.GenerationInstructions,
@@ -100,6 +121,12 @@ func (s *KnowledgeServer) GetTree(ctx context.Context, req *knowledgev1.GetTreeR
 	if req.CurriculumId < -1 || req.CurriculumId > 32767 {
 		return nil, status.Error(codes.InvalidArgument, "invalid curriculum_id")
 	}
+	if req.SubjectId < 1 || req.SubjectId > 32767 {
+		return nil, status.Error(codes.InvalidArgument, "invalid subject_id")
+	}
+	if req.Stage != "" && !education.ValidStage(req.Stage) {
+		return nil, status.Error(codes.InvalidArgument, "stage must be primary, junior or senior")
+	}
 	q := sqlcdb.New(s.pool)
 
 	version, err := q.GetCatalogVersion(ctx)
@@ -113,6 +140,25 @@ func (s *KnowledgeServer) GetTree(ctx context.Context, req *knowledgev1.GetTreeR
 		curriculumID = s.selectedCurriculum(ctx, uid, int16(req.SubjectId))
 	} else if req.CurriculumId < 0 {
 		curriculumID = 0
+	}
+	var stageCurricula map[int16]bool
+	if req.Stage != "" {
+		curricula, listErr := q.ListCurriculaBySubject(ctx, int16(req.SubjectId))
+		if listErr != nil {
+			return nil, status.Errorf(codes.Internal, "list stage curricula: %v", listErr)
+		}
+		stageCurricula = make(map[int16]bool)
+		for _, c := range curricula {
+			if c.Stage == req.Stage {
+				stageCurricula[c.ID] = true
+			}
+		}
+		if curriculumID > 0 && !stageCurricula[curriculumID] {
+			if explicit {
+				return nil, status.Error(codes.InvalidArgument, "curriculum does not belong to stage")
+			}
+			curriculumID = 0
+		}
 	}
 	var points []sqlcdb.KnowledgePoint
 	if curriculumID > 0 {
@@ -131,11 +177,20 @@ func (s *KnowledgeServer) GetTree(ctx context.Context, req *knowledgev1.GetTreeR
 			return nil, status.Errorf(codes.Internal, "list points: %v", err)
 		}
 	}
+	if stageCurricula != nil {
+		filtered := make([]sqlcdb.KnowledgePoint, 0, len(points))
+		for _, p := range points {
+			if p.CurriculumID.Valid && stageCurricula[p.CurriculumID.Int16] {
+				filtered = append(filtered, p)
+			}
+		}
+		points = filtered
+	}
 
 	// 染色数据（mistake-svc）；失败降级为空 map
 	stats, _ := s.stats.GetKpStats(ctx, req.SubjectId, nil)
 
-	// 内存组树（数据量小：单学科 ≤ 600 知识点）
+	// 保留原树层级，跨学段筛选不修改用户教材偏好或错题关联。
 	byID := make(map[int64]*knowledgev1.KnowledgeNode, len(points))
 	for _, p := range points {
 		byID[p.ID] = &knowledgev1.KnowledgeNode{

@@ -1,0 +1,19 @@
+edges:
+  - {"from": "pe.senior.framework.10.1.1", "to": "pe.senior.framework.10.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在健康与训练理解情境中联系体适能概念边界与训练适应与个体差异，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.10.1.2", "to": "pe.senior.framework.10.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在健康与训练理解情境中联系训练适应与个体差异与健康信息证据等级，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.10.2.1", "to": "pe.senior.framework.10.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在专项策略与技能学习情境中联系专项规则的策略约束与技能学习反馈，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.10.2.2", "to": "pe.senior.framework.10.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在专项策略与技能学习情境中联系技能学习反馈与合作沟通与场上决策，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.10.3.1", "to": "pe.senior.framework.10.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在体育参与与社会情境中联系体育公平与诚信与身体形象与健康价值，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.10.3.2", "to": "pe.senior.framework.10.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在体育参与与社会情境中联系身体形象与健康价值与校园体育组织责任，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.11.1.1", "to": "pe.senior.framework.11.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在活动监测与安全边界情境中联系可穿戴数据局限与负荷恢复的平衡，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.11.1.2", "to": "pe.senior.framework.11.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在活动监测与安全边界情境中联系负荷恢复的平衡与风险收益的权衡，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.11.2.1", "to": "pe.senior.framework.11.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在专项深化与协同情境中联系战术模型与现场变化与技术反馈的优先级，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.11.2.2", "to": "pe.senior.framework.11.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在专项深化与协同情境中联系技术反馈的优先级与角色轮换与团队韧性，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.11.3.1", "to": "pe.senior.framework.11.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在公共参与与研究素养情境中联系体育调查的伦理与媒体比赛分析，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.11.3.2", "to": "pe.senior.framework.11.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在公共参与与研究素养情境中联系媒体比赛分析与体育环境可及性，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.12.1.1", "to": "pe.senior.framework.12.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在持续健康参与情境中联系终身活动的可持续性与运动消费的理性判断，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.12.1.2", "to": "pe.senior.framework.12.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在持续健康参与情境中联系运动消费的理性判断与专业求助与自主边界，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.12.2.1", "to": "pe.senior.framework.12.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在综合实践与复盘情境中联系活动策划的资源约束与现场观察与文本反思，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.12.2.2", "to": "pe.senior.framework.12.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在综合实践与复盘情境中联系现场观察与文本反思与团队项目复盘，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.12.3.1", "to": "pe.senior.framework.12.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在体育文化与公民责任情境中联系体育职业与分工与公共规则与体育精神，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.senior.framework.12.3.2", "to": "pe.senior.framework.12.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在体育文化与公民责任情境中联系公共规则与体育精神与个人参与档案，仅建议概念关联，不表示学习先后或能力达标。"}

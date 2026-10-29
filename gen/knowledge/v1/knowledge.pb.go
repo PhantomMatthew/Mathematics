@@ -425,9 +425,10 @@ type Curriculum struct {
 	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"` // junior-rjb / junior-bsd
 	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"` // 人教版初中
 	Publisher     string                 `protobuf:"bytes,5,opt,name=publisher,proto3" json:"publisher,omitempty"`
-	Stage         string                 `protobuf:"bytes,6,opt,name=stage,proto3" json:"stage,omitempty"` // junior / senior
+	Stage         string                 `protobuf:"bytes,6,opt,name=stage,proto3" json:"stage,omitempty"` // primary / junior / senior
 	SortOrder     int32                  `protobuf:"varint,7,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
 	Deprecated    bool                   `protobuf:"varint,8,opt,name=deprecated,proto3" json:"deprecated,omitempty"`
+	Metadata      *CurriculumMetadata    `protobuf:"bytes,9,opt,name=metadata,proto3" json:"metadata,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -518,16 +519,124 @@ func (x *Curriculum) GetDeprecated() bool {
 	return false
 }
 
+func (x *Curriculum) GetMetadata() *CurriculumMetadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+type CurriculumMetadata struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Version       string                 `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
+	GradeMin      int32                  `protobuf:"varint,2,opt,name=grade_min,json=gradeMin,proto3" json:"grade_min,omitempty"`
+	GradeMax      int32                  `protobuf:"varint,3,opt,name=grade_max,json=gradeMax,proto3" json:"grade_max,omitempty"`
+	CourseScope   string                 `protobuf:"bytes,4,opt,name=course_scope,json=courseScope,proto3" json:"course_scope,omitempty"`
+	ReviewStatus  string                 `protobuf:"bytes,5,opt,name=review_status,json=reviewStatus,proto3" json:"review_status,omitempty"`
+	BasedOn       string                 `protobuf:"bytes,6,opt,name=based_on,json=basedOn,proto3" json:"based_on,omitempty"`
+	ReviewedBy    string                 `protobuf:"bytes,7,opt,name=reviewed_by,json=reviewedBy,proto3" json:"reviewed_by,omitempty"`
+	ReviewedAt    string                 `protobuf:"bytes,8,opt,name=reviewed_at,json=reviewedAt,proto3" json:"reviewed_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CurriculumMetadata) Reset() {
+	*x = CurriculumMetadata{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CurriculumMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CurriculumMetadata) ProtoMessage() {}
+
+func (x *CurriculumMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CurriculumMetadata.ProtoReflect.Descriptor instead.
+func (*CurriculumMetadata) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *CurriculumMetadata) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *CurriculumMetadata) GetGradeMin() int32 {
+	if x != nil {
+		return x.GradeMin
+	}
+	return 0
+}
+
+func (x *CurriculumMetadata) GetGradeMax() int32 {
+	if x != nil {
+		return x.GradeMax
+	}
+	return 0
+}
+
+func (x *CurriculumMetadata) GetCourseScope() string {
+	if x != nil {
+		return x.CourseScope
+	}
+	return ""
+}
+
+func (x *CurriculumMetadata) GetReviewStatus() string {
+	if x != nil {
+		return x.ReviewStatus
+	}
+	return ""
+}
+
+func (x *CurriculumMetadata) GetBasedOn() string {
+	if x != nil {
+		return x.BasedOn
+	}
+	return ""
+}
+
+func (x *CurriculumMetadata) GetReviewedBy() string {
+	if x != nil {
+		return x.ReviewedBy
+	}
+	return ""
+}
+
+func (x *CurriculumMetadata) GetReviewedAt() string {
+	if x != nil {
+		return x.ReviewedAt
+	}
+	return ""
+}
+
 type ListCurriculaRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SubjectId     int32                  `protobuf:"varint,1,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"` // 0 = 全部学科
+	Stage         string                 `protobuf:"bytes,2,opt,name=stage,proto3" json:"stage,omitempty"`                           // 空 = 全部学段
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListCurriculaRequest) Reset() {
 	*x = ListCurriculaRequest{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[6]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -539,7 +648,7 @@ func (x *ListCurriculaRequest) String() string {
 func (*ListCurriculaRequest) ProtoMessage() {}
 
 func (x *ListCurriculaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[6]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -552,7 +661,7 @@ func (x *ListCurriculaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCurriculaRequest.ProtoReflect.Descriptor instead.
 func (*ListCurriculaRequest) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{6}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListCurriculaRequest) GetSubjectId() int32 {
@@ -560,6 +669,13 @@ func (x *ListCurriculaRequest) GetSubjectId() int32 {
 		return x.SubjectId
 	}
 	return 0
+}
+
+func (x *ListCurriculaRequest) GetStage() string {
+	if x != nil {
+		return x.Stage
+	}
+	return ""
 }
 
 type ListCurriculaResponse struct {
@@ -571,7 +687,7 @@ type ListCurriculaResponse struct {
 
 func (x *ListCurriculaResponse) Reset() {
 	*x = ListCurriculaResponse{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[7]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -583,7 +699,7 @@ func (x *ListCurriculaResponse) String() string {
 func (*ListCurriculaResponse) ProtoMessage() {}
 
 func (x *ListCurriculaResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[7]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -596,7 +712,7 @@ func (x *ListCurriculaResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCurriculaResponse.ProtoReflect.Descriptor instead.
 func (*ListCurriculaResponse) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{7}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListCurriculaResponse) GetCurricula() []*Curriculum {
@@ -616,7 +732,7 @@ type UserCurriculum struct {
 
 func (x *UserCurriculum) Reset() {
 	*x = UserCurriculum{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[8]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -628,7 +744,7 @@ func (x *UserCurriculum) String() string {
 func (*UserCurriculum) ProtoMessage() {}
 
 func (x *UserCurriculum) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[8]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -641,7 +757,7 @@ func (x *UserCurriculum) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserCurriculum.ProtoReflect.Descriptor instead.
 func (*UserCurriculum) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{8}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *UserCurriculum) GetSubjectId() int32 {
@@ -666,7 +782,7 @@ type GetUserCurriculaRequest struct {
 
 func (x *GetUserCurriculaRequest) Reset() {
 	*x = GetUserCurriculaRequest{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[9]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -678,7 +794,7 @@ func (x *GetUserCurriculaRequest) String() string {
 func (*GetUserCurriculaRequest) ProtoMessage() {}
 
 func (x *GetUserCurriculaRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[9]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -691,7 +807,7 @@ func (x *GetUserCurriculaRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserCurriculaRequest.ProtoReflect.Descriptor instead.
 func (*GetUserCurriculaRequest) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{9}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{10}
 }
 
 type GetUserCurriculaResponse struct {
@@ -703,7 +819,7 @@ type GetUserCurriculaResponse struct {
 
 func (x *GetUserCurriculaResponse) Reset() {
 	*x = GetUserCurriculaResponse{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[10]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -715,7 +831,7 @@ func (x *GetUserCurriculaResponse) String() string {
 func (*GetUserCurriculaResponse) ProtoMessage() {}
 
 func (x *GetUserCurriculaResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[10]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -728,7 +844,7 @@ func (x *GetUserCurriculaResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserCurriculaResponse.ProtoReflect.Descriptor instead.
 func (*GetUserCurriculaResponse) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{10}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetUserCurriculaResponse) GetSelections() []*UserCurriculum {
@@ -748,7 +864,7 @@ type SetUserCurriculumRequest struct {
 
 func (x *SetUserCurriculumRequest) Reset() {
 	*x = SetUserCurriculumRequest{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[11]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -760,7 +876,7 @@ func (x *SetUserCurriculumRequest) String() string {
 func (*SetUserCurriculumRequest) ProtoMessage() {}
 
 func (x *SetUserCurriculumRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[11]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -773,7 +889,7 @@ func (x *SetUserCurriculumRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserCurriculumRequest.ProtoReflect.Descriptor instead.
 func (*SetUserCurriculumRequest) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{11}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SetUserCurriculumRequest) GetSubjectId() int32 {
@@ -799,7 +915,7 @@ type GetKpMappingsRequest struct {
 
 func (x *GetKpMappingsRequest) Reset() {
 	*x = GetKpMappingsRequest{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[12]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -811,7 +927,7 @@ func (x *GetKpMappingsRequest) String() string {
 func (*GetKpMappingsRequest) ProtoMessage() {}
 
 func (x *GetKpMappingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[12]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -824,7 +940,7 @@ func (x *GetKpMappingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetKpMappingsRequest.ProtoReflect.Descriptor instead.
 func (*GetKpMappingsRequest) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{12}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetKpMappingsRequest) GetId() int64 {
@@ -845,7 +961,7 @@ type KpMapping struct {
 
 func (x *KpMapping) Reset() {
 	*x = KpMapping{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[13]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -857,7 +973,7 @@ func (x *KpMapping) String() string {
 func (*KpMapping) ProtoMessage() {}
 
 func (x *KpMapping) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[13]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -870,7 +986,7 @@ func (x *KpMapping) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KpMapping.ProtoReflect.Descriptor instead.
 func (*KpMapping) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{13}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *KpMapping) GetKp() *KnowledgePoint {
@@ -904,7 +1020,7 @@ type GetKpMappingsResponse struct {
 
 func (x *GetKpMappingsResponse) Reset() {
 	*x = GetKpMappingsResponse{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[14]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -916,7 +1032,7 @@ func (x *GetKpMappingsResponse) String() string {
 func (*GetKpMappingsResponse) ProtoMessage() {}
 
 func (x *GetKpMappingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[14]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -929,7 +1045,7 @@ func (x *GetKpMappingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetKpMappingsResponse.ProtoReflect.Descriptor instead.
 func (*GetKpMappingsResponse) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{14}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetKpMappingsResponse) GetKpId() int64 {
@@ -957,7 +1073,7 @@ type Overlay struct {
 
 func (x *Overlay) Reset() {
 	*x = Overlay{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[15]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -969,7 +1085,7 @@ func (x *Overlay) String() string {
 func (*Overlay) ProtoMessage() {}
 
 func (x *Overlay) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[15]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -982,7 +1098,7 @@ func (x *Overlay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Overlay.ProtoReflect.Descriptor instead.
 func (*Overlay) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{15}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Overlay) GetMistakeCount() int32 {
@@ -1017,7 +1133,7 @@ type KnowledgeNode struct {
 
 func (x *KnowledgeNode) Reset() {
 	*x = KnowledgeNode{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[16]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1029,7 +1145,7 @@ func (x *KnowledgeNode) String() string {
 func (*KnowledgeNode) ProtoMessage() {}
 
 func (x *KnowledgeNode) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[16]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1042,7 +1158,7 @@ func (x *KnowledgeNode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgeNode.ProtoReflect.Descriptor instead.
 func (*KnowledgeNode) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{16}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *KnowledgeNode) GetKp() *KnowledgePoint {
@@ -1070,14 +1186,15 @@ type GetTreeRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	SubjectId int32                  `protobuf:"varint,1,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
 	// 0 = 用户为该学科选定的版本（未选则全部版本）；>0 = 指定版本；-1 = 强制全部版本
-	CurriculumId  int32 `protobuf:"varint,2,opt,name=curriculum_id,json=curriculumId,proto3" json:"curriculum_id,omitempty"`
+	CurriculumId  int32  `protobuf:"varint,2,opt,name=curriculum_id,json=curriculumId,proto3" json:"curriculum_id,omitempty"`
+	Stage         string `protobuf:"bytes,3,opt,name=stage,proto3" json:"stage,omitempty"` // 空 = 不限制；显式版本必须属于该学段
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetTreeRequest) Reset() {
 	*x = GetTreeRequest{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[17]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1089,7 +1206,7 @@ func (x *GetTreeRequest) String() string {
 func (*GetTreeRequest) ProtoMessage() {}
 
 func (x *GetTreeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[17]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1102,7 +1219,7 @@ func (x *GetTreeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTreeRequest.ProtoReflect.Descriptor instead.
 func (*GetTreeRequest) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{17}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetTreeRequest) GetSubjectId() int32 {
@@ -1119,6 +1236,13 @@ func (x *GetTreeRequest) GetCurriculumId() int32 {
 	return 0
 }
 
+func (x *GetTreeRequest) GetStage() string {
+	if x != nil {
+		return x.Stage
+	}
+	return ""
+}
+
 type GetTreeResponse struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	SubjectId      int32                  `protobuf:"varint,1,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
@@ -1131,7 +1255,7 @@ type GetTreeResponse struct {
 
 func (x *GetTreeResponse) Reset() {
 	*x = GetTreeResponse{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[18]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1143,7 +1267,7 @@ func (x *GetTreeResponse) String() string {
 func (*GetTreeResponse) ProtoMessage() {}
 
 func (x *GetTreeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[18]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1156,7 +1280,7 @@ func (x *GetTreeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTreeResponse.ProtoReflect.Descriptor instead.
 func (*GetTreeResponse) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{18}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetTreeResponse) GetSubjectId() int32 {
@@ -1202,7 +1326,7 @@ type KnowledgePointDetail struct {
 
 func (x *KnowledgePointDetail) Reset() {
 	*x = KnowledgePointDetail{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[19]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1214,7 +1338,7 @@ func (x *KnowledgePointDetail) String() string {
 func (*KnowledgePointDetail) ProtoMessage() {}
 
 func (x *KnowledgePointDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[19]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1227,7 +1351,7 @@ func (x *KnowledgePointDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KnowledgePointDetail.ProtoReflect.Descriptor instead.
 func (*KnowledgePointDetail) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{19}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *KnowledgePointDetail) GetKp() *KnowledgePoint {
@@ -1288,7 +1412,7 @@ type GetPointRequest struct {
 
 func (x *GetPointRequest) Reset() {
 	*x = GetPointRequest{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[20]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1300,7 +1424,7 @@ func (x *GetPointRequest) String() string {
 func (*GetPointRequest) ProtoMessage() {}
 
 func (x *GetPointRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[20]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1313,7 +1437,7 @@ func (x *GetPointRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPointRequest.ProtoReflect.Descriptor instead.
 func (*GetPointRequest) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{20}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GetPointRequest) GetId() int64 {
@@ -1335,7 +1459,7 @@ type LineageNode struct {
 
 func (x *LineageNode) Reset() {
 	*x = LineageNode{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[21]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1347,7 +1471,7 @@ func (x *LineageNode) String() string {
 func (*LineageNode) ProtoMessage() {}
 
 func (x *LineageNode) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[21]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1360,7 +1484,7 @@ func (x *LineageNode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LineageNode.ProtoReflect.Descriptor instead.
 func (*LineageNode) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{21}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *LineageNode) GetKp() *KnowledgePoint {
@@ -1402,7 +1526,7 @@ type GetLineageRequest struct {
 
 func (x *GetLineageRequest) Reset() {
 	*x = GetLineageRequest{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[22]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1414,7 +1538,7 @@ func (x *GetLineageRequest) String() string {
 func (*GetLineageRequest) ProtoMessage() {}
 
 func (x *GetLineageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[22]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1427,7 +1551,7 @@ func (x *GetLineageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLineageRequest.ProtoReflect.Descriptor instead.
 func (*GetLineageRequest) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{22}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetLineageRequest) GetId() int64 {
@@ -1462,7 +1586,7 @@ type GetLineageResponse struct {
 
 func (x *GetLineageResponse) Reset() {
 	*x = GetLineageResponse{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[23]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1474,7 +1598,7 @@ func (x *GetLineageResponse) String() string {
 func (*GetLineageResponse) ProtoMessage() {}
 
 func (x *GetLineageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[23]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1487,7 +1611,7 @@ func (x *GetLineageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLineageResponse.ProtoReflect.Descriptor instead.
 func (*GetLineageResponse) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{23}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *GetLineageResponse) GetRootId() int64 {
@@ -1523,7 +1647,7 @@ type WeakPrereq struct {
 
 func (x *WeakPrereq) Reset() {
 	*x = WeakPrereq{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[24]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1535,7 +1659,7 @@ func (x *WeakPrereq) String() string {
 func (*WeakPrereq) ProtoMessage() {}
 
 func (x *WeakPrereq) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[24]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1548,7 +1672,7 @@ func (x *WeakPrereq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WeakPrereq.ProtoReflect.Descriptor instead.
 func (*WeakPrereq) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{24}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *WeakPrereq) GetKp() *KnowledgePoint {
@@ -1588,7 +1712,7 @@ type GetDiagnosisRequest struct {
 
 func (x *GetDiagnosisRequest) Reset() {
 	*x = GetDiagnosisRequest{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[25]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1600,7 +1724,7 @@ func (x *GetDiagnosisRequest) String() string {
 func (*GetDiagnosisRequest) ProtoMessage() {}
 
 func (x *GetDiagnosisRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[25]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1613,7 +1737,7 @@ func (x *GetDiagnosisRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDiagnosisRequest.ProtoReflect.Descriptor instead.
 func (*GetDiagnosisRequest) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{25}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GetDiagnosisRequest) GetId() int64 {
@@ -1635,7 +1759,7 @@ type GetDiagnosisResponse struct {
 
 func (x *GetDiagnosisResponse) Reset() {
 	*x = GetDiagnosisResponse{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[26]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1647,7 +1771,7 @@ func (x *GetDiagnosisResponse) String() string {
 func (*GetDiagnosisResponse) ProtoMessage() {}
 
 func (x *GetDiagnosisResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[26]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1660,7 +1784,7 @@ func (x *GetDiagnosisResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDiagnosisResponse.ProtoReflect.Descriptor instead.
 func (*GetDiagnosisResponse) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{26}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetDiagnosisResponse) GetKpId() int64 {
@@ -1701,7 +1825,7 @@ type CatalogPullRequest struct {
 
 func (x *CatalogPullRequest) Reset() {
 	*x = CatalogPullRequest{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[27]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1713,7 +1837,7 @@ func (x *CatalogPullRequest) String() string {
 func (*CatalogPullRequest) ProtoMessage() {}
 
 func (x *CatalogPullRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[27]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1726,7 +1850,7 @@ func (x *CatalogPullRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogPullRequest.ProtoReflect.Descriptor instead.
 func (*CatalogPullRequest) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{27}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *CatalogPullRequest) GetVersion() int64 {
@@ -1748,7 +1872,7 @@ type CatalogPullResponse struct {
 
 func (x *CatalogPullResponse) Reset() {
 	*x = CatalogPullResponse{}
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[28]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1760,7 +1884,7 @@ func (x *CatalogPullResponse) String() string {
 func (*CatalogPullResponse) ProtoMessage() {}
 
 func (x *CatalogPullResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_knowledge_v1_knowledge_proto_msgTypes[28]
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1773,7 +1897,7 @@ func (x *CatalogPullResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogPullResponse.ProtoReflect.Descriptor instead.
 func (*CatalogPullResponse) Descriptor() ([]byte, []int) {
-	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{28}
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *CatalogPullResponse) GetVersion() int64 {
@@ -1846,7 +1970,7 @@ const file_knowledge_v1_knowledge_proto_rawDesc = "" +
 	"sort_order\x18\b \x01(\x05R\tsortOrder\x12#\n" +
 	"\rcurriculum_id\x18\t \x01(\x05R\fcurriculumIdB\f\n" +
 	"\n" +
-	"_parent_id\"\xd6\x01\n" +
+	"_parent_id\"\x94\x02\n" +
 	"\n" +
 	"Curriculum\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x1d\n" +
@@ -1860,10 +1984,23 @@ const file_knowledge_v1_knowledge_proto_rawDesc = "" +
 	"sort_order\x18\a \x01(\x05R\tsortOrder\x12\x1e\n" +
 	"\n" +
 	"deprecated\x18\b \x01(\bR\n" +
-	"deprecated\"5\n" +
+	"deprecated\x12<\n" +
+	"\bmetadata\x18\t \x01(\v2 .knowledge.v1.CurriculumMetadataR\bmetadata\"\x8d\x02\n" +
+	"\x12CurriculumMetadata\x12\x18\n" +
+	"\aversion\x18\x01 \x01(\tR\aversion\x12\x1b\n" +
+	"\tgrade_min\x18\x02 \x01(\x05R\bgradeMin\x12\x1b\n" +
+	"\tgrade_max\x18\x03 \x01(\x05R\bgradeMax\x12!\n" +
+	"\fcourse_scope\x18\x04 \x01(\tR\vcourseScope\x12#\n" +
+	"\rreview_status\x18\x05 \x01(\tR\freviewStatus\x12\x19\n" +
+	"\bbased_on\x18\x06 \x01(\tR\abasedOn\x12\x1f\n" +
+	"\vreviewed_by\x18\a \x01(\tR\n" +
+	"reviewedBy\x12\x1f\n" +
+	"\vreviewed_at\x18\b \x01(\tR\n" +
+	"reviewedAt\"K\n" +
 	"\x14ListCurriculaRequest\x12\x1d\n" +
 	"\n" +
-	"subject_id\x18\x01 \x01(\x05R\tsubjectId\"O\n" +
+	"subject_id\x18\x01 \x01(\x05R\tsubjectId\x12\x14\n" +
+	"\x05stage\x18\x02 \x01(\tR\x05stage\"O\n" +
 	"\x15ListCurriculaResponse\x126\n" +
 	"\tcurricula\x18\x01 \x03(\v2\x18.knowledge.v1.CurriculumR\tcurricula\"T\n" +
 	"\x0eUserCurriculum\x12\x1d\n" +
@@ -1895,11 +2032,12 @@ const file_knowledge_v1_knowledge_proto_rawDesc = "" +
 	"\rKnowledgeNode\x12,\n" +
 	"\x02kp\x18\x01 \x01(\v2\x1c.knowledge.v1.KnowledgePointR\x02kp\x127\n" +
 	"\bchildren\x18\x02 \x03(\v2\x1b.knowledge.v1.KnowledgeNodeR\bchildren\x12/\n" +
-	"\aoverlay\x18\x03 \x01(\v2\x15.knowledge.v1.OverlayR\aoverlay\"T\n" +
+	"\aoverlay\x18\x03 \x01(\v2\x15.knowledge.v1.OverlayR\aoverlay\"j\n" +
 	"\x0eGetTreeRequest\x12\x1d\n" +
 	"\n" +
 	"subject_id\x18\x01 \x01(\x05R\tsubjectId\x12#\n" +
-	"\rcurriculum_id\x18\x02 \x01(\x05R\fcurriculumId\"\xb1\x01\n" +
+	"\rcurriculum_id\x18\x02 \x01(\x05R\fcurriculumId\x12\x14\n" +
+	"\x05stage\x18\x03 \x01(\tR\x05stage\"\xb1\x01\n" +
 	"\x0fGetTreeResponse\x12\x1d\n" +
 	"\n" +
 	"subject_id\x18\x01 \x01(\x05R\tsubjectId\x12'\n" +
@@ -1987,7 +2125,7 @@ func file_knowledge_v1_knowledge_proto_rawDescGZIP() []byte {
 }
 
 var file_knowledge_v1_knowledge_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_knowledge_v1_knowledge_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_knowledge_v1_knowledge_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_knowledge_v1_knowledge_proto_goTypes = []any{
 	(OverlayStatus)(0),               // 0: knowledge.v1.OverlayStatus
 	(*GetSubjectProfileRequest)(nil), // 1: knowledge.v1.GetSubjectProfileRequest
@@ -1996,79 +2134,81 @@ var file_knowledge_v1_knowledge_proto_goTypes = []any{
 	(*GetKpPathsResponse)(nil),       // 4: knowledge.v1.GetKpPathsResponse
 	(*KnowledgePoint)(nil),           // 5: knowledge.v1.KnowledgePoint
 	(*Curriculum)(nil),               // 6: knowledge.v1.Curriculum
-	(*ListCurriculaRequest)(nil),     // 7: knowledge.v1.ListCurriculaRequest
-	(*ListCurriculaResponse)(nil),    // 8: knowledge.v1.ListCurriculaResponse
-	(*UserCurriculum)(nil),           // 9: knowledge.v1.UserCurriculum
-	(*GetUserCurriculaRequest)(nil),  // 10: knowledge.v1.GetUserCurriculaRequest
-	(*GetUserCurriculaResponse)(nil), // 11: knowledge.v1.GetUserCurriculaResponse
-	(*SetUserCurriculumRequest)(nil), // 12: knowledge.v1.SetUserCurriculumRequest
-	(*GetKpMappingsRequest)(nil),     // 13: knowledge.v1.GetKpMappingsRequest
-	(*KpMapping)(nil),                // 14: knowledge.v1.KpMapping
-	(*GetKpMappingsResponse)(nil),    // 15: knowledge.v1.GetKpMappingsResponse
-	(*Overlay)(nil),                  // 16: knowledge.v1.Overlay
-	(*KnowledgeNode)(nil),            // 17: knowledge.v1.KnowledgeNode
-	(*GetTreeRequest)(nil),           // 18: knowledge.v1.GetTreeRequest
-	(*GetTreeResponse)(nil),          // 19: knowledge.v1.GetTreeResponse
-	(*KnowledgePointDetail)(nil),     // 20: knowledge.v1.KnowledgePointDetail
-	(*GetPointRequest)(nil),          // 21: knowledge.v1.GetPointRequest
-	(*LineageNode)(nil),              // 22: knowledge.v1.LineageNode
-	(*GetLineageRequest)(nil),        // 23: knowledge.v1.GetLineageRequest
-	(*GetLineageResponse)(nil),       // 24: knowledge.v1.GetLineageResponse
-	(*WeakPrereq)(nil),               // 25: knowledge.v1.WeakPrereq
-	(*GetDiagnosisRequest)(nil),      // 26: knowledge.v1.GetDiagnosisRequest
-	(*GetDiagnosisResponse)(nil),     // 27: knowledge.v1.GetDiagnosisResponse
-	(*CatalogPullRequest)(nil),       // 28: knowledge.v1.CatalogPullRequest
-	(*CatalogPullResponse)(nil),      // 29: knowledge.v1.CatalogPullResponse
-	nil,                              // 30: knowledge.v1.GetKpPathsResponse.PathsEntry
+	(*CurriculumMetadata)(nil),       // 7: knowledge.v1.CurriculumMetadata
+	(*ListCurriculaRequest)(nil),     // 8: knowledge.v1.ListCurriculaRequest
+	(*ListCurriculaResponse)(nil),    // 9: knowledge.v1.ListCurriculaResponse
+	(*UserCurriculum)(nil),           // 10: knowledge.v1.UserCurriculum
+	(*GetUserCurriculaRequest)(nil),  // 11: knowledge.v1.GetUserCurriculaRequest
+	(*GetUserCurriculaResponse)(nil), // 12: knowledge.v1.GetUserCurriculaResponse
+	(*SetUserCurriculumRequest)(nil), // 13: knowledge.v1.SetUserCurriculumRequest
+	(*GetKpMappingsRequest)(nil),     // 14: knowledge.v1.GetKpMappingsRequest
+	(*KpMapping)(nil),                // 15: knowledge.v1.KpMapping
+	(*GetKpMappingsResponse)(nil),    // 16: knowledge.v1.GetKpMappingsResponse
+	(*Overlay)(nil),                  // 17: knowledge.v1.Overlay
+	(*KnowledgeNode)(nil),            // 18: knowledge.v1.KnowledgeNode
+	(*GetTreeRequest)(nil),           // 19: knowledge.v1.GetTreeRequest
+	(*GetTreeResponse)(nil),          // 20: knowledge.v1.GetTreeResponse
+	(*KnowledgePointDetail)(nil),     // 21: knowledge.v1.KnowledgePointDetail
+	(*GetPointRequest)(nil),          // 22: knowledge.v1.GetPointRequest
+	(*LineageNode)(nil),              // 23: knowledge.v1.LineageNode
+	(*GetLineageRequest)(nil),        // 24: knowledge.v1.GetLineageRequest
+	(*GetLineageResponse)(nil),       // 25: knowledge.v1.GetLineageResponse
+	(*WeakPrereq)(nil),               // 26: knowledge.v1.WeakPrereq
+	(*GetDiagnosisRequest)(nil),      // 27: knowledge.v1.GetDiagnosisRequest
+	(*GetDiagnosisResponse)(nil),     // 28: knowledge.v1.GetDiagnosisResponse
+	(*CatalogPullRequest)(nil),       // 29: knowledge.v1.CatalogPullRequest
+	(*CatalogPullResponse)(nil),      // 30: knowledge.v1.CatalogPullResponse
+	nil,                              // 31: knowledge.v1.GetKpPathsResponse.PathsEntry
 }
 var file_knowledge_v1_knowledge_proto_depIdxs = []int32{
-	30, // 0: knowledge.v1.GetKpPathsResponse.paths:type_name -> knowledge.v1.GetKpPathsResponse.PathsEntry
-	6,  // 1: knowledge.v1.ListCurriculaResponse.curricula:type_name -> knowledge.v1.Curriculum
-	9,  // 2: knowledge.v1.GetUserCurriculaResponse.selections:type_name -> knowledge.v1.UserCurriculum
-	5,  // 3: knowledge.v1.KpMapping.kp:type_name -> knowledge.v1.KnowledgePoint
-	14, // 4: knowledge.v1.GetKpMappingsResponse.mappings:type_name -> knowledge.v1.KpMapping
-	0,  // 5: knowledge.v1.Overlay.status:type_name -> knowledge.v1.OverlayStatus
-	5,  // 6: knowledge.v1.KnowledgeNode.kp:type_name -> knowledge.v1.KnowledgePoint
-	17, // 7: knowledge.v1.KnowledgeNode.children:type_name -> knowledge.v1.KnowledgeNode
-	16, // 8: knowledge.v1.KnowledgeNode.overlay:type_name -> knowledge.v1.Overlay
-	17, // 9: knowledge.v1.GetTreeResponse.nodes:type_name -> knowledge.v1.KnowledgeNode
-	5,  // 10: knowledge.v1.KnowledgePointDetail.kp:type_name -> knowledge.v1.KnowledgePoint
-	5,  // 11: knowledge.v1.KnowledgePointDetail.prereqs:type_name -> knowledge.v1.KnowledgePoint
-	5,  // 12: knowledge.v1.KnowledgePointDetail.successors:type_name -> knowledge.v1.KnowledgePoint
-	16, // 13: knowledge.v1.KnowledgePointDetail.my_stats:type_name -> knowledge.v1.Overlay
-	5,  // 14: knowledge.v1.LineageNode.kp:type_name -> knowledge.v1.KnowledgePoint
-	0,  // 15: knowledge.v1.LineageNode.my_status:type_name -> knowledge.v1.OverlayStatus
-	22, // 16: knowledge.v1.GetLineageResponse.prereq_chain:type_name -> knowledge.v1.LineageNode
-	22, // 17: knowledge.v1.GetLineageResponse.successors:type_name -> knowledge.v1.LineageNode
-	5,  // 18: knowledge.v1.WeakPrereq.kp:type_name -> knowledge.v1.KnowledgePoint
-	25, // 19: knowledge.v1.GetDiagnosisResponse.weak_prereqs:type_name -> knowledge.v1.WeakPrereq
-	1,  // 20: knowledge.v1.KnowledgeService.GetSubjectProfile:input_type -> knowledge.v1.GetSubjectProfileRequest
-	18, // 21: knowledge.v1.KnowledgeService.GetTree:input_type -> knowledge.v1.GetTreeRequest
-	21, // 22: knowledge.v1.KnowledgeService.GetPoint:input_type -> knowledge.v1.GetPointRequest
-	23, // 23: knowledge.v1.KnowledgeService.GetLineage:input_type -> knowledge.v1.GetLineageRequest
-	26, // 24: knowledge.v1.KnowledgeService.GetDiagnosis:input_type -> knowledge.v1.GetDiagnosisRequest
-	3,  // 25: knowledge.v1.KnowledgeService.GetKpPaths:input_type -> knowledge.v1.GetKpPathsRequest
-	7,  // 26: knowledge.v1.KnowledgeService.ListCurricula:input_type -> knowledge.v1.ListCurriculaRequest
-	10, // 27: knowledge.v1.KnowledgeService.GetUserCurricula:input_type -> knowledge.v1.GetUserCurriculaRequest
-	12, // 28: knowledge.v1.KnowledgeService.SetUserCurriculum:input_type -> knowledge.v1.SetUserCurriculumRequest
-	13, // 29: knowledge.v1.KnowledgeService.GetKpMappings:input_type -> knowledge.v1.GetKpMappingsRequest
-	28, // 30: knowledge.v1.KnowledgeService.CatalogPull:input_type -> knowledge.v1.CatalogPullRequest
-	2,  // 31: knowledge.v1.KnowledgeService.GetSubjectProfile:output_type -> knowledge.v1.SubjectProfile
-	19, // 32: knowledge.v1.KnowledgeService.GetTree:output_type -> knowledge.v1.GetTreeResponse
-	20, // 33: knowledge.v1.KnowledgeService.GetPoint:output_type -> knowledge.v1.KnowledgePointDetail
-	24, // 34: knowledge.v1.KnowledgeService.GetLineage:output_type -> knowledge.v1.GetLineageResponse
-	27, // 35: knowledge.v1.KnowledgeService.GetDiagnosis:output_type -> knowledge.v1.GetDiagnosisResponse
-	4,  // 36: knowledge.v1.KnowledgeService.GetKpPaths:output_type -> knowledge.v1.GetKpPathsResponse
-	8,  // 37: knowledge.v1.KnowledgeService.ListCurricula:output_type -> knowledge.v1.ListCurriculaResponse
-	11, // 38: knowledge.v1.KnowledgeService.GetUserCurricula:output_type -> knowledge.v1.GetUserCurriculaResponse
-	11, // 39: knowledge.v1.KnowledgeService.SetUserCurriculum:output_type -> knowledge.v1.GetUserCurriculaResponse
-	15, // 40: knowledge.v1.KnowledgeService.GetKpMappings:output_type -> knowledge.v1.GetKpMappingsResponse
-	29, // 41: knowledge.v1.KnowledgeService.CatalogPull:output_type -> knowledge.v1.CatalogPullResponse
-	31, // [31:42] is the sub-list for method output_type
-	20, // [20:31] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	31, // 0: knowledge.v1.GetKpPathsResponse.paths:type_name -> knowledge.v1.GetKpPathsResponse.PathsEntry
+	7,  // 1: knowledge.v1.Curriculum.metadata:type_name -> knowledge.v1.CurriculumMetadata
+	6,  // 2: knowledge.v1.ListCurriculaResponse.curricula:type_name -> knowledge.v1.Curriculum
+	10, // 3: knowledge.v1.GetUserCurriculaResponse.selections:type_name -> knowledge.v1.UserCurriculum
+	5,  // 4: knowledge.v1.KpMapping.kp:type_name -> knowledge.v1.KnowledgePoint
+	15, // 5: knowledge.v1.GetKpMappingsResponse.mappings:type_name -> knowledge.v1.KpMapping
+	0,  // 6: knowledge.v1.Overlay.status:type_name -> knowledge.v1.OverlayStatus
+	5,  // 7: knowledge.v1.KnowledgeNode.kp:type_name -> knowledge.v1.KnowledgePoint
+	18, // 8: knowledge.v1.KnowledgeNode.children:type_name -> knowledge.v1.KnowledgeNode
+	17, // 9: knowledge.v1.KnowledgeNode.overlay:type_name -> knowledge.v1.Overlay
+	18, // 10: knowledge.v1.GetTreeResponse.nodes:type_name -> knowledge.v1.KnowledgeNode
+	5,  // 11: knowledge.v1.KnowledgePointDetail.kp:type_name -> knowledge.v1.KnowledgePoint
+	5,  // 12: knowledge.v1.KnowledgePointDetail.prereqs:type_name -> knowledge.v1.KnowledgePoint
+	5,  // 13: knowledge.v1.KnowledgePointDetail.successors:type_name -> knowledge.v1.KnowledgePoint
+	17, // 14: knowledge.v1.KnowledgePointDetail.my_stats:type_name -> knowledge.v1.Overlay
+	5,  // 15: knowledge.v1.LineageNode.kp:type_name -> knowledge.v1.KnowledgePoint
+	0,  // 16: knowledge.v1.LineageNode.my_status:type_name -> knowledge.v1.OverlayStatus
+	23, // 17: knowledge.v1.GetLineageResponse.prereq_chain:type_name -> knowledge.v1.LineageNode
+	23, // 18: knowledge.v1.GetLineageResponse.successors:type_name -> knowledge.v1.LineageNode
+	5,  // 19: knowledge.v1.WeakPrereq.kp:type_name -> knowledge.v1.KnowledgePoint
+	26, // 20: knowledge.v1.GetDiagnosisResponse.weak_prereqs:type_name -> knowledge.v1.WeakPrereq
+	1,  // 21: knowledge.v1.KnowledgeService.GetSubjectProfile:input_type -> knowledge.v1.GetSubjectProfileRequest
+	19, // 22: knowledge.v1.KnowledgeService.GetTree:input_type -> knowledge.v1.GetTreeRequest
+	22, // 23: knowledge.v1.KnowledgeService.GetPoint:input_type -> knowledge.v1.GetPointRequest
+	24, // 24: knowledge.v1.KnowledgeService.GetLineage:input_type -> knowledge.v1.GetLineageRequest
+	27, // 25: knowledge.v1.KnowledgeService.GetDiagnosis:input_type -> knowledge.v1.GetDiagnosisRequest
+	3,  // 26: knowledge.v1.KnowledgeService.GetKpPaths:input_type -> knowledge.v1.GetKpPathsRequest
+	8,  // 27: knowledge.v1.KnowledgeService.ListCurricula:input_type -> knowledge.v1.ListCurriculaRequest
+	11, // 28: knowledge.v1.KnowledgeService.GetUserCurricula:input_type -> knowledge.v1.GetUserCurriculaRequest
+	13, // 29: knowledge.v1.KnowledgeService.SetUserCurriculum:input_type -> knowledge.v1.SetUserCurriculumRequest
+	14, // 30: knowledge.v1.KnowledgeService.GetKpMappings:input_type -> knowledge.v1.GetKpMappingsRequest
+	29, // 31: knowledge.v1.KnowledgeService.CatalogPull:input_type -> knowledge.v1.CatalogPullRequest
+	2,  // 32: knowledge.v1.KnowledgeService.GetSubjectProfile:output_type -> knowledge.v1.SubjectProfile
+	20, // 33: knowledge.v1.KnowledgeService.GetTree:output_type -> knowledge.v1.GetTreeResponse
+	21, // 34: knowledge.v1.KnowledgeService.GetPoint:output_type -> knowledge.v1.KnowledgePointDetail
+	25, // 35: knowledge.v1.KnowledgeService.GetLineage:output_type -> knowledge.v1.GetLineageResponse
+	28, // 36: knowledge.v1.KnowledgeService.GetDiagnosis:output_type -> knowledge.v1.GetDiagnosisResponse
+	4,  // 37: knowledge.v1.KnowledgeService.GetKpPaths:output_type -> knowledge.v1.GetKpPathsResponse
+	9,  // 38: knowledge.v1.KnowledgeService.ListCurricula:output_type -> knowledge.v1.ListCurriculaResponse
+	12, // 39: knowledge.v1.KnowledgeService.GetUserCurricula:output_type -> knowledge.v1.GetUserCurriculaResponse
+	12, // 40: knowledge.v1.KnowledgeService.SetUserCurriculum:output_type -> knowledge.v1.GetUserCurriculaResponse
+	16, // 41: knowledge.v1.KnowledgeService.GetKpMappings:output_type -> knowledge.v1.GetKpMappingsResponse
+	30, // 42: knowledge.v1.KnowledgeService.CatalogPull:output_type -> knowledge.v1.CatalogPullResponse
+	32, // [32:43] is the sub-list for method output_type
+	21, // [21:32] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_knowledge_v1_knowledge_proto_init() }
@@ -2083,7 +2223,7 @@ func file_knowledge_v1_knowledge_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_knowledge_v1_knowledge_proto_rawDesc), len(file_knowledge_v1_knowledge_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   30,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

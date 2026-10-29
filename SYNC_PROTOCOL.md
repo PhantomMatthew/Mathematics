@@ -199,6 +199,7 @@ GET /sync/pull?scope=user_data&cursor=10231&limit=500
   - 日志被**裁剪或断层**（含 000014 前的旧版本区间无日志）：回退全量快照（正确性兜底，客户端零改动）
 - **裁剪策略**：seedctl apply 提交后保留最近 50 个版本的日志（`SEEDCTL_CATALOG_LOG_KEEP_VERSIONS`
   可调）；被裁剪区间的旧客户端 pull 时覆盖检测失败，自动走全量回退，无需特殊处理
+- **K12 教材元数据**（迁移 000033）：curriculum 实体新增嵌套 `metadata` 对象，包含 version、grade_min、grade_max、course_scope、review_status，以及可选 based_on/reviewed_by/reviewed_at。全量快照与 curriculum upsert 形状一致，不编码为 base64 字符串；旧包缺省字段由客户端按学段保守回退，不能视为已审核。元数据变更保留实体 ID 并推进版本，重复 apply 不产生空版本。教材筛选只影响展示，不移除已保存选择或历史错题关联。历史待审占位边重新导入后，因不再 reviewed，增量包将其转为 delete；这不删除知识点或错题。
 
 ## 6. 冲突规则
 

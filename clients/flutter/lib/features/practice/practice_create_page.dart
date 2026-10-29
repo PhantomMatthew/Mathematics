@@ -56,6 +56,7 @@ class _PracticeCreatePageState extends State<PracticeCreatePage> {
         padding: const EdgeInsets.all(16),
         children: [
           const Text('套卷创建和变式生成需要联网；已缓存内容可离线只读。'),
+          const Text('体育、艺术、劳动、技术等实践类学科的文字练习仅用于知识理解与反思，不自动评定体能、艺术表现或操作技能。'),
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(
             key: const ValueKey('practiceSourceField'),

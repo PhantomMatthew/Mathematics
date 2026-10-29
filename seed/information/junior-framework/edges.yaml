@@ -1,0 +1,19 @@
+edges:
+  - {"from": "information.junior.framework.7.1.1", "to": "information.junior.framework.7.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在数据表示与管理情境中联系数字编码与文件格式与兼容，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.7.1.2", "to": "information.junior.framework.7.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在数据表示与管理情境中联系文件格式与兼容与数据备份与恢复意识，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.7.2.1", "to": "information.junior.framework.7.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在程序设计基础情境中联系变量与状态与循环与终止，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.7.2.2", "to": "information.junior.framework.7.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在程序设计基础情境中联系循环与终止与调试与测试用例，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.7.3.1", "to": "information.junior.framework.7.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在网络生活与信息判断情境中联系网络服务与权限与检索策略迭代，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.7.3.2", "to": "information.junior.framework.7.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在网络生活与信息判断情境中联系检索策略迭代与数字冲突与求助，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.8.1.1", "to": "information.junior.framework.8.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在数据处理与解释情境中联系数据类型与计算与统计图表选择，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.8.1.2", "to": "information.junior.framework.8.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在数据处理与解释情境中联系统计图表选择与相关与因果区别，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.8.2.1", "to": "information.junior.framework.8.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在算法与系统协作情境中联系列表与批量处理与函数与分解，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.8.2.2", "to": "information.junior.framework.8.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在算法与系统协作情境中联系函数与分解与传感与反馈概念，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.8.3.1", "to": "information.junior.framework.8.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在人工智能与社会影响情境中联系训练与测试分离与模型偏差，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.8.3.2", "to": "information.junior.framework.8.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在人工智能与社会影响情境中联系模型偏差与个人数据最小化，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.9.1.1", "to": "information.junior.framework.9.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在网络与数字系统情境中联系分层与协议意识与信息安全三要素，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.9.1.2", "to": "information.junior.framework.9.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在网络与数字系统情境中联系信息安全三要素与故障排查边界，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.9.2.1", "to": "information.junior.framework.9.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在项目开发与数据责任情境中联系需求与验收条件与可复现的数据流程，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.9.2.2", "to": "information.junior.framework.9.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在项目开发与数据责任情境中联系可复现的数据流程与算法效率初识，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.9.3.1", "to": "information.junior.framework.9.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在生成式技术与公共责任情境中联系生成模型的局限与人工智能使用披露，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "information.junior.framework.9.3.2", "to": "information.junior.framework.9.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在生成式技术与公共责任情境中联系人工智能使用披露与数字作品的可及性，仅建议概念关联，不表示学习先后或能力达标。"}

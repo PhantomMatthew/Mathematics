@@ -1,0 +1,12 @@
+subject: labour
+curriculum: senior-framework
+name: 高中课程框架（待审核）
+publisher: ''
+stage: senior
+version: 1.0.0-draft
+review_status: draft
+course_scope: mixed
+grade_min: 10
+grade_max: 12
+based_on: "依据一般K12劳动概念与技能结构原创起草，属于知识与技能框架草案而非完整表现性评价；年级分配暂定，须按当地课程与学生情况审定，不对应特定出版社教材，尚未经教师审核。实践须经教师或监护人评估并指导，危险设备与工序不在自主操作范围内。"
+maintainers: []

@@ -1,0 +1,12 @@
+subject: pe
+curriculum: junior-framework
+name: 初中课程框架（待审核）
+publisher: ''
+stage: junior
+version: 1.0.0-draft
+review_status: draft
+course_scope: core
+grade_min: 7
+grade_max: 9
+based_on: "依据一般K12体育与健康概念与技能结构原创起草，属于知识与技能框架草案而非完整表现性评价；年级分配暂定，须按当地课程与学生情况审定，不对应特定出版社教材，尚未经教师审核。仅描述健康安全、动作理解与活动反思；不能从文字记录自动推定体能水平或完成运动能力评分，不提供医疗建议，活动须由教师组织。"
+maintainers: []

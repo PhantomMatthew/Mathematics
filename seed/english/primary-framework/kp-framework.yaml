@@ -1,0 +1,55 @@
+subject: english
+curriculum: primary-framework
+points:
+  - {code: english.primary.framework.3, name: 三年级英语, level: 1, sort_order: 30}
+  - {code: english.primary.framework.3.1, name: 语音与文字入门, level: 2, parent: english.primary.framework.3, sort_order: 10}
+  - {code: english.primary.framework.3.1.1, name: 字母名称与大小写, level: 3, parent: english.primary.framework.3.1, grade_range: [3, 3], sort_order: 10, summary: 辨认英语字母的名称及大小写形式，区别字母名称与它在单词中的发音。, detail: {examples: ["把大写B与小写b配对，而不把B的名称直接当作所有词中的读音。"]}}
+  - {code: english.primary.framework.3.1.2, name: 常见音形对应, level: 3, parent: english.primary.framework.3.1, grade_range: [3, 3], sort_order: 20, summary: 在熟悉短词中感知常见辅音和元音对应，知道同一字母可能有不同读音。, detail: {examples: ["听cat、cap、can，找出相同的开头音和中间元音。"]}}
+  - {code: english.primary.framework.3.1.3, name: 简短词语拼读, level: 3, parent: english.primary.framework.3.1, grade_range: [3, 3], sort_order: 30, summary: 将学过的音按顺序合成简单词，并用图片或语境核对词义。, detail: {examples: ["将sun的三个音合读，再从图片中选出太阳。"]}}
+  - {code: english.primary.framework.3.2, name: 自我与课堂交际, level: 2, parent: english.primary.framework.3, sort_order: 20}
+  - {code: english.primary.framework.3.2.1, name: 问候与介绍姓名, level: 3, parent: english.primary.framework.3.2, grade_range: [3, 3], sort_order: 10, summary: 根据见面和告别情境使用简短礼貌表达，用名字进行自我介绍。, detail: {examples: ["Hello. My name is Lin. Nice to meet you."]}}
+  - {code: english.primary.framework.3.2.2, name: 人称与简单身份表达, level: 3, parent: english.primary.framework.3.2, grade_range: [3, 3], sort_order: 20, summary: 在熟悉语境中用I、you及相应be动词表达身份或状态，不把不同人称形式混用。, detail: {examples: ["I am a student. You are my partner."]}}
+  - {code: english.primary.framework.3.2.3, name: 听懂课堂动作指令, level: 3, parent: english.primary.framework.3.2, grade_range: [3, 3], sort_order: 30, summary: 结合动作理解open、close、listen等课堂指令，未听清时请求重复。, detail: {examples: ["Open your book. 对应打开书；不明白时说Please say it again."]}}
+  - {code: english.primary.framework.3.3, name: 物品与基本描述, level: 2, parent: english.primary.framework.3, sort_order: 30}
+  - {code: english.primary.framework.3.3.1, name: 可数物品与单复数, level: 3, parent: english.primary.framework.3.3, grade_range: [3, 3], sort_order: 10, summary: 用单数和常见规则复数表示一个与多个可数物品，并在语境中理解a或an。, detail: {examples: ["a pen与two pens对比，an apple中的an与后接元音音素有关。"]}}
+  - {code: english.primary.framework.3.3.2, name: 颜色数量与名词短语, level: 3, parent: english.primary.framework.3.3, grade_range: [3, 3], sort_order: 20, summary: 将数量和颜色等词与物品名称组合，按常见词序描述实物。, detail: {examples: ["three blue cups表示三个蓝色杯子。"]}}
+  - {code: english.primary.framework.3.3.3, name: 近处物品的问答, level: 3, parent: english.primary.framework.3.3, grade_range: [3, 3], sort_order: 30, summary: 用this和简单问答辨认近处单个物品，并结合语境作完整回应。, detail: {examples: ["What is this? It is a red bag."]}}
+  - {code: english.primary.framework.4, name: 四年级英语, level: 1, sort_order: 40}
+  - {code: english.primary.framework.4.1, name: 拼读与短文理解, level: 2, parent: english.primary.framework.4, sort_order: 10}
+  - {code: english.primary.framework.4.1.1, name: 常见字母组合发音, level: 3, parent: english.primary.framework.4.1, grade_range: [4, 4], sort_order: 10, summary: 在熟词中识别sh、ch等常见字母组合的发音，组合对应关系需结合具体词核实。, detail: {examples: ["比较ship和shop中sh的共同发音。"]}}
+  - {code: english.primary.framework.4.1.2, name: 短句重音与分组, level: 3, parent: english.primary.framework.4.1, grade_range: [4, 4], sort_order: 20, summary: 模仿短句中突出重要信息的重音与意群停顿，避免逐字等强度朗读。, detail: {examples: ["读The small fish is in the box时，按意思将词连成组。"]}}
+  - {code: english.primary.framework.4.1.3, name: 短文人物与地点定位, level: 3, parent: english.primary.framework.4.1, grade_range: [4, 4], sort_order: 30, summary: 从简短故事中定位人物与地点信息，用句中线索回答而非只猜图片。, detail: {examples: ["读Mia is in the garden，回答Where is Mia?"]}}
+  - {code: english.primary.framework.4.2, name: 家庭空间与能力, level: 2, parent: english.primary.framework.4, sort_order: 20}
+  - {code: english.primary.framework.4.2.1, name: 位置介词, level: 3, parent: english.primary.framework.4.2, grade_range: [4, 4], sort_order: 10, summary: 用in、on、under、next to等表达熟悉物品的相对位置，参照物必须明确。, detail: {examples: ["The ball is under the chair."]}}
+  - {code: english.primary.framework.4.2.2, name: 存在句与房间描述, level: 3, parent: english.primary.framework.4.2, grade_range: [4, 4], sort_order: 20, summary: 用there is或there are介绍某处有什么，注意与后接单复数名词匹配。, detail: {examples: ["There are two chairs next to the window."]}}
+  - {code: english.primary.framework.4.2.3, name: can表达能力与请求, level: 3, parent: english.primary.framework.4.2, grade_range: [4, 4], sort_order: 30, summary: can后接动词原形，可表达能力或提出请求，具体功能由情境决定。, detail: {examples: ["I can draw. 与Can you help me?分别表达能力和请求。"]}}
+  - {code: english.primary.framework.4.3, name: 喜好与生活选择, level: 2, parent: english.primary.framework.4, sort_order: 30}
+  - {code: english.primary.framework.4.3.1, name: 喜好陈述与否定, level: 3, parent: english.primary.framework.4.3, grade_range: [4, 4], sort_order: 10, summary: 用I like和I do not like表达个人喜好，尊重不同选择，不把个人喜好说成事实标准。, detail: {examples: ["I like pears. I do not like very hot soup."]}}
+  - {code: english.primary.framework.4.3.2, name: 一般疑问句与简答, level: 3, parent: english.primary.framework.4.3, grade_range: [4, 4], sort_order: 20, summary: 用Do you like等句型询问喜好，并用Yes或No加相应助动词简答。, detail: {examples: ["Do you like swimming? Yes, I do."]}}
+  - {code: english.primary.framework.4.3.3, name: 礼貌点选与购物问价, level: 3, parent: english.primary.framework.4.3, grade_range: [4, 4], sort_order: 30, summary: 在模拟点餐或购物中表达选择、询问价格并致谢，区分want与礼貌请求的语气。, detail: {examples: ["I would like a sandwich, please. How much is it?"]}}
+  - {code: english.primary.framework.5, name: 五年级英语, level: 1, sort_order: 50}
+  - {code: english.primary.framework.5.1, name: 习惯与正在发生, level: 2, parent: english.primary.framework.5, sort_order: 10}
+  - {code: english.primary.framework.5.1.1, name: 一般现在时与日常安排, level: 3, parent: english.primary.framework.5.1, grade_range: [5, 5], sort_order: 10, summary: 用一般现在时描述习惯或常态，第三人称单数肯定句中的实义动词通常需变化。, detail: {examples: ["I walk to school. She walks to school."]}}
+  - {code: english.primary.framework.5.1.2, name: 时间频率与询问, level: 3, parent: english.primary.framework.5.1, grade_range: [5, 5], sort_order: 20, summary: 用时间表达及often、sometimes等频率词说明习惯，并围绕时间或频率提问。, detail: {examples: ["When do you read? I often read after dinner."]}}
+  - {code: english.primary.framework.5.1.3, name: 现在进行时与情境对比, level: 3, parent: english.primary.framework.5.1, grade_range: [5, 5], sort_order: 30, summary: 用be加动词ing形式表达当前正在进行的动作，与一般习惯区分。, detail: {examples: ["She usually walks, but she is riding a bike now."]}}
+  - {code: english.primary.framework.5.2, name: 描述与语篇连接, level: 2, parent: english.primary.framework.5, sort_order: 20}
+  - {code: english.primary.framework.5.2.1, name: 所属关系与物主限定词, level: 3, parent: english.primary.framework.5.2, grade_range: [5, 5], sort_order: 10, summary: 用my、your、his、her等限定名词表达所属，避免与主格代词混用。, detail: {examples: ["She has a bag. Her bag is green."]}}
+  - {code: english.primary.framework.5.2.2, name: 代词指代与句间联系, level: 3, parent: english.primary.framework.5.2, grade_range: [5, 5], sort_order: 20, summary: 根据上下文确定he、she、it、they指谁或什么，使阅读和写作中的指代清楚。, detail: {examples: ["Tom has two rabbits. They are white. 中They指两只兔子。"]}}
+  - {code: english.primary.framework.5.2.3, name: and与but连接信息, level: 3, parent: english.primary.framework.5.2, grade_range: [5, 5], sort_order: 30, summary: and常连接并列或补充信息，but常引入转折，连接词应符合前后意义关系。, detail: {examples: ["The bag is small, but it can hold five books."]}}
+  - {code: english.primary.framework.5.3, name: 路线与任务阅读, level: 2, parent: english.primary.framework.5, sort_order: 30}
+  - {code: english.primary.framework.5.3.1, name: 地点与方位词汇, level: 3, parent: english.primary.framework.5.3, grade_range: [5, 5], sort_order: 10, summary: 识别常见公共地点及left、right、straight等方向表达，结合地图确定参照位置。, detail: {examples: ["在简图中标出library和park，并指出路口左右方向。"]}}
+  - {code: english.primary.framework.5.3.2, name: 问路与顺序指令, level: 3, parent: english.primary.framework.5.3, grade_range: [5, 5], sort_order: 20, summary: 用礼貌问句询问路线，按first、then等顺序理解简短行走指令。, detail: {examples: ["Go straight, then turn left at the park."]}}
+  - {code: english.primary.framework.5.3.3, name: 从图表和通知提取信息, level: 3, parent: english.primary.framework.5.3, grade_range: [5, 5], sort_order: 30, summary: 按任务定位开放时间、地点或所需物品等实用信息，并核对文字与图表的一致性。, detail: {examples: ["读活动海报后确认集合地点，不把活动地点误当出发地点。"]}}
+  - {code: english.primary.framework.6, name: 六年级英语, level: 1, sort_order: 60}
+  - {code: english.primary.framework.6.1, name: 经历与计划, level: 2, parent: english.primary.framework.6, sort_order: 10}
+  - {code: english.primary.framework.6.1.1, name: 一般过去时与时间线索, level: 3, parent: english.primary.framework.6.1, grade_range: [6, 6], sort_order: 10, summary: 用过去式叙述已发生事件，结合yesterday等时间线索，注意常见不规则动词变化。, detail: {examples: ["We went to the lake yesterday."]}}
+  - {code: english.primary.framework.6.1.2, name: 过去事件问答与排序, level: 3, parent: english.primary.framework.6.1, grade_range: [6, 6], sort_order: 20, summary: 用did加动词原形询问过去事件，按时间或因果线索组织简短经历。, detail: {examples: ["Did you see birds? Yes, we did. Then we drew them."]}}
+  - {code: english.primary.framework.6.1.3, name: be going to表达计划, level: 3, parent: english.primary.framework.6.1, grade_range: [6, 6], sort_order: 30, summary: 用be going to加动词原形表达打算，结合未来时间说明计划而非已发生事实。, detail: {examples: ["We are going to plant trees next Saturday."]}}
+  - {code: english.primary.framework.6.2, name: 比较与理由, level: 2, parent: english.primary.framework.6, sort_order: 20}
+  - {code: english.primary.framework.6.2.1, name: 形容词比较级, level: 3, parent: english.primary.framework.6.2, grade_range: [6, 6], sort_order: 10, summary: 用常见比较级和than比较同一属性，选择可比对象并说明比较方面。, detail: {examples: ["This bridge is longer than that one."]}}
+  - {code: english.primary.framework.6.2.2, name: because说明选择理由, level: 3, parent: english.primary.framework.6.2, grade_range: [6, 6], sort_order: 20, summary: 用because引出与选择或观点相关的理由，区分原因与单纯先后关系。, detail: {examples: ["I choose this bag because it is lighter."]}}
+  - {code: english.primary.framework.6.2.3, name: 建议与健康沟通, level: 3, parent: english.primary.framework.6.2, grade_range: [6, 6], sort_order: 30, summary: 用should等提出日常建议并给出简单理由，身体不适时向可信成人求助而非自行诊断。, detail: {examples: ["You should tell an adult because you feel unwell."]}}
+  - {code: english.primary.framework.6.3, name: 综合语篇与跨文化, level: 2, parent: english.primary.framework.6, sort_order: 30}
+  - {code: english.primary.framework.6.3.1, name: 段落主题与支持信息, level: 3, parent: english.primary.framework.6.3, grade_range: [6, 6], sort_order: 10, summary: 从主题句和相关细节归纳短文要点，避免用孤立生词代替整体理解。, detail: {examples: ["从骑行路线、时间和装备等信息概括短文介绍一次骑行准备。"]}}
+  - {code: english.primary.framework.6.3.2, name: 简短邮件与修改, level: 3, parent: english.primary.framework.6.3, grade_range: [6, 6], sort_order: 20, summary: 围绕收件人和目的组织问候、正文与结尾，检查时态、指代和关键信息。, detail: {examples: ["给伙伴写活动邀请，写清日期地点，不在练习中填写真实家庭地址。"]}}
+  - {code: english.primary.framework.6.3.3, name: 文化比较与避免刻板印象, level: 3, parent: english.primary.framework.6.3, grade_range: [6, 6], sort_order: 30, summary: 根据具体材料比较不同社群的节日或习惯，用部分人等限定表达避免把文化差异绝对化。, detail: {examples: ["用Some families...介绍习惯，不断言某国所有人都采用同一种方式。"]}}

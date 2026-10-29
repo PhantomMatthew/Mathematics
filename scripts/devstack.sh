@@ -3,7 +3,7 @@
 #
 #   scripts/devstack.sh up      # 建库迁移+种子 → 编译 → 起全部服务（含 gateway:9080）
 #   scripts/devstack.sh e2e     # 端到端联调脚本（登录→同步→录入→OCR→复习→练习→导出→知识→统计）
-#   scripts/devstack.sh e2e-extra  # 仅跑扩展步骤 9-14（多教材/头像/班级/部分得分/通知偏好/标签搜索批量）
+#   scripts/devstack.sh e2e-extra  # 仅跑扩展步骤 9-15（含 K12 学段与跨学段错题）
 #   scripts/devstack.sh status  # 端口/进程检查
 #   scripts/devstack.sh down    # 停全部服务
 #
@@ -423,7 +423,7 @@ JSON
     echo "e2e: ALL GREEN"
 }
 
-# ---------- e2e 扩展（9-14）：每步断言 HTTP 状态与关键字段，失败打印响应并退出非 0 ----------
+# ---------- e2e 扩展（9-15）：每步断言 HTTP 状态与关键字段，失败打印响应并退出非 0 ----------
 # 全部使用随机手机号新用户，可重复运行；不依赖步骤 1-8 的状态。
 
 # call TOKEN METHOD PATH [BODY] → 设置 HTTP（状态码）与 BODY（响应体）
@@ -728,6 +728,52 @@ cmd_e2e_extra() {
     call "$MT" POST /mistakes/batch '{"ids":[],"action":"archive"}'
     expect_err 400 VALIDATION_FAILED
     echo "标签/搜索/批量 ✓"
+
+    step "15. K12（小学/初中/高中教材、知识树、错题关联、筛选不改变教材选择）"
+    local K12_STAGE K12_GRADE K12_MIN K12_MAX K12_CUR K12_KP K12_FIRST_MISTAKE="" K12_FIRST_KP=""
+    for K12_STAGE in primary junior senior; do
+        case "$K12_STAGE" in
+            primary) K12_GRADE=1; K12_MIN=1; K12_MAX=6 ;;
+            junior)  K12_GRADE=7; K12_MIN=7; K12_MAX=9 ;;
+            senior)  K12_GRADE=12; K12_MIN=10; K12_MAX=12 ;;
+        esac
+        call "$UT" PATCH /users/me "{\"grade\":$K12_GRADE}"; expect_http 200
+        expect_json '.grade == $g' --argjson g "$K12_GRADE"
+        call "$UT" GET "/knowledge/curricula?subject_id=$SUBJECT_ID&stage=$K12_STAGE"; expect_http 200
+        expect_json '(.curricula | length) > 0 and all(.curricula[]; .stage == $stage)' --arg stage "$K12_STAGE"
+        expect_json 'all(.curricula[]; .metadata.grade_min >= $lo and .metadata.grade_max <= $hi and .metadata.review_status != "reviewed" and (.metadata.version | length) > 0)' \
+            --argjson lo "$K12_MIN" --argjson hi "$K12_MAX"
+        K12_CUR="$(echo "$BODY" | jq -r '.curricula[0].id')"
+        call "$UT" PUT /knowledge/curricula/selection "{\"subject_id\":$SUBJECT_ID,\"curriculum_id\":$K12_CUR}"; expect_http 200
+        call "$UT" GET "/knowledge/tree?subject_id=$SUBJECT_ID&stage=$K12_STAGE"; expect_http 200
+        # 旧库允许没有 code/grade_range 的历史知识点；校验所有正式种子节点的学段范围。
+        expect_json '.curriculum_id == $c and ([.. | objects | .kp? // empty | select(.level==3 and .code!=null)] | length) > 0 and all(.. | objects | .kp? // empty | select(.level==3 and .code!=null); .grade_range[0] >= $lo and .grade_range[1] <= $hi and .curriculum_id == $c)' \
+            --argjson c "$K12_CUR" --argjson lo "$K12_MIN" --argjson hi "$K12_MAX"
+        K12_KP="$(echo "$BODY" | jq -r '[.. | objects | .kp? // empty | select(.level==3 and .code!=null)][0].id')"
+        new_mistake "$UT" "K12 $K12_STAGE learning" "[$K12_KP]"
+        call "$UT" GET "/mistakes/$NM_ID"; expect_http 200
+        expect_json '.kp_ids | index($kp) != null' --argjson kp "$K12_KP"
+        if [ -z "$K12_FIRST_MISTAKE" ]; then
+            K12_FIRST_MISTAKE="$NM_ID"; K12_FIRST_KP="$K12_KP"
+        fi
+    done
+    call "$UT" GET "/knowledge/tree?subject_id=$SUBJECT_ID&stage=primary"; expect_http 200
+    expect_json '.curriculum_id == 0 and (.nodes | length) > 0'
+    call "$UT" GET "/knowledge/curricula?subject_id=$SUBJECT_ID&stage=primary"; expect_http 200
+    expect_json '[.selections[] | select(.subject_id==$s and .curriculum_id==$c)] | length == 1' --argjson s "$SUBJECT_ID" --argjson c "$K12_CUR"
+    call "$UT" GET "/mistakes/$K12_FIRST_MISTAKE"; expect_http 200
+    expect_json '.kp_ids | index($kp) != null' --argjson kp "$K12_FIRST_KP"
+    call "$UT" GET "/knowledge/tree?subject_id=$SUBJECT_ID&stage=primary&curriculum_id=$K12_CUR"; expect_http 400
+    call "$UT" GET "/knowledge/curricula?stage=college"; expect_err 400 INVALID_STAGE
+    local K12_SUBJECT K12_SID
+    for K12_SUBJECT in music art pe information labour inquiry technology; do
+        K12_CUR="$(psql_dev "SELECT c.id FROM curricula c JOIN subjects s ON s.id=c.subject_id WHERE s.name='$K12_SUBJECT' AND c.stage='senior' LIMIT 1")"
+        [ -n "$K12_CUR" ] || die "K12 综合课程缺失: $K12_SUBJECT"
+        K12_SID="$(psql_dev "SELECT subject_id FROM curricula WHERE id=$K12_CUR")"
+        call "$UT" GET "/knowledge/tree?subject_id=$K12_SID&curriculum_id=$K12_CUR&stage=senior"; expect_http 200
+        expect_json '([.. | objects | .kp? // empty | select(.level==3)] | length) >= 27'
+    done
+    echo "K12 ✓（三个学段、综合课程与发布元数据，跨学段保留原错题关联）"
 
     rm -rf "$TMPD"; trap - EXIT
 }

@@ -231,10 +231,11 @@ func TestPracticeResultGradingCommentREST(t *testing.T) {
 
 type fakeKnowledgeSvc struct {
 	knowledgev1.UnimplementedKnowledgeServiceServer
-	version int64
-	etag    string
-	payload []byte
-	diff    bool // true = payload 是增量 diff（full_snapshot=false），false = 全量快照
+	version  int64
+	etag     string
+	payload  []byte
+	diff     bool // true = payload 是增量 diff（full_snapshot=false），false = 全量快照
+	metadata *knowledgev1.CurriculumMetadata
 }
 
 func (f *fakeKnowledgeSvc) CatalogPull(_ context.Context, req *knowledgev1.CatalogPullRequest) (*knowledgev1.CatalogPullResponse, error) {
@@ -248,8 +249,12 @@ func (f *fakeKnowledgeSvc) CatalogPull(_ context.Context, req *knowledgev1.Catal
 }
 
 func (f *fakeKnowledgeSvc) ListCurricula(_ context.Context, req *knowledgev1.ListCurriculaRequest) (*knowledgev1.ListCurriculaResponse, error) {
+	stage := req.Stage
+	if stage == "" {
+		stage = "junior"
+	}
 	return &knowledgev1.ListCurriculaResponse{Curricula: []*knowledgev1.Curriculum{
-		{Id: 3, SubjectId: req.SubjectId, Code: "junior-rjb", Name: "人教版初中", Publisher: "人教社", Stage: "junior"},
+		{Id: 3, SubjectId: req.SubjectId, Code: stage + "-rjb", Name: "人教版初中", Publisher: "人教社", Stage: stage, Metadata: f.metadata},
 	}}, nil
 }
 

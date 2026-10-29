@@ -1,0 +1,19 @@
+edges:
+  - {"from": "art.junior.framework.7.1.1", "to": "art.junior.framework.7.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在视觉语言与观察情境中联系比例与结构与透视线索，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.7.1.2", "to": "art.junior.framework.7.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在视觉语言与观察情境中联系透视线索与色相明度纯度，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.7.2.1", "to": "art.junior.framework.7.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在造型与设计过程情境中联系速写的取舍与设计问题界定，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.7.2.2", "to": "art.junior.framework.7.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在造型与设计过程情境中联系设计问题界定与纸质模型验证，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.7.3.1", "to": "art.junior.framework.7.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在欣赏与视觉文化情境中联系形式分析与感受与中国画材料观念，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.7.3.2", "to": "art.junior.framework.7.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在欣赏与视觉文化情境中联系中国画材料观念与图像来源核查，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.8.1.1", "to": "art.junior.framework.8.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在媒材与表现情境中联系光影与体积塑造与版画的反向关系，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.8.1.2", "to": "art.junior.framework.8.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在媒材与表现情境中联系版画的反向关系与综合材料语言，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.8.2.1", "to": "art.junior.framework.8.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在视觉传达与空间情境中联系字体与信息层级与产品设计的人体尺度，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.8.2.2", "to": "art.junior.framework.8.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在视觉传达与空间情境中联系产品设计的人体尺度与环境设计的路径，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.8.3.1", "to": "art.junior.framework.8.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在文化与媒介解释情境中联系传统工艺与社区与摄影取景的选择，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.8.3.2", "to": "art.junior.framework.8.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在文化与媒介解释情境中联系摄影取景的选择与数字修改的诚实，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.9.1.1", "to": "art.junior.framework.9.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在主题创作与阐释情境中联系主题转化为视觉问题与系列作品的一致与变化，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.9.1.2", "to": "art.junior.framework.9.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在主题创作与阐释情境中联系系列作品的一致与变化与创作陈述，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.9.2.1", "to": "art.junior.framework.9.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在项目与公共展示情境中联系设计方案比较与协作版本管理，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.9.2.2", "to": "art.junior.framework.9.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在项目与公共展示情境中联系协作版本管理与展览说明与可及性，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.9.3.1", "to": "art.junior.framework.9.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在艺术与社会判断情境中联系艺术史中的语境与公共艺术的多方需求，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.junior.framework.9.3.2", "to": "art.junior.framework.9.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在艺术与社会判断情境中联系公共艺术的多方需求与视觉作品集反思，仅建议概念关联，不表示学习先后或能力达标。"}

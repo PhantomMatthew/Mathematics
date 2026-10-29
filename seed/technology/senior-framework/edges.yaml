@@ -1,0 +1,19 @@
+edges:
+  - {"from": "technology.senior.framework.10.1.1", "to": "technology.senior.framework.10.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在技术与设计问题情境中联系技术的目的与代价与需求与设计约束，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.10.1.2", "to": "technology.senior.framework.10.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在技术与设计问题情境中联系需求与设计约束与设计规格与证据，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.10.2.1", "to": "technology.senior.framework.10.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在方案表达与模型情境中联系草图与技术表达与方案比较矩阵，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.10.2.2", "to": "technology.senior.framework.10.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在方案表达与模型情境中联系方案比较矩阵与低风险原型，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.10.3.1", "to": "technology.senior.framework.10.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在设计过程与责任情境中联系测试计划与迭代与失效记录，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.10.3.2", "to": "technology.senior.framework.10.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在设计过程与责任情境中联系迭代与失效记录与设计署名与引用，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.11.1.1", "to": "technology.senior.framework.11.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在结构与系统思维情境中联系结构的受力概念与连接与可靠性，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.11.1.2", "to": "technology.senior.framework.11.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在结构与系统思维情境中联系连接与可靠性与系统边界与接口，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.11.2.1", "to": "technology.senior.framework.11.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在流程与控制理解情境中联系流程优化的目标与开环与闭环，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.11.2.2", "to": "technology.senior.framework.11.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在流程与控制理解情境中联系开环与闭环与传感与执行边界，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.11.3.1", "to": "technology.senior.framework.11.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在制造素养与可持续情境中联系工艺风险识别与全生命周期思考，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.11.3.2", "to": "technology.senior.framework.11.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在制造素养与可持续情境中联系全生命周期思考与质量与可追溯性，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.12.1.1", "to": "technology.senior.framework.12.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在综合技术设计情境中联系问题界定与利益相关者与技术可行性与资源，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.12.1.2", "to": "technology.senior.framework.12.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在综合技术设计情境中联系技术可行性与资源与技术决策的权衡，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.12.2.1", "to": "technology.senior.framework.12.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在验证交付与项目协作情境中联系验证证据与局限与协作接口与变更，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.12.2.2", "to": "technology.senior.framework.12.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在验证交付与项目协作情境中联系协作接口与变更与技术说明与维护，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.12.3.1", "to": "technology.senior.framework.12.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在技术社会与未来选择情境中联系技术伦理与公平与标准与合规意识，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "technology.senior.framework.12.3.2", "to": "technology.senior.framework.12.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在技术社会与未来选择情境中联系标准与合规意识与技术学习路径，仅建议概念关联，不表示学习先后或能力达标。"}

@@ -1,0 +1,23 @@
+# 跨学段先修建议草稿；端点均取叶概念；非教师审核结论，须随全库作端点与环路检查。
+edges:
+  - {from: math.junior.8.9.2, to: math.senior.framework.10.2.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 高中定义域与单调性讨论建立在函数对应关系概念上。}
+  - {from: math.junior.9.2.5, to: math.senior.framework.10.4.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 二次不等式划分符号区间需要先求对应二次方程的实根。}
+  - {from: math.junior.9.3.1, to: math.senior.framework.10.5.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 以二次函数为例研究图像平移需掌握基本抛物线图像和顶点。}
+  - {from: chinese.junior.7.60.10, to: chinese.senior.framework.10.2.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 文言语境选义依赖已有多义及古今异义意识。}
+  - {from: chinese.junior.9.60.50, to: chinese.senior.framework.10.6.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 句法与语意联合断句需先具备基本句界识别经验。}
+  - {from: chinese.junior.8.80.60, to: chinese.senior.framework.11.2.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 分析证据到结论的推理桥梁需先识别议论文基本结构。}
+  - {from: english.junior.8.10.20, to: english.senior.framework.10.5.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 比较完成时与已结束时间需掌握have及过去分词的基本结构和意义。}
+  - {from: english.junior.9.40.10, to: english.senior.framework.11.4.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 非限制性定语从句的意义和标点比较依赖关系代词与先行词基础。}
+  - {from: physics.junior.8.10.10, to: physics.senior.framework.10.1.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 位移速度和加速度的扩展需已有速度作为单位时间运动量的认识。}
+  - {from: physics.junior.9.17.20, to: physics.senior.framework.11.2.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 研究伏安特性和欧姆定律适用条件需先掌握基本电压电流电阻关系。}
+  - {from: physics.junior.9.18.30, to: physics.senior.framework.11.2.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 区分电功率焦耳热和机械输出前需理解电能转化快慢及P=UI。}
+  - {from: chemistry.junior.9.4.70, to: chemistry.senior.framework.10.6.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 电子守恒配平在原子守恒配平步骤上增加电子和电荷约束。}
+  - {from: chemistry.junior.9.14.60, to: chemistry.senior.framework.10.4.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 限量试剂判断需先能按反应方程式的计量关系计算产量。}
+  - {from: biology.junior.framework.7.1.2, to: biology.senior.framework.10.1.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 细胞器协作与细胞核功能深化依赖基本细胞结构识别。}
+  - {from: biology.junior.framework.8.3.1, to: biology.senior.framework.11.1.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: DNA复制和表达机制需先区分染色体DNA与基因层级。}
+  - {from: history.junior.framework.7.2.1, to: history.senior.framework.10.5.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 秦制治理成本分析需先掌握秦汉统一与郡县治理的基本时序和概念。}
+  - {from: history.junior.framework.9.2.3, to: history.senior.framework.11.7.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 比较两次工业革命需先掌握工业化改变生产组织与社会关系的基本背景。}
+  - {from: geography.junior.framework.7.1.1, to: geography.senior.framework.10.4.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 经纬差与距离方向计算依赖经纬网位置读取。}
+  - {from: geography.junior.framework.9.2.1, to: geography.senior.framework.11.3.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 流域水量水质和上下游治理需先理解水循环的空间联系。}
+  - {from: politics.junior.framework.8.1.1, to: politics.senior.framework.11.2.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 全面依法治国及规范效力分析建立在宪法根本地位认识上。}
+  - {from: politics.junior.framework.8.2.3, to: politics.senior.framework.12.6.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 证据三性及证明力深化需要先有合法维权和保存证据的基础意识。}

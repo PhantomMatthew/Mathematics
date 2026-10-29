@@ -1,0 +1,81 @@
+subject: chinese
+curriculum: primary-framework
+points:
+  - {code: chinese.primary.framework.1, name: 一年级语文, level: 1, sort_order: 10}
+  - {code: chinese.primary.framework.1.1, name: 拼音与识字, level: 2, parent: chinese.primary.framework.1, sort_order: 10}
+  - {code: chinese.primary.framework.1.1.1, name: 声韵调与拼读, level: 3, parent: chinese.primary.framework.1.1, grade_range: [1, 1], sort_order: 10, summary: 用声母、韵母和声调辅助读准普通话音节，拼音是识字工具而不是汉字本身。, detail: {examples: ["比较mā与mǎ的声调，再联系相应词语理解读音。"]}}
+  - {code: chinese.primary.framework.1.1.2, name: 字音字形字义联系, level: 3, parent: chinese.primary.framework.1.1, grade_range: [1, 1], sort_order: 20, summary: 将汉字的读音、形体与语境中的意思联系起来，避免只记拼音不认字。, detail: {examples: ["读到山字，指认字形并说出远处山峰的山。"]}}
+  - {code: chinese.primary.framework.1.1.3, name: 基本笔画与书写姿势, level: 3, parent: chinese.primary.framework.1.1, grade_range: [1, 1], sort_order: 30, summary: 认识常用笔画和基本笔顺，保持适宜坐姿与握笔姿势，在田字格中注意位置。, detail: {examples: ["写十字先横后竖，观察两笔的交叉位置。"]}}
+  - {code: chinese.primary.framework.1.2, name: 朗读与句子理解, level: 2, parent: chinese.primary.framework.1, sort_order: 20}
+  - {code: chinese.primary.framework.1.2.1, name: 词语组成句意, level: 3, parent: chinese.primary.framework.1.2, grade_range: [1, 1], sort_order: 10, summary: 在简单句中辨认谁或什么以及做什么，联系词语理解基本意思。, detail: {examples: ["小猫追皮球一句中，说明谁在做什么。"]}}
+  - {code: chinese.primary.framework.1.2.2, name: 句号问号与停顿, level: 3, parent: chinese.primary.framework.1.2, grade_range: [1, 1], sort_order: 20, summary: 根据句号和问号辨认陈述与提问，朗读时在适当位置停顿。, detail: {examples: ["比较这是你的书。和这是你的书吗？的语气。"]}}
+  - {code: chinese.primary.framework.1.2.3, name: 图文对应与信息寻找, level: 3, parent: chinese.primary.framework.1.2, grade_range: [1, 1], sort_order: 30, summary: 结合插图与短句寻找人物、地点或动作，区分图中看到的与文字明确写出的。, detail: {examples: ["图中有雨伞，文字说小禾在门口，分别说明两条信息来源。"]}}
+  - {code: chinese.primary.framework.1.3, name: 倾听与口头表达, level: 2, parent: chinese.primary.framework.1, sort_order: 30}
+  - {code: chinese.primary.framework.1.3.1, name: 听懂简单指令, level: 3, parent: chinese.primary.framework.1.3, grade_range: [1, 1], sort_order: 10, summary: 专心听清任务中的对象和动作，不明白时用简短问题确认。, detail: {examples: ["听到先收彩笔再拿本子后，按顺序完成。"]}}
+  - {code: chinese.primary.framework.1.3.2, name: 完整说一件事, level: 3, parent: chinese.primary.framework.1.3, grade_range: [1, 1], sort_order: 20, summary: 用较完整的话交代人物与事情，表达时面向听者、音量适宜。, detail: {examples: ["我今天在操场捡到一片红叶。"]}}
+  - {code: chinese.primary.framework.1.3.3, name: 轮流交流与回应, level: 3, parent: chinese.primary.framework.1.3, grade_range: [1, 1], sort_order: 30, summary: 交流时等待他人说完，再围绕对方的话回应或提问。, detail: {examples: ["同伴说喜欢画树，追问你画的是哪种树？"]}}
+  - {code: chinese.primary.framework.2, name: 二年级语文, level: 1, sort_order: 20}
+  - {code: chinese.primary.framework.2.1, name: 构字与词语积累, level: 2, parent: chinese.primary.framework.2, sort_order: 10}
+  - {code: chinese.primary.framework.2.1.1, name: 偏旁与形声线索, level: 3, parent: chinese.primary.framework.2.1, grade_range: [2, 2], sort_order: 10, summary: 偏旁有时提示意义或读音，但不能据此机械推定所有字的音义。, detail: {examples: ["河与湖都有三点水，可联系水义，再查证具体读音。"]}}
+  - {code: chinese.primary.framework.2.1.2, name: 部首查字与核实, level: 3, parent: chinese.primary.framework.2.1, grade_range: [2, 2], sort_order: 20, summary: 按部首和剩余笔画查找不认识的字，再结合词语核对音义。, detail: {examples: ["查桥字可先找木部，再数余下笔画。"]}}
+  - {code: chinese.primary.framework.2.1.3, name: 近反义词的语境选择, level: 3, parent: chinese.primary.framework.2.1, grade_range: [2, 2], sort_order: 30, summary: 近义词意思相近但使用范围可能不同，反义关系也需结合具体语境判断。, detail: {examples: ["把门打开的反义动作是关上，不是合并。"]}}
+  - {code: chinese.primary.framework.2.2, name: 短文与故事, level: 2, parent: chinese.primary.framework.2, sort_order: 20}
+  - {code: chinese.primary.framework.2.2.1, name: 自然段与主要内容, level: 3, parent: chinese.primary.framework.2.2, grade_range: [2, 2], sort_order: 10, summary: 借助换行与段首格式识别自然段，用简短的话概括一段主要写了什么。, detail: {examples: ["一段写种豆、另一段写浇水，分别说出各段活动。"]}}
+  - {code: chinese.primary.framework.2.2.2, name: 时间顺序与情节复述, level: 3, parent: chinese.primary.framework.2.2, grade_range: [2, 2], sort_order: 20, summary: 根据先后顺序串联故事中的主要事件，复述时不遗漏关键转折。, detail: {examples: ["先发现幼鸟，再远处观察，最后请成人协助。"]}}
+  - {code: chinese.primary.framework.2.2.3, name: 从言行认识人物, level: 3, parent: chinese.primary.framework.2.2, grade_range: [2, 2], sort_order: 30, summary: 根据人物说的话和做的事说明自己的看法，不只给人物贴好坏标签。, detail: {examples: ["人物主动归还画笔，可据此说他愿意尊重别人的物品。"]}}
+  - {code: chinese.primary.framework.2.3, name: 写话与交流任务, level: 2, parent: chinese.primary.framework.2, sort_order: 30}
+  - {code: chinese.primary.framework.2.3.1, name: 观察对象与特点, level: 3, parent: chinese.primary.framework.2.3, grade_range: [2, 2], sort_order: 10, summary: 观察时选择颜色、形状或动作等具体特点，为说话写话提供材料。, detail: {examples: ["不只说叶子好看，还说叶边像小锯齿。"]}}
+  - {code: chinese.primary.framework.2.3.2, name: 连贯写几句话, level: 3, parent: chinese.primary.framework.2.3, grade_range: [2, 2], sort_order: 20, summary: 围绕同一对象或事情写几句相互关联的话，正确使用常用句末标点。, detail: {examples: ["围绕窗台上的豆苗，先写高度再写新叶。"]}}
+  - {code: chinese.primary.framework.2.3.3, name: 留言与转述要点, level: 3, parent: chinese.primary.framework.2.3, grade_range: [2, 2], sort_order: 30, summary: 留言或转述时交代给谁、什么事及必要的时间地点，避免加入未经确认的信息。, detail: {examples: ["告诉家人明天下午三点在校门口集合，并核对原通知。"]}}
+  - {code: chinese.primary.framework.3, name: 三年级语文, level: 1, sort_order: 30}
+  - {code: chinese.primary.framework.3.1, name: 词句与阅读方法, level: 2, parent: chinese.primary.framework.3, sort_order: 10}
+  - {code: chinese.primary.framework.3.1.1, name: 联系上下文释词, level: 3, parent: chinese.primary.framework.3.1, grade_range: [3, 3], sort_order: 10, summary: 从前后句的动作、解释或对比推测词义，再用替换或查词典核实。, detail: {examples: ["从他连忙扶住快倒的花盆推测连忙表示动作很快。"]}}
+  - {code: chinese.primary.framework.3.1.2, name: 关键句与段落意思, level: 3, parent: chinese.primary.framework.3.1, grade_range: [3, 3], sort_order: 20, summary: 找出能够统领或概括段意的句子，并结合其余句子检查概括是否完整。, detail: {examples: ["一段先说花园四季有花，再列春夏秋冬，可用首句概括。"]}}
+  - {code: chinese.primary.framework.3.1.3, name: 带着问题默读, level: 3, parent: chinese.primary.framework.3.1, grade_range: [3, 3], sort_order: 30, summary: 默读时围绕问题定位相关句段，遇到不理解处作简短标记并再次阅读。, detail: {examples: ["带着种子为什么没有发芽的问题寻找温度和浇水信息。"]}}
+  - {code: chinese.primary.framework.3.2, name: 叙事与想象, level: 2, parent: chinese.primary.framework.3, sort_order: 20}
+  - {code: chinese.primary.framework.3.2.1, name: 事情的起因经过结果, level: 3, parent: chinese.primary.framework.3.2, grade_range: [3, 3], sort_order: 10, summary: 梳理事情为何发生、怎样发展和最后怎样，理解因果与先后并不完全相同。, detail: {examples: ["风吹倒花架是起因，扶架换位置是经过，花盆稳住是结果。"]}}
+  - {code: chinese.primary.framework.3.2.2, name: 动作与细节描写, level: 3, parent: chinese.primary.framework.3.2, grade_range: [3, 3], sort_order: 20, summary: 选择能表现过程或感受的具体动作和细节，让叙事清楚而非堆砌形容词。, detail: {examples: ["把很紧张改成手指反复捏着衣角，更具体但需符合情境。"]}}
+  - {code: chinese.primary.framework.3.2.3, name: 合理想象与故事续写, level: 3, parent: chinese.primary.framework.3.2, grade_range: [3, 3], sort_order: 30, summary: 在人物、背景与已有情节的约束下展开想象，使续写前后连贯。, detail: {examples: ["给迷路的小机器人续写时，沿用它电量不足的设定。"]}}
+  - {code: chinese.primary.framework.3.3, name: 应用表达与修改, level: 2, parent: chinese.primary.framework.3, sort_order: 30}
+  - {code: chinese.primary.framework.3.3.1, name: 通知的关键信息, level: 3, parent: chinese.primary.framework.3.3, grade_range: [3, 3], sort_order: 10, summary: 通知应让接收者清楚知道事项、对象、时间地点及必要准备。, detail: {examples: ["通知科学小组周五午休在实验室集合，并自带记录本。"]}}
+  - {code: chinese.primary.framework.3.3.2, name: 标点与直接对话, level: 3, parent: chinese.primary.framework.3.3, grade_range: [3, 3], sort_order: 20, summary: 用冒号和引号等常用标点区分提示语与人物直接说的话，并保持句意明确。, detail: {examples: ["小宁说：“我们先把工具收好。”"]}}
+  - {code: chinese.primary.framework.3.3.3, name: 朗读检查与修改, level: 3, parent: chinese.primary.framework.3.3, grade_range: [3, 3], sort_order: 30, summary: 通过读自己的文字检查缺词、重复、信息遗漏和不恰当标点，修改后再次核对。, detail: {examples: ["通知漏写地点时补上教室名称，而不只改错别字。"]}}
+  - {code: chinese.primary.framework.4, name: 四年级语文, level: 1, sort_order: 40}
+  - {code: chinese.primary.framework.4.1, name: 结构与阅读证据, level: 2, parent: chinese.primary.framework.4, sort_order: 10}
+  - {code: chinese.primary.framework.4.1.1, name: 段落关系与文章顺序, level: 3, parent: chinese.primary.framework.4.1, grade_range: [4, 4], sort_order: 10, summary: 辨认时间、空间或总分等组织方式，说明段落之间如何共同呈现内容。, detail: {examples: ["按山脚、山腰、山顶写景，主要采用空间顺序。"]}}
+  - {code: chinese.primary.framework.4.1.2, name: 提问与筛选关键问题, level: 3, parent: chinese.primary.framework.4.1, grade_range: [4, 4], sort_order: 20, summary: 从内容、表达和阅读疑惑提出问题，优先讨论有助于理解全文的问题。, detail: {examples: ["比较这个词怎么读与主人公为何改变决定对理解故事的作用。"]}}
+  - {code: chinese.primary.framework.4.1.3, name: 依据语句作初步推断, level: 3, parent: chinese.primary.framework.4.1, grade_range: [4, 4], sort_order: 30, summary: 将文本线索与合理经验相联系形成推断，并说明依据，区分明说信息与推测。, detail: {examples: ["从人物把信读了三遍推测他重视这封信，但不确定具体原因。"]}}
+  - {code: chinese.primary.framework.4.2, name: 观察写作与说明, level: 2, parent: chinese.primary.framework.4, sort_order: 20}
+  - {code: chinese.primary.framework.4.2.1, name: 连续观察记录, level: 3, parent: chinese.primary.framework.4.2, grade_range: [4, 4], sort_order: 10, summary: 围绕同一对象持续记录时间、变化和观察条件，避免把猜测当作观察结果。, detail: {examples: ["每隔两天记录豆苗高度，不把长得快直接归因于某种肥料。"]}}
+  - {code: chinese.primary.framework.4.2.2, name: 按顺序写过程, level: 3, parent: chinese.primary.framework.4.2, grade_range: [4, 4], sort_order: 20, summary: 选择关键阶段交代过程，使用准确的时间或步骤提示并保留必要细节。, detail: {examples: ["写纸船制作时，明确先对折哪两条边，再说明撑开的动作。"]}}
+  - {code: chinese.primary.framework.4.2.3, name: 介绍事物的特征, level: 3, parent: chinese.primary.framework.4.2, grade_range: [4, 4], sort_order: 30, summary: 根据介绍目的选择外形、功能或习性等特征，用准确词语和实例使说明具体。, detail: {examples: ["介绍水壶时说明容量与保温用途，不只写外壳漂亮。"]}}
+  - {code: chinese.primary.framework.4.3, name: 诗文初读与交流, level: 2, parent: chinese.primary.framework.4, sort_order: 30}
+  - {code: chinese.primary.framework.4.3.1, name: 借助注释理解古诗文, level: 3, parent: chinese.primary.framework.4.3, grade_range: [4, 4], sort_order: 10, summary: 结合注释和语境理解浅易古诗文中的词句，不机械套用现代常用义。, detail: {examples: ["遇到古今意义可能不同的词，先核对注释再解释整句。"]}}
+  - {code: chinese.primary.framework.4.3.2, name: 意象与想象画面, level: 3, parent: chinese.primary.framework.4.3, grade_range: [4, 4], sort_order: 20, summary: 根据诗文中的景物、动作与声音想象画面，解释须有词句支持。, detail: {examples: ["根据月色、渡口和归舟等意象描述安静的夜间画面。"]}}
+  - {code: chinese.primary.framework.4.3.3, name: 讨论中的复述与补充, level: 3, parent: chinese.primary.framework.4.3, grade_range: [4, 4], sort_order: 30, summary: 先准确复述他人观点，再提出有依据的补充或不同意见，避免把不同理解变成人身评价。, detail: {examples: ["你注意到声音，我补充景物颜色也能支持清晨的判断。"]}}
+  - {code: chinese.primary.framework.5, name: 五年级语文, level: 1, sort_order: 50}
+  - {code: chinese.primary.framework.5.1, name: 信息提取与概括, level: 2, parent: chinese.primary.framework.5, sort_order: 10}
+  - {code: chinese.primary.framework.5.1.1, name: 按目的调整阅读速度, level: 3, parent: chinese.primary.framework.5.1, grade_range: [5, 5], sort_order: 10, summary: 浏览定位与精读核实服务不同目的，不能以读得快代替准确理解。, detail: {examples: ["先浏览标题找实验步骤，再慢读安全要求。"]}}
+  - {code: chinese.primary.framework.5.1.2, name: 合并要点概括全文, level: 3, parent: chinese.primary.framework.5.1, grade_range: [5, 5], sort_order: 20, summary: 合并相关段意，保留主要人物、核心事件或说明要点，删去不影响主旨的细节。, detail: {examples: ["把三段筹备活动合并为同学们分工准备义卖。"]}}
+  - {code: chinese.primary.framework.5.1.3, name: 多材料信息对照, level: 3, parent: chinese.primary.framework.5.1, grade_range: [5, 5], sort_order: 30, summary: 比较两份材料的主题、数据口径与信息异同，对冲突内容暂缓判断并寻找来源。, detail: {examples: ["两份公园说明开放时间不同，核对日期和官方最新通知。"]}}
+  - {code: chinese.primary.framework.5.2, name: 人物与文学表达, level: 2, parent: chinese.primary.framework.5, sort_order: 20}
+  - {code: chinese.primary.framework.5.2.1, name: 人物描写与典型事例, level: 3, parent: chinese.primary.framework.5.2, grade_range: [5, 5], sort_order: 10, summary: 从语言、动作、神态及典型事例认识人物，避免凭一个外貌特征推定品格。, detail: {examples: ["用主动修好公共书架的事例表现责任心，比写眼睛明亮更有依据。"]}}
+  - {code: chinese.primary.framework.5.2.2, name: 场景中的动静描写, level: 3, parent: chinese.primary.framework.5.2, grade_range: [5, 5], sort_order: 20, summary: 根据表达目的选择动态与静态细节，组织场景并突出感受。, detail: {examples: ["写赛前操场可对照静放的接力棒和来回热身的队员。"]}}
+  - {code: chinese.primary.framework.5.2.3, name: 比喻拟人与表达效果, level: 3, parent: chinese.primary.framework.5.2, grade_range: [5, 5], sort_order: 30, summary: 比喻借相似点帮助理解，拟人赋予事物人的表现，分析时需说明具体表达效果。, detail: {examples: ["风把树叶喊醒了是拟人化表达，不是自然现象的字面解释。"]}}
+  - {code: chinese.primary.framework.5.3, name: 实用写作与资料, level: 2, parent: chinese.primary.framework.5, sort_order: 30}
+  - {code: chinese.primary.framework.5.3.1, name: 记录资料来源, level: 3, parent: chinese.primary.framework.5.3, grade_range: [5, 5], sort_order: 10, summary: 收集资料时记录标题、作者或机构及获取日期，区分摘录与自己的表述。, detail: {examples: ["制作鸟类卡片时附书名和页码，不把原文冒充自己写的。"]}}
+  - {code: chinese.primary.framework.5.3.2, name: 简单调查报告, level: 3, parent: chinese.primary.framework.5.3, grade_range: [5, 5], sort_order: 20, summary: 按问题、方法、结果与建议组织报告，让结论与收集到的数据相匹配。, detail: {examples: ["只调查一个班的午餐剩余情况，报告中明确不能代表全校。"]}}
+  - {code: chinese.primary.framework.5.3.3, name: 建议书的对象与理由, level: 3, parent: chinese.primary.framework.5.3, grade_range: [5, 5], sort_order: 30, summary: 面向能处理事项的对象提出具体可行建议，并用事实说明理由。, detail: {examples: ["向图书管理员建议增设归还箱，说明课间还书排队的观察。"]}}
+  - {code: chinese.primary.framework.6, name: 六年级语文, level: 1, sort_order: 60}
+  - {code: chinese.primary.framework.6.1, name: 主题与表达选择, level: 2, parent: chinese.primary.framework.6, sort_order: 10}
+  - {code: chinese.primary.framework.6.1.1, name: 内容与中心意思, level: 3, parent: chinese.primary.framework.6.1, grade_range: [6, 6], sort_order: 10, summary: 综合事件、细节和结尾等线索理解中心意思，区分文章写了什么与为什么这样写。, detail: {examples: ["同写修桥的故事，可分别突出合作或坚持，需回到具体叙述判断。"]}}
+  - {code: chinese.primary.framework.6.1.2, name: 详略安排与作用, level: 3, parent: chinese.primary.framework.6.1, grade_range: [6, 6], sort_order: 20, summary: 详写服务中心的关键内容，略写必要背景或过渡，篇幅安排应与表达目的相联系。, detail: {examples: ["写克服困难时详写尝试过程，简写出门和回家。"]}}
+  - {code: chinese.primary.framework.6.1.3, name: 多角度理解与文本依据, level: 3, parent: chinese.primary.framework.6.1, grade_range: [6, 6], sort_order: 30, summary: 不同解读可从人物或表达角度展开，但必须受文本事实约束并回应相反线索。, detail: {examples: ["讨论人物是否勇敢时，同时考虑他行动和犹豫的描写。"]}}
+  - {code: chinese.primary.framework.6.2, name: 论述与信息判断, level: 2, parent: chinese.primary.framework.6, sort_order: 20}
+  - {code: chinese.primary.framework.6.2.1, name: 事实与观点区分, level: 3, parent: chinese.primary.framework.6.2, grade_range: [6, 6], sort_order: 10, summary: 可核查的事实陈述与评价性观点不同，观点需要理由支持，事实也需要可靠来源。, detail: {examples: ["图书角有80本书可核查，图书角最好看是评价。"]}}
+  - {code: chinese.primary.framework.6.2.2, name: 观点理由与例证, level: 3, parent: chinese.primary.framework.6.2, grade_range: [6, 6], sort_order: 20, summary: 围绕清楚的观点选择相关理由与真实例证，说明例证如何支持观点。, detail: {examples: ["主张延长借阅时间，可说明实际阅读需求而非只说大家都喜欢。"]}}
+  - {code: chinese.primary.framework.6.2.3, name: 来源可靠性与交叉核实, level: 3, parent: chinese.primary.framework.6.2, grade_range: [6, 6], sort_order: 30, summary: 检查发布者、日期、证据与其他可靠来源，不能把转发多或标题醒目当作真实保证。, detail: {examples: ["遇到学校停课截图，先核对学校正式发布渠道。"]}}
+  - {code: chinese.primary.framework.6.3, name: 综合写作与分享, level: 2, parent: chinese.primary.framework.6, sort_order: 30}
+  - {code: chinese.primary.framework.6.3.1, name: 面向读者拟写提纲, level: 3, parent: chinese.primary.framework.6.3, grade_range: [6, 6], sort_order: 10, summary: 根据读者、目的与中心选择材料，先安排段落要点再扩写成文。, detail: {examples: ["给低年级写借书指南，提纲优先列流程和常见困难。"]}}
+  - {code: chinese.primary.framework.6.3.2, name: 文章整体修改, level: 3, parent: chinese.primary.framework.6.3, grade_range: [6, 6], sort_order: 20, summary: 从中心、结构、材料与语言逐层检查文章，必要时增删或重排段落，而不只改字词。, detail: {examples: ["发现指南先讲逾期再讲借书，可调整顺序便于新生使用。"]}}
+  - {code: chinese.primary.framework.6.3.3, name: 演讲与倾听反馈, level: 3, parent: chinese.primary.framework.6.3, grade_range: [6, 6], sort_order: 30, summary: 围绕清楚主题组织口头表达，用具体内容回应听众反馈，避免照稿机械念读。, detail: {examples: ["介绍阅读项目后，请听众指出最不清楚的步骤并作补充。"]}}

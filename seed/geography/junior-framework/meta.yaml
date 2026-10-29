@@ -1,0 +1,11 @@
+curriculum: junior-framework
+name: 初中课程框架（待审核）
+publisher: ""
+stage: junior
+grade_min: 7
+grade_max: 9
+course_scope: mixed
+review_status: draft
+version: 1.0.0-draft
+based_on: 依据一般K12地图工具、自然环境、区域联系与人地协调概念结构原创起草；七至九年级配置暂定，九年级为区域综合与探究衔接，不表示各地均在该年级单独开课，不对应特定出版社或教材，尚未经教师审核。
+maintainers: []

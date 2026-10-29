@@ -1,0 +1,75 @@
+subject: math
+curriculum: primary-framework
+points:
+  - {code: math.primary.framework.1.4, name: 数的关系与算式, level: 2, parent: math.primary.framework.1, sort_order: 40}
+  - {code: math.primary.framework.1.4.1, name: 零与空集情境, level: 3, parent: math.primary.framework.1.4, grade_range: [1, 1], sort_order: 10, summary: 零可表示一个也没有，也可表示计量起点，具体含义由情境决定。, detail: {examples: ["盘子里的3颗果子全部取走后，剩余数量是0。"]}}
+  - {code: math.primary.framework.1.4.2, name: 等号与数量相等, level: 3, parent: math.primary.framework.1.4, grade_range: [1, 1], sort_order: 20, summary: 等号表示左右两边数量或计算结果相同，不只是提示写答案。, detail: {examples: ["3加2等于4加1，两边都表示5。"]}}
+  - {code: math.primary.framework.1.4.3, name: 加减互逆与未知数, level: 3, parent: math.primary.framework.1.4, grade_range: [1, 1], sort_order: 30, summary: 利用部分与整体的关系找出加减算式中缺少的数，并用另一种运算核对。, detail: {examples: ["空格加4等于9，可用9减4求空格里的5。"]}}
+  - {code: math.primary.framework.1.5, name: 生活量与估测, level: 2, parent: math.primary.framework.1, sort_order: 50}
+  - {code: math.primary.framework.1.5.1, name: 长短高矮的直接比较, level: 3, parent: math.primary.framework.1.5, grade_range: [1, 1], sort_order: 10, summary: 比较长度或高度时对齐共同起点，避免位置不同造成视觉误判。, detail: {examples: ["把两支铅笔的一端对齐，再比较另一端的位置。"]}}
+  - {code: math.primary.framework.1.5.2, name: 非标准单位与重复测量, level: 3, parent: math.primary.framework.1.5, grade_range: [1, 1], sort_order: 20, summary: 用相同大小的单位首尾相接测量，不能留下空隙或相互重叠。, detail: {examples: ["用同样长的积木量书桌，记录需要几块。"]}}
+  - {code: math.primary.framework.1.5.3, name: 人民币面值与等值兑换, level: 3, parent: math.primary.framework.1.5, grade_range: [1, 1], sort_order: 30, summary: 认识元、角、分及常见面值，理解1元等于10角、1角等于10分。, detail: {examples: ["两枚5角硬币与一枚1元硬币的金额相同。"]}}
+  - {code: math.primary.framework.1.6, name: 顺序规律与表征, level: 2, parent: math.primary.framework.1, sort_order: 60}
+  - {code: math.primary.framework.1.6.1, name: 第几个与一共有几个, level: 3, parent: math.primary.framework.1.6, grade_range: [1, 1], sort_order: 10, summary: 序数说明按规定方向排列的位置，基数说明总数量，描述位置须说明从哪边数。, detail: {examples: ["从左数第3辆车，不表示一共只有3辆车。"]}}
+  - {code: math.primary.framework.1.6.2, name: 重复单元与接续规律, level: 3, parent: math.primary.framework.1.6, grade_range: [1, 1], sort_order: 20, summary: 找出按顺序重复的最小图案单元，并根据该单元解释后续排列。, detail: {examples: ["红蓝蓝反复排列时，下一个完整单元仍是红蓝蓝。"]}}
+  - {code: math.primary.framework.1.6.3, name: 用图表示加减问题, level: 3, parent: math.primary.framework.1.6, grade_range: [1, 1], sort_order: 30, summary: 用一一对应的图形表示已有、增加或去掉的数量，使算式与情境对应。, detail: {examples: ["画7个圆并划去2个，解释7减2等于5。"]}}
+  - {code: math.primary.framework.2.4, name: 整数计算与检验, level: 2, parent: math.primary.framework.2, sort_order: 40}
+  - {code: math.primary.framework.2.4.1, name: 两位数加减竖式, level: 3, parent: math.primary.framework.2.4, grade_range: [2, 2], sort_order: 10, summary: 两位数加减先对齐数位，满十进一，不够减时从相邻高位退一作十。, detail: {examples: ["计算52减27时，把1个十换成10个一再减。"]}}
+  - {code: math.primary.framework.2.4.2, name: 估算与结果范围, level: 3, parent: math.primary.framework.2.4, grade_range: [2, 2], sort_order: 20, summary: 用接近的整十数判断和差的大致范围，估算服务合理性检查而非总能代替精确计算。, detail: {examples: ["38加41应接近80，答案若是119就需重新检查。"]}}
+  - {code: math.primary.framework.2.4.3, name: 运算顺序与括号初识, level: 3, parent: math.primary.framework.2.4, grade_range: [2, 2], sort_order: 30, summary: 简单混合运算按约定顺序计算，有括号时先算括号内，同级运算通常从左到右。, detail: {examples: ["18减括号内的4加3，表示先求共拿走7，再求剩余。"]}}
+  - {code: math.primary.framework.2.5, name: 图形变换与构建, level: 2, parent: math.primary.framework.2, sort_order: 50}
+  - {code: math.primary.framework.2.5.1, name: 直角的辨认, level: 3, parent: math.primary.framework.2.5, grade_range: [2, 2], sort_order: 10, summary: 借助三角尺或纸角判断直角，角的大小与边画得长短无关。, detail: {examples: ["用三角尺直角比一比书页的一角。"]}}
+  - {code: math.primary.framework.2.5.2, name: 轴对称的折叠判断, level: 3, parent: math.primary.framework.2.5, grade_range: [2, 2], sort_order: 20, summary: 平面图形沿一条直线折叠后两侧完全重合时是轴对称图形，该折痕所在直线是对称轴。, detail: {examples: ["将纸心形沿中线对折，核对轮廓是否重合。"]}}
+  - {code: math.primary.framework.2.5.3, name: 平移与旋转初辨, level: 3, parent: math.primary.framework.2.5, grade_range: [2, 2], sort_order: 30, summary: 平移中各点沿同方向移动相同距离，旋转则围绕固定中心转动，不能只看物体是否换了位置。, detail: {examples: ["抽屉沿导轨移动近似平移，钟表指针绕轴转动是旋转。"]}}
+  - {code: math.primary.framework.2.6, name: 等份与策略思考, level: 2, parent: math.primary.framework.2, sort_order: 60}
+  - {code: math.primary.framework.2.6.1, name: 倍的数量关系, level: 3, parent: math.primary.framework.2.6, grade_range: [2, 2], sort_order: 10, summary: 一个量包含几个同样大的基准量，就说它是基准量的几倍，倍数不同于相差多少。, detail: {examples: ["红珠12颗、蓝珠4颗，红珠数是蓝珠数的3倍。"]}}
+  - {code: math.primary.framework.2.6.2, name: 有序搭配不重不漏, level: 3, parent: math.primary.framework.2.6, grade_range: [2, 2], sort_order: 20, summary: 固定一种选择再逐项搭配其他选择，帮助完整列出简单组合。, detail: {examples: ["2件上衣各与3条裤子搭配，列表得到6种穿法。"]}}
+  - {code: math.primary.framework.2.6.3, name: 用逆运算验算, level: 3, parent: math.primary.framework.2.6, grade_range: [2, 2], sort_order: 30, summary: 利用加减或乘除的关系检验结果，并检查答案是否符合原问题。, detail: {examples: ["算出24除以6等于4后，用4乘6等于24核对。"]}}
+  - {code: math.primary.framework.3.4, name: 除法小数与生活量, level: 2, parent: math.primary.framework.3, sort_order: 40}
+  - {code: math.primary.framework.3.4.1, name: 多位数除以一位数, level: 3, parent: math.primary.framework.3.4, grade_range: [3, 3], sort_order: 10, summary: 按位值依次分配，余下的高位单位换成低位继续分，商中需要的零不能省略。, detail: {examples: ["408除以4得102，十位没有整十的商仍需写0。"]}}
+  - {code: math.primary.framework.3.4.2, name: 小数与十进分数联系, level: 3, parent: math.primary.framework.3.4, grade_range: [3, 3], sort_order: 20, summary: 小数可表示十分之几等数量，将计量单位十等分有助于理解一位小数。, detail: {examples: ["把1米平均分10份，每份0.1米，也就是1分米。"]}}
+  - {code: math.primary.framework.3.4.3, name: 质量单位与合理选择, level: 3, parent: math.primary.framework.3.4, grade_range: [3, 3], sort_order: 30, summary: 克、千克和吨是常用质量单位，相邻所列单位进率为1000，选单位应匹配对象大小。, detail: {examples: ["一袋米标5千克，不把它记成5克或5吨。"]}}
+  - {code: math.primary.framework.3.5, name: 时空测量与观察, level: 2, parent: math.primary.framework.3, sort_order: 50}
+  - {code: math.primary.framework.3.5.1, name: 年月日与日历, level: 3, parent: math.primary.framework.3.5, grade_range: [3, 3], sort_order: 10, summary: 月的天数并不相同，平年与闰年的二月不同，跨月计算应依日历核对。, detail: {examples: ["从4月29日再过3天是5月2日，需注意4月只有30天。"]}}
+  - {code: math.primary.framework.3.5.2, name: 二十四时计时法, level: 3, parent: math.primary.framework.3.5, grade_range: [3, 3], sort_order: 20, summary: 二十四时计时法从0时到24时表示一天时刻，计算跨日时长应说明日期。, detail: {examples: ["晚上8时记作20时，20时到次日6时经过10小时。"]}}
+  - {code: math.primary.framework.3.5.3, name: 从不同方向观察组合体, level: 3, parent: math.primary.framework.3.5, grade_range: [3, 3], sort_order: 30, summary: 同一组合体从不同方向看到的平面轮廓可能不同，单个视图不一定唯一确定立体结构。, detail: {examples: ["正面只见两个方格的积木，后面仍可能藏有其他积木。"]}}
+  - {code: math.primary.framework.3.6, name: 模型与数量推理, level: 2, parent: math.primary.framework.3, sort_order: 60}
+  - {code: math.primary.framework.3.6.1, name: 单价数量与总价, level: 3, parent: math.primary.framework.3.6, grade_range: [3, 3], sort_order: 10, summary: 单价不变时总价等于单价乘数量，计算前需确认价格对应的计量单位。, detail: {examples: ["每盒彩纸8元，买5盒共40元，不把每张与每盒混用。"]}}
+  - {code: math.primary.framework.3.6.2, name: 归一问题的中间量, level: 3, parent: math.primary.framework.3.6, grade_range: [3, 3], sort_order: 20, summary: 在每份量相同的前提下，先求一份量再求所需份数或总量，检查条件是否支持等份假设。, detail: {examples: ["3袋相同种子共重12千克，5袋同样包装的种子共重20千克。"]}}
+  - {code: math.primary.framework.3.6.3, name: 列表尝试与检验约束, level: 3, parent: math.primary.framework.3.6, grade_range: [3, 3], sort_order: 30, summary: 按一定顺序列出可能值，逐项检查数量限制，排除不符合条件的方案。, detail: {examples: ["用2元和5元两种票凑出12元，列表核对每种票的张数。"]}}
+  - {code: math.primary.framework.4.4, name: 整数乘除与量的关系, level: 2, parent: math.primary.framework.4, sort_order: 40}
+  - {code: math.primary.framework.4.4.1, name: 两位数乘除与位值估商, level: 3, parent: math.primary.framework.4.4, grade_range: [4, 4], sort_order: 10, summary: 多位数乘除两位数可借助分配和位值分解，除法试商后需比较乘积与余数并调整。, detail: {examples: ["计算168除以24时先估接近7，再用24乘7核实。"]}}
+  - {code: math.primary.framework.4.4.2, name: 速度时间与路程, level: 3, parent: math.primary.framework.4.4, grade_range: [4, 4], sort_order: 20, summary: 匀速情境下路程等于速度乘时间，速度单位由路程单位与时间单位共同构成。, detail: {examples: ["每分钟走60米，连续走8分钟的路程是480米。"]}}
+  - {code: math.primary.framework.4.4.3, name: 小数与单位换算, level: 3, parent: math.primary.framework.4.4, grade_range: [4, 4], sort_order: 30, summary: 依据单位间进率换算数值，数值变化而实际量不变，不能仅凭机械移动小数点。, detail: {examples: ["2.35米等于235厘米，因为每米含100厘米。"]}}
+  - {code: math.primary.framework.4.5, name: 三角形与空间定位, level: 2, parent: math.primary.framework.4, sort_order: 50}
+  - {code: math.primary.framework.4.5.1, name: 三角形分类与高, level: 3, parent: math.primary.framework.4.5, grade_range: [4, 4], sort_order: 10, summary: 三角形可按边或角分类，高是从顶点到对边所在直线的垂线段，换底时对应的高也改变。, detail: {examples: ["钝角三角形的一条高可能在图形外部。"]}}
+  - {code: math.primary.framework.4.5.2, name: 三角形边角关系, level: 3, parent: math.primary.framework.4.5, grade_range: [4, 4], sort_order: 20, summary: 三角形任意两边和大于第三边，内角和为180度，可用操作探索并区别测量误差与数学关系。, detail: {examples: ["2厘米、3厘米、6厘米三根小棒不能围成三角形。"]}}
+  - {code: math.primary.framework.4.5.3, name: 数对表示方格位置, level: 3, parent: math.primary.framework.4.5, grade_range: [4, 4], sort_order: 30, summary: 约定先列后行或其他一致顺序，用两个数确定方格中的位置，交换顺序可能指向另一处。, detail: {examples: ["约定先列后行时，数对3和2表示第3列第2行。"]}}
+  - {code: math.primary.framework.4.6, name: 规律与优化, level: 2, parent: math.primary.framework.4, sort_order: 60}
+  - {code: math.primary.framework.4.6.1, name: 植树间隔模型, level: 3, parent: math.primary.framework.4.6, grade_range: [4, 4], sort_order: 10, summary: 等距排列中对象数与间隔数的关系取决于开放或封闭排列以及端点是否放置对象。, detail: {examples: ["直路两端都种树，5个间隔对应6棵树；圆周5个间隔对应5棵树。"]}}
+  - {code: math.primary.framework.4.6.2, name: 同时操作与合理安排, level: 3, parent: math.primary.framework.4.6, grade_range: [4, 4], sort_order: 20, summary: 比较任务的先后约束与可同时进行的部分，在安全和设备限制下安排总时间。, detail: {examples: ["打印需5分钟、装订需2分钟且必须随后进行，不能把总时间算成5分钟。"]}}
+  - {code: math.primary.framework.4.6.3, name: 不完全信息与结论边界, level: 3, parent: math.primary.framework.4.6, grade_range: [4, 4], sort_order: 30, summary: 判断所给信息能否唯一确定答案，发现缺少条件时说明还需知道什么，而非任意补数。, detail: {examples: ["只知道长方形周长20厘米，不能唯一确定其面积。"]}}
+  - {code: math.primary.framework.5.4, name: 小数计算与代数检验, level: 2, parent: math.primary.framework.5, sort_order: 40}
+  - {code: math.primary.framework.5.4.1, name: 小数乘法的量级, level: 3, parent: math.primary.framework.5.4, grade_range: [5, 5], sort_order: 10, summary: 小数乘法可转化为整数计算后按位值还原，乘小于1的正数会使正量减小。, detail: {examples: ["0.8乘0.5得0.4，表示0.8的一半。"]}}
+  - {code: math.primary.framework.5.4.2, name: 小数除法与近似商, level: 3, parent: math.primary.framework.5.4, grade_range: [5, 5], sort_order: 20, summary: 被除数与除数同乘相同非零数可保持商不变，不能除尽时按问题要求取近似值。, detail: {examples: ["2.7除以0.6可化为27除以6，得4.5。"]}}
+  - {code: math.primary.framework.5.4.3, name: 方程建模与代入检验, level: 3, parent: math.primary.framework.5.4, grade_range: [5, 5], sort_order: 30, summary: 用未知量表示情境中的相等关系，求解后代回原关系并检验单位和取值是否合理。, detail: {examples: ["3盒彩笔与5元运费共41元，列3x加5等于41，求得每盒12元。"]}}
+  - {code: math.primary.framework.5.5, name: 因数分类与立体表面, level: 2, parent: math.primary.framework.5, sort_order: 50}
+  - {code: math.primary.framework.5.5.1, name: 质数合数与奇偶性, level: 3, parent: math.primary.framework.5.5, grade_range: [5, 5], sort_order: 10, summary: 正整数中只有两个正因数的是质数，超过两个的是合数，1两者都不是；奇偶分类与质合分类不同。, detail: {examples: ["2既是偶数又是质数，9既是奇数又是合数。"]}}
+  - {code: math.primary.framework.5.5.2, name: 公因数公倍数的应用, level: 3, parent: math.primary.framework.5.5, grade_range: [5, 5], sort_order: 20, summary: 公因数用于等分而无剩余等情境，公倍数用于周期再次同时发生等情境，应先识别数量关系。, detail: {examples: ["两盏灯每4秒和6秒闪一次，同时闪后再同时闪的最短时间是12秒。"]}}
+  - {code: math.primary.framework.5.5.3, name: 长方体展开图与表面积, level: 3, parent: math.primary.framework.5.5, grade_range: [5, 5], sort_order: 30, summary: 展开图呈现各面邻接关系，长方体表面积由六个面面积相加，实际用料需考虑开口与接缝。, detail: {examples: ["无盖长方体盒只计算五个面，另按制作需要预留粘贴边。"]}}
+  - {code: math.primary.framework.5.6, name: 可能性与计数推理, level: 2, parent: math.primary.framework.5, sort_order: 60}
+  - {code: math.primary.framework.5.6.1, name: 确定事件与随机事件, level: 3, parent: math.primary.framework.5.6, grade_range: [5, 5], sort_order: 10, summary: 在条件明确的试验中区分一定发生、不可能发生和可能发生，可能不等于必然。, detail: {examples: ["袋中只有红球时摸出红球是确定的，混有蓝球时则不确定。"]}}
+  - {code: math.primary.framework.5.6.2, name: 等可能条件下的大小比较, level: 3, parent: math.primary.framework.5.6, grade_range: [5, 5], sort_order: 20, summary: 在各对象被选机会相同的前提下，可由有利对象数量比较可能性，实际操作需检查是否偏倚。, detail: {examples: ["充分混合且同样大小的5红2蓝球中，摸到红球的可能性较大。"]}}
+  - {code: math.primary.framework.5.6.3, name: 有序枚举与分类计数, level: 3, parent: math.primary.framework.5.6, grade_range: [5, 5], sort_order: 30, summary: 将复杂选择拆成互不遗漏的类别或步骤，用列表和树状图整理结果，注意是否允许重复和是否计顺序。, detail: {examples: ["从3人中选正副组长有6种安排，选两名普通代表则只有3种组合。"]}}
+  - {code: math.primary.framework.6.4, name: 比例应用与数的拓展, level: 2, parent: math.primary.framework.6, sort_order: 40}
+  - {code: math.primary.framework.6.4.1, name: 百分率变化与基准转换, level: 3, parent: math.primary.framework.6.4, grade_range: [6, 6], sort_order: 10, summary: 增减百分之几以变化前的量为基准，连续变化时基准会改变，同百分率增加再减少通常不能回到原量。, detail: {examples: ["100元先涨20%到120元，再降20%到96元。"]}}
+  - {code: math.primary.framework.6.4.2, name: 比例尺与图形缩放, level: 3, parent: math.primary.framework.6.4, grade_range: [6, 6], sort_order: 20, summary: 比例尺是图上距离与实际距离的比，换算须统一单位，按相同比例缩放长度时面积按比例的平方变化。, detail: {examples: ["边长放大到2倍的正方形，面积变为原来的4倍。"]}}
+  - {code: math.primary.framework.6.4.3, name: 负数与相反方向的量, level: 3, parent: math.primary.framework.6.4, grade_range: [6, 6], sort_order: 30, summary: 负数可表示低于约定基准或相反方向的量，正负意义取决于统一约定，零是比较基点。, detail: {examples: ["以海平面为0米，海拔负20米表示低于海平面20米。"]}}
+  - {code: math.primary.framework.6.5, name: 空间关系与测量综合, level: 2, parent: math.primary.framework.6, sort_order: 50}
+  - {code: math.primary.framework.6.5.1, name: 方向角距离定位, level: 3, parent: math.primary.framework.6.5, grade_range: [6, 6], sort_order: 10, summary: 用参照点、方向角和距离共同描述平面位置，只有方向或只有距离通常不能唯一定位。, detail: {examples: ["从校门向东偏北30度走200米，需先明确校门和正东方向。"]}}
+  - {code: math.primary.framework.6.5.2, name: 组合图形面积与体积, level: 3, parent: math.primary.framework.6.5, grade_range: [6, 6], sort_order: 20, summary: 把复杂图形分割或补成已知图形后计算，注意重复部分和被挖去部分，保持量纲一致。, detail: {examples: ["计算带圆形花坛的长方形广场铺装面积，用长方形面积减圆面积。"]}}
+  - {code: math.primary.framework.6.5.3, name: 测量误差与有效精度, level: 3, parent: math.primary.framework.6.5, grade_range: [6, 6], sort_order: 30, summary: 测量受工具刻度与操作影响，结果应符合工具精度，多次测量可帮助发现异常但不保证完全无误差。, detail: {examples: ["用毫米刻度尺量桌长，不报告无法分辨的十万分之一米。"]}}
+  - {code: math.primary.framework.6.6, name: 数学解释与综合模型, level: 2, parent: math.primary.framework.6, sort_order: 60}
+  - {code: math.primary.framework.6.6.1, name: 反例与一般结论, level: 3, parent: math.primary.framework.6.6, grade_range: [6, 6], sort_order: 10, summary: 多个例子支持猜想却不自动证明所有情况，一个符合条件的反例即可推翻全称判断。, detail: {examples: ["0.5乘0.5等于0.25，反驳两个正数相乘总比原数大。"]}}
+  - {code: math.primary.framework.6.6.2, name: 抽屉原理的简单解释, level: 3, parent: math.primary.framework.6.6, grade_range: [6, 6], sort_order: 20, summary: 将多于容器数量的物体放入这些容器，至少一个容器含两个或以上物体，可用假设每个最多一个来解释。, detail: {examples: ["13名同学中至少两人的出生月份相同，因为只有12个月。"]}}
+  - {code: math.primary.framework.6.6.3, name: 模型假设与现实适用范围, level: 3, parent: math.primary.framework.6.6, grade_range: [6, 6], sort_order: 30, summary: 数学模型常简化现实，应用答案前应明确速度恒定、单价不变或平均分等假设是否成立。, detail: {examples: ["按每分钟60米估计步行时间时，说明未计红灯、休息与坡度影响。"]}}

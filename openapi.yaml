@@ -723,10 +723,11 @@ paths:
     get:
       tags: [knowledge]
       summary: 知识树（含个人状态染色数据）
-      description: 支持 ETag 缓存；overlay 为当前用户的错题/掌握度聚合计数
+      description: 支持 ETag 缓存；overlay 为当前用户的错题/掌握度聚合计数。stage 筛选不修改保存的教材选择；显式版本与 stage 不符返回 400；隐式选择不符时回退到该学段所有版本。
       parameters:
         - { name: subject_id, in: query, required: true, schema: { type: integer } }
         - { name: curriculum_id, in: query, required: false, schema: { type: integer }, description: 缺省=用户在该学科选择的教材版本（无选择则全部）；>0 显式指定；-1 强制全部 }
+        - { name: stage, in: query, required: false, schema: { type: string, enum: [primary, junior, senior] }, description: 小学 / 初中 / 高中；不传则保留跨学段查询行为 }
       responses:
         '200':
           description: 树结构
@@ -749,6 +750,10 @@ paths:
     get:
       tags: [knowledge]
       summary: 教材版本列表 + 当前用户各学科的选择
+      description: stage 仅过滤 curricula；selections 保留全部已选版本，避免切换学段丢失已有选择。
+      parameters:
+        - { name: subject_id, in: query, required: false, schema: { type: integer, minimum: 0, maximum: 32767 } }
+        - { name: stage, in: query, required: false, schema: { type: string, enum: [primary, junior, senior] } }
       responses:
         '200':
           description: OK
@@ -1594,9 +1599,24 @@ components:
         code:       { type: string, example: junior-rjb }
         name:       { type: string, example: 人教版初中 }
         publisher:  { type: string }
-        stage:      { type: string, example: junior }
+        stage:      { type: string, description: primary=小学、junior=初中、senior=高中；旧数据可能为空, example: junior }
         sort_order: { type: integer }
         deprecated: { type: boolean }
+
+        metadata: { $ref: '#/components/schemas/CurriculumMetadata' }
+
+    CurriculumMetadata:
+      type: object
+      description: 教材发布元信息；旧版本缺省时按学段回退，不能视为已审核
+      properties:
+        version:       { type: string, example: 1.0.0-draft }
+        grade_min:     { type: integer, minimum: 1, maximum: 12 }
+        grade_max:     { type: integer, minimum: 1, maximum: 12 }
+        course_scope:  { type: string, enum: [core, required, elective, mixed] }
+        review_status: { type: string, enum: [draft, unreviewed, reviewed] }
+        based_on:      { type: string }
+        reviewed_by:   { type: string }
+        reviewed_at:   { type: string, format: date-time }
 
     CurriculumSelection:
       type: object

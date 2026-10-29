@@ -64,7 +64,7 @@ func (q *Queries) CatalogChangesSince(ctx context.Context, version int64) ([]Cat
 }
 
 const catalogCurriculaByIDs = `-- name: CatalogCurriculaByIDs :many
-SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, tenant_id FROM curricula WHERE id = ANY($1::smallint[]) ORDER BY id
+SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, tenant_id, metadata FROM curricula WHERE id = ANY($1::smallint[]) ORDER BY id
 `
 
 func (q *Queries) CatalogCurriculaByIDs(ctx context.Context, dollar_1 []int16) ([]Curricula, error) {
@@ -86,6 +86,7 @@ func (q *Queries) CatalogCurriculaByIDs(ctx context.Context, dollar_1 []int16) (
 			&i.SortOrder,
 			&i.Deprecated,
 			&i.TenantID,
+			&i.Metadata,
 		); err != nil {
 			return nil, err
 		}
@@ -199,7 +200,7 @@ func (q *Queries) CatalogPointsByIDs(ctx context.Context, dollar_1 []int64) ([]K
 }
 
 const catalogSnapshotCurricula = `-- name: CatalogSnapshotCurricula :many
-SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, tenant_id FROM curricula ORDER BY id
+SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, tenant_id, metadata FROM curricula ORDER BY id
 `
 
 func (q *Queries) CatalogSnapshotCurricula(ctx context.Context) ([]Curricula, error) {
@@ -221,6 +222,7 @@ func (q *Queries) CatalogSnapshotCurricula(ctx context.Context) ([]Curricula, er
 			&i.SortOrder,
 			&i.Deprecated,
 			&i.TenantID,
+			&i.Metadata,
 		); err != nil {
 			return nil, err
 		}
@@ -389,7 +391,7 @@ func (q *Queries) GetCatalogVersion(ctx context.Context) (int64, error) {
 }
 
 const getCurriculum = `-- name: GetCurriculum :one
-SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, tenant_id FROM curricula WHERE id = $1
+SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, tenant_id, metadata FROM curricula WHERE id = $1
 `
 
 func (q *Queries) GetCurriculum(ctx context.Context, id int16) (Curricula, error) {
@@ -405,6 +407,7 @@ func (q *Queries) GetCurriculum(ctx context.Context, id int16) (Curricula, error
 		&i.SortOrder,
 		&i.Deprecated,
 		&i.TenantID,
+		&i.Metadata,
 	)
 	return i, err
 }
@@ -445,7 +448,7 @@ func (q *Queries) GetSubject(ctx context.Context, id int16) (Subject, error) {
 }
 
 const getUserCurriculum = `-- name: GetUserCurriculum :one
-SELECT c.id, c.subject_id, c.code, c.name, c.publisher, c.stage, c.sort_order, c.deprecated, c.tenant_id FROM user_curricula uc
+SELECT c.id, c.subject_id, c.code, c.name, c.publisher, c.stage, c.sort_order, c.deprecated, c.tenant_id, c.metadata FROM user_curricula uc
 JOIN curricula c ON c.id = uc.curriculum_id
 WHERE uc.user_id = $1 AND uc.subject_id = $2 AND NOT c.deprecated
 `
@@ -468,13 +471,14 @@ func (q *Queries) GetUserCurriculum(ctx context.Context, arg GetUserCurriculumPa
 		&i.SortOrder,
 		&i.Deprecated,
 		&i.TenantID,
+		&i.Metadata,
 	)
 	return i, err
 }
 
 const listCurricula = `-- name: ListCurricula :many
 
-SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, tenant_id FROM curricula ORDER BY subject_id, sort_order, id
+SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, tenant_id, metadata FROM curricula ORDER BY subject_id, sort_order, id
 `
 
 // ========== 多教材版本（000023） ==========
@@ -497,6 +501,7 @@ func (q *Queries) ListCurricula(ctx context.Context) ([]Curricula, error) {
 			&i.SortOrder,
 			&i.Deprecated,
 			&i.TenantID,
+			&i.Metadata,
 		); err != nil {
 			return nil, err
 		}
@@ -509,7 +514,7 @@ func (q *Queries) ListCurricula(ctx context.Context) ([]Curricula, error) {
 }
 
 const listCurriculaBySubject = `-- name: ListCurriculaBySubject :many
-SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, tenant_id FROM curricula WHERE subject_id = $1 ORDER BY sort_order, id
+SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, tenant_id, metadata FROM curricula WHERE subject_id = $1 ORDER BY sort_order, id
 `
 
 func (q *Queries) ListCurriculaBySubject(ctx context.Context, subjectID int16) ([]Curricula, error) {
@@ -531,6 +536,7 @@ func (q *Queries) ListCurriculaBySubject(ctx context.Context, subjectID int16) (
 			&i.SortOrder,
 			&i.Deprecated,
 			&i.TenantID,
+			&i.Metadata,
 		); err != nil {
 			return nil, err
 		}

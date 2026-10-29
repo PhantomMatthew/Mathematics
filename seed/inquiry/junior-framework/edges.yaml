@@ -1,0 +1,19 @@
+edges:
+  - {"from": "inquiry.junior.framework.7.1.1", "to": "inquiry.junior.framework.7.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在问题界定与信息素养情境中联系问题的研究边界与检索式调整，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.7.1.2", "to": "inquiry.junior.framework.7.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在问题界定与信息素养情境中联系检索式调整与来源链追溯，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.7.2.1", "to": "inquiry.junior.framework.7.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在社区观察与证据记录情境中联系观察指标操作化与实地活动安全预案，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.7.2.2", "to": "inquiry.junior.framework.7.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在社区观察与证据记录情境中联系实地活动安全预案与研究笔记与原始记录，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.7.3.1", "to": "inquiry.junior.framework.7.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在项目组织与论证情境中联系跨学科任务映射与角色与交付物，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.7.3.2", "to": "inquiry.junior.framework.7.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在项目组织与论证情境中联系角色与交付物与结论与证据对应，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.8.1.1", "to": "inquiry.junior.framework.8.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在研究设计与资料批判情境中联系描述问题与因果问题与资料偏向与利益，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.8.1.2", "to": "inquiry.junior.framework.8.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在研究设计与资料批判情境中联系资料偏向与利益与文献摘要，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.8.2.1", "to": "inquiry.junior.framework.8.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在调查与证据质量情境中联系问卷问题中立性与抽样与缺失，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.8.2.2", "to": "inquiry.junior.framework.8.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在调查与证据质量情境中联系抽样与缺失与隐私与最小化数据，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.8.3.1", "to": "inquiry.junior.framework.8.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在跨学科原型与反馈情境中联系方案原型的检验目标与反馈样本与迭代，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.8.3.2", "to": "inquiry.junior.framework.8.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在跨学科原型与反馈情境中联系反馈样本与迭代与资源约束下的调整，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.9.1.1", "to": "inquiry.junior.framework.9.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在探究提案与证据标准情境中联系研究提案与主张的证据要求，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.9.1.2", "to": "inquiry.junior.framework.9.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在探究提案与证据标准情境中联系主张的证据要求与反证与替代解释，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.9.2.1", "to": "inquiry.junior.framework.9.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在社区研究的伦理责任情境中联系参与者同意与退出与公共观察与个人权利，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.9.2.2", "to": "inquiry.junior.framework.9.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在社区研究的伦理责任情境中联系公共观察与个人权利与风险复核与事件报告，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.9.3.1", "to": "inquiry.junior.framework.9.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在综合成果与开放问题情境中联系多学科证据整合与面向受众的表达，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "inquiry.junior.framework.9.3.2", "to": "inquiry.junior.framework.9.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在综合成果与开放问题情境中联系面向受众的表达与项目复盘与下一问，仅建议概念关联，不表示学习先后或能力达标。"}

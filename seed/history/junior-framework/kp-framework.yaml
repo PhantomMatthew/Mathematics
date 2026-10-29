@@ -1,0 +1,42 @@
+subject: history
+curriculum: junior-framework
+points:
+  - {code: history.junior.framework.7, name: 七年级中国古代史主题, level: 1, sort_order: 70}
+  - {code: history.junior.framework.7.1, name: 文明起源与早期国家, level: 2, parent: history.junior.framework.7, sort_order: 10}
+  - {code: history.junior.framework.7.1.1, name: 农业聚落与考古证据, level: 3, parent: history.junior.framework.7.1, grade_range: [7, 7], sort_order: 10, summary: 农业发展与定居聚落相互联系，遗址、工具及动植物遗存可支持对早期生活的有限重建，不能将传说直接当作考古事实。, detail: {examples: ["根据炭化谷物和储藏坑推测粮食利用，同时说明尚不能确定每户分配方式。"]}}
+  - {code: history.junior.framework.7.1.2, name: 早期国家与礼制秩序, level: 3, parent: history.junior.framework.7.1, grade_range: [7, 7], sort_order: 20, summary: 商周时期的文字、青铜器及遗址反映王权、宗族和礼制关系，分封等制度需放在当时条件中理解。, detail: {examples: ["对照青铜器铭文与遗址位置，讨论政治联系，不把器物精美等同于人人生活富足。"]}}
+  - {code: history.junior.framework.7.1.3, name: 春秋战国变革与思想, level: 3, parent: history.junior.framework.7.1, grade_range: [7, 7], sort_order: 30, summary: 春秋战国的战争、生产和社会组织变化推动制度调整与思想讨论，诸子主张各有时代背景与问题意识。, detail: {examples: ["围绕如何维持秩序比较不同思想方案，而不把后世概括直接当作原文。"]}}
+  - {code: history.junior.framework.7.2, name: 统一国家与区域交往, level: 2, parent: history.junior.framework.7, sort_order: 20}
+  - {code: history.junior.framework.7.2.1, name: 秦汉统一与治理制度, level: 3, parent: history.junior.framework.7.2, grade_range: [7, 7], sort_order: 10, summary: 秦建立统一的中央集权国家并推行郡县等制度，汉在继承与调整中巩固统一，制度效果需结合执行条件分析。, detail: {examples: ["比较统一度量衡对跨地区交换的便利与推行中的管理需求。"]}}
+  - {code: history.junior.framework.7.2.2, name: 交通网络与丝路交流, level: 3, parent: history.junior.framework.7.2, grade_range: [7, 7], sort_order: 20, summary: 陆海交通网络促进物品、技术和观念的多向传播，丝绸之路不是单一固定道路，也不是只有一种商品。, detail: {examples: ["在地图标注不同路线和中转地区，追踪一项技术传播的可能路径。"]}}
+  - {code: history.junior.framework.7.2.3, name: 魏晋南北朝迁徙与交融, level: 3, parent: history.junior.framework.7.2, grade_range: [7, 7], sort_order: 30, summary: 政权分立、人口迁徙和制度调整改变区域经济与文化联系，族群交往既有冲突也有合作，不能归为单向过程。, detail: {examples: ["结合人口流动图与生产工具资料，分析江南开发而不只罗列战争。"]}}
+  - {code: history.junior.framework.7.3, name: 制度经济与多元联系, level: 2, parent: history.junior.framework.7, sort_order: 30}
+  - {code: history.junior.framework.7.3.1, name: 隋唐制度与开放交往, level: 3, parent: history.junior.framework.7.3, grade_range: [7, 7], sort_order: 10, summary: 隋唐通过交通建设、选官和行政制度调整强化治理，并形成广泛区域交流，繁荣与社会矛盾应同时考察。, detail: {examples: ["比较运河运输和科举选官对国家联系的不同作用，不把科举视为完全平等。"]}}
+  - {code: history.junior.framework.7.3.2, name: 宋元经济与区域网络, level: 3, parent: history.junior.framework.7.3, grade_range: [7, 7], sort_order: 20, summary: 宋元农业、城市商业与海上贸易发展体现经济重心和区域网络变化，元代行省等制度影响后续治理。, detail: {examples: ["把港口遗址与城市商业记录相互印证，讨论海贸而不由一件外来瓷器推断全部贸易规模。"]}}
+  - {code: history.junior.framework.7.3.3, name: 明清治理与社会变化, level: 3, parent: history.junior.framework.7.3, grade_range: [7, 7], sort_order: 30, summary: 明清国家治理、边疆联系、人口与商品经济变化相互作用，对外政策随时期和地区而异，不能概括为始终完全封闭。, detail: {examples: ["对比不同时期海贸管理记录，说明政策变化及材料覆盖范围。"]}}
+  - {code: history.junior.framework.8, name: 八年级中国近现代史主题, level: 1, sort_order: 80}
+  - {code: history.junior.framework.8.1, name: 危机与近代转型, level: 2, parent: history.junior.framework.8, sort_order: 10}
+  - {code: history.junior.framework.8.1.1, name: 近代战争与条约体系, level: 3, parent: history.junior.framework.8.1, grade_range: [8, 8], sort_order: 10, summary: 鸦片战争以来的侵略战争与不平等条约损害中国主权，并改变经济和社会条件，分析需区分条文、实施及长期影响。, detail: {examples: ["从条约节录辨认通商与赔款内容，再结合地图分析影响地区。"]}}
+  - {code: history.junior.framework.8.1.2, name: 洋务与改革的路径限制, level: 3, parent: history.junior.framework.8.1, grade_range: [8, 8], sort_order: 20, summary: 洋务运动与戊戌变法等探索针对危机提出不同改革路径，其成果、局限及失败原因需要多因素解释。, detail: {examples: ["比较兴办企业与制度改革的目标，避免仅用某个人是否努力解释成败。"]}}
+  - {code: history.junior.framework.8.1.3, name: 辛亥革命与共和探索, level: 3, parent: history.junior.framework.8.1, grade_range: [8, 8], sort_order: 30, summary: 辛亥革命推翻清朝统治并结束君主专制制度，共和制度的建立并未立即解决社会结构和国家治理的全部问题。, detail: {examples: ["区分政体形式变化与社会生活中逐步变化的现象，列出不同时间尺度。"]}}
+  - {code: history.junior.framework.8.2, name: 思想社会与民族独立, level: 2, parent: history.junior.framework.8, sort_order: 20}
+  - {code: history.junior.framework.8.2.1, name: 新文化五四与政党形成, level: 3, parent: history.junior.framework.8.2, grade_range: [8, 8], sort_order: 10, summary: 新文化运动、五四运动及马克思主义传播推动思想与社会动员变化，中国共产党于1921年成立，各事件联系不等于目的和主体完全相同。, detail: {examples: ["用时间轴区分思想讨论、群众运动与政党组织形成的时间及参与者。"]}}
+  - {code: history.junior.framework.8.2.2, name: 抗日战争与社会动员, level: 3, parent: history.junior.framework.8.2, grade_range: [8, 8], sort_order: 20, summary: 中国人民的抗日战争经历长期抵抗与全民族抗战，正面和敌后战场、社会动员及国际反法西斯合作共同影响进程。, detail: {examples: ["对照战场地图和民众救亡记录，解释战争史不只包含将领与战役。"]}}
+  - {code: history.junior.framework.8.2.3, name: 内战结束与新中国成立, level: 3, parent: history.junior.framework.8.2, grade_range: [8, 8], sort_order: 30, summary: 抗战胜利后的政治冲突与内战改变中国局势，1949年中华人民共和国成立开启新的国家建设阶段，解释结果需综合政治、军事和社会因素。, detail: {examples: ["用多类史料区分事件经过、参与者立场与后来的历史评价。"]}}
+  - {code: history.junior.framework.8.3, name: 建设改革与史料比较, level: 2, parent: history.junior.framework.8, sort_order: 30}
+  - {code: history.junior.framework.8.3.1, name: 国家建设与制度形成, level: 3, parent: history.junior.framework.8.3, grade_range: [8, 8], sort_order: 10, summary: 新中国成立后开展经济恢复、工业建设和制度建立，1954年宪法及社会主义改造等体现不同层面的国家转型。, detail: {examples: ["把工业产量资料与制度时间轴分开整理，说明二者并非同一种历史证据。"]}}
+  - {code: history.junior.framework.8.3.2, name: 曲折探索与改革开放, level: 3, parent: history.junior.framework.8.3, grade_range: [8, 8], sort_order: 20, summary: 社会主义建设经历成就与严重曲折，1978年中共十一届三中全会成为改革开放的重要转折，后续改革在实践中逐步推进。, detail: {examples: ["用农业政策、生活资料和统计口径比较改革前后变化，避免忽略不同地区差异。"]}}
+  - {code: history.junior.framework.8.3.3, name: 当代生活变化与口述史, level: 3, parent: history.junior.framework.8.3, grade_range: [8, 8], sort_order: 30, summary: 交通、教育与对外交往等变化可结合统计、实物和口述资料研究，个人记忆有选择性，访谈需取得同意并相互印证。, detail: {examples: ["访谈家庭通信工具变化时隐去隐私，将记忆年份与票据日期交叉核对。"]}}
+  - {code: history.junior.framework.9, name: 九年级世界史与综合解释, level: 1, sort_order: 90}
+  - {code: history.junior.framework.9.1, name: 古代文明与区域交流, level: 2, parent: history.junior.framework.9, sort_order: 10}
+  - {code: history.junior.framework.9.1.1, name: 多源文明与环境条件, level: 3, parent: history.junior.framework.9.1, grade_range: [9, 9], sort_order: 10, summary: 古代埃及、两河流域、印度等地区形成不同文明，水土和交通影响发展，但自然环境不能单独决定制度与文化。, detail: {examples: ["比较两处河流文明的农业条件和文字资料，不把共同临河误写成制度完全相同。"]}}
+  - {code: history.junior.framework.9.1.2, name: 古代政治制度的比较, level: 3, parent: history.junior.framework.9.1, grade_range: [9, 9], sort_order: 20, summary: 希腊城邦与罗马等政治制度在公民资格、权力安排和时代背景上有差异，古代公民权通常排除许多人群。, detail: {examples: ["分析雅典参与政治的资格限制，避免把古代民主等同于现代普遍平等。"]}}
+  - {code: history.junior.framework.9.1.3, name: 中世纪社会与跨区域传播, level: 3, parent: history.junior.framework.9.1, grade_range: [9, 9], sort_order: 30, summary: 欧亚非不同地区的政治、宗教和商业网络促进知识与商品流动，中世纪不能简单描述为所有地区共同停滞。, detail: {examples: ["追踪造纸或数学知识经多个社群传播的路径，注明中介者与时间差。"]}}
+  - {code: history.junior.framework.9.2, name: 近代世界的重组, level: 2, parent: history.junior.framework.9, sort_order: 20}
+  - {code: history.junior.framework.9.2.1, name: 远洋航行与殖民扩张, level: 3, parent: history.junior.framework.9.2, grade_range: [9, 9], sort_order: 10, summary: 近代远洋航行加强全球联系，也伴随殖民征服、奴隶贸易和原住民灾难，不同群体经历与获益显著不均。, detail: {examples: ["同一航线分别从商人、被奴役者和原住民角度列出影响。"]}}
+  - {code: history.junior.framework.9.2.2, name: 思想变革与政治革命, level: 3, parent: history.junior.framework.9.2, grade_range: [9, 9], sort_order: 20, summary: 文艺复兴、启蒙思想及英美法等政治变革挑战既有权威，权利主张与现实排斥并存，变化路径并非各国一致。, detail: {examples: ["比较权利宣言主张与当时妇女、奴隶的实际地位。"]}}
+  - {code: history.junior.framework.9.2.3, name: 工业革命与社会关系, level: 3, parent: history.junior.framework.9.2, grade_range: [9, 9], sort_order: 30, summary: 工业革命改变能源利用、生产组织和城市生活，推动财富增长也带来劳动与环境问题，并促成工人运动及社会主义思想发展。, detail: {examples: ["对照工厂产量与工时资料，区分生产效率提高和劳动者生活改善。"]}}
+  - {code: history.junior.framework.9.3, name: 战争合作与当代联系, level: 2, parent: history.junior.framework.9, sort_order: 30}
+  - {code: history.junior.framework.9.3.1, name: 世界大战与国际秩序, level: 3, parent: history.junior.framework.9.3, grade_range: [9, 9], sort_order: 10, summary: 两次世界大战有不同背景和进程，造成巨大人道灾难并重塑国际秩序，导火线与深层原因应区分。, detail: {examples: ["把某次危机、联盟结构与经济政治矛盾分别归入直接诱因和长期条件。"]}}
+  - {code: history.junior.framework.9.3.2, name: 冷战去殖民化与发展道路, level: 3, parent: history.junior.framework.9.3, grade_range: [9, 9], sort_order: 20, summary: 二战后冷战格局与去殖民化同时展开，新独立国家寻求发展与自主，不能将所有地区变化简化为两大阵营的被动结果。, detail: {examples: ["在同一时间轴标注阵营对立和亚洲非洲独立进程，比较它们的交叉影响。"]}}
+  - {code: history.junior.framework.9.3.3, name: 全球化科技与历史论证, level: 3, parent: history.junior.framework.9.3, grade_range: [9, 9], sort_order: 30, summary: 科技与全球联系改变生产生活并产生分配和环境问题，论证需明确时空、比较证据并承认结论的范围与不确定性。, detail: {examples: ["用贸易、通信和就业等不同指标讨论全球联系，不由单一增长数据断言所有人都受益。"]}}

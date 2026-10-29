@@ -1,0 +1,23 @@
+edges:
+  - {from: geography.junior.framework.7.1.1, to: geography.junior.framework.7.1.2, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 地球位置表达与地图定位衔接。}
+  - {from: geography.junior.framework.7.1.2, to: geography.junior.framework.7.1.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 比例尺图例基础用于地形图。}
+  - {from: geography.junior.framework.7.1.2, to: geography.junior.framework.7.2.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 地图读取支持板块分布判断。}
+  - {from: geography.junior.framework.7.2.2, to: geography.junior.framework.7.2.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 先描述气候差异再解释因素。}
+  - {from: geography.junior.framework.7.3.1, to: geography.junior.framework.7.3.2, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 人口空间分布联系聚落。}
+  - {from: geography.junior.framework.7.3.2, to: geography.junior.framework.7.3.3, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 聚落区位和交通背景支持区域联系。}
+  - {from: geography.junior.framework.8.1.1, to: geography.junior.framework.8.1.2, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 国土空间框架用于定位地势河流。}
+  - {from: geography.junior.framework.8.1.2, to: geography.junior.framework.8.1.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 地形水系联系旱涝风险。}
+  - {from: geography.junior.framework.7.2.3, to: geography.junior.framework.8.2.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 气候因素用于理解南北过渡。}
+  - {from: geography.junior.framework.8.1.2, to: geography.junior.framework.8.2.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 水资源时空格局联系绿洲利用。}
+  - {from: geography.junior.framework.7.2.3, to: geography.junior.framework.8.2.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 海拔影响帮助解释高寒条件。}
+  - {from: geography.junior.framework.8.3.1, to: geography.junior.framework.8.3.2, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 产业与市场分布联系运输需求。}
+  - {from: geography.junior.framework.8.3.2, to: geography.junior.framework.8.3.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 可达性支持城市服务评价。}
+  - {from: geography.junior.framework.9.1.1, to: geography.junior.framework.9.1.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 共同指标用于比较亚洲农业区。}
+  - {from: geography.junior.framework.9.1.1, to: geography.junior.framework.9.1.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 统一口径避免干旱地区泛化。}
+  - {from: geography.junior.framework.9.2.1, to: geography.junior.framework.9.2.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 流域过程支持洪涝风险分析。}
+  - {from: geography.junior.framework.9.2.2, to: geography.junior.framework.9.2.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 气候适应与韧性建设衔接。}
+  - {from: geography.junior.framework.9.3.1, to: geography.junior.framework.9.3.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 明确采样方法后分析空间关联。}
+  - {from: geography.junior.framework.9.3.2, to: geography.junior.framework.9.3.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 谨慎解释图层证据再论证方案。}
+  - {from: geography.junior.framework.7.1.1, to: geography.junior.framework.8.1.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 经纬位置与海陆位置用于中国定位。}
+  - {from: geography.junior.framework.7.3.3, to: geography.junior.framework.9.1.1, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 多指标发展观指导区域比较。}
+  - {from: geography.junior.framework.7.2.2, to: geography.junior.framework.9.2.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 长期气候概念支持识别变化证据。}

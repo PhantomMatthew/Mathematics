@@ -1,0 +1,19 @@
+edges:
+  - {"from": "music.junior.framework.7.1.1", "to": "music.junior.framework.7.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在旋律与节奏组织情境中联系拍号与拍值与音程与旋律轮廓，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.7.1.2", "to": "music.junior.framework.7.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在旋律与节奏组织情境中联系音程与旋律轮廓与调式听辨线索，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.7.2.1", "to": "music.junior.framework.7.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在演唱与器乐协作情境中联系变声期声音保护与合唱声部职责，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.7.2.2", "to": "music.junior.framework.7.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在演唱与器乐协作情境中联系合唱声部职责与器乐排练约定，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.7.3.1", "to": "music.junior.framework.7.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐文化与表达情境中联系民歌的口传变化与音乐体裁与功能，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.7.3.2", "to": "music.junior.framework.7.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在音乐文化与表达情境中联系音乐体裁与功能与音乐评论的依据，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.8.1.1", "to": "music.junior.framework.8.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在和声与织体初步情境中联系和弦的叠置与和声功能感，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.8.1.2", "to": "music.junior.framework.8.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在和声与织体初步情境中联系和声功能感与织体的层次，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.8.2.1", "to": "music.junior.framework.8.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在结构与创作情境中联系主题变奏与复合段落关系，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.8.2.2", "to": "music.junior.framework.8.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在结构与创作情境中联系复合段落关系与数字音乐编辑边界，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.8.3.1", "to": "music.junior.framework.8.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在媒介与跨艺术情境中联系影视音乐的叙事与戏曲声腔与角色，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.8.3.2", "to": "music.junior.framework.8.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在媒介与跨艺术情境中联系戏曲声腔与角色与传播中的音乐权利，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.9.1.1", "to": "music.junior.framework.9.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在作品理解与比较情境中联系主题发展与统一与配器与表现选择，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.9.1.2", "to": "music.junior.framework.9.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在作品理解与比较情境中联系配器与表现选择与风格判断的限制，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.9.2.1", "to": "music.junior.framework.9.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在项目创作与排练情境中联系音乐创作提案与排练反馈循环，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.9.2.2", "to": "music.junior.framework.9.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在项目创作与排练情境中联系排练反馈循环与呈现可及性，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.9.3.1", "to": "music.junior.framework.9.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在文化与审美立场情境中联系音乐交流与融合与音乐公共空间，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "music.junior.framework.9.3.2", "to": "music.junior.framework.9.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在文化与审美立场情境中联系音乐公共空间与学习档案自述，仅建议概念关联，不表示学习先后或能力达标。"}

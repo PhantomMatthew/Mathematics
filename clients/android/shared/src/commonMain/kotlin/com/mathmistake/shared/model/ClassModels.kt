@@ -7,6 +7,18 @@ import kotlinx.serialization.Serializable
 
 /** 教材版本（也是 catalog 同步 entity_type=curriculum 的 payload，未知字段如 tenant_id 被忽略）。 */
 @Serializable
+data class CurriculumMetadata(
+    val version: String = "",
+    @SerialName("grade_min") val gradeMin: Int? = null,
+    @SerialName("grade_max") val gradeMax: Int? = null,
+    @SerialName("course_scope") val courseScope: String = "",
+    @SerialName("review_status") val reviewStatus: String = "",
+    @SerialName("based_on") val basedOn: String = "",
+    @SerialName("reviewed_by") val reviewedBy: String = "",
+    @SerialName("reviewed_at") val reviewedAt: String = "",
+)
+
+@Serializable
 data class Curriculum(
     val id: Int,
     @SerialName("subject_id") val subjectId: Int = 0,
@@ -16,7 +28,56 @@ data class Curriculum(
     val stage: String = "",
     @SerialName("sort_order") val sortOrder: Int = 0,
     val deprecated: Boolean = false,
-)
+    val metadata: CurriculumMetadata? = null,
+) {
+    val gradeSpan: IntRange?
+        get() {
+            val min = metadata?.gradeMin
+            val max = metadata?.gradeMax
+            if (min != null && max != null && min >= 1 && max <= 12 && min <= max) return min..max
+            return when (stage) {
+                "primary" -> 1..6
+                "junior" -> 7..9
+                "senior" -> 10..12
+                else -> null
+            }
+        }
+
+    fun includesGrade(grade: Int?): Boolean =
+        grade == null || grade !in 1..12 || gradeSpan?.contains(grade) != false
+
+    val gradeLabel: String
+        get() = gradeSpan?.let { "${it.first}–${it.last} 年级" } ?: "年级范围未知"
+
+    val courseScopeLabel: String
+        get() = when (metadata?.courseScope) {
+            "core" -> "课程框架"
+            "required" -> "必修"
+            "elective" -> "选修"
+            "mixed" -> "含选修"
+            else -> "课程范围未注明"
+        }
+
+    val isDraft: Boolean
+        get() = metadata?.reviewStatus == "draft" ||
+            metadata?.version?.lowercase()?.contains("-draft") == true ||
+            code.contains("-framework") ||
+            listOf("框架", "待审核", "草案", "草稿").any { name.contains(it) }
+
+    val reviewLabel: String
+        get() = if (isDraft) "草案（待审核）" else if (metadata?.reviewStatus == "reviewed") "已审核" else "未审核"
+
+    val metadataLabel: String
+        get() = buildList {
+            add(gradeLabel)
+            add(courseScopeLabel)
+            add(reviewLabel)
+            add(metadata?.version?.takeIf { it.isNotBlank() }?.let { "版本 $it" } ?: "版本未注明")
+            metadata?.basedOn?.takeIf { it.isNotBlank() }?.let { add("依据：$it") }
+            metadata?.reviewedBy?.takeIf { it.isNotBlank() }?.let { add("审核标注：$it") }
+            metadata?.reviewedAt?.takeIf { it.isNotBlank() }?.let { add("审核时间：$it") }
+        }.joinToString(" · ")
+}
 
 @Serializable
 data class CurriculumSelection(

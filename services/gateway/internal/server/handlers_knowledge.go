@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	knowledgev1 "github.com/phantommatthew/mathematics/gen/knowledge/v1"
+	course "github.com/phantommatthew/mathematics/pkg/curriculum"
+	"github.com/phantommatthew/mathematics/pkg/education"
 	"github.com/phantommatthew/mathematics/services/gateway/internal/upstream"
 )
 
@@ -48,13 +50,20 @@ func (s *Server) handleKnowledgeTree(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	stage, ok := curriculumStageQuery(w, r)
+	if !ok {
+		return
+	}
 	resp, err := s.up.Knowledge.GetTree(upstream.Context(r), &knowledgev1.GetTreeRequest{
-		SubjectId: subjectID, CurriculumId: curriculumID})
+		SubjectId: subjectID, CurriculumId: curriculumID, Stage: stage})
 	if err != nil {
 		writeRPCError(w, r, err)
 		return
 	}
 	etag := catalogETag(resp.CatalogVersion)
+	if stage != "" {
+		etag = fmt.Sprintf(`"catalog-v%d-subject%d-curriculum%d-stage-%s"`, resp.CatalogVersion, subjectID, resp.CurriculumId, stage)
+	}
 	w.Header().Set("ETag", etag)
 	if etagMatch(r.Header.Get("If-None-Match"), etag) {
 		w.WriteHeader(http.StatusNotModified)
@@ -196,14 +205,15 @@ func pathInt64(r *http.Request, name string) (int64, error) {
 }
 
 type restCurriculum struct {
-	ID         int32  `json:"id"`
-	SubjectID  int32  `json:"subject_id"`
-	Code       string `json:"code"`
-	Name       string `json:"name"`
-	Publisher  string `json:"publisher"`
-	Stage      string `json:"stage"`
-	SortOrder  int32  `json:"sort_order"`
-	Deprecated bool   `json:"deprecated"`
+	ID         int32           `json:"id"`
+	SubjectID  int32           `json:"subject_id"`
+	Code       string          `json:"code"`
+	Name       string          `json:"name"`
+	Publisher  string          `json:"publisher"`
+	Stage      string          `json:"stage"`
+	SortOrder  int32           `json:"sort_order"`
+	Deprecated bool            `json:"deprecated"`
+	Metadata   course.Metadata `json:"metadata"`
 }
 
 type restUserCurriculum struct {
@@ -226,8 +236,12 @@ func (s *Server) handleKnowledgeCurricula(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
+	stage, ok := curriculumStageQuery(w, r)
+	if !ok {
+		return
+	}
 	ctx := upstream.Context(r)
-	list, err := s.up.Knowledge.ListCurricula(ctx, &knowledgev1.ListCurriculaRequest{SubjectId: subjectID})
+	list, err := s.up.Knowledge.ListCurricula(ctx, &knowledgev1.ListCurriculaRequest{SubjectId: subjectID, Stage: stage})
 	if err != nil {
 		writeRPCError(w, r, err)
 		return
@@ -239,15 +253,30 @@ func (s *Server) handleKnowledgeCurricula(w http.ResponseWriter, r *http.Request
 	}
 	curricula := make([]restCurriculum, 0, len(list.Curricula))
 	for _, c := range list.Curricula {
+		m := c.GetMetadata()
 		curricula = append(curricula, restCurriculum{
 			ID: c.Id, SubjectID: c.SubjectId, Code: c.Code, Name: c.Name, Publisher: c.Publisher,
 			Stage: c.Stage, SortOrder: c.SortOrder, Deprecated: c.Deprecated,
+			Metadata: (course.Metadata{
+				Version: m.GetVersion(), GradeMin: int(m.GetGradeMin()), GradeMax: int(m.GetGradeMax()),
+				CourseScope: m.GetCourseScope(), ReviewStatus: m.GetReviewStatus(), BasedOn: m.GetBasedOn(),
+				ReviewedBy: m.GetReviewedBy(), ReviewedAt: m.GetReviewedAt(),
+			}).WithDefaults(c.Stage),
 		})
 	}
 	writeJSON(w, http.StatusOK, struct {
 		Curricula  []restCurriculum     `json:"curricula"`
 		Selections []restUserCurriculum `json:"selections"`
 	}{Curricula: curricula, Selections: userCurriculaDTO(sels)})
+}
+
+func curriculumStageQuery(w http.ResponseWriter, r *http.Request) (string, bool) {
+	stage := r.URL.Query().Get("stage")
+	if stage != "" && !education.ValidStage(stage) {
+		writeError(w, r, http.StatusBadRequest, "INVALID_STAGE", "stage 须为 primary、junior 或 senior")
+		return "", false
+	}
+	return stage, true
 }
 
 // PUT /knowledge/curricula/selection {subject_id, curriculum_id} → knowledge.SetUserCurriculum。

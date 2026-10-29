@@ -1,0 +1,26 @@
+edges:
+  - {from: history.junior.framework.7.1.1, to: history.junior.framework.7.1.2, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 考古证据方法用于研究早期国家。}
+  - {from: history.junior.framework.7.1.2, to: history.junior.framework.7.1.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 理解既有秩序后分析战国变革。}
+  - {from: history.junior.framework.7.1.3, to: history.junior.framework.7.2.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 战国制度调整是秦汉治理的背景。}
+  - {from: history.junior.framework.7.2.1, to: history.junior.framework.7.2.2, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 国家与区域背景帮助定位交通联系。}
+  - {from: history.junior.framework.7.2.1, to: history.junior.framework.7.2.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 对照统一与分立阶段的治理变化。}
+  - {from: history.junior.framework.7.2.3, to: history.junior.framework.7.3.1, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 分立交融联系隋唐再统一。}
+  - {from: history.junior.framework.7.3.1, to: history.junior.framework.7.3.2, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 交通制度背景帮助理解宋元区域联系。}
+  - {from: history.junior.framework.7.3.2, to: history.junior.framework.7.3.3, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 比较前后时期制度与经济的延续变化。}
+  - {from: history.junior.framework.8.1.1, to: history.junior.framework.8.1.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 危机背景帮助理解改革目标。}
+  - {from: history.junior.framework.8.1.2, to: history.junior.framework.8.1.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 比较改革与革命解决问题的不同路径。}
+  - {from: history.junior.framework.8.1.3, to: history.junior.framework.8.2.1, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 共和探索的处境联系思想社会变化。}
+  - {from: history.junior.framework.8.2.1, to: history.junior.framework.8.2.2, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 社会组织与思想背景帮助理解抗战动员。}
+  - {from: history.junior.framework.8.2.2, to: history.junior.framework.8.2.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 抗战结束后的局势是新阶段背景。}
+  - {from: history.junior.framework.8.2.3, to: history.junior.framework.8.3.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 国家成立是后续建设的时序起点。}
+  - {from: history.junior.framework.8.3.1, to: history.junior.framework.8.3.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 建设制度背景支持分析后续转折。}
+  - {from: history.junior.framework.8.3.2, to: history.junior.framework.8.3.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 改革进程为生活史调查提供时间背景。}
+  - {from: history.junior.framework.9.1.1, to: history.junior.framework.9.1.2, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 多源文明观避免制度比较时单线排序。}
+  - {from: history.junior.framework.9.1.2, to: history.junior.framework.9.1.3, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 古代区域背景联系后续跨区域变化。}
+  - {from: history.junior.framework.9.1.3, to: history.junior.framework.9.2.1, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 既有交流网络与远洋连接比较。}
+  - {from: history.junior.framework.9.2.1, to: history.junior.framework.9.2.2, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 全球扩张背景帮助检视权利主张与现实。}
+  - {from: history.junior.framework.9.2.2, to: history.junior.framework.9.2.3, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 近代制度思想背景支持分析工业社会变化。}
+  - {from: history.junior.framework.9.2.3, to: history.junior.framework.9.3.1, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 工业化及其竞争联系战争的长期条件。}
+  - {from: history.junior.framework.9.3.1, to: history.junior.framework.9.3.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 战后秩序是冷战与独立运动的重要背景。}
+  - {from: history.junior.framework.9.3.2, to: history.junior.framework.9.3.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 理解发展道路差异后讨论全球联系。}
+  - {from: history.junior.framework.7.3.3, to: history.junior.framework.8.1.1, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 明清治理与外部环境构成近代危机背景。}

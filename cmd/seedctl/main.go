@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 
@@ -17,7 +18,7 @@ const defaultDatabaseURL = "postgres://postgres:postgres@localhost:5432/mistakes
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: seedctl <validate|diff|apply> [seed-dir] [--prune] [--create-subject]")
+		fmt.Fprintln(os.Stderr, "usage: seedctl <validate|coverage|diff|apply> [seed-dir] [--prune] [--create-subject]")
 		os.Exit(2)
 	}
 	// 标志与位置参数分离：seedctl apply <dir> --prune --create-subject
@@ -41,6 +42,22 @@ func main() {
 	}
 
 	switch os.Args[1] {
+	case "coverage":
+		ds, err := seed.Load(dir)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+		report := seed.ReportCoverage(ds)
+		encoder := json.NewEncoder(os.Stdout)
+		encoder.SetIndent("", "  ")
+		if err := encoder.Encode(report); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+		if len(report.Errors) != 0 {
+			os.Exit(1)
+		}
 	case "validate":
 		result, err := seed.Validate(dir)
 		if err != nil {

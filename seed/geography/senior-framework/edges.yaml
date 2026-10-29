@@ -1,0 +1,21 @@
+edges:
+  - {from: geography.senior.framework.10.1.1, to: geography.senior.framework.10.1.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 太阳辐射的时空差异与地球运动相联系。}
+  - {from: geography.senior.framework.10.1.2, to: geography.senior.framework.10.3.1, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 地形图为空间形态与成因分析提供证据。}
+  - {from: geography.senior.framework.10.2.1, to: geography.senior.framework.10.2.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 大尺度环流需理解受热差异和气压驱动。}
+  - {from: geography.senior.framework.10.2.2, to: geography.senior.framework.10.2.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 风与降水联系大气环流和水循环。}
+  - {from: geography.senior.framework.10.3.1, to: geography.senior.framework.10.3.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 地形影响土壤与植被，植被也影响侵蚀。}
+  - {from: geography.senior.framework.10.3.2, to: geography.senior.framework.10.3.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 植被土壤状态影响洪水和滑坡风险。}
+  - {from: geography.senior.framework.11.1.1, to: geography.senior.framework.11.1.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 城镇化包含人口迁移和分布变化。}
+  - {from: geography.senior.framework.11.1.2, to: geography.senior.framework.11.1.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 城乡空间应结合流动联系分析。}
+  - {from: geography.senior.framework.11.2.1, to: geography.senior.framework.11.2.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 比较不同产业的区位因素与主导约束。}
+  - {from: geography.senior.framework.11.2.2, to: geography.senior.framework.11.2.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 产业集聚与交通服务网络相互作用。}
+  - {from: geography.senior.framework.11.3.1, to: geography.senior.framework.11.3.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 流域治理先明确区域边界及尺度。}
+  - {from: geography.senior.framework.11.3.2, to: geography.senior.framework.11.3.3, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 区域发展都需协调跨边界利益与外部影响。}
+  - {from: geography.senior.framework.12.1.1, to: geography.senior.framework.12.1.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 构造地貌是地域差异的基础因素之一。}
+  - {from: geography.senior.framework.12.1.2, to: geography.senior.framework.12.1.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 气候变化可通过整体联系改变地域格局。}
+  - {from: geography.senior.framework.12.2.1, to: geography.senior.framework.12.2.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 国土利用应统筹资源需求与生态功能。}
+  - {from: geography.senior.framework.12.2.2, to: geography.senior.framework.12.2.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 保护和治理方案需明确利益分配与空间影响。}
+  - {from: geography.senior.framework.12.3.1, to: geography.senior.framework.12.3.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 地面调查可核验遥感和GIS分析结果。}
+  - {from: geography.senior.framework.12.3.2, to: geography.senior.framework.12.3.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 方案评价需先掌握数据代表性与局限。}
+  - {from: geography.senior.framework.10.2.3, to: geography.senior.framework.11.3.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 流域治理依赖水循环与汇流过程。}
+  - {from: geography.senior.framework.11.3.1, to: geography.senior.framework.12.3.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 比较方案须统一区域尺度与评价对象。}

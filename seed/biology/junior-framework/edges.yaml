@@ -1,0 +1,22 @@
+edges:
+  - {from: biology.junior.framework.7.1.1, to: biology.junior.framework.7.1.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 显微证据支持细胞结构认识。}
+  - {from: biology.junior.framework.7.1.2, to: biology.junior.framework.7.1.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 从细胞结构发展到分化与层次。}
+  - {from: biology.junior.framework.7.2.1, to: biology.junior.framework.7.2.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 水分运输联系光合原料供应。}
+  - {from: biology.junior.framework.7.2.2, to: biology.junior.framework.7.2.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 有机物合成与分解对比理解能量利用。}
+  - {from: biology.junior.framework.7.3.1, to: biology.junior.framework.7.3.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 分类依据用于比较动物结构。}
+  - {from: biology.junior.framework.7.1.2, to: biology.junior.framework.7.3.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 细胞结构是区分细菌真菌病毒的依据。}
+  - {from: biology.junior.framework.8.1.1, to: biology.junior.framework.8.1.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 吸收后的营养需要循环运输。}
+  - {from: biology.junior.framework.8.1.2, to: biology.junior.framework.8.1.3, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 系统协作需要协调调节。}
+  - {from: biology.junior.framework.8.2.1, to: biology.junior.framework.8.2.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 有性生殖概念用于理解受精。}
+  - {from: biology.junior.framework.8.2.2, to: biology.junior.framework.8.2.3, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 生殖结构知识支持青春期健康理解。}
+  - {from: biology.junior.framework.8.3.1, to: biology.junior.framework.8.3.2, type: PREREQUISITE, weight: 1.0, source: LLM_SUGGESTED, note: 遗传信息载体支撑性状传递模型。}
+  - {from: biology.junior.framework.8.3.2, to: biology.junior.framework.8.3.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 简单模型与环境共同作用对照。}
+  - {from: biology.junior.framework.9.1.1, to: biology.junior.framework.9.1.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 系统组成与取食关系支持流动循环解释。}
+  - {from: biology.junior.framework.9.1.2, to: biology.junior.framework.9.1.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 理解生态联系再设计保护调查。}
+  - {from: biology.junior.framework.9.2.1, to: biology.junior.framework.9.2.2, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 进化证据与机制解释相衔接。}
+  - {from: biology.junior.framework.9.2.2, to: biology.junior.framework.9.2.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 自然选择解释抗药性比例变化。}
+  - {from: biology.junior.framework.7.3.3, to: biology.junior.framework.9.3.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 病原体差异支持防护讨论。}
+  - {from: biology.junior.framework.7.3.3, to: biology.junior.framework.9.3.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 微生物特征联系发酵用途。}
+  - {from: biology.junior.framework.8.3.1, to: biology.junior.framework.9.3.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 基因概念帮助分析遗传检测的边界。}
+  - {from: biology.junior.framework.7.1.3, to: biology.junior.framework.8.1.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 器官与组织层次支持人体系统学习。}
+  - {from: biology.junior.framework.8.3.3, to: biology.junior.framework.9.2.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 可遗传变异是自然选择的基础。}

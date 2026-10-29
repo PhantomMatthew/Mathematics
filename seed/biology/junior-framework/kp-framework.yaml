@@ -1,0 +1,42 @@
+subject: biology
+curriculum: junior-framework
+points:
+  - {code: biology.junior.framework.7, name: 七年级生物学基础, level: 1, sort_order: 70}
+  - {code: biology.junior.framework.7.1, name: 细胞与观察, level: 2, parent: biology.junior.framework.7, sort_order: 10}
+  - {code: biology.junior.framework.7.1.1, name: 显微观察与证据记录, level: 3, parent: biology.junior.framework.7.1, grade_range: [7, 7], sort_order: 10, summary: 显微观察从低倍定位再适当提高放大倍数，记录视野、倍率和可见结构，不把示意图当作全部实际观察。, detail: {examples: ["在教师指导下观察预制植物切片，注明未清晰看到的结构。"]}}
+  - {code: biology.junior.framework.7.1.2, name: 动植物细胞结构与功能, level: 3, parent: biology.junior.framework.7.1, grade_range: [7, 7], sort_order: 20, summary: 细胞膜、细胞质及细胞核等参与生命活动，典型植物细胞还有细胞壁和液泡，含叶绿体的细胞可光合。, detail: {examples: ["比较叶肉与洋葱鳞片叶内表皮细胞，不假定所有植物细胞都有叶绿体。"]}}
+  - {code: biology.junior.framework.7.1.3, name: 分裂分化与组织器官, level: 3, parent: biology.junior.framework.7.1, grade_range: [7, 7], sort_order: 30, summary: 细胞分裂增加细胞数目，分化形成不同功能的细胞，多细胞生物由组织和器官等层次构成。, detail: {examples: ["将叶片作为器官，说明其中保护、运输和光合相关组织的分工。"]}}
+  - {code: biology.junior.framework.7.2, name: 植物生命过程, level: 2, parent: biology.junior.framework.7, sort_order: 20}
+  - {code: biology.junior.framework.7.2.1, name: 根茎叶的物质运输, level: 3, parent: biology.junior.framework.7.2, grade_range: [7, 7], sort_order: 10, summary: 根吸收水和无机盐，茎中运输结构连接各器官，蒸腾作用参与水分运输并受环境影响。, detail: {examples: ["比较叶片数量不同的枝条失水记录时，控制温度和光照等条件。"]}}
+  - {code: biology.junior.framework.7.2.2, name: 光合作用与有机物来源, level: 3, parent: biology.junior.framework.7.2, grade_range: [7, 7], sort_order: 20, summary: 绿色植物利用光能将二氧化碳和水等转化为有机物并释放氧气，合成的有机物支持生长与食物网。, detail: {examples: ["解释树木增重不能主要归因于从土壤吸收了等量固体。"]}}
+  - {code: biology.junior.framework.7.2.3, name: 呼吸作用与昼夜活动, level: 3, parent: biology.junior.framework.7.2, grade_range: [7, 7], sort_order: 30, summary: 细胞呼吸分解有机物释放可利用能量，植物昼夜都进行呼吸，光合与呼吸不是简单的昼夜轮换。, detail: {examples: ["比较萌发种子与休眠种子的呼吸强度资料，说明萌发生长的能量需求。"]}}
+  - {code: biology.junior.framework.7.3, name: 生物多样性与分类, level: 2, parent: biology.junior.framework.7, sort_order: 30}
+  - {code: biology.junior.framework.7.3.1, name: 分类依据与检索, level: 3, parent: biology.junior.framework.7.3, grade_range: [7, 7], sort_order: 10, summary: 生物分类结合形态结构及亲缘关系等证据，简单检索表依据可辨特征逐步缩小范围。, detail: {examples: ["用有无种子等特征检索植物，不按是否好看来分类。"]}}
+  - {code: biology.junior.framework.7.3.2, name: 动物结构与环境适应, level: 3, parent: biology.junior.framework.7.3, grade_range: [7, 7], sort_order: 20, summary: 动物类群的呼吸、运动和体表结构存在差异，结构特点与环境联系需基于证据而非认为生物有意设计。, detail: {examples: ["比较鱼鳃和哺乳动物肺的气体交换环境。"]}}
+  - {code: biology.junior.framework.7.3.3, name: 细菌真菌与病毒的差别, level: 3, parent: biology.junior.framework.7.3, grade_range: [7, 7], sort_order: 30, summary: 细菌是无成形细胞核的细胞生物，真菌具真核细胞结构，病毒无细胞结构且需依赖宿主细胞增殖。, detail: {examples: ["比较酵母、乳酸菌与流感病毒资料，不培养未知微生物。"]}}
+  - {code: biology.junior.framework.8, name: 八年级人体与遗传, level: 1, sort_order: 80}
+  - {code: biology.junior.framework.8.1, name: 人体物质与调节, level: 2, parent: biology.junior.framework.8, sort_order: 10}
+  - {code: biology.junior.framework.8.1.1, name: 消化吸收与营养, level: 3, parent: biology.junior.framework.8.1, grade_range: [8, 8], sort_order: 10, summary: 食物经消化形成可吸收的小分子，主要在小肠吸收进入内环境，均衡饮食需考虑多类营养物质。, detail: {examples: ["区分淀粉被消化为糖与糖进入血液的两个过程。"]}}
+  - {code: biology.junior.framework.8.1.2, name: 呼吸循环与排泄协同, level: 3, parent: biology.junior.framework.8.1, grade_range: [8, 8], sort_order: 20, summary: 呼吸系统交换气体，循环系统运输物质，泌尿等系统排出代谢废物，共同维持细胞生活条件。, detail: {examples: ["追踪氧气从肺进入血液再到肌肉细胞的路径，不把排便等同于排泄。"]}}
+  - {code: biology.junior.framework.8.1.3, name: 神经激素与协调反应, level: 3, parent: biology.junior.framework.8.1, grade_range: [8, 8], sort_order: 30, summary: 神经调节与激素调节共同协调人体活动，反射通过相应神经通路完成，感觉与反应并非同一过程。, detail: {examples: ["用缩手反射示意图分析感受器、传入神经和效应器，不做疼痛刺激实验。"]}}
+  - {code: biology.junior.framework.8.2, name: 生殖发育与尊重, level: 2, parent: biology.junior.framework.8, sort_order: 20}
+  - {code: biology.junior.framework.8.2.1, name: 有性与无性生殖, level: 3, parent: biology.junior.framework.8.2, grade_range: [8, 8], sort_order: 10, summary: 有性生殖通常涉及生殖细胞结合，无性生殖不经过这一过程，两者对遗传多样性的影响不同。, detail: {examples: ["比较种子繁殖与马铃薯块茎繁殖，区分种子和营养器官。"]}}
+  - {code: biology.junior.framework.8.2.2, name: 受精与胚胎发育, level: 3, parent: biology.junior.framework.8.2, grade_range: [8, 8], sort_order: 20, summary: 人的受精通常发生在输卵管，胚胎随后在子宫内发育，通过胎盘等结构与母体进行物质交换。, detail: {examples: ["用科学示意图区分受精发生处与主要胚胎发育场所。"]}}
+  - {code: biology.junior.framework.8.2.3, name: 青春期变化与健康支持, level: 3, parent: biology.junior.framework.8.2, grade_range: [8, 8], sort_order: 30, summary: 青春期身心变化存在个体差异，应尊重隐私和身体边界，有疑虑向可信成人或专业医疗人员咨询。, detail: {examples: ["不以发育早晚取笑同伴，不依据网络图片自行判断疾病。"]}}
+  - {code: biology.junior.framework.8.3, name: 遗传信息与变异, level: 2, parent: biology.junior.framework.8, sort_order: 30}
+  - {code: biology.junior.framework.8.3.1, name: 染色体DNA与基因, level: 3, parent: biology.junior.framework.8.3, grade_range: [8, 8], sort_order: 10, summary: 染色体主要由DNA和蛋白质组成，基因是具有遗传效应的DNA片段，遗传信息不等于一个性状仅由一个基因决定。, detail: {examples: ["用层级图表示细胞核、染色体、DNA与基因的关系。"]}}
+  - {code: biology.junior.framework.8.3.2, name: 性状传递与简单遗传模型, level: 3, parent: biology.junior.framework.8.3, grade_range: [8, 8], sort_order: 20, summary: 可用等位基因模型解释部分简单性状传递，后代概率不保证小样本出现固定比例，显性不代表更优或更常见。, detail: {examples: ["用虚构豌豆性状模型分析后代可能性，不拿同学家庭外貌推断亲子关系。"]}}
+  - {code: biology.junior.framework.8.3.3, name: 遗传变异与环境作用, level: 3, parent: biology.junior.framework.8.3, grade_range: [8, 8], sort_order: 30, summary: 个体差异既受遗传因素也受环境影响，环境造成的变化不一定能遗传给后代。, detail: {examples: ["同品种植物在不同光照下高度不同，不能直接断定发生了可遗传变异。"]}}
+  - {code: biology.junior.framework.9, name: 九年级综合回访与衔接, level: 1, sort_order: 90}
+  - {code: biology.junior.framework.9.1, name: 生态系统与保护, level: 2, parent: biology.junior.framework.9, sort_order: 10}
+  - {code: biology.junior.framework.9.1.1, name: 生态系统组成与食物网, level: 3, parent: biology.junior.framework.9.1, grade_range: [9, 9], sort_order: 10, summary: 生态系统由生物群落与非生物环境共同构成，生产者、消费者和分解者相互联系，食物网只呈现部分关系。, detail: {examples: ["池塘模型除鱼和水草外，还需考虑微生物、光照和营养物质。"]}}
+  - {code: biology.junior.framework.9.1.2, name: 能量流动与物质循环, level: 3, parent: biology.junior.framework.9.1, grade_range: [9, 9], sort_order: 20, summary: 能量沿营养关系单向流动并逐级耗散，物质可在生物与环境间循环，两者不能混为同一闭环。, detail: {examples: ["解释分解者使部分物质回到环境，却不能把散失热量全部还原成植物可用光能。"]}}
+  - {code: biology.junior.framework.9.1.3, name: 多样性保护与调查设计, level: 3, parent: biology.junior.framework.9.1, grade_range: [9, 9], sort_order: 30, summary: 保护生物多样性需兼顾基因、物种和生态系统层次，调查应说明样点、方法和限制并减少干扰。, detail: {examples: ["在固定路线记录校园鸟类，不捕捉、不播放诱鸟声，并注明观察时段。"]}}
+  - {code: biology.junior.framework.9.2, name: 进化与科学解释, level: 2, parent: biology.junior.framework.9, sort_order: 20}
+  - {code: biology.junior.framework.9.2.1, name: 进化证据与亲缘关系, level: 3, parent: biology.junior.framework.9.2, grade_range: [9, 9], sort_order: 10, summary: 化石、比较结构和分子资料等共同支持生物进化与共同祖先的解释，现生类群不是彼此直接变来的阶梯。, detail: {examples: ["分析人和现生猿有共同祖先，不表述为现代某种猿直接变成人。"]}}
+  - {code: biology.junior.framework.9.2.2, name: 自然选择与种群变化, level: 3, parent: biology.junior.framework.9.2, grade_range: [9, 9], sort_order: 20, summary: 可遗传差异影响特定环境中的存活繁殖，世代积累改变种群特征，变异不是为适应需要定向产生。, detail: {examples: ["用纸片捕食模型说明不同背景下颜色影响被发现概率，注明模型局限。"]}}
+  - {code: biology.junior.framework.9.2.3, name: 抗药性与合理用药, level: 3, parent: biology.junior.framework.9.2, grade_range: [9, 9], sort_order: 30, summary: 抗菌药物使用可对微生物种群产生选择压力，抗药性不是人体习惯了药物，具体用药须遵医嘱。, detail: {examples: ["解释抗生素不能治疗普通病毒感染，不自行购买或分享处方药。"]}}
+  - {code: biology.junior.framework.9.3, name: 健康与生物技术, level: 2, parent: biology.junior.framework.9, sort_order: 30}
+  - {code: biology.junior.framework.9.3.1, name: 传染环节与免疫防护, level: 3, parent: biology.junior.framework.9.3, grade_range: [9, 9], sort_order: 10, summary: 传染病传播涉及传染源、途径和易感人群，免疫与适当卫生措施可降低风险，疫苗效果具有适用条件。, detail: {examples: ["按卫生部门指导讨论通风、手卫生和接种，避免污名化感染者。"]}}
+  - {code: biology.junior.framework.9.3.2, name: 发酵技术与条件控制, level: 3, parent: biology.junior.framework.9.3, grade_range: [9, 9], sort_order: 20, summary: 发酵生产利用特定微生物的代谢，温度、原料与卫生条件影响结果，产气本身不证明产品可食。, detail: {examples: ["分析面团发酵的教师演示记录，不品尝实验样品或培养未知菌。"]}}
+  - {code: biology.junior.framework.9.3.3, name: 生物技术证据与伦理, level: 3, parent: biology.junior.framework.9.3, grade_range: [9, 9], sort_order: 30, summary: 评价遗传检测等生物技术需区分机制、效果证据与价值选择，同时考虑隐私、知情同意及风险的不确定性。, detail: {examples: ["讨论商业检测广告时，追问检测能预测什么、不能预测什么以及数据由谁保管。"]}}

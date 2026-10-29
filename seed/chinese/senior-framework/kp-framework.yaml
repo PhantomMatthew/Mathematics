@@ -1,0 +1,43 @@
+# 原创例句与任务；年级暂定，不指定课文或出版社编排，全部待审核。
+subject: chinese
+curriculum: senior-framework
+points:
+  - {code: chinese.senior.framework.10, name: 高一暂定·文本细读与表达基础, level: 1, sort_order: 10}
+  - {code: chinese.senior.framework.10.1, name: 文学阅读的证据, level: 2, parent: chinese.senior.framework.10, sort_order: 10}
+  - {code: chinese.senior.framework.10.1.1, name: 必修·意象与情感线索, level: 3, parent: chinese.senior.framework.10.1, grade_range: [10, 10], sort_order: 10, summary: 从物象、修饰语和语境推断情感，不把某一意象固定解释为唯一情绪。, detail: {examples: ["原创句“旧站台的灯仍亮着，归人却换了方向”中，结合“仍”与“却”分析延续和变化的张力。"]}}
+  - {code: chinese.senior.framework.10.1.2, name: 必修·叙述视角与信息限制, level: 3, parent: chinese.senior.framework.10.1, grade_range: [10, 10], sort_order: 20, summary: 叙述者与作者并非同一概念，视角决定读者能知道什么，也可能造成误解或悬念。, detail: {examples: ["故事只写孩子听到门外争执而未看见人物，分析读者为何暂时不能断定争执原因。"]}}
+  - {code: chinese.senior.framework.10.1.3, name: 必修·细节与人物塑造, level: 3, parent: chinese.senior.framework.10.1, grade_range: [10, 10], sort_order: 30, summary: 以动作、语言和环境细节支持人物判断，避免用单一行为给人物贴永久标签。, detail: {examples: ["原创细节“他把最后一张车票推回窗口，又摸了摸空口袋”，可提出犹豫的解释并寻找上下文验证。"]}}
+  - {code: chinese.senior.framework.10.2, name: 文言阅读与文化理解, level: 2, parent: chinese.senior.framework.10, sort_order: 20}
+  - {code: chinese.senior.framework.10.2.1, name: 必修·实词义项与语境推断, level: 3, parent: chinese.senior.framework.10.2, grade_range: [10, 10], sort_order: 10, summary: 结合搭配、句法位置和前后文选择实词义项，古今字形相同不等于意义相同。, detail: {examples: ["原创短句“客过山村，主人留之”中，“过”结合行旅语境可解为经过，不宜直接套用现代“过错”义。"]}}
+  - {code: chinese.senior.framework.10.2.2, name: 必修·文言句式与翻译核查, level: 3, parent: chinese.senior.framework.10.2, grade_range: [10, 10], sort_order: 20, summary: 翻译先识别主谓宾及省略、倒装等现象，再按现代汉语调整，增补成分须有语境依据。, detail: {examples: ["原创句“村人问客以归期”可译为“村里人向客人询问归来的日期”，核查动作发出者和询问对象。"]}}
+  - {code: chinese.senior.framework.10.2.3, name: 必修·文化语境与评价尺度, level: 3, parent: chinese.senior.framework.10.2, grade_range: [10, 10], sort_order: 30, summary: 理解古代称谓、礼俗和制度时区分史实说明与价值评价，既不脱离语境也不盲目认同。, detail: {examples: ["阅读涉及科举的叙事时，先查明时代和选官方式，再讨论制度提供的机会及其限制。"]}}
+  - {code: chinese.senior.framework.10.3, name: 写作的组织与修改, level: 2, parent: chinese.senior.framework.10, sort_order: 30}
+  - {code: chinese.senior.framework.10.3.1, name: 必修·中心与材料筛选, level: 3, parent: chinese.senior.framework.10.3, grade_range: [10, 10], sort_order: 10, summary: 根据表达目的选择能支持中心的具体材料，材料丰富不等于逐项罗列经历。, detail: {examples: ["写“第一次独立完成任务”，保留遭遇障碍和调整方法的片段，删去与成长无关的交通细节。"]}}
+  - {code: chinese.senior.framework.10.3.2, name: 必修·段落衔接与信息推进, level: 3, parent: chinese.senior.framework.10.3, grade_range: [10, 10], sort_order: 20, summary: 通过关键词复现、指代和逻辑关系推进段落，连接词不能代替实际的内容联系。, detail: {examples: ["先说明校园节水问题，再提出改进方案，最后给出评估指标；“因此”后的建议须回应前文原因。"]}}
+  - {code: chinese.senior.framework.10.3.3, name: 必修·语病与表达修订, level: 3, parent: chinese.senior.framework.10.3, grade_range: [10, 10], sort_order: 30, summary: 从搭配、成分、指代和逻辑四方面核查句子，修改以准确清楚而非一味增加修饰为目标。, detail: {examples: ["“通过志愿服务，使我理解了合作”可改为“志愿服务使我理解了合作”，恢复明确主语。"]}}
+  - {code: chinese.senior.framework.11, name: 高二暂定·比较阅读与论证, level: 1, sort_order: 20}
+  - {code: chinese.senior.framework.11.1, name: 文学形式与解释, level: 2, parent: chinese.senior.framework.11, sort_order: 10}
+  - {code: chinese.senior.framework.11.1.1, name: 选择性必修·诗歌节奏与语义, level: 3, parent: chinese.senior.framework.11.1, grade_range: [11, 11], sort_order: 10, summary: 结合停顿、重音、复沓和句式分析诗歌声音形式如何参与意义生成，不能只数音节下结论。, detail: {examples: ["朗读原创句“等雨，等风，等一扇迟开的门”，比较连续短停顿与一气读出的期待感差异。"]}}
+  - {code: chinese.senior.framework.11.1.2, name: 选择性必修·戏剧冲突与潜台词, level: 3, parent: chinese.senior.framework.11.1, grade_range: [11, 11], sort_order: 20, summary: 冲突可发生于人物之间或人物内心，潜台词需依据情境、行动与对白的反差推断。, detail: {examples: ["人物说“你忙你的吧”却反复看钟，可提出希望对方留下的解释，但仍须核对人物关系。"]}}
+  - {code: chinese.senior.framework.11.1.3, name: 选择性必修·比较阅读的共同尺度, level: 3, parent: chinese.senior.framework.11.1, grade_range: [11, 11], sort_order: 30, summary: 比较阅读先确立题材、视角或形式等共同维度，再解释异同，不能仅按优劣给作品排名。, detail: {examples: ["对照两篇写返乡的原创短文，统一从叙述距离、空间细节和结尾情绪三个维度取证。"]}}
+  - {code: chinese.senior.framework.11.2, name: 论证结构与思辨, level: 2, parent: chinese.senior.framework.11, sort_order: 20}
+  - {code: chinese.senior.framework.11.2.1, name: 必修·论点论据与推理桥梁, level: 3, parent: chinese.senior.framework.11.2, grade_range: [11, 11], sort_order: 10, summary: 论据须真实相关，论证还要说明证据为什么支持结论，个案通常不能直接证明普遍命题。, detail: {examples: ["“一位同学使用笔记后进步”不足以证明人人都适用，应说明方法机制并补充不同样本。"]}}
+  - {code: chinese.senior.framework.11.2.2, name: 必修·因果辨析与概念界定, level: 3, parent: chinese.senior.framework.11.2, grade_range: [11, 11], sort_order: 20, summary: 讨论先明确概念范围，因果判断需排除反向作用、共同原因及仅有先后顺序的误认。, detail: {examples: ["比较“阅读时间”和“成绩”时，区分阅读类型，并考虑学习基础这一可能的共同影响因素。"]}}
+  - {code: chinese.senior.framework.11.2.3, name: 选择性必修·反驳与有限度让步, level: 3, parent: chinese.senior.framework.11.2, grade_range: [11, 11], sort_order: 30, summary: 公允复述对方最有力的观点，再针对前提、证据或推理回应，让步应明确适用条件。, detail: {examples: ["讨论电子阅读时可承认检索便利，再指出长篇精读还取决于批注习惯，避免把对方说成完全排斥纸书。"]}}
+  - {code: chinese.senior.framework.11.3, name: 信息阅读与研究表达, level: 2, parent: chinese.senior.framework.11, sort_order: 30}
+  - {code: chinese.senior.framework.11.3.1, name: 必修·信息来源与交叉核验, level: 3, parent: chinese.senior.framework.11.3, grade_range: [11, 11], sort_order: 10, summary: 依据作者身份、发布日期、原始出处和证据链评价信息，多个转载不等于多个独立来源。, detail: {examples: ["核实“本地降雨创新高”的消息，应查气象记录的地点、时段和比较基准，而非统计转发次数。"]}}
+  - {code: chinese.senior.framework.11.3.2, name: 必修·图文转换与统计措辞, level: 3, parent: chinese.senior.framework.11.3, grade_range: [11, 11], sort_order: 20, summary: 解读图表先核查单位、基数与坐标轴，再把趋势转写为有边界的语言，区分比例与数量。, detail: {examples: ["社团参与率从20%升至30%，应写“提高10个百分点”或“相对增长50%”，不可混写。"]}}
+  - {code: chinese.senior.framework.11.3.3, name: 选择性必修·调查报告与引证规范, level: 3, parent: chinese.senior.framework.11.3, grade_range: [11, 11], sort_order: 30, summary: 调查报告交代问题、方法、样本、发现和限制，引用与转述均需标明来源并保护受访者隐私。, detail: {examples: ["报告图书角使用情况时注明调查仅覆盖两个班，匿名呈现意见，不把局部样本称为全校结论。"]}}
+  - {code: chinese.senior.framework.12, name: 高三暂定·综合阐释与公共表达, level: 1, sort_order: 30}
+  - {code: chinese.senior.framework.12.1, name: 整本书与文化专题, level: 2, parent: chinese.senior.framework.12, sort_order: 10}
+  - {code: chinese.senior.framework.12.1.1, name: 必修·整本书阅读的结构线索, level: 3, parent: chinese.senior.framework.12.1, grade_range: [12, 12], sort_order: 10, summary: 用人物关系、时间变化及反复出现的场景追踪全书结构，局部解读要放回整体检验。, detail: {examples: ["制作某原创长篇的事件时间线，标出叙述倒置的位置，再讨论信息延迟如何改变读者判断。"]}}
+  - {code: chinese.senior.framework.12.1.2, name: 选择性必修·文学解释与多义边界, level: 3, parent: chinese.senior.framework.12.1, grade_range: [12, 12], sort_order: 20, summary: 文学解释允许多种合理路径，但必须解释关键细节并回应反证，不能把任何联想都视作文本意义。, detail: {examples: ["若把结尾的“开门”解释为和解，应同时说明前文仍存在的隔阂，承认结局可能保留开放性。"]}}
+  - {code: chinese.senior.framework.12.1.3, name: 选择性必修·传统文化的当代转化, level: 3, parent: chinese.senior.framework.12.1, grade_range: [12, 12], sort_order: 30, summary: 在了解原有功能与历史背景后讨论传统资源的当代使用，区分创造性转化与脱离语境的符号拼贴。, detail: {examples: ["为地方节俗设计展签，分别标明史料可证的旧俗、当代新增活动及仍存争议的解释。"]}}
+  - {code: chinese.senior.framework.12.2, name: 综合论述与审题, level: 2, parent: chinese.senior.framework.12, sort_order: 20}
+  - {code: chinese.senior.framework.12.2.1, name: 必修·任务边界与立意, level: 3, parent: chinese.senior.framework.12.2, grade_range: [12, 12], sort_order: 10, summary: 审题需明确对象、关系、情境和文体任务，立意应回应材料中的主要矛盾而非套用万能主题。, detail: {examples: ["题目要求讨论“保留与更新校园空间”，不能仅赞美创新，应说明哪些功能需保留及更新标准。"]}}
+  - {code: chinese.senior.framework.12.2.2, name: 必修·多因素论证与条件限定, level: 3, parent: chinese.senior.framework.12.2, grade_range: [12, 12], sort_order: 20, summary: 将复杂问题拆为相互作用的因素，明确结论成立的条件，避免非此即彼或无依据的折中。, detail: {examples: ["讨论是否延长开放时间，分别考虑需求、安全、成本与值守条件，提出可试行并评估的方案。"]}}
+  - {code: chinese.senior.framework.12.2.3, name: 必修·整篇修订与读者检验, level: 3, parent: chinese.senior.framework.12.2, grade_range: [12, 12], sort_order: 30, summary: 修订先检查任务回应和论证结构，再核查证据、段落及语句，使读者能追踪推理路径。, detail: {examples: ["请同伴给每段写一句功能概括；若连续三段都只是重复观点，应合并并补充机制或反证分析。"]}}
+  - {code: chinese.senior.framework.12.3, name: 公共交流与跨媒介判断, level: 2, parent: chinese.senior.framework.12, sort_order: 30}
+  - {code: chinese.senior.framework.12.3.1, name: 必修·演讲的对象与行动诉求, level: 3, parent: chinese.senior.framework.12.3, grade_range: [12, 12], sort_order: 10, summary: 演讲根据听众已有知识安排解释和例证，行动诉求要具体可行，情感感染不能替代事实依据。, detail: {examples: ["倡议减少食物浪费时，向同学说明按需取餐的操作，而不是仅用夸张数字制造内疚。"]}}
+  - {code: chinese.senior.framework.12.3.2, name: 必修·跨媒介框架与剪辑影响, level: 3, parent: chinese.senior.framework.12.3, grade_range: [12, 12], sort_order: 20, summary: 标题、画面选择和剪辑次序会影响信息框架，分析时区分可见事实、编辑取舍和观看者推断。, detail: {examples: ["同一活动短片只剪入空座位可能营造冷清印象，应查拍摄时段及全景，而非直接断定无人参加。"]}}
+  - {code: chinese.senior.framework.12.3.3, name: 选择性必修·文学短评的证据密度, level: 3, parent: chinese.senior.framework.12.3, grade_range: [12, 12], sort_order: 30, summary: 短评围绕一个可论证的问题组织少量精确证据，说明形式与效果的联系，不以复述情节替代评价。, detail: {examples: ["评论原创短篇的开放结尾，选取两处信息留白，解释为何读者必须参与补足，而不逐段讲述故事。"]}}

@@ -6,7 +6,7 @@ import MistakeClientCore
 struct ProfileView: View {
     @EnvironmentObject private var env: AppEnvironment
     @State private var nickname = ""
-    @State private var grade = 7
+    @State private var grade = 0
     @State private var isLoading = true
     @State private var isSaving = false
     @State private var message: String?
@@ -20,6 +20,7 @@ struct ProfileView: View {
                 Section("资料") {
                     TextField("昵称", text: $nickname)
                     Picker("年级", selection: $grade) {
+                        Text("请选择年级").tag(0)
                         ForEach(Array(ProfileValidation.gradeRange), id: \.self) { Text("\($0) 年级").tag($0) }
                     }
                 }
@@ -27,7 +28,7 @@ struct ProfileView: View {
                     Text(message).foregroundStyle(isError ? .red : .green)
                 }
                 Button(isSaving ? "保存中…" : "保存") { Task { await save() } }
-                    .disabled(isSaving)
+                    .disabled(isSaving || !ProfileValidation.gradeRange.contains(grade))
             }
         }
         .navigationTitle("个人资料")

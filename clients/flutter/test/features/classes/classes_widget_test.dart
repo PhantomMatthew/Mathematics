@@ -16,6 +16,81 @@ import 'package:math_mistakes/shared/error_message.dart';
 import '../test_doubles.dart';
 
 void main() {
+  test('学段默认值覆盖 K12，非法年级回退全部', () {
+    for (var grade = 1; grade <= 12; grade++) {
+      expect(
+        CurriculumStage.forGrade(grade),
+        grade <= 6
+            ? CurriculumStage.primary
+            : grade <= 9
+            ? CurriculumStage.junior
+            : CurriculumStage.senior,
+      );
+    }
+    for (final grade in <int?>[null, -1, 0, 13]) {
+      expect(CurriculumStage.forGrade(grade), CurriculumStage.all);
+    }
+  });
+
+  testWidgets('学段切换保留初中选择，框架与未知学段可见', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.curriculumOverview = const CurriculumOverview(
+      curricula: [
+        Curriculum(
+          id: 10,
+          subjectId: 1,
+          name: '旧初中',
+          stage: 'junior',
+          code: 'junior-rjb',
+        ),
+        Curriculum(
+          id: 20,
+          subjectId: 1,
+          name: '小学待审核',
+          stage: 'primary',
+          code: 'primary-framework',
+        ),
+        Curriculum(
+          id: 30,
+          subjectId: 1,
+          name: '高中待审核',
+          stage: 'senior',
+          code: 'senior-framework',
+        ),
+        Curriculum(id: 40, subjectId: 1, name: '未知版本', stage: 'future'),
+      ],
+      selections: [CurriculumSelection(subjectId: 1, curriculumId: 10)],
+    );
+    await _seedSubject(harness);
+    await _openSettingsTile(tester, harness, 'curriculumTile');
+    for (final label in ['小学', '初中', '高中', '全部']) {
+      await tester.tap(find.byKey(const ValueKey('curriculumStage')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+      expect(find.text('旧初中'), findsOneWidget);
+      expect(harness.api.curriculumSelectionCalls, isEmpty);
+      expect(
+        find.byKey(const ValueKey('curriculumOption_20')),
+        label == '小学' || label == '全部' ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('curriculumOption_30')),
+        label == '高中' || label == '全部' ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('curriculumOption_40')),
+        label == '全部' ? findsOneWidget : findsNothing,
+      );
+    }
+    final option = find.byKey(const ValueKey('curriculumOption_20'));
+    await tester.ensureVisible(option);
+    await tester.tap(option);
+    await tester.pumpAndSettle();
+    expect(harness.api.curriculumSelectionCalls, [(1, 20)]);
+  });
+
   test('教材筛选：无选择或所选教材无本地知识点时回退到全部', () {
     const points = [
       KnowledgePoint(id: 1, subjectId: 1, name: 'A', curriculumId: 10),
@@ -28,6 +103,48 @@ void main() {
     );
     expect(filterKnowledgePointsByCurriculum(points, const {}).length, 3);
     expect(filterKnowledgePointsByCurriculum(points, const {1: 99}).length, 3);
+  });
+
+  test('框架教材选择器保留已有初中错题关联', () {
+    const points = [
+      KnowledgePoint(
+        id: 1,
+        subjectId: 1,
+        name: '旧初中',
+        code: 'math.junior.7.1.1',
+        curriculumId: 10,
+      ),
+      KnowledgePoint(
+        id: 2,
+        subjectId: 1,
+        name: '小学框架',
+        code: 'math.primary.framework.1.1',
+        curriculumId: 20,
+      ),
+      KnowledgePoint(
+        id: 3,
+        subjectId: 1,
+        name: '高中框架',
+        code: 'math.senior.framework.1.1',
+        curriculumId: 30,
+      ),
+    ];
+    for (final selected in [10, 20, 30]) {
+      final catalog = AppCatalog(
+        subjects: const [Subject(id: 1, name: '数学')],
+        knowledgePoints: points,
+        knowledgeEdges: const [],
+        curriculumSelections: {1: selected},
+      );
+      expect(
+        catalog.selectableKnowledgePoints.map((point) => point.curriculumId),
+        [selected],
+      );
+      expect(
+        catalog.selectableKnowledgePointsWith([1]).map((point) => point.id),
+        selected == 10 ? [1] : [selected == 20 ? 2 : 3, 1],
+      );
+    }
   });
 
   testWidgets('教材版本页按学科列出并保存选择', (tester) async {
@@ -47,6 +164,77 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(harness.api.curriculumSelectionCalls, [(1, 20)]);
+  });
+
+  testWidgets('年级筛选呈现动态音乐学科与草案信息，不丢失旧选择', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.curriculumOverview = const CurriculumOverview(
+      curricula: [
+        Curriculum(id: 10, subjectId: 99, name: '旧初中音乐', stage: 'junior'),
+        Curriculum(
+          id: 20,
+          subjectId: 99,
+          name: '音乐基础（待审核）',
+          stage: 'primary',
+          metadata: CurriculumMetadata(
+            version: '1.0.0-draft',
+            gradeMin: 1,
+            gradeMax: 3,
+            courseScope: 'core',
+            reviewStatus: 'draft',
+            basedOn: '课程标准',
+          ),
+        ),
+        Curriculum(
+          id: 30,
+          subjectId: 99,
+          name: '音乐高年级',
+          stage: 'primary',
+          metadata: CurriculumMetadata(
+            gradeMin: 4,
+            gradeMax: 6,
+            courseScope: 'mixed',
+            reviewStatus: 'unreviewed',
+          ),
+        ),
+      ],
+      selections: [CurriculumSelection(subjectId: 99, curriculumId: 10)],
+    );
+    await harness.store.applyChanges(SyncScopes.catalog, [
+      PullChange(
+        syncSeq: 1,
+        entityType: 'subject',
+        entityId: '99',
+        op: SyncOps.upsert,
+        payload: const Subject(id: 99, name: '音乐').toJson(),
+      ),
+    ], 1);
+    await _openSettingsTile(tester, harness, 'curriculumTile');
+    expect(find.text('音乐'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('curriculumStage')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('小学').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('curriculumGrade')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2 年级').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('curriculumOption_10')), findsOneWidget);
+    expect(find.byKey(const ValueKey('curriculumOption_20')), findsOneWidget);
+    expect(find.byKey(const ValueKey('curriculumOption_30')), findsNothing);
+    expect(find.textContaining('已选 · 不在当前年级'), findsOneWidget);
+    expect(find.textContaining('草案（待审核）'), findsOneWidget);
+    expect(find.textContaining('课程框架'), findsOneWidget);
+    expect(find.textContaining('版本 1.0.0-draft'), findsOneWidget);
+    expect(find.textContaining('依据：课程标准'), findsOneWidget);
+    expect(harness.api.curriculumSelectionCalls, isEmpty);
+    await tester.tap(find.byKey(const ValueKey('curriculumGrade')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('全年级').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('curriculumOption_30')), findsOneWidget);
+    expect(harness.api.curriculumSelectionCalls, isEmpty);
   });
 
   testWidgets('加入班级需预览并勾选同意，错误码显示中文提示', (tester) async {

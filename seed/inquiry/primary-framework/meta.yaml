@@ -1,0 +1,12 @@
+subject: inquiry
+curriculum: primary-framework
+name: 小学课程框架（待审核）
+publisher: ''
+stage: primary
+version: 1.0.0-draft
+review_status: draft
+course_scope: core
+grade_min: 1
+grade_max: 6
+based_on: "依据一般K12综合实践活动概念与技能结构原创起草，属于知识与技能框架草案而非完整表现性评价；年级分配暂定，须按当地课程与学生情况审定，不对应特定出版社教材，尚未经教师审核。"
+maintainers: []

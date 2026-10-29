@@ -1,0 +1,81 @@
+subject: math
+curriculum: primary-framework
+points:
+  - {code: math.primary.framework.1, name: 一年级数学, level: 1, sort_order: 10}
+  - {code: math.primary.framework.1.1, name: 数量与加减, level: 2, parent: math.primary.framework.1, sort_order: 10}
+  - {code: math.primary.framework.1.1.1, name: 计数与数的顺序, level: 3, parent: math.primary.framework.1.1, grade_range: [1, 1], sort_order: 10, summary: 将物体逐个对应数词，最后一个数词表示总数，并能比较数量大小。, detail: {examples: ["把七颗纽扣排成两行后再数，总数仍为7。"]}}
+  - {code: math.primary.framework.1.1.2, name: 十与个位组成, level: 3, parent: math.primary.framework.1.1, grade_range: [1, 1], sort_order: 20, summary: 十个一组成一个十，两位数由几个十和几个一组成。, detail: {examples: ["把14根小棒捆出一捆十根，还剩4根。"]}}
+  - {code: math.primary.framework.1.1.3, name: 二十以内加减意义, level: 3, parent: math.primary.framework.1.1, grade_range: [1, 1], sort_order: 30, summary: 加法表示合并或增加，减法表示去掉或求差，可借助凑十和数的分解计算。, detail: {examples: ["8颗珠子再添5颗，先添2颗到10，再添3颗得13。"]}}
+  - {code: math.primary.framework.1.2, name: 图形与位置, level: 2, parent: math.primary.framework.1, sort_order: 20}
+  - {code: math.primary.framework.1.2.1, name: 方位与参照, level: 3, parent: math.primary.framework.1.2, grade_range: [1, 1], sort_order: 10, summary: 描述上下前后左右时需要明确观察者或参照物。, detail: {examples: ["面对书架时，窗户在我的左边。"]}}
+  - {code: math.primary.framework.1.2.2, name: 立体实物特征, level: 3, parent: math.primary.framework.1.2, grade_range: [1, 1], sort_order: 20, summary: 通过观察和触摸区分长方体、正方体、圆柱与球的基本外形。, detail: {examples: ["比较积木盒和皮球，说明哪些面平、哪些表面弯曲。"]}}
+  - {code: math.primary.framework.1.2.3, name: 平面图形初识, level: 3, parent: math.primary.framework.1.2, grade_range: [1, 1], sort_order: 30, summary: 从物体表面和轮廓中辨认长方形、正方形、三角形和圆。, detail: {examples: ["描出正方体一个面的边界，得到正方形。"]}}
+  - {code: math.primary.framework.1.3, name: 比较与分类, level: 2, parent: math.primary.framework.1, sort_order: 30}
+  - {code: math.primary.framework.1.3.1, name: 确定分类标准, level: 3, parent: math.primary.framework.1.3, grade_range: [1, 1], sort_order: 10, summary: 分类前先选定颜色、形状或用途等标准，同一次分类保持标准一致。, detail: {examples: ["把混合纽扣按颜色分组，而不是同时混用大小标准。"]}}
+  - {code: math.primary.framework.1.3.2, name: 分类计数记录, level: 3, parent: math.primary.framework.1.3, grade_range: [1, 1], sort_order: 20, summary: 对各类物体逐一计数，用实物排列或符号记录数量。, detail: {examples: ["每发现一片黄色叶子就在记录纸画一个圈。"]}}
+  - {code: math.primary.framework.1.3.3, name: 用数量解释比较, level: 3, parent: math.primary.framework.1.3, grade_range: [1, 1], sort_order: 30, summary: 根据分类记录比较多少，并用具体数量说明相差多少。, detail: {examples: ["红花6朵、黄花4朵，红花比黄花多2朵。"]}}
+  - {code: math.primary.framework.2, name: 二年级数学, level: 1, sort_order: 20}
+  - {code: math.primary.framework.2.1, name: 位值与乘除, level: 2, parent: math.primary.framework.2, sort_order: 10}
+  - {code: math.primary.framework.2.1.1, name: 百与千的位值, level: 3, parent: math.primary.framework.2.1, grade_range: [2, 2], sort_order: 10, summary: 相邻整数数位间以十为进率，数位上的数字表示相应计数单位的个数。, detail: {examples: ["305中3表示3个百，0表示十位没有十。"]}}
+  - {code: math.primary.framework.2.1.2, name: 相同加数与乘法, level: 3, parent: math.primary.framework.2.1, grade_range: [2, 2], sort_order: 20, summary: 几个相同加数的和可用乘法表示，乘法口诀帮助计算表内乘法。, detail: {examples: ["每排4盆花，共3排，用4×3表示总盆数。"]}}
+  - {code: math.primary.framework.2.1.3, name: 平均分与表内除法, level: 3, parent: math.primary.framework.2.1, grade_range: [2, 2], sort_order: 30, summary: 除法可求平均分成几份时每份多少，也可求一个数量中包含几份。, detail: {examples: ["18张卡片每人3张，可分给6人。"]}}
+  - {code: math.primary.framework.2.2, name: 长度与时间, level: 2, parent: math.primary.framework.2, sort_order: 20}
+  - {code: math.primary.framework.2.2.1, name: 统一长度单位, level: 3, parent: math.primary.framework.2.2, grade_range: [2, 2], sort_order: 10, summary: 测量长度需要相同单位，厘米与米适用于不同大小的对象，1米等于100厘米。, detail: {examples: ["量橡皮选厘米，量教室长可选米。"]}}
+  - {code: math.primary.framework.2.2.2, name: 刻度尺测线段, level: 3, parent: math.primary.framework.2.2, grade_range: [2, 2], sort_order: 20, summary: 线段有两个端点，用尺测量时由终点刻度减去起点刻度得到长度。, detail: {examples: ["线段两端对着2厘米和7厘米刻度，长5厘米。"]}}
+  - {code: math.primary.framework.2.2.3, name: 时刻与经过时间, level: 3, parent: math.primary.framework.2.2, grade_range: [2, 2], sort_order: 30, summary: 时刻表示时间点，经过时间表示两个时刻的间隔，一小时等于60分钟。, detail: {examples: ["阅读从8时10分到8时30分，共20分钟。"]}}
+  - {code: math.primary.framework.2.3, name: 数据与两步问题, level: 2, parent: math.primary.framework.2, sort_order: 30}
+  - {code: math.primary.framework.2.3.1, name: 简单调查与记录, level: 3, parent: math.primary.framework.2.3, grade_range: [2, 2], sort_order: 10, summary: 围绕一个问题收集数据，每个对象按约定只记录一次。, detail: {examples: ["调查本班最喜欢的课间活动，每人只选一项。"]}}
+  - {code: math.primary.framework.2.3.2, name: 读简单统计表, level: 3, parent: math.primary.framework.2.3, grade_range: [2, 2], sort_order: 20, summary: 从表头确定类别和数量含义，读取各类数量并求合计或差。, detail: {examples: ["根据借书表计算故事书和科普书共借出多少本。"]}}
+  - {code: math.primary.framework.2.3.3, name: 两步数量关系, level: 3, parent: math.primary.framework.2.3, grade_range: [2, 2], sort_order: 30, summary: 先找已知量能够求出的中间量，再用它回答最终问题。, detail: {examples: ["原有15本书，借走4本又还回2本，先求剩11本再得13本。"]}}
+  - {code: math.primary.framework.3, name: 三年级数学, level: 1, sort_order: 30}
+  - {code: math.primary.framework.3.1, name: 多位数运算与分数, level: 2, parent: math.primary.framework.3, sort_order: 10}
+  - {code: math.primary.framework.3.1.1, name: 多位数乘一位数, level: 3, parent: math.primary.framework.3.1, grade_range: [3, 3], sort_order: 10, summary: 按位值把多位数分解后分别相乘并合并，竖式中满十向前一位进一。, detail: {examples: ["23×4可分成20×4与3×4相加，得92。"]}}
+  - {code: math.primary.framework.3.1.2, name: 有余数除法, level: 3, parent: math.primary.framework.3.1, grade_range: [3, 3], sort_order: 20, summary: 不能恰好分完时用商与余数记录结果，余数非负且小于除数。, detail: {examples: ["29人每车坐6人，4车后余5人，因此至少需要5车。"]}}
+  - {code: math.primary.framework.3.1.3, name: 分数表示平均分, level: 3, parent: math.primary.framework.3.1, grade_range: [3, 3], sort_order: 30, summary: 把一个整体平均分成若干份，用分数表示其中一份或几份，比较时须明确同一整体。, detail: {examples: ["同一张纸平均折成4份，涂3份表示四分之三。"]}}
+  - {code: math.primary.framework.3.2, name: 周长与面积, level: 2, parent: math.primary.framework.3, sort_order: 20}
+  - {code: math.primary.framework.3.2.1, name: 周长的意义, level: 3, parent: math.primary.framework.3.2, grade_range: [3, 3], sort_order: 10, summary: 封闭平面图形一周边界的长度是周长，可通过各边长度求和。, detail: {examples: ["长5厘米、宽3厘米的纸片周长为16厘米。"]}}
+  - {code: math.primary.framework.3.2.2, name: 面积与面积单位, level: 3, parent: math.primary.framework.3.2, grade_range: [3, 3], sort_order: 20, summary: 面积描述平面区域的大小，可用不重叠无空隙的单位正方形计量，区别于周长。, detail: {examples: ["用边长1厘米的小正方形铺满纸面，每块面积1平方厘米。"]}}
+  - {code: math.primary.framework.3.2.3, name: 长方形面积, level: 3, parent: math.primary.framework.3.2, grade_range: [3, 3], sort_order: 30, summary: 长方形可按行列排列单位正方形，其面积等于长乘宽，结果使用平方单位。, detail: {examples: ["长6米、宽4米的菜地面积为24平方米。"]}}
+  - {code: math.primary.framework.3.3, name: 表示信息与策略, level: 2, parent: math.primary.framework.3, sort_order: 30}
+  - {code: math.primary.framework.3.3.1, name: 双向分类表, level: 3, parent: math.primary.framework.3.3, grade_range: [3, 3], sort_order: 10, summary: 用行列两种分类交叉整理数量，读数时同时核对行标题和列标题。, detail: {examples: ["按年级和借书类别整理记录，查找三年级借阅科普书的数量。"]}}
+  - {code: math.primary.framework.3.3.2, name: 数据比较与提问, level: 3, parent: math.primary.framework.3.3, grade_range: [3, 3], sort_order: 20, summary: 根据表中数据提出可用合计、相差或倍数回答的问题，避免超出数据作结论。, detail: {examples: ["表只记录本周借阅量，不能据此断言全年最热门图书。"]}}
+  - {code: math.primary.framework.3.3.3, name: 画图表示数量关系, level: 3, parent: math.primary.framework.3.3, grade_range: [3, 3], sort_order: 30, summary: 用线段、方格或示意图表示数据和关系，帮助选择运算并解释答案。, detail: {examples: ["用两条线段表示两组植树棵数，标出多出的8棵。"]}}
+  - {code: math.primary.framework.4, name: 四年级数学, level: 1, sort_order: 40}
+  - {code: math.primary.framework.4.1, name: 整数与小数运算, level: 2, parent: math.primary.framework.4, sort_order: 10}
+  - {code: math.primary.framework.4.1.1, name: 大数与近似数, level: 3, parent: math.primary.framework.4.1, grade_range: [4, 4], sort_order: 10, summary: 认识万、亿等计数单位，根据所需精度取近似数并标明计量单位。, detail: {examples: ["把24860人按四舍五入保留到万位约为2万人。"]}}
+  - {code: math.primary.framework.4.1.2, name: 小数位值与比较, level: 3, parent: math.primary.framework.4.1, grade_range: [4, 4], sort_order: 20, summary: 十分位、百分位分别表示十分之一和百分之一，比较小数从高位逐位进行。, detail: {examples: ["0.7等于0.70，因此0.7大于0.68。"]}}
+  - {code: math.primary.framework.4.1.3, name: 小数加减与估算, level: 3, parent: math.primary.framework.4.1, grade_range: [4, 4], sort_order: 30, summary: 小数加减将相同数位对齐，用估算检查数量级和计算结果是否合理。, detail: {examples: ["3.45元加2.8元得6.25元，接近3.5加2.8。"]}}
+  - {code: math.primary.framework.4.2, name: 角与四边形, level: 2, parent: math.primary.framework.4, sort_order: 20}
+  - {code: math.primary.framework.4.2.1, name: 角的度量, level: 3, parent: math.primary.framework.4.2, grade_range: [4, 4], sort_order: 10, summary: 角的大小由两边张开的程度决定，使用量角器时使中心和零刻度线分别对齐顶点与一边。, detail: {examples: ["延长角的两边不会改变这个角的度数。"]}}
+  - {code: math.primary.framework.4.2.2, name: 垂直与平行, level: 3, parent: math.primary.framework.4.2, grade_range: [4, 4], sort_order: 20, summary: 同一平面内两直线相交成直角时互相垂直，不相交的两直线互相平行。, detail: {examples: ["长方形相邻边互相垂直，对边互相平行。"]}}
+  - {code: math.primary.framework.4.2.3, name: 四边形的分类, level: 3, parent: math.primary.framework.4.2, grade_range: [4, 4], sort_order: 30, summary: 依据边的平行关系与角的特征辨认四边形，长方形和正方形也是平行四边形。, detail: {examples: ["有四个直角的平行四边形是长方形。"]}}
+  - {code: math.primary.framework.4.3, name: 变化与数据表达, level: 2, parent: math.primary.framework.4, sort_order: 30}
+  - {code: math.primary.framework.4.3.1, name: 条形统计图的刻度, level: 3, parent: math.primary.framework.4.3, grade_range: [4, 4], sort_order: 10, summary: 条形图用条长表示数量，读图前核对纵轴起点、单位和每格代表的数值。, detail: {examples: ["每格代表5本时，高6格的条表示30本。"]}}
+  - {code: math.primary.framework.4.3.2, name: 平均数的意义, level: 3, parent: math.primary.framework.4.3, grade_range: [4, 4], sort_order: 20, summary: 一组数据的总和除以数据个数得到平均数，它表示总体水平而不必等于某个实际数据。, detail: {examples: ["三次投中数为2、4、6，平均每次投中4个。"]}}
+  - {code: math.primary.framework.4.3.3, name: 运算律与简便计算, level: 3, parent: math.primary.framework.4.3, grade_range: [4, 4], sort_order: 30, summary: 加法和乘法的交换律、结合律及乘法分配律可保持结果不变并简化计算。, detail: {examples: ["计算五个班平均借书数时，将98加102先合成200。"]}}
+  - {code: math.primary.framework.5, name: 五年级数学, level: 1, sort_order: 50}
+  - {code: math.primary.framework.5.1, name: 因数与分数运算, level: 2, parent: math.primary.framework.5, sort_order: 10}
+  - {code: math.primary.framework.5.1.1, name: 因数倍数与整除, level: 3, parent: math.primary.framework.5.1, grade_range: [5, 5], sort_order: 10, summary: 在正整数范围内，若两数乘积为另一数，则乘数是积的因数，积是乘数的倍数。, detail: {examples: ["3×8等于24，所以3与8都是24的因数。"]}}
+  - {code: math.primary.framework.5.1.2, name: 约分与通分, level: 3, parent: math.primary.framework.5.1, grade_range: [5, 5], sort_order: 20, summary: 根据分数基本性质，用公因数约分或用公倍数统一分母，不改变分数大小。, detail: {examples: ["六分之四约分为三分之二；二分之一可化为六分之三。"]}}
+  - {code: math.primary.framework.5.1.3, name: 异分母分数加减, level: 3, parent: math.primary.framework.5.1, grade_range: [5, 5], sort_order: 30, summary: 异分母分数先通分为相同分数单位，再将分子相加减并化简。, detail: {examples: ["二分之一加三分之一，化为六分之三加六分之二，得六分之五。"]}}
+  - {code: math.primary.framework.5.2, name: 面积推导与体积, level: 2, parent: math.primary.framework.5, sort_order: 20}
+  - {code: math.primary.framework.5.2.1, name: 平行四边形面积转化, level: 3, parent: math.primary.framework.5.2, grade_range: [5, 5], sort_order: 10, summary: 沿高剪拼可将平行四边形转成长方形，面积等于底乘对应的高。, detail: {examples: ["底8厘米、高3厘米的平行四边形面积为24平方厘米。"]}}
+  - {code: math.primary.framework.5.2.2, name: 三角形与梯形面积, level: 3, parent: math.primary.framework.5.2, grade_range: [5, 5], sort_order: 20, summary: 用两个全等图形拼成平行四边形，可推出三角形面积为底乘高的一半，梯形面积为上下底和乘高的一半。, detail: {examples: ["上底3米、下底7米、高4米的梯形面积为20平方米。"]}}
+  - {code: math.primary.framework.5.2.3, name: 长方体体积与容积, level: 3, parent: math.primary.framework.5.2, grade_range: [5, 5], sort_order: 30, summary: 长方体体积等于长宽高之积，容积指容器内部可容纳的体积，测量时须区分内外尺寸。, detail: {examples: ["盒内长4分米、宽3分米、高2分米，容积为24升。"]}}
+  - {code: math.primary.framework.5.3, name: 代数与变化, level: 2, parent: math.primary.framework.5, sort_order: 30}
+  - {code: math.primary.framework.5.3.1, name: 字母表示数量关系, level: 3, parent: math.primary.framework.5.3, grade_range: [5, 5], sort_order: 10, summary: 字母可表示变化的数或未知量，含字母的式子能概括数量关系。, detail: {examples: ["每本书a元，买4本共4a元。"]}}
+  - {code: math.primary.framework.5.3.2, name: 等式性质与简易方程, level: 3, parent: math.primary.framework.5.3, grade_range: [5, 5], sort_order: 20, summary: 等式两边同时加减同一个数，或乘除同一个非零数，等式仍成立，可据此求未知量。, detail: {examples: ["解3x加6等于21，先两边减6，再同时除以3。"]}}
+  - {code: math.primary.framework.5.3.3, name: 折线图与变化趋势, level: 3, parent: math.primary.framework.5.3, grade_range: [5, 5], sort_order: 30, summary: 折线图按顺序连接数据点，便于观察变化方向和幅度，比较时须注意坐标刻度。, detail: {examples: ["每分钟记录水温，并用温度随时间变化的关系检查加热记录。"]}}
+  - {code: math.primary.framework.6, name: 六年级数学, level: 1, sort_order: 60}
+  - {code: math.primary.framework.6.1, name: 比与比例, level: 2, parent: math.primary.framework.6, sort_order: 10}
+  - {code: math.primary.framework.6.1.1, name: 分数乘除与单位量, level: 3, parent: math.primary.framework.6.1, grade_range: [6, 6], sort_order: 10, summary: 求一个量的几分之几用分数乘法，已知部分和所占分率可用除法求整体，并先明确单位量。, detail: {examples: ["一桶水有12升，用去四分之一，即用去3升。"]}}
+  - {code: math.primary.framework.6.1.2, name: 比与百分数, level: 3, parent: math.primary.framework.6.1, grade_range: [6, 6], sort_order: 20, summary: 比表示两个量的相除关系，百分数表示以100为基准的比率，应用时须明确比较基准。, detail: {examples: ["20人中有15人完成任务，完成率为75%。"]}}
+  - {code: math.primary.framework.6.1.3, name: 正比例与反比例, level: 3, parent: math.primary.framework.6.1, grade_range: [6, 6], sort_order: 30, summary: 两个变化量的比值一定时成正比例，乘积一定时成反比例，不能仅凭同增同减判断。, detail: {examples: ["路程固定时，速度和所需时间成反比例。"]}}
+  - {code: math.primary.framework.6.2, name: 圆与旋转体, level: 2, parent: math.primary.framework.6, sort_order: 20}
+  - {code: math.primary.framework.6.2.1, name: 圆的周长与面积, level: 3, parent: math.primary.framework.6.2, grade_range: [6, 6], sort_order: 10, summary: 圆上各点到圆心的距离相同，周长为直径乘圆周率，面积为半径平方乘圆周率。, detail: {examples: ["半径2米的圆形花坛面积为4π平方米。"]}}
+  - {code: math.primary.framework.6.2.2, name: 圆柱表面积与体积, level: 3, parent: math.primary.framework.6.2, grade_range: [6, 6], sort_order: 20, summary: 圆柱侧面展开为长方形，体积为底面积乘高，表面积须按实际是否有盖确定。, detail: {examples: ["制作无盖圆筒时，只计一个底面和侧面所需材料。"]}}
+  - {code: math.primary.framework.6.2.3, name: 圆锥体积与模型比较, level: 3, parent: math.primary.framework.6.2, grade_range: [6, 6], sort_order: 30, summary: 圆锥体积为底面积乘高的三分之一，比较圆柱与圆锥时必须同时满足等底等高条件。, detail: {examples: ["底面积12平方厘米、高6厘米的圆锥体积为24立方厘米。"]}}
+  - {code: math.primary.framework.6.3, name: 综合数据推理, level: 2, parent: math.primary.framework.6, sort_order: 30}
+  - {code: math.primary.framework.6.3.1, name: 扇形图与整体占比, level: 3, parent: math.primary.framework.6.3, grade_range: [6, 6], sort_order: 10, summary: 扇形统计图用整个圆表示整体，各扇形面积占比对应各部分占比，缺少总量不能确定绝对数量。, detail: {examples: ["节水项目占预算的25%，总预算800元时对应200元。"]}}
+  - {code: math.primary.framework.6.3.2, name: 统计图的选择与质疑, level: 3, parent: math.primary.framework.6.3, grade_range: [6, 6], sort_order: 20, summary: 比较数量、变化趋势和整体占比分别适合条形图、折线图和扇形图，并核查截轴和样本范围。, detail: {examples: ["展示月用电变化选折线图，展示用途占比选扇形图。"]}}
+  - {code: math.primary.framework.6.3.3, name: 综合方案与结果检验, level: 3, parent: math.primary.framework.6.3, grade_range: [6, 6], sort_order: 30, summary: 综合数量关系、空间条件和数据证据比较方案，核查单位、边界条件及答案是否符合情境。, detail: {examples: ["比较两种班级图书采购方案时，同时核对价格、数量和预算上限。"]}}

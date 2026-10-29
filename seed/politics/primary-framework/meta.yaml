@@ -1,0 +1,11 @@
+curriculum: primary-framework
+name: 小学课程框架（待审核）
+publisher: ""
+stage: primary
+grade_min: 1
+grade_max: 6
+course_scope: core
+review_status: draft
+version: 1.0.0-draft
+based_on: 依据一般K12道德与法治中自我成长、共同生活、规则权利和公共责任概念结构原创起草；一至六年级配置暂定，不对应特定出版社或教材，法律与安全内容需专业复核，尚未经教师审核。
+maintainers: []

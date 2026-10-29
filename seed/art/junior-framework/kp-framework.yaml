@@ -1,0 +1,42 @@
+subject: art
+curriculum: junior-framework
+points:
+  - {"code": "art.junior.framework.7", "name": "7年级美术", "level": 1, "grade_range": [7, 7], "sort_order": 70}
+  - {"code": "art.junior.framework.7.1", "name": "视觉语言与观察", "level": 2, "parent": "art.junior.framework.7", "grade_range": [7, 7], "sort_order": 10}
+  - {"code": "art.junior.framework.7.1.1", "name": "比例与结构", "level": 3, "parent": "art.junior.framework.7.1", "grade_range": [7, 7], "sort_order": 10, "summary": "比例描述部分与整体的关系，观察需比较而不只凭印象。", "detail": {"examples": ["画安全文具组合时比较笔筒高度与宽度。"]}}
+  - {"code": "art.junior.framework.7.1.2", "name": "透视线索", "level": 3, "parent": "art.junior.framework.7.1", "grade_range": [7, 7], "sort_order": 20, "summary": "遮挡、大小变化和趋向汇聚等线索帮助表现空间，并非所有画法都追求写实。", "detail": {"examples": ["比较校园通道照片与平面装饰画的空间表达。"]}}
+  - {"code": "art.junior.framework.7.1.3", "name": "色相明度纯度", "level": 3, "parent": "art.junior.framework.7.1", "grade_range": [7, 7], "sort_order": 30, "summary": "色相、明度与纯度分别描述颜色类别、明暗和鲜灰程度。", "detail": {"examples": ["用安全水性材料比较同色深浅与鲜灰变化。"]}}
+  - {"code": "art.junior.framework.7.2", "name": "造型与设计过程", "level": 2, "parent": "art.junior.framework.7", "grade_range": [7, 7], "sort_order": 20}
+  - {"code": "art.junior.framework.7.2.1", "name": "速写的取舍", "level": 3, "parent": "art.junior.framework.7.2", "grade_range": [7, 7], "sort_order": 10, "summary": "速写抓取主要结构与动态，不等于随意忽略观察。", "detail": {"examples": ["用短时间画静止书包的主要轮廓和支撑位置。"]}}
+  - {"code": "art.junior.framework.7.2.2", "name": "设计问题界定", "level": 3, "parent": "art.junior.framework.7.2", "grade_range": [7, 7], "sort_order": 20, "summary": "设计应区分使用者需求、功能要求和个人装饰偏好。", "detail": {"examples": ["为校园阅览角整理找书困难而不是先决定颜色。"]}}
+  - {"code": "art.junior.framework.7.2.3", "name": "纸质模型验证", "level": 3, "parent": "art.junior.framework.7.2", "grade_range": [7, 7], "sort_order": 30, "summary": "低风险模型可检验尺度、布局或使用路径，不能替代真实结构安全审查。", "detail": {"examples": ["用纸卡模拟展台布局，不在模型上承载重物。"]}}
+  - {"code": "art.junior.framework.7.3", "name": "欣赏与视觉文化", "level": 2, "parent": "art.junior.framework.7", "grade_range": [7, 7], "sort_order": 30}
+  - {"code": "art.junior.framework.7.3.1", "name": "形式分析与感受", "level": 3, "parent": "art.junior.framework.7.3", "grade_range": [7, 7], "sort_order": 10, "summary": "形式分析描述画面组织，个人感受可不同但应提供证据。", "detail": {"examples": ["指出作品中斜线和留白怎样引导视线。"]}}
+  - {"code": "art.junior.framework.7.3.2", "name": "中国画材料观念", "level": 3, "parent": "art.junior.framework.7.3", "grade_range": [7, 7], "sort_order": 20, "summary": "中国画常用笔墨纸等媒材，其表现方式与传统实践相关且内部多样。", "detail": {"examples": ["观察合法示例中的干湿笔触，用安全教学材料体验。"]}}
+  - {"code": "art.junior.framework.7.3.3", "name": "图像来源核查", "level": 3, "parent": "art.junior.framework.7.3", "grade_range": [7, 7], "sort_order": 30, "summary": "图像标题、作者和使用许可需核对可靠来源，搜索排名不代表准确。", "detail": {"examples": ["为欣赏笔记附上博物馆公开页面与访问日期。"]}}
+  - {"code": "art.junior.framework.8", "name": "8年级美术", "level": 1, "grade_range": [8, 8], "sort_order": 80}
+  - {"code": "art.junior.framework.8.1", "name": "媒材与表现", "level": 2, "parent": "art.junior.framework.8", "grade_range": [8, 8], "sort_order": 10}
+  - {"code": "art.junior.framework.8.1.1", "name": "光影与体积塑造", "level": 3, "parent": "art.junior.framework.8.1", "grade_range": [8, 8], "sort_order": 10, "summary": "明暗交界和投影帮助表现体积，但位置需联系光照条件。", "detail": {"examples": ["观察柔和单灯下的白纸几何体并记录亮暗关系。"]}}
+  - {"code": "art.junior.framework.8.1.2", "name": "版画的反向关系", "level": 3, "parent": "art.junior.framework.8.1", "grade_range": [8, 8], "sort_order": 20, "summary": "部分版画通过版与印面转换形成反向图像，工艺差异需分别认识。", "detail": {"examples": ["用安全泡棉板和钝头工具在教师指导下做无刀压印。"]}}
+  - {"code": "art.junior.framework.8.1.3", "name": "综合材料语言", "level": 3, "parent": "art.junior.framework.8.1", "grade_range": [8, 8], "sort_order": 30, "summary": "材料的肌理、颜色和来源共同影响表达，先评估卫生与安全。", "detail": {"examples": ["把清洁旧纸与布边角组合成原创城市印象。"]}}
+  - {"code": "art.junior.framework.8.2", "name": "视觉传达与空间", "level": 2, "parent": "art.junior.framework.8", "grade_range": [8, 8], "sort_order": 20}
+  - {"code": "art.junior.framework.8.2.1", "name": "字体与信息层级", "level": 3, "parent": "art.junior.framework.8.2", "grade_range": [8, 8], "sort_order": 10, "summary": "字体、字号、对齐和留白共同建立信息层级，装饰不应妨碍阅读。", "detail": {"examples": ["为虚构讲座海报安排标题、日期与地点三个层级。"]}}
+  - {"code": "art.junior.framework.8.2.2", "name": "产品设计的人体尺度", "level": 3, "parent": "art.junior.framework.8.2", "grade_range": [8, 8], "sort_order": 20, "summary": "产品尺度需关注使用者差异与舒适性，草图不等于可直接制造。", "detail": {"examples": ["为收纳盒画适合不同手部操作的开口方案。"]}}
+  - {"code": "art.junior.framework.8.2.3", "name": "环境设计的路径", "level": 3, "parent": "art.junior.framework.8.2", "grade_range": [8, 8], "sort_order": 30, "summary": "空间设计考虑人流、功能与可达性，不只摆放美观物品。", "detail": {"examples": ["在纸图上比较两种班级展览路线并保持出口畅通。"]}}
+  - {"code": "art.junior.framework.8.3", "name": "文化与媒介解释", "level": 2, "parent": "art.junior.framework.8", "grade_range": [8, 8], "sort_order": 30}
+  - {"code": "art.junior.framework.8.3.1", "name": "传统工艺与社区", "level": 3, "parent": "art.junior.framework.8.3", "grade_range": [8, 8], "sort_order": 10, "summary": "工艺包含材料知识、劳动经验与社会关系，不可只看装饰外形。", "detail": {"examples": ["根据公开访谈整理一种编织工艺的使用情境。"]}}
+  - {"code": "art.junior.framework.8.3.2", "name": "摄影取景的选择", "level": 3, "parent": "art.junior.framework.8.3", "grade_range": [8, 8], "sort_order": 20, "summary": "摄影通过取景、时机与角度选择信息，不是完全中性的记录。", "detail": {"examples": ["拍摄获许可的静物，从两个角度比较省略的信息。"]}}
+  - {"code": "art.junior.framework.8.3.3", "name": "数字修改的诚实", "level": 3, "parent": "art.junior.framework.8.3", "grade_range": [8, 8], "sort_order": 30, "summary": "合成与修图应说明用途，不能把虚构图像当事实证据。", "detail": {"examples": ["为自己制作的幻想校园拼图标注艺术合成。"]}}
+  - {"code": "art.junior.framework.9", "name": "9年级美术", "level": 1, "grade_range": [9, 9], "sort_order": 90}
+  - {"code": "art.junior.framework.9.1", "name": "主题创作与阐释", "level": 2, "parent": "art.junior.framework.9", "grade_range": [9, 9], "sort_order": 10}
+  - {"code": "art.junior.framework.9.1.1", "name": "主题转化为视觉问题", "level": 3, "parent": "art.junior.framework.9.1", "grade_range": [9, 9], "sort_order": 10, "summary": "把抽象主题转成可观察的形色、材料和空间选择，有助于创作。", "detail": {"examples": ["将共享校园主题转成不同活动路径的原创线图。"]}}
+  - {"code": "art.junior.framework.9.1.2", "name": "系列作品的一致与变化", "level": 3, "parent": "art.junior.framework.9.1", "grade_range": [9, 9], "sort_order": 20, "summary": "系列可用共同材料或规则建立联系，同时让各件作品表达差异。", "detail": {"examples": ["用同一纸幅创作三幅不同时间的校园色彩记录。"]}}
+  - {"code": "art.junior.framework.9.1.3", "name": "创作陈述", "level": 3, "parent": "art.junior.framework.9.1", "grade_range": [9, 9], "sort_order": 30, "summary": "陈述说明问题、材料选择与修改依据，不要求观众只能有一种理解。", "detail": {"examples": ["为自创拼贴写意图，并记录同伴不同但有据的解读。"]}}
+  - {"code": "art.junior.framework.9.2", "name": "项目与公共展示", "level": 2, "parent": "art.junior.framework.9", "grade_range": [9, 9], "sort_order": 20}
+  - {"code": "art.junior.framework.9.2.1", "name": "设计方案比较", "level": 3, "parent": "art.junior.framework.9.2", "grade_range": [9, 9], "sort_order": 10, "summary": "比较方案要依据需求、资源与风险，而不是只按个人喜好投票。", "detail": {"examples": ["按易读性、成本和无障碍需求比较两版展签。"]}}
+  - {"code": "art.junior.framework.9.2.2", "name": "协作版本管理", "level": 3, "parent": "art.junior.framework.9.2", "grade_range": [9, 9], "sort_order": 20, "summary": "共同创作需记录分工、文件版本和授权，保留贡献可追溯性。", "detail": {"examples": ["用约定文件名整理海报修改稿并列出作者贡献。"]}}
+  - {"code": "art.junior.framework.9.2.3", "name": "展览说明与可及性", "level": 3, "parent": "art.junior.framework.9.2", "grade_range": [9, 9], "sort_order": 30, "summary": "清楚文字、合理高度与替代说明帮助不同观众理解作品。", "detail": {"examples": ["给原创视觉作品配简短文字描述，不遮挡行走通道。"]}}
+  - {"code": "art.junior.framework.9.3", "name": "艺术与社会判断", "level": 2, "parent": "art.junior.framework.9", "grade_range": [9, 9], "sort_order": 30}
+  - {"code": "art.junior.framework.9.3.1", "name": "艺术史中的语境", "level": 3, "parent": "art.junior.framework.9.3", "grade_range": [9, 9], "sort_order": 10, "summary": "作品与时代、场合和传播方式有关，单件作品不能代表整个文化。", "detail": {"examples": ["以可靠资料核对一件器物的用途与收藏背景。"]}}
+  - {"code": "art.junior.framework.9.3.2", "name": "公共艺术的多方需求", "level": 3, "parent": "art.junior.framework.9.3", "grade_range": [9, 9], "sort_order": 20, "summary": "公共艺术涉及空间使用者、维护者和创作者等不同立场。", "detail": {"examples": ["用纸面模拟讨论校园壁画内容与维护责任。"]}}
+  - {"code": "art.junior.framework.9.3.3", "name": "视觉作品集反思", "level": 3, "parent": "art.junior.framework.9.3", "grade_range": [9, 9], "sort_order": 30, "summary": "作品集应呈现问题、尝试和修订，不把熟练程度等同于个人价值。", "detail": {"examples": ["比较两次构图方案，说明反馈如何改变选择。"]}}

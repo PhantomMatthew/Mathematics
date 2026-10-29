@@ -666,6 +666,10 @@ private struct CreatePracticeSheet: View {
                 }
                 .pickerStyle(.segmented)
 
+                Text("体育、艺术、劳动、技术等实践类学科的文字练习仅用于知识理解与反思，不自动评定体能、艺术表现或操作技能。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+
                 if source == .manual {
                     Section("选择错题（\(selectedIDs.count) 道）") {
                         Toggle("显示已归档", isOn: $showArchived)

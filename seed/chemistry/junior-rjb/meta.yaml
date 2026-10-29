@@ -6,3 +6,7 @@ maintainers: []
 name: 人教版初中
 publisher: 人民教育出版社
 stage: junior
+grade_min: 9
+grade_max: 9
+course_scope: core
+review_status: draft

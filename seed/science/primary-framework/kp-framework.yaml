@@ -1,0 +1,81 @@
+subject: science
+curriculum: primary-framework
+points:
+  - {code: science.primary.framework.1, name: 一年级科学, level: 1, sort_order: 10}
+  - {code: science.primary.framework.1.1, name: 感官与材料观察, level: 2, parent: science.primary.framework.1, sort_order: 10}
+  - {code: science.primary.framework.1.1.1, name: 感官观察与安全边界, level: 3, parent: science.primary.framework.1.1, grade_range: [1, 1], sort_order: 10, summary: 用看、听和安全触摸获取信息，不尝未知物，不直接闻不明物质，不用眼睛直视太阳。, detail: {examples: ["观察石块颜色和纹理，但不舔石块或把碎石放入口中。"]}}
+  - {code: science.primary.framework.1.1.2, name: 物体可观察的特征, level: 3, parent: science.primary.framework.1.1, grade_range: [1, 1], sort_order: 20, summary: 颜色、形状、软硬和表面粗糙程度等是可观察特征，应区分观察与喜欢不喜欢的评价。, detail: {examples: ["海绵柔软是特征，海绵好看是个人评价。"]}}
+  - {code: science.primary.framework.1.1.3, name: 按特征比较材料, level: 3, parent: science.primary.framework.1.1, grade_range: [1, 1], sort_order: 30, summary: 选定共同特征比较不同材料，保持比较方法相同并用观察说明差异。, detail: {examples: ["在成人指导下给纸片和塑料片各滴一滴水，比较吸水表现。"]}}
+  - {code: science.primary.framework.1.2, name: 身边的生命, level: 2, parent: science.primary.framework.1, sort_order: 20}
+  - {code: science.primary.framework.1.2.1, name: 生物与非生物初辨, level: 3, parent: science.primary.framework.1.2, grade_range: [1, 1], sort_order: 10, summary: 生物通常表现出需要资源、生长和繁殖等生命特征，不能仅凭是否会移动判断。, detail: {examples: ["树不走动也是生物，玩具车会动却不是生物。"]}}
+  - {code: science.primary.framework.1.2.2, name: 植物基本外部结构, level: 3, parent: science.primary.framework.1.2, grade_range: [1, 1], sort_order: 20, summary: 观察常见植物的根、茎、叶等结构，不同植物的外形并不完全相同。, detail: {examples: ["在种植盆中观察豆苗，画出茎和叶，不随意拔取野生植物。"]}}
+  - {code: science.primary.framework.1.2.3, name: 动物需要与爱护, level: 3, parent: science.primary.framework.1.2, grade_range: [1, 1], sort_order: 30, summary: 动物需要食物、水和适宜栖息条件，观察时不惊扰、不随意投喂或接触野生动物。, detail: {examples: ["远处观察鸟取食，记录行为后安静离开。"]}}
+  - {code: science.primary.framework.1.3, name: 天气与记录, level: 2, parent: science.primary.framework.1, sort_order: 30}
+  - {code: science.primary.framework.1.3.1, name: 天气现象描述, level: 3, parent: science.primary.framework.1.3, grade_range: [1, 1], sort_order: 10, summary: 用晴、阴、雨、风等词描述某时某地天气，而不是用一次天气概括长期气候。, detail: {examples: ["今天上午校园有小雨，不等于这里全年都多雨。"]}}
+  - {code: science.primary.framework.1.3.2, name: 天气符号与日期, level: 3, parent: science.primary.framework.1.3, grade_range: [1, 1], sort_order: 20, summary: 用约定符号和日期记录天气，同一记录表应采用一致标准。, detail: {examples: ["连续一周每天午间在窗内观察，用相同符号记录云雨。"]}}
+  - {code: science.primary.framework.1.3.3, name: 从记录发现变化, level: 3, parent: science.primary.framework.1.3, grade_range: [1, 1], sort_order: 30, summary: 比较多次记录发现相同与变化之处，只对记录覆盖的时段作有限结论。, detail: {examples: ["七天中有三天记录为雨天，不能由此准确预告下周天气。"]}}
+  - {code: science.primary.framework.2, name: 二年级科学, level: 1, sort_order: 20}
+  - {code: science.primary.framework.2.1, name: 物质与用途, level: 2, parent: science.primary.framework.2, sort_order: 10}
+  - {code: science.primary.framework.2.1.1, name: 固体与液体外形, level: 3, parent: science.primary.framework.2.1, grade_range: [2, 2], sort_order: 10, summary: 常见固体通常保持一定形状，液体会流动并随容器改变外形，但仍占有空间。, detail: {examples: ["把同量水倒入不同透明杯，观察外形改变而不是水凭空增多。"]}}
+  - {code: science.primary.framework.2.1.2, name: 透明与不透明材料, level: 3, parent: science.primary.framework.2.1, grade_range: [2, 2], sort_order: 20, summary: 不同材料让光通过的程度不同，可依看清后方物体的程度作比较。, detail: {examples: ["比较透明片、磨砂片和硬纸板后面的图案是否清楚。"]}}
+  - {code: science.primary.framework.2.1.3, name: 按功能选择材料, level: 3, parent: science.primary.framework.2.1, grade_range: [2, 2], sort_order: 30, summary: 材料选择要联系防水、透光、强度等实际需求，单一优点不代表适合所有用途。, detail: {examples: ["做观察窗需透光，做遮光盒则需不透明。"]}}
+  - {code: science.primary.framework.2.2, name: 植物生长与环境, level: 2, parent: science.primary.framework.2, sort_order: 20}
+  - {code: science.primary.framework.2.2.1, name: 种子与幼苗, level: 3, parent: science.primary.framework.2.2, grade_range: [2, 2], sort_order: 10, summary: 种子在适宜条件下可萌发形成幼苗，外形和萌发速度会因植物种类而不同。, detail: {examples: ["记录豆种从吸水到长根、出叶的顺序。"]}}
+  - {code: science.primary.framework.2.2.2, name: 生长条件与照护, level: 3, parent: science.primary.framework.2.2, grade_range: [2, 2], sort_order: 20, summary: 植物生长需要适宜水分、空气、温度和光照等条件，浇水并非越多越好。, detail: {examples: ["根据盆土干湿适量浇水，不让花盆长期积水。"]}}
+  - {code: science.primary.framework.2.2.3, name: 生长测量与比较, level: 3, parent: science.primary.framework.2.2, grade_range: [2, 2], sort_order: 30, summary: 在相近时间用一致方法记录高度或叶片数量，以多次数据描述生长过程。, detail: {examples: ["每次从土面量到同一株豆苗顶端，并写下日期。"]}}
+  - {code: science.primary.framework.2.3, name: 推拉与小设计, level: 2, parent: science.primary.framework.2, sort_order: 30}
+  - {code: science.primary.framework.2.3.1, name: 推拉改变运动, level: 3, parent: science.primary.framework.2.3, grade_range: [2, 2], sort_order: 10, summary: 推或拉可能使物体开始运动、停止、加快、减慢或改变方向，效果与情境有关。, detail: {examples: ["轻推玩具车使它开始前进，再从侧面轻推观察方向变化。"]}}
+  - {code: science.primary.framework.2.3.2, name: 测试中的公平比较, level: 3, parent: science.primary.framework.2.3, grade_range: [2, 2], sort_order: 20, summary: 比较一个因素的影响时，尽量保持其他条件相同，并重复观察减少偶然影响。, detail: {examples: ["比较两种路面时用同一小车和相同释放位置。"]}}
+  - {code: science.primary.framework.2.3.3, name: 按测试改进作品, level: 3, parent: science.primary.framework.2.3, grade_range: [2, 2], sort_order: 30, summary: 先说明作品要完成的任务，再根据测试发现的问题调整并重新测试。, detail: {examples: ["纸车容易侧翻，调整轮距后用同一路线再试。"]}}
+  - {code: science.primary.framework.3, name: 三年级科学, level: 1, sort_order: 30}
+  - {code: science.primary.framework.3.1, name: 水与空气, level: 2, parent: science.primary.framework.3, sort_order: 10}
+  - {code: science.primary.framework.3.1.1, name: 空气占据空间, level: 3, parent: science.primary.framework.3.1, grade_range: [3, 3], sort_order: 10, summary: 空气虽然通常看不见，但占有空间，也可以通过其作用被观察。, detail: {examples: ["成人演示倒扣杯入水时，观察杯内空气阻碍水进入。"]}}
+  - {code: science.primary.framework.3.1.2, name: 蒸发与凝结, level: 3, parent: science.primary.framework.3.1, grade_range: [3, 3], sort_order: 20, summary: 液态水变成水蒸气是蒸发，水蒸气遇适宜条件变成液滴是凝结，白雾主要是小液滴。, detail: {examples: ["冷杯外侧出现水珠，通常来自周围空气中的水蒸气凝结。"]}}
+  - {code: science.primary.framework.3.1.3, name: 溶解与简单分离, level: 3, parent: science.primary.framework.3.1, grade_range: [3, 3], sort_order: 30, summary: 可溶物均匀分散到水中不代表消失，过滤适合分离不溶固体，不能除去已溶解的盐。, detail: {examples: ["用滤纸分离沙和水，不把过滤盐水误认为能得到纯水。"]}}
+  - {code: science.primary.framework.3.2, name: 动物生命周期, level: 2, parent: science.primary.framework.3, sort_order: 20}
+  - {code: science.primary.framework.3.2.1, name: 生长阶段与生命周期, level: 3, parent: science.primary.framework.3.2, grade_range: [3, 3], sort_order: 10, summary: 动物经历出生、生长、繁殖和死亡等过程，不同种类的发育阶段和外形变化不同。, detail: {examples: ["比较鸡从卵到成体与蝴蝶经历蛹期的不同。"]}}
+  - {code: science.primary.framework.3.2.2, name: 昆虫结构与变态, level: 3, parent: science.primary.framework.3.2, grade_range: [3, 3], sort_order: 20, summary: 昆虫成体通常有头胸腹三部分和三对足，部分昆虫发育经过卵、幼虫、蛹、成虫阶段。, detail: {examples: ["观察图片中蝴蝶成体的足，不把蜘蛛归为昆虫。"]}}
+  - {code: science.primary.framework.3.2.3, name: 生命周期观察证据, level: 3, parent: science.primary.framework.3.2, grade_range: [3, 3], sort_order: 30, summary: 用带日期的图画、照片或文字连续记录发育变化，区别亲自观察与资料补充。, detail: {examples: ["没有观察到羽化过程时，在记录中明确该阶段参考了图鉴。"]}}
+  - {code: science.primary.framework.3.3, name: 日影与方向, level: 2, parent: science.primary.framework.3, sort_order: 30}
+  - {code: science.primary.framework.3.3.1, name: 光源遮挡与影子, level: 3, parent: science.primary.framework.3.3, grade_range: [3, 3], sort_order: 10, summary: 光受到不透明物体遮挡时在后方形成影区，影子的位置与光源和物体位置有关。, detail: {examples: ["用低亮度手电照积木，移动光源观察影子方向，不照眼睛。"]}}
+  - {code: science.primary.framework.3.3.2, name: 日影随时间变化, level: 3, parent: science.primary.framework.3.3, grade_range: [3, 3], sort_order: 20, summary: 同一地点固定物体的日影方向和长度会随太阳视位置变化，应保持测量基准一致。, detail: {examples: ["在成人安排的安全场地记录竖杆上午与下午的影子，不直视太阳。"]}}
+  - {code: science.primary.framework.3.3.3, name: 方向判断与证据限制, level: 3, parent: science.primary.framework.3.3, grade_range: [3, 3], sort_order: 30, summary: 可结合可靠地图、方向标志和适当工具判断方向，单次影长不能独立确定准确时间地点。, detail: {examples: ["先核对校园地图北箭头，再标出影子朝向。"]}}
+  - {code: science.primary.framework.4, name: 四年级科学, level: 1, sort_order: 40}
+  - {code: science.primary.framework.4.1, name: 声音与简单电路, level: 2, parent: science.primary.framework.4, sort_order: 10}
+  - {code: science.primary.framework.4.1.1, name: 振动与声音传播, level: 3, parent: science.primary.framework.4.1, grade_range: [4, 4], sort_order: 10, summary: 声音由物体振动产生，传播需要介质，控制音量有助于保护听力。, detail: {examples: ["轻拨绷紧橡皮筋，观察振动与声音同时出现。"]}}
+  - {code: science.primary.framework.4.1.2, name: 闭合电路与开关, level: 3, parent: science.primary.framework.4.1, grade_range: [4, 4], sort_order: 20, summary: 简单电路需电源、用电器和闭合通路，实验只用适宜低压电池，禁止接触市电或短接电池。, detail: {examples: ["成人指导下用电池盒、小灯泡和开关组成回路。"]}}
+  - {code: science.primary.framework.4.1.3, name: 导体绝缘体与安全, level: 3, parent: science.primary.framework.4.1, grade_range: [4, 4], sort_order: 30, summary: 材料导电能力不同，导体和绝缘体的表现受条件影响，潮湿环境会增加触电风险。, detail: {examples: ["仅在低压教学回路中比较铜片和干燥塑料片，不测试插座。"]}}
+  - {code: science.primary.framework.4.2, name: 人体活动与健康, level: 2, parent: science.primary.framework.4, sort_order: 20}
+  - {code: science.primary.framework.4.2.1, name: 骨骼关节与肌肉协作, level: 3, parent: science.primary.framework.4.2, grade_range: [4, 4], sort_order: 10, summary: 骨骼支持身体，关节连接骨，肌肉收缩牵动骨形成运动，活动需遵守安全范围。, detail: {examples: ["轻缓屈伸手臂，感受肌肉变化，不用力扭转关节。"]}}
+  - {code: science.primary.framework.4.2.2, name: 呼吸循环与运动反应, level: 3, parent: science.primary.framework.4.2, grade_range: [4, 4], sort_order: 20, summary: 呼吸获取氧气，循环系统运输物质，适度活动后呼吸和心跳通常加快以适应需求。, detail: {examples: ["比较安静时与轻缓活动后一分钟的呼吸次数，不做憋气挑战。"]}}
+  - {code: science.primary.framework.4.2.3, name: 健康习惯与数据解释, level: 3, parent: science.primary.framework.4.2, grade_range: [4, 4], sort_order: 30, summary: 睡眠、饮食和适度运动支持健康，个人记录可用于观察变化，但不能代替医学诊断。, detail: {examples: ["记录一周睡眠与精神状态，身体持续不适时告诉成人并就医。"]}}
+  - {code: science.primary.framework.4.3, name: 岩石土壤与地表, level: 2, parent: science.primary.framework.4, sort_order: 30}
+  - {code: science.primary.framework.4.3.1, name: 岩石矿物的观察, level: 3, parent: science.primary.framework.4.3, grade_range: [4, 4], sort_order: 10, summary: 岩石通常由一种或多种矿物组成，可观察颜色、颗粒与纹理，但单一外观不足以可靠鉴定。, detail: {examples: ["用放大镜观察标本颗粒，不敲击或研磨不明矿石。"]}}
+  - {code: science.primary.framework.4.3.2, name: 土壤组成与孔隙, level: 3, parent: science.primary.framework.4.3, grade_range: [4, 4], sort_order: 20, summary: 土壤含矿物颗粒、有机质、水和空气等，孔隙影响通气和蓄水。, detail: {examples: ["观察教师准备的清洁土样沉降，不接触可能受污染土壤。"]}}
+  - {code: science.primary.framework.4.3.3, name: 水流侵蚀与护土, level: 3, parent: science.primary.framework.4.3, grade_range: [4, 4], sort_order: 30, summary: 流水可搬运地表颗粒，植被覆盖等因素会影响土壤流失，模型结果有适用范围。, detail: {examples: ["比较同坡度覆草与裸土模型的流出水浑浊度。"]}}
+  - {code: science.primary.framework.5, name: 五年级科学, level: 1, sort_order: 50}
+  - {code: science.primary.framework.5.1, name: 热与物质变化, level: 2, parent: science.primary.framework.5, sort_order: 10}
+  - {code: science.primary.framework.5.1.1, name: 温度与热传递方向, level: 3, parent: science.primary.framework.5.1, grade_range: [5, 5], sort_order: 10, summary: 温度描述冷热程度，热量会自发从高温物体向低温物体传递，温度与热量不是同一个量。, detail: {examples: ["温水中的金属勺变暖，是水向勺传热，不是冷从勺流进水。"]}}
+  - {code: science.primary.framework.5.1.2, name: 传导对流与辐射, level: 3, parent: science.primary.framework.5.1, grade_range: [5, 5], sort_order: 20, summary: 热可通过传导、流体对流和辐射等方式传递，具体情境中可能同时存在多种方式。, detail: {examples: ["保温杯设计同时考虑减少接触传热、空气流动和辐射。"]}}
+  - {code: science.primary.framework.5.1.3, name: 保温设计与测温比较, level: 3, parent: science.primary.framework.5.1, grade_range: [5, 5], sort_order: 30, summary: 用相同初温、水量和测量间隔比较保温方案，以温度变化而非手感评价效果。, detail: {examples: ["成人提供温水，比较包布与未包布杯十分钟后的降温幅度。"]}}
+  - {code: science.primary.framework.5.2, name: 生态关系, level: 2, parent: science.primary.framework.5, sort_order: 20}
+  - {code: science.primary.framework.5.2.1, name: 光合作用的资源需求, level: 3, parent: science.primary.framework.5.2, grade_range: [5, 5], sort_order: 10, summary: 绿色植物利用光能，以水和二氧化碳等合成有机物并释放氧气，不是主要从土壤直接吸收食物。, detail: {examples: ["解释盆栽为何仍需要适宜光照，不能只靠多浇水生长。"]}}
+  - {code: science.primary.framework.5.2.2, name: 食物链与能量来源, level: 3, parent: science.primary.framework.5.2, grade_range: [5, 5], sort_order: 20, summary: 食物链表示取食关系，箭头通常由被食者指向取食者，多数生态系统的能量最初来自太阳。, detail: {examples: ["草→蚱蜢→蛙表示物质与能量随取食传递的方向。"]}}
+  - {code: science.primary.framework.5.2.3, name: 生物与环境相互影响, level: 3, parent: science.primary.framework.5.2, grade_range: [5, 5], sort_order: 30, summary: 生物生存受光、水、温度及其他生物影响，也会改变环境，局部干预可能产生连锁后果。, detail: {examples: ["池塘水草减少可能影响小动物隐蔽处，不能只数一种鱼判断生态状态。"]}}
+  - {code: science.primary.framework.5.3, name: 地球运动与模型, level: 2, parent: science.primary.framework.5, sort_order: 30}
+  - {code: science.primary.framework.5.3.1, name: 昼夜交替与地球自转, level: 3, parent: science.primary.framework.5.3, grade_range: [5, 5], sort_order: 10, summary: 地球自转使同一地点交替朝向与背向太阳，形成昼夜交替，模型中应保持光源方向稳定。, detail: {examples: ["用地球仪标记城市并缓慢转动，观察标记进入明暗区域。"]}}
+  - {code: science.primary.framework.5.3.2, name: 四季与公转倾斜, level: 3, parent: science.primary.framework.5.3, grade_range: [5, 5], sort_order: 20, summary: 地轴倾斜且方向在一年中近似保持，使地球公转时各地日照角度和昼长变化，形成季节差异。, detail: {examples: ["比较南北半球季节相反，反驳仅用离太阳远近解释四季。"]}}
+  - {code: science.primary.framework.5.3.3, name: 模型解释力与局限, level: 3, parent: science.primary.framework.5.3, grade_range: [5, 5], sort_order: 30, summary: 模型突出某些关系但可能简化尺度、速度和材料，使用结论前应说明哪些特征未真实呈现。, detail: {examples: ["桌面地球仪与灯的距离比例不真实，仍可演示昼夜明暗关系。"]}}
+  - {code: science.primary.framework.6, name: 六年级科学, level: 1, sort_order: 60}
+  - {code: science.primary.framework.6.1, name: 能量与工程系统, level: 2, parent: science.primary.framework.6, sort_order: 10}
+  - {code: science.primary.framework.6.1.1, name: 能量形式与转化, level: 3, parent: science.primary.framework.6.1, grade_range: [6, 6], sort_order: 10, summary: 能量可表现为运动、热、光及电等形式，装置工作常伴随多种转化而非凭空产生能量。, detail: {examples: ["电动风扇把电能转化为机械能，同时产生热和声音。"]}}
+  - {code: science.primary.framework.6.1.2, name: 电磁作用与装置, level: 3, parent: science.primary.framework.6.1, grade_range: [6, 6], sort_order: 20, summary: 电流能产生磁效应，低压电磁铁可用于理解控制装置，实验需限时通电并由成人指导防止发热。, detail: {examples: ["观察教学电磁铁断电后吸引回形针能力的变化。"]}}
+  - {code: science.primary.framework.6.1.3, name: 工程约束与迭代优化, level: 3, parent: science.primary.framework.6.1, grade_range: [6, 6], sort_order: 30, summary: 工程方案需平衡功能、材料、成本与安全约束，通过测试证据反复改进，没有脱离条件的绝对最优。, detail: {examples: ["设计节能照明模型，同时比较亮度、耗电和材料数量。"]}}
+  - {code: science.primary.framework.6.2, name: 变化与微观生命, level: 2, parent: science.primary.framework.6, sort_order: 20}
+  - {code: science.primary.framework.6.2.1, name: 物理变化与化学变化, level: 3, parent: science.primary.framework.6.2, grade_range: [6, 6], sort_order: 10, summary: 是否形成新物质是区分化学变化与物理变化的关键，变色或气泡只是可能线索而非单独定论。, detail: {examples: ["冰融化仍是水，铁生锈形成了不同性质的物质。"]}}
+  - {code: science.primary.framework.6.2.2, name: 微生物的多样作用, level: 3, parent: science.primary.framework.6.2, grade_range: [6, 6], sort_order: 20, summary: 微生物种类多样，可参与分解、发酵或致病，不能把所有微生物都视为有害。, detail: {examples: ["用资料比较酵母发酵与食品霉变，不培养或打开未知菌落。"]}}
+  - {code: science.primary.framework.6.2.3, name: 食品变化与卫生防护, level: 3, parent: science.primary.framework.6.2, grade_range: [6, 6], sort_order: 30, summary: 食品变化可能涉及微生物与化学过程，储存温度、时间和清洁会影响安全，外观正常不保证可食。, detail: {examples: ["查食品保存说明并遵守期限，不靠品尝判断变质食物。"]}}
+  - {code: science.primary.framework.6.3, name: 环境证据与行动, level: 2, parent: science.primary.framework.6, sort_order: 30}
+  - {code: science.primary.framework.6.3.1, name: 资源利用与环境代价, level: 3, parent: science.primary.framework.6.3, grade_range: [6, 6], sort_order: 10, summary: 资源开采、制造、运输和废弃处理都有环境影响，评价用品需考虑完整使用过程。, detail: {examples: ["比较一次性与可重复用水杯时，同时考虑使用次数和清洗耗水。"]}}
+  - {code: science.primary.framework.6.3.2, name: 调查抽样与不确定性, level: 3, parent: science.primary.framework.6.3, grade_range: [6, 6], sort_order: 20, summary: 样本范围、测量误差和偶然变化影响调查结论，应记录方法并避免由少量数据推断全部情况。, detail: {examples: ["只测一天教室垃圾量，不能直接当作全年每日平均量。"]}}
+  - {code: science.primary.framework.6.3.3, name: 用证据评估环保方案, level: 3, parent: science.primary.framework.6.3, grade_range: [6, 6], sort_order: 30, summary: 用明确指标比较行动前后的数据，同时考虑成本、行为变化和其他影响因素，结论保留条件。, detail: {examples: ["节水提示实施前后比较同样人数与时段的用水量。"]}}

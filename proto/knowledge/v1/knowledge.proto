@@ -65,13 +65,26 @@ message Curriculum {
   string code = 3;                     // junior-rjb / junior-bsd
   string name = 4;                     // 人教版初中
   string publisher = 5;
-  string stage = 6;                    // junior / senior
+  string stage = 6;                    // primary / junior / senior
   int32 sort_order = 7;
   bool deprecated = 8;
+  CurriculumMetadata metadata = 9;
+}
+
+message CurriculumMetadata {
+  string version = 1;
+  int32 grade_min = 2;
+  int32 grade_max = 3;
+  string course_scope = 4;
+  string review_status = 5;
+  string based_on = 6;
+  string reviewed_by = 7;
+  string reviewed_at = 8;
 }
 
 message ListCurriculaRequest {
   int32 subject_id = 1;                // 0 = 全部学科
+  string stage = 2;                    // 空 = 全部学段
 }
 
 message ListCurriculaResponse {
@@ -134,6 +147,7 @@ message GetTreeRequest {
   int32 subject_id = 1;
   // 0 = 用户为该学科选定的版本（未选则全部版本）；>0 = 指定版本；-1 = 强制全部版本
   int32 curriculum_id = 2;
+  string stage = 3;                    // 空 = 不限制；显式版本必须属于该学段
 }
 
 message GetTreeResponse {

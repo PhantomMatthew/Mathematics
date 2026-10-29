@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/phantommatthew/mathematics/pkg/education"
 	"gopkg.in/yaml.v3"
 )
 
@@ -138,6 +139,7 @@ func (r *Registry) Resolve(id int16, name string) Profile {
 			p.ID, p.Name = id, name
 			return p
 		}
+
 	}
 	return Profile{
 		ID: id, Name: name, Code: "generic", Comparison: StrictComparison,
@@ -145,4 +147,25 @@ func (r *Registry) Resolve(id int16, name string) Profile {
 		VerificationInstructions: "Verify correctness using the actual subject, source evidence, and stated conditions. Preserve case, punctuation, and internal spaces; do not apply mathematical normalization.",
 		GradingInstructions:      "Grade using the actual subject and stated criteria, not mathematical equivalence. Preserve case, punctuation, and internal spaces; deterministic comparison is strict after trimming outer whitespace only.",
 	}
+}
+
+// ResolveForStage adds curriculum context without changing comparison or scoring policy.
+func (r *Registry) ResolveForStage(id int16, name, stage string) Profile {
+	p := r.Resolve(id, name)
+	var guidance string
+	switch stage {
+	case education.Primary:
+		guidance = "Primary school (grades 1-6): use concrete examples and age-appropriate language. Do not assume secondary-school algebra or advanced notation; follow the supplied knowledge points and grade."
+	case education.Junior:
+		guidance = "Junior secondary school (grades 7-9): follow the supplied knowledge points and grade. Explain intermediate reasoning; do not require senior-secondary prerequisites."
+	case education.Senior:
+		guidance = "Senior secondary school (grades 10-12): respect the supplied course scope, including required versus elective topics. Do not assume university-level prerequisites."
+	default:
+		return p
+	}
+	guidance += " Explicit question context, knowledge-point scope and requested grade take priority over this default when they differ."
+	p.GenerationInstructions += "\n" + guidance
+	p.VerificationInstructions += "\n" + guidance
+	p.GradingInstructions += "\n" + guidance + " Accept valid alternative methods supported by the task; never penalize a learner solely for using a method from another stage."
+	return p
 }

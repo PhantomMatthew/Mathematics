@@ -121,6 +121,7 @@ edges:
 - `from` / `to` 必须是 level 3 知识点（边只挂在叶子级，章/节不参与脉络）
 - 禁止自环；PREREQUISITE 边**全图禁止成环**（导入时拓扑排序验证）
 - `source=LLM_SUGGESTED` 的边导入为 `reviewed=false`，客户端查询一律过滤
+- 历史 `reviewed_by: ai-draft-pending-teacher-review` 是待审占位符，即使 source 为 MANUAL 也导入为 `reviewed=false`；重新 apply 会撤销旧审核标记并同步下发删除
 - 同 (from, to, type) 唯一
 
 ## 5. 编码规则
@@ -131,7 +132,7 @@ math.junior.9.2.1
  │      │    │ │ └─ level 3 知识点序号
  │      │    │ └─── level 2 节序号
  │      │    └───── level 1 章（按年级编号：7/8/9）
- │      └───────── 学段：junior / senior
+ │      └───────── 学段：primary / junior / senior
  └─────────────── 学科：math / physics / chemistry ...
 ```
 
@@ -139,6 +140,14 @@ math.junior.9.2.1
 - **教材版本段**：默认版本 rjb（人教版）code 不变，如 `math.junior.9.2.1`；其他版本在学段后加版本简称段（纯小写字母），如北师大版 `math.junior.bsd.9.2.1`（curriculum 为 `junior-bsd`）。校验器同时接受两种形式，且仍强制全局唯一，学段/学科前缀须与 meta.yaml 一致
 - 序号段内允许跳号（预留插入位：用 10/20/30 而非 1/2/3）
 - 跨学段依赖（如高中知识点依赖初中知识点）直接引用对方 code，边文件不限同学段
+
+K12 学段使用 `primary`（1–6）、`junior`（7–9）、`senior`（10–12）。
+`grade_range` 是闭区间，必须在 1–12 内递增，且属于本教材声明的学段。
+现有初中 code 永不改名；新增通用草稿使用 `primary-framework` /
+`junior-framework` / `senior-framework`，知识点带 `.framework.` 版本段。
+框架 meta 的 name 标明“待审核”、publisher 留空、version 使用 `-draft`，
+不声称与某出版社教材逐章对应；年级分配需由教师按实际课程审定。
+新增 AI 起草边使用 `source: LLM_SUGGESTED`，不能用虚构审核人标为 MANUAL。
 
 ## 6. 校验规则（CI 强制）
 
@@ -153,7 +162,7 @@ seed 仓库或本仓库 CI 中运行 `seedctl validate ./seed`：
 | 5 | PREREQUISITE 边无环（拓扑排序） | error |
 | 6 | 边的两端必须是 level 3 | error |
 | 7 | summary ≤ 200 字、formulas LaTeX 可解析 | warning |
-| 8 | 单学段知识点总数 ≤ 600（性能预算） | warning |
+| 8 | 单个学科 × 教材版本知识点总数 ≤ 600（性能预算，不限制全 K12 目录规模） | warning |
 | 9 | 每个 level 3 知识点至少 1 条出/入边（孤立知识点提示） | warning |
 | 10 | 与库中已发布版本 diff：code 不允许消失（只允许废弃标记） | error |
 
@@ -161,6 +170,7 @@ seed 仓库或本仓库 CI 中运行 `seedctl validate ./seed`：
 
 ```bash
 seedctl validate ./seed                    # 校验
+seedctl coverage ./seed                    # 课程/年级覆盖 JSON；不足时非零退出
 seedctl diff     ./seed --env staging      # 与目标库 diff 预览
 seedctl apply    ./seed --env staging      # 幂等导入
 ```
@@ -168,7 +178,7 @@ seedctl apply    ./seed --env staging      # 幂等导入
 导入行为：
 - `knowledge_points` / `knowledge_edges` 按 code / (from,to,type) **upsert**
 - 废弃知识点：YAML 中标记 `deprecated: true`（而非删除行），导入为软标记，客户端置灰但历史错题关联保留
-- 每次 apply 成功后 `catalog_meta` 表 `version + 1`，触发客户端 catalog 域重同步
+- 有实际变更的 apply 才递增 `catalog_meta.version` 并记录 catalog 日志；重复导入无变更时不推进版本
 - 导入在**单事务**中完成，失败整体回滚
 - DB 侧需要的小改动：`knowledge_points` 增加 `code VARCHAR(50) UNIQUE NOT NULL`、`deprecated BOOLEAN NOT NULL DEFAULT false`；`knowledge_edges` 增加 `source VARCHAR(20) DEFAULT 'MANUAL'`、`reviewed BOOLEAN NOT NULL DEFAULT true`、`reviewed_by VARCHAR(50)`（纳入 v1.1 DDL 补丁）
 
@@ -185,11 +195,16 @@ seedctl apply    ./seed --env staging      # 幂等导入
 4. 合并后 CI 校验 → apply
 ```
 
-知识点 summary / formulas 的起草同理（`kp_content_draft` 模板），**人审是入库的唯一通道**，LLM 输出永不直接进 main 分支。
+知识点 summary / formulas 的起草同理（`kp_content_draft` 模板）。框架草稿可明确标注后导入试用，但**未经人审不得声明为正式内容**；关系边必须逐条审核后才能进入权威脉络与诊断，不能以待审占位符冒充审核人。
 
 ## 9. 版本与发布
 
-- `meta.yaml` 记录：`curriculum`、`name`（如 人教版初中）、`publisher`（出版社）、`stage`（junior/senior）、`version`（语义化）、`based_on`（教材依据）、`maintainers`；seedctl apply 据此 upsert `curricula` 行并给知识点写 `curriculum_id`（无 meta.yaml 的目录由 kp 头部 curriculum 合成，仅告警）
+- `meta.yaml` 记录：`curriculum`、`name`、`publisher`、`stage`（primary/junior/senior）、`version`、`based_on`、`maintainers`，以及以下发布字段；seedctl apply 据此 upsert `curricula` 行并给知识点写 `curriculum_id`（无 meta.yaml 的旧目录仍可由 kp 头部 curriculum 合成，仅告警）。
+- `grade_min` / `grade_max` 是本课程实际适用年级，省略时使用学段范围；叶子节点必须落在此范围内。小学英语/信息科技框架声明 3–6，不以“学段覆盖”冒充 1–6 年级全部开课。
+- `course_scope` 为 core / required / elective / mixed，默认 core；具体课程编排需按本地课标审定。
+- `review_status` 为 draft / unreviewed / reviewed；省略时 `-draft` 版本为 draft，其他为 unreviewed。reviewed 必须提供非草稿 `version`、非空 `reviewed_by` 和 RFC3339 `reviewed_at`。课程审核状态不替代逐条边审核。
+- 应用迁移 `000033` 后，上述字段持久化于 `curricula.metadata`，并作为 JSON 对象同步给客户端。元数据单独变更也推进 catalog 版本，不改变教材/知识点 ID 或历史错题。
+- 根目录 `coverage.yaml` 定义 `scope` 与 `curricula` 列表，每项包含 subject、curriculum、grade_min、grade_max、min_concepts_per_grade 和可选 notes。仅计未废弃 level 3 概念，逐年核验下限；报告明确区分结构覆盖与内容审核。跨学段草稿边可独立存于 `bridges/edges*.yaml`。
 - 可选 `mappings.yaml`（与 meta.yaml 同目录，跨教材版本等价映射，owner 为本目录的版本）：
 
 ```yaml

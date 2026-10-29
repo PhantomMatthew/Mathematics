@@ -1,0 +1,19 @@
+edges:
+  - {from: math.primary.framework.6.4.3, to: math.junior.7.1.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 小学用正负量描述相反意义，为初中系统定义正负数及其应用提供情境基础。}
+  - {from: math.primary.framework.5.3.1, to: math.junior.7.2.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 先理解字母表示数量关系，才能解释代数式并在给定值时代入求值。}
+  - {from: math.primary.framework.5.3.2, to: math.junior.7.3.4, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 小学等式两边同作运算的性质，是理解初中移项为何保持等价的基础。}
+  - {from: math.primary.framework.4.5.3, to: math.junior.7.7.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 用有序数对定位方格中的位置，支持进一步建立有方向和单位的平面直角坐标系。}
+  - {from: chinese.primary.framework.3.1.1, to: chinese.junior.7.10.20, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 联系上下文确定词义，是初中辨析词语含义与恰当运用的基本阅读方法。}
+  - {from: chinese.primary.framework.5.2.1, to: chinese.junior.7.80.20, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 根据人物言行和事例认识人物，支持初中进一步分析具体描写方法及效果。}
+  - {from: chinese.primary.framework.5.4.3, to: chinese.junior.7.60.50, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 根据语境补足浅易文言省略成分，为初中准确译出必要人物和对象奠定方法基础。}
+  - {from: chinese.primary.framework.6.4.1, to: chinese.junior.7.90.10, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 联合读取正文图表并核对口径的能力，是初中非连续性文本整合信息的基础。}
+  - {from: english.primary.framework.5.1.1, to: english.junior.7.10.50, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 先掌握一般现在时的动作意义与人称差异，再系统理解do和does构成否定疑问的规则。}
+  - {from: english.primary.framework.3.3.1, to: english.junior.7.30.20, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 一个与多个可数对象的数量意义，为初中归纳规则和不规则名词复数提供概念基础。}
+  - {from: english.primary.framework.5.2.2, to: english.junior.7.60.20, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 识别代词所指的人物物品，有助于初中细节阅读准确追踪信息而不混淆对象。}
+  - {from: english.primary.framework.5.6.1, to: english.junior.7.70.40, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 围绕主题排列相关细节的段落组织能力，用于初中写清日常生活和一天安排。}
+  - {from: science.primary.framework.3.4.2, to: physics.junior.8.1.90, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 在统一距离或时间条件下比较快慢，为初中运用速度关系及统一单位解决运动问题提供测量基础。}
+  - {from: science.primary.framework.4.1.1, to: physics.junior.8.2.10, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 观察振动与发声的联系，为初中系统解释声源和介质传播提供经验与概念基础。}
+  - {from: science.primary.framework.3.5.1, to: physics.junior.8.3.10, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 小学温度刻度读数和单位意识，支持初中温度计原理、量程及测量规范的系统学习。}
+  - {from: science.primary.framework.6.2.1, to: chemistry.junior.9.10.10, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 以是否生成新物质区分变化的初步认识，为初中化学基于证据辨别变化与性质提供基础。}
+  - {from: politics.primary.framework.6.1.2, to: politics.junior.framework.8.1.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 先认识宪法的根本法地位和最高法律效力，再进一步理解依宪治理对国家机关活动的要求。}
+  - {from: politics.primary.framework.6.1.3, to: politics.junior.framework.8.2.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 小学权利义务及尊重他人权益的认识，支持初中分类理解基本权利及依法行使的边界。}

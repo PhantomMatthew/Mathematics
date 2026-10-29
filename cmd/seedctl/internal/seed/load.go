@@ -18,6 +18,7 @@ type Dataset struct {
 	Edges     []Edge
 	Curricula []Curriculum // 来自各教材目录的 meta.yaml；无 meta 的版本由 kp 文件头合成（Synthesized=true）
 	Mappings  []Mapping    // 来自各教材目录的 mappings.yaml
+	Coverage  *CoverageManifest
 }
 
 // Load 加载 dir 下全部 kp-*.yaml / edges*.yaml / meta.yaml / mappings*.yaml
@@ -47,6 +48,15 @@ func Load(dir string) (*Dataset, error) {
 		}
 		base := filepath.Base(path)
 		switch {
+		case base == "coverage.yaml":
+			if ds.Coverage != nil {
+				return fmt.Errorf("multiple coverage manifests")
+			}
+			var manifest CoverageManifest
+			if err := unmarshalFile(path, &manifest); err != nil {
+				return err
+			}
+			ds.Coverage = &manifest
 		case base == "meta.yaml":
 			var m Curriculum
 			if err := unmarshalFile(path, &m); err != nil {

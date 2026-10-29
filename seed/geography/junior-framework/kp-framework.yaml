@@ -1,0 +1,42 @@
+subject: geography
+curriculum: junior-framework
+points:
+  - {code: geography.junior.framework.7, name: 七年级全球地理基础, level: 1, sort_order: 70}
+  - {code: geography.junior.framework.7.1, name: 地球与地图工具, level: 2, parent: geography.junior.framework.7, sort_order: 10}
+  - {code: geography.junior.framework.7.1.1, name: 经纬网与位置表达, level: 3, parent: geography.junior.framework.7.1, grade_range: [7, 7], sort_order: 10, summary: 经纬网用经度和纬度描述位置，读取时注明东西经与南北纬，纬线长度和经线形态有不同特点。, detail: {examples: ["在地球仪寻找东经120度、北纬30度附近，不把两组数字颠倒。"]}}
+  - {code: geography.junior.framework.7.1.2, name: 比例尺方向与图例, level: 3, parent: geography.junior.framework.7.1, grade_range: [7, 7], sort_order: 20, summary: 地图通过比例尺、方向和图例表示空间信息，图上距离换算须统一单位，方向不应一律假设上北下南。, detail: {examples: ["比例尺1比50000的地图上2厘米代表实地1千米，再核对指北标志。"]}}
+  - {code: geography.junior.framework.7.1.3, name: 等高线与地形判读, level: 3, parent: geography.junior.framework.7.1, grade_range: [7, 7], sort_order: 30, summary: 等高线连接海拔相同的点，同一图上疏密可反映坡度，识别山脊山谷需结合数值与弯曲方向。, detail: {examples: ["在同一等高距图中比较两条路线坡度，不能只比较线条总数量。"]}}
+  - {code: geography.junior.framework.7.2, name: 自然环境联系, level: 2, parent: geography.junior.framework.7, sort_order: 20}
+  - {code: geography.junior.framework.7.2.1, name: 海陆分布与板块活动, level: 3, parent: geography.junior.framework.7.2, grade_range: [7, 7], sort_order: 10, summary: 海陆分布可在不同时期变化，板块运动与部分山脉、地震火山带联系密切，但并非所有灾害都发生在板块边界。, detail: {examples: ["叠加板块边界与地震分布图，说明集中趋势而非绝对重合。"]}}
+  - {code: geography.junior.framework.7.2.2, name: 天气气候与气候图, level: 3, parent: geography.junior.framework.7.2, grade_range: [7, 7], sort_order: 20, summary: 天气是短时大气状况，气候是长期统计特征，可用月均温和降水图比较季节变化，需核对时间与单位。, detail: {examples: ["读某地七月高温少雨的气候图，不由一场大雪否认其长期变暖趋势。"]}}
+  - {code: geography.junior.framework.7.2.3, name: 纬度地形与海陆影响, level: 3, parent: geography.junior.framework.7.2, grade_range: [7, 7], sort_order: 30, summary: 纬度、海拔、海陆位置和大气环流等共同影响气候，解释区域差异时应避免只用一个因素。, detail: {examples: ["同纬度山地与沿海城市温度不同，分别检视海拔和海洋调节。"]}}
+  - {code: geography.junior.framework.7.3, name: 人口聚落与联系, level: 2, parent: geography.junior.framework.7, sort_order: 30}
+  - {code: geography.junior.framework.7.3.1, name: 人口分布密度与迁移, level: 3, parent: geography.junior.framework.7.3, grade_range: [7, 7], sort_order: 10, summary: 人口密度是人口数与面积之比，分布和迁移受资源、就业、历史及政策等影响，人口多不等于密度一定大。, detail: {examples: ["比较两个面积不同地区时先算密度，再讨论其内部疏密差异。"]}}
+  - {code: geography.junior.framework.7.3.2, name: 聚落区位与文化景观, level: 3, parent: geography.junior.framework.7.3, grade_range: [7, 7], sort_order: 20, summary: 聚落位置和形态受水源、地形、交通及社会历史影响，文化景观需结合当地经验理解而非简单环境决定论。, detail: {examples: ["河谷村镇便于取水与交通，也需考虑洪水风险和历史迁建。"]}}
+  - {code: geography.junior.framework.7.3.3, name: 发展差异与区域协作, level: 3, parent: geography.junior.framework.7.3, grade_range: [7, 7], sort_order: 30, summary: 地区发展可从收入、健康、教育和基础设施等多指标观察，贸易和合作体现相互依赖，不以单一指标评价居民价值。, detail: {examples: ["追踪一件日用品原料、制造与销售地点，说明跨地区分工。"]}}
+  - {code: geography.junior.framework.8, name: 八年级中国地理主题, level: 1, sort_order: 80}
+  - {code: geography.junior.framework.8.1, name: 国土与自然基础, level: 2, parent: geography.junior.framework.8, sort_order: 10}
+  - {code: geography.junior.framework.8.1.1, name: 中国位置与空间尺度, level: 3, parent: geography.junior.framework.8.1, grade_range: [8, 8], sort_order: 10, summary: 从半球、纬度和海陆位置描述中国，并借助规范地图辨认行政区和邻接关系，地图表达需核对来源与时效。, detail: {examples: ["用合规地图分别描述国家、所在省区和城市的位置，不混用不同空间尺度。"]}}
+  - {code: geography.junior.framework.8.1.2, name: 地势河流与水资源, level: 3, parent: geography.junior.framework.8.1, grade_range: [8, 8], sort_order: 20, summary: 中国地势总体西高东低，影响许多河流流向与水能分布，降水和径流时空不均使水资源利用面临多重条件。, detail: {examples: ["结合长江剖面和降水图，区分河流流向、流量与水能丰富程度。"]}}
+  - {code: geography.junior.framework.8.1.3, name: 季风气候与灾害风险, level: 3, parent: geography.junior.framework.8.1, grade_range: [8, 8], sort_order: 30, summary: 季风等环流影响中国多地降水季节变化，旱涝风险还与地形、土地利用和防护能力有关，不能仅由雨量判断损失。, detail: {examples: ["比较同样暴雨量下山区与城市低洼地的不同风险，防灾以官方预警为准。"]}}
+  - {code: geography.junior.framework.8.2, name: 区域差异与人地关系, level: 2, parent: geography.junior.framework.8, sort_order: 20}
+  - {code: geography.junior.framework.8.2.1, name: 南北区域与过渡地带, level: 3, parent: geography.junior.framework.8.2, grade_range: [8, 8], sort_order: 10, summary: 秦岭淮河一带常用作若干自然地理差异的参考界线，但实际环境与生产方式存在过渡和地区内部差异。, detail: {examples: ["比较冬季气温与作物资料，不把界线两侧所有村庄描述成截然相反。"]}}
+  - {code: geography.junior.framework.8.2.2, name: 西北干旱与绿洲利用, level: 3, parent: geography.junior.framework.8.2, grade_range: [8, 8], sort_order: 20, summary: 西北不少地区受水分限制，绿洲分布联系水源和地形，灌溉与城镇发展应兼顾流域上下游及生态需水。, detail: {examples: ["讨论上游扩大灌溉可能怎样影响下游植被，避免只算新增耕地。"]}}
+  - {code: geography.junior.framework.8.2.3, name: 青藏高寒与生态承载, level: 3, parent: geography.junior.framework.8.2, grade_range: [8, 8], sort_order: 30, summary: 青藏高原海拔高且自然环境多样，高寒条件影响生产交通，开发需兼顾生态脆弱性与当地居民需求。, detail: {examples: ["比较交通改善收益与草地保护要求，不将高原所有地区一概称为无人区。"]}}
+  - {code: geography.junior.framework.8.3, name: 产业交通与城市, level: 2, parent: geography.junior.framework.8, sort_order: 30}
+  - {code: geography.junior.framework.8.3.1, name: 农业工业区位与变化, level: 3, parent: geography.junior.framework.8.3, grade_range: [8, 8], sort_order: 10, summary: 产业布局受自然资源、劳动力、市场、交通与技术共同影响，技术发展会改变部分限制，但不会消除全部条件。, detail: {examples: ["分析冷链运输如何扩大鲜果市场，同时考虑水资源与成本。"]}}
+  - {code: geography.junior.framework.8.3.2, name: 交通网络与城市联系, level: 3, parent: geography.junior.framework.8.3, grade_range: [8, 8], sort_order: 20, summary: 交通网络连接产业和人口活动，枢纽影响区域联系，距离相近不必然意味着通行时间相同。, detail: {examples: ["比较铁路与公路出行方案时，同时看换乘、时间和地形。"]}}
+  - {code: geography.junior.framework.8.3.3, name: 城市化与公共服务, level: 3, parent: geography.junior.framework.8.3, grade_range: [8, 8], sort_order: 30, summary: 城市化涉及人口、产业与空间变化，住房、交通、绿地和公共服务配置需兼顾效率、公平与环境质量。, detail: {examples: ["用步行可达时间比较社区公园服务，不只计算全市绿地总面积。"]}}
+  - {code: geography.junior.framework.9, name: 九年级区域综合与探究, level: 1, sort_order: 90}
+  - {code: geography.junior.framework.9.1, name: 世界区域比较, level: 2, parent: geography.junior.framework.9, sort_order: 10}
+  - {code: geography.junior.framework.9.1.1, name: 区域比较的共同指标, level: 3, parent: geography.junior.framework.9.1, grade_range: [9, 9], sort_order: 10, summary: 比较区域时先统一尺度、年份和指标，再从位置、环境、人口和产业联系解释差异，避免国家内部一概而论。, detail: {examples: ["比较两座沿海城市而非一座城市与整个大洲，并核对统计年份。"]}}
+  - {code: geography.junior.framework.9.1.2, name: 季风亚洲与农业风险, level: 3, parent: geography.junior.framework.9.1, grade_range: [9, 9], sort_order: 20, summary: 季风亚洲多地农业受雨热季节配合影响，也面对降水波动和城市用地竞争，生产方式具有区域与技术差异。, detail: {examples: ["对照水稻区和旱作区地图，解释亚洲并非所有地区都适合水稻。"]}}
+  - {code: geography.junior.framework.9.1.3, name: 干旱地区资源与贸易联系, level: 3, parent: geography.junior.framework.9.1, grade_range: [9, 9], sort_order: 30, summary: 西亚北非等干旱地区的发展受水资源、能源、交通与历史条件影响，资源禀赋和收入在地区内部差异显著。, detail: {examples: ["比较两个国家能源与淡水数据，不把所有西亚北非国家都视为石油富国。"]}}
+  - {code: geography.junior.framework.9.2, name: 全球环境与风险, level: 2, parent: geography.junior.framework.9, sort_order: 20}
+  - {code: geography.junior.framework.9.2.1, name: 水循环与流域联系, level: 3, parent: geography.junior.framework.9.2, grade_range: [9, 9], sort_order: 10, summary: 蒸发、降水、下渗和径流连接流域水分过程，人类取水与地表改变会影响上下游和地下水，水量恢复有时间尺度。, detail: {examples: ["绘制校园雨水去向，区分地表径流、渗入土壤与蒸发。"]}}
+  - {code: geography.junior.framework.9.2.2, name: 气候变化证据与响应, level: 3, parent: geography.junior.framework.9.2, grade_range: [9, 9], sort_order: 20, summary: 多源长期观测支持全球变暖判断，减缓强调减少温室气体排放，适应强调降低影响，两者互补而非互相替代。, detail: {examples: ["区分公交节能减排与城市排水改造的主要目标，并说明其可能交叉收益。"]}}
+  - {code: geography.junior.framework.9.2.3, name: 灾害暴露脆弱性与韧性, level: 3, parent: geography.junior.framework.9.2, grade_range: [9, 9], sort_order: 30, summary: 灾害损失受危险事件、暴露人口资产与脆弱性共同影响，规划、预警和公共服务可提升韧性，但不能保证零风险。, detail: {examples: ["比较洪水危险区的两种建设方案，讨论疏散和弱势人群服务，不实地进入险区。"]}}
+  - {code: geography.junior.framework.9.3, name: 地理调查与决策, level: 2, parent: geography.junior.framework.9, sort_order: 30}
+  - {code: geography.junior.framework.9.3.1, name: 调查问题与样点设计, level: 3, parent: geography.junior.framework.9.3, grade_range: [9, 9], sort_order: 10, summary: 将地理疑问转化为可调查问题，选取有代表性的样点和一致测量方法，活动须有安全安排并保护隐私。, detail: {examples: ["在教师组织下比较校园不同铺地温度，固定测量时段和高度。"]}}
+  - {code: geography.junior.framework.9.3.2, name: 地图叠加与相关关系, level: 3, parent: geography.junior.framework.9.3, grade_range: [9, 9], sort_order: 20, summary: 叠加同尺度和相容时间的数据图层寻找空间关联，相关分布不自动证明因果，应核对混杂因素与数据质量。, detail: {examples: ["发现商店多的街区交通量也大，不能直接断定仅由商店造成拥堵。"]}}
+  - {code: geography.junior.framework.9.3.3, name: 多目标方案与证据论证, level: 3, parent: geography.junior.framework.9.3, grade_range: [9, 9], sort_order: 30, summary: 地理决策应说明备选方案、评价指标和受影响群体，在经济、生态与公平之间比较取舍，并交代不确定性。, detail: {examples: ["为校园遮阴选址同时考虑日照、通行、维护费用和植物需水。"]}}

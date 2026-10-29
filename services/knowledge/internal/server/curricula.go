@@ -8,6 +8,8 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	course "github.com/phantommatthew/mathematics/pkg/curriculum"
+	"github.com/phantommatthew/mathematics/pkg/education"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -16,9 +18,15 @@ import (
 )
 
 func curriculumToProto(c sqlcdb.Curricula) *knowledgev1.Curriculum {
+	m := course.Decode(c.Metadata, c.Stage)
 	return &knowledgev1.Curriculum{
 		Id: int32(c.ID), SubjectId: int32(c.SubjectID), Code: c.Code, Name: c.Name,
 		Publisher: c.Publisher, Stage: c.Stage, SortOrder: int32(c.SortOrder), Deprecated: c.Deprecated,
+		Metadata: &knowledgev1.CurriculumMetadata{
+			Version: m.Version, GradeMin: int32(m.GradeMin), GradeMax: int32(m.GradeMax),
+			CourseScope: m.CourseScope, ReviewStatus: m.ReviewStatus, BasedOn: m.BasedOn,
+			ReviewedBy: m.ReviewedBy, ReviewedAt: m.ReviewedAt,
+		},
 	}
 }
 
@@ -36,6 +44,12 @@ func (s *KnowledgeServer) ListCurricula(ctx context.Context, req *knowledgev1.Li
 	if _, err := userID(ctx); err != nil {
 		return nil, err
 	}
+	if req.SubjectId < 0 || req.SubjectId > 32767 {
+		return nil, status.Error(codes.InvalidArgument, "invalid subject_id")
+	}
+	if req.Stage != "" && !education.ValidStage(req.Stage) {
+		return nil, status.Error(codes.InvalidArgument, "stage must be primary, junior or senior")
+	}
 	q := sqlcdb.New(s.pool)
 	var list []sqlcdb.Curricula
 	var err error
@@ -49,6 +63,9 @@ func (s *KnowledgeServer) ListCurricula(ctx context.Context, req *knowledgev1.Li
 	}
 	resp := &knowledgev1.ListCurriculaResponse{}
 	for _, c := range list {
+		if req.Stage != "" && c.Stage != req.Stage {
+			continue
+		}
 		resp.Curricula = append(resp.Curricula, curriculumToProto(c))
 	}
 	return resp, nil

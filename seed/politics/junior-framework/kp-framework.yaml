@@ -1,0 +1,42 @@
+subject: politics
+curriculum: junior-framework
+points:
+  - {code: politics.junior.framework.7, name: 七年级成长与共同生活, level: 1, sort_order: 70}
+  - {code: politics.junior.framework.7.1, name: 自我成长与生命关怀, level: 2, parent: politics.junior.framework.7, sort_order: 10}
+  - {code: politics.junior.framework.7.1.1, name: 自我评价与成长目标, level: 3, parent: politics.junior.framework.7.1, grade_range: [7, 7], sort_order: 10, summary: 综合自我观察、实际表现和他人反馈认识自己，目标应具体可调整，不把标签或单次评价当作固定命运。, detail: {examples: ["把我不善交流转化为本周在小组讨论中提出一次有依据的意见。"]}}
+  - {code: politics.junior.framework.7.1.2, name: 情绪调节与支持资源, level: 3, parent: politics.junior.framework.7.1, grade_range: [7, 7], sort_order: 20, summary: 情绪有多种成因且不等于行为许可，可通过表达、休息和支持调节；持续影响生活或安全时应寻求专业帮助。, detail: {examples: ["考试焦虑持续影响睡眠时，向家长、老师或学校心理支持人员说明情况。"]}}
+  - {code: politics.junior.framework.7.1.3, name: 生命尊严与安全责任, level: 3, parent: politics.junior.framework.7.1, grade_range: [7, 7], sort_order: 30, summary: 每个人的生命与尊严都应受尊重，关怀生命包括维护自身安全与寻求帮助，不以冒险或牺牲证明个人价值。, detail: {examples: ["同伴落水时先呼救并联系救援，不在不具备能力时贸然下水。"]}}
+  - {code: politics.junior.framework.7.2, name: 关系边界与冲突, level: 2, parent: politics.junior.framework.7, sort_order: 20}
+  - {code: politics.junior.framework.7.2.1, name: 尊重差异与平等交往, level: 3, parent: politics.junior.framework.7.2, grade_range: [7, 7], sort_order: 10, summary: 交往中尊重人格、文化和身体差异，反对因性别、家庭条件等排斥他人，平等不要求每个人完全相同。, detail: {examples: ["安排发言时为表达速度较慢的同伴留出时间，而非认为效率低就可忽视。"]}}
+  - {code: politics.junior.framework.7.2.2, name: 友谊家庭与合理边界, level: 3, parent: politics.junior.framework.7.2, grade_range: [7, 7], sort_order: 20, summary: 亲近关系需要沟通与支持，也应尊重隐私、同意和安全边界，关心不构成控制或伤害的理由。, detail: {examples: ["朋友要求共享账号密码时，可解释隐私边界并拒绝，不以交密码证明信任。"]}}
+  - {code: politics.junior.framework.7.2.3, name: 冲突协商与欺凌求助, level: 3, parent: politics.junior.framework.7.2, grade_range: [7, 7], sort_order: 30, summary: 一般分歧可倾听与协商，涉及威胁、反复羞辱或力量不对等时需安全报告和保护，不把欺凌归为双方自行和解的义务。, detail: {examples: ["面对持续围堵，不单独赴约谈判，请学校与监护人介入。"]}}
+  - {code: politics.junior.framework.7.3, name: 集体责任与数字交往, level: 2, parent: politics.junior.framework.7, sort_order: 30}
+  - {code: politics.junior.framework.7.3.1, name: 集体目标与成员权利, level: 3, parent: politics.junior.framework.7.3, grade_range: [7, 7], sort_order: 10, summary: 集体合作应协调共同目标与成员需要，责任分工应合理，集体荣誉不能成为侵犯个人尊严或隐瞒伤害的理由。, detail: {examples: ["班级竞赛分工允许说明身体限制，不因无法参赛而公开羞辱同学。"]}}
+  - {code: politics.junior.framework.7.3.2, name: 规则讨论与程序公平, level: 3, parent: politics.junior.framework.7.3, grade_range: [7, 7], sort_order: 20, summary: 公平程序包含告知、参与、听取意见和复核机会，多数意见也须受到权利与安全底线约束。, detail: {examples: ["调整班费方案前公开用途和预算，并允许同学提出替代建议。"]}}
+  - {code: politics.junior.framework.7.3.3, name: 数字足迹与网络责任, level: 3, parent: politics.junior.framework.7.3, grade_range: [7, 7], sort_order: 30, summary: 网络发布和转发可能留下长期痕迹并影响他人，应核实信息、尊重隐私与知识成果，不因匿名而免除责任。, detail: {examples: ["转发同学照片前征求适当同意，发现谣言不继续扩散。"]}}
+  - {code: politics.junior.framework.8, name: 八年级宪法法律与社会, level: 1, sort_order: 80}
+  - {code: politics.junior.framework.8.1, name: 宪法与国家权力, level: 2, parent: politics.junior.framework.8, sort_order: 10}
+  - {code: politics.junior.framework.8.1.1, name: 宪法地位与依宪治理, level: 3, parent: politics.junior.framework.8.1, grade_range: [8, 8], sort_order: 10, summary: 宪法是国家根本法，具有最高法律效力，规范国家根本制度和公民基本权利义务，国家机关活动应符合宪法法律。, detail: {examples: ["将宪法规定与某一领域法律细则比较，说明根本规范与具体实施规则的关系。"]}}
+  - {code: politics.junior.framework.8.1.2, name: 国家机构分工与法定职责, level: 3, parent: politics.junior.framework.8.1, grade_range: [8, 8], sort_order: 20, summary: 人民代表大会、行政机关、监察机关、审判机关和检察机关等各依法履职，不能以方便为由混同职权和程序。, detail: {examples: ["区分制定地方性法规、行政管理与审理案件分别涉及的机构职责。"]}}
+  - {code: politics.junior.framework.8.1.3, name: 权力监督与权利保障, level: 3, parent: politics.junior.framework.8.1, grade_range: [8, 8], sort_order: 30, summary: 国家权力须按法定权限程序行使并接受监督，规范权力旨在保障合法权益，监督需依据事实并遵守适当程序。, detail: {examples: ["分析行政决定是否说明依据与救济途径，而非只看结果是否令某个人满意。"]}}
+  - {code: politics.junior.framework.8.2, name: 公民权利义务与救济, level: 2, parent: politics.junior.framework.8, sort_order: 20}
+  - {code: politics.junior.framework.8.2.1, name: 基本权利与合法边界, level: 3, parent: politics.junior.framework.8.2, grade_range: [8, 8], sort_order: 10, summary: 公民依法享有人身、政治及社会经济文化等权利，行使权利须遵守法律并尊重他人合法权益，权利不因成绩或评价而消失。, detail: {examples: ["班级讨论可以批评方案，但不能以言论自由为由散布他人私密信息。"]}}
+  - {code: politics.junior.framework.8.2.2, name: 法定义务与责任区分, level: 3, parent: politics.junior.framework.8.2, grade_range: [8, 8], sort_order: 20, summary: 法定义务具有法律约束力，应与道德倡议区分；违法责任需结合行为、年龄和具体规范判断，不能把任何不当行为都称为犯罪。, detail: {examples: ["比较迟到、违约与盗窃等情境时先查适用规范，不凭情绪直接定性。"]}}
+  - {code: politics.junior.framework.8.2.3, name: 依法维权与证据意识, level: 3, parent: politics.junior.framework.8.2, grade_range: [8, 8], sort_order: 30, summary: 合法权益受侵害时可依法选择协商、投诉、调解或诉讼等途径，保留必要证据并获得支持，不以维权为由报复或冒险。, detail: {examples: ["网购纠纷中请监护人协助保存订单与沟通记录，查找正规投诉渠道。"]}}
+  - {code: politics.junior.framework.8.3, name: 社会规则与特殊保护, level: 2, parent: politics.junior.framework.8, sort_order: 30}
+  - {code: politics.junior.framework.8.3.1, name: 诚信契约与社会信任, level: 3, parent: politics.junior.framework.8.3, grade_range: [8, 8], sort_order: 10, summary: 诚信和明确约定有助于合作与交易，承诺应合法且考虑能力，未成年人民事行为效力须结合年龄、行为性质等具体判断。, detail: {examples: ["参加付费项目先由监护人核对合同、退费条款和经营者信息。"]}}
+  - {code: politics.junior.framework.8.3.2, name: 未成年人多方保护体系, level: 3, parent: politics.junior.framework.8.3, grade_range: [8, 8], sort_order: 20, summary: 家庭、学校、社会、网络、政府和司法等保护共同支持未成年人成长，特殊保护不等于无需承担适龄责任，也不应责怪受害者。, detail: {examples: ["分析网络侵害案例时分别讨论平台、学校和监护人的支持职责。"]}}
+  - {code: politics.junior.framework.8.3.3, name: 隐私个人信息与知情同意, level: 3, parent: politics.junior.framework.8.3, grade_range: [8, 8], sort_order: 30, summary: 隐私与个人信息保护范围存在联系但不完全相同，收集处理信息需合法正当且符合必要限度，对未成年人还应遵守特别保护要求。, detail: {examples: ["班级调查只收集完成任务所需信息，不要求上传家庭证件或公开健康细节。"]}}
+  - {code: politics.junior.framework.9, name: 九年级公共参与与发展, level: 1, sort_order: 90}
+  - {code: politics.junior.framework.9.1, name: 民主参与与法治实践, level: 2, parent: politics.junior.framework.9, sort_order: 10}
+  - {code: politics.junior.framework.9.1.1, name: 人民当家作主与制度渠道, level: 3, parent: politics.junior.framework.9.1, grade_range: [9, 9], sort_order: 10, summary: 理解我国人民当家作主的制度安排，区分人民代表大会制度等国家制度与日常班级自治，参与方式需符合相应资格和程序。, detail: {examples: ["比较人大代表履职与班委讨论的法律地位，不把模拟活动当作真实国家权力行使。"]}}
+  - {code: politics.junior.framework.9.1.2, name: 公共协商与有依据表达, level: 3, parent: politics.junior.framework.9.1, grade_range: [9, 9], sort_order: 20, summary: 公共协商应明确问题、听取不同群体意见，并用证据比较方案，表达应尊重事实、隐私和正当程序。, detail: {examples: ["讨论社区停车调整时，分别听取居民、行人和管理者的需求。"]}}
+  - {code: politics.junior.framework.9.1.3, name: 法治与公共服务评价, level: 3, parent: politics.junior.framework.9.1, grade_range: [9, 9], sort_order: 30, summary: 评价公共服务既看效率和可及性，也看合法性、公平与程序保障，不能用短期效果替代依法履职要求。, detail: {examples: ["比较线上办事方案时，考虑老年人和残障人士可否获得替代服务。"]}}
+  - {code: politics.junior.framework.9.2, name: 社会发展与共同责任, level: 2, parent: politics.junior.framework.9, sort_order: 20}
+  - {code: politics.junior.framework.9.2.1, name: 改革创新与发展质量, level: 3, parent: politics.junior.framework.9.2, grade_range: [9, 9], sort_order: 10, summary: 改革与创新可改善制度和生产生活，评价发展应兼顾质量、效率、公平、安全与环境，而非只看产量或速度。, detail: {examples: ["讨论新技术公交系统时，同时考察出行便利、成本和数据保护。"]}}
+  - {code: politics.junior.framework.9.2.2, name: 公平共享与公共保障, level: 3, parent: politics.junior.framework.9.2, grade_range: [9, 9], sort_order: 20, summary: 发展成果共享需要关注教育、医疗和社会保障等机会与服务，公平不等于机械平均，也不能忽略起点和需求差异。, detail: {examples: ["比较助学方案时，讨论按实际困难提供支持与人人同额分配的不同效果。"]}}
+  - {code: politics.junior.framework.9.2.3, name: 可持续发展与代际公平, level: 3, parent: politics.junior.framework.9.2, grade_range: [9, 9], sort_order: 30, summary: 经济社会发展应协调资源利用、生态保护和人群福祉，兼顾当代与后代，环境成本不能简单转嫁给弱势地区或群体。, detail: {examples: ["评价产业搬迁时，既看本地环境改善也看迁入地排放与就业保护。"]}}
+  - {code: politics.junior.framework.9.3, name: 文化全球联系与选择, level: 2, parent: politics.junior.framework.9, sort_order: 30}
+  - {code: politics.junior.framework.9.3.1, name: 文化传承与多样性尊重, level: 3, parent: politics.junior.framework.9.3, grade_range: [9, 9], sort_order: 10, summary: 文化传承既包含理解历史与共同记忆，也包含面向现实的创造，尊重多样性不等于取消批判思考或接受伤害性做法。, detail: {examples: ["设计传统技艺展示时注明来源、征求传承者意见，并讨论如何便于不同人群参与。"]}}
+  - {code: politics.junior.framework.9.3.2, name: 全球相互依赖与合作, level: 3, parent: politics.junior.framework.9.3, grade_range: [9, 9], sort_order: 20, summary: 贸易、科技、环境和公共卫生把不同地区连接起来，合作需面对利益差异与共同风险，不应把复杂问题归因于某个群体本性。, detail: {examples: ["分析电子产品供应链涉及多个地区，讨论合作、劳动保护和环境责任。"]}}
+  - {code: politics.junior.framework.9.3.3, name: 学业职业选择与社会责任, level: 3, parent: politics.junior.framework.9.3, grade_range: [9, 9], sort_order: 30, summary: 规划学业与职业时结合兴趣、能力、现实条件和社会需要，了解多种发展路径并保留调整空间，不以职业高低贬低劳动者。, detail: {examples: ["访谈不同职业工作者，比较培训要求、日常工作和公共贡献，而不只比较收入。"]}}

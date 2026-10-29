@@ -1,0 +1,25 @@
+edges:
+  - {from: english.primary.framework.3.1.1, to: english.primary.framework.3.4.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 字母名称用于拼写姓名。}
+  - {from: english.primary.framework.3.4.2, to: english.primary.framework.3.4.3, type: RELATED, weight: 0.5, source: LLM_SUGGESTED, note: 介绍与礼貌回应共同构成交往场景。}
+  - {from: english.primary.framework.3.5.1, to: english.primary.framework.3.2.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 对照拥有与身份句。}
+  - {from: english.primary.framework.3.5.2, to: english.primary.framework.3.5.3, type: RELATED, weight: 0.5, source: LLM_SUGGESTED, note: 身体和年龄词可用于自我介绍但不互为先修。}
+  - {from: english.primary.framework.3.6.1, to: english.primary.framework.3.6.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 基本书写约定用于短句标签。}
+  - {from: english.primary.framework.3.6.2, to: english.primary.framework.3.6.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 图词对应帮助写物品介绍。}
+  - {from: english.primary.framework.4.4.1, to: english.primary.framework.4.4.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 指认和所属可组合进入同一问答。}
+  - {from: english.primary.framework.4.4.3, to: english.primary.framework.4.1.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 疑问词提示阅读所需信息。}
+  - {from: english.primary.framework.4.5.1, to: english.primary.framework.4.5.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 时刻与日期共同描述日程。}
+  - {from: english.primary.framework.4.5.3, to: english.primary.framework.4.3.3, type: RELATED, weight: 0.6, source: LLM_SUGGESTED, note: 天气情境可支持衣物选择交流。}
+  - {from: english.primary.framework.4.6.1, to: english.primary.framework.4.6.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 阅读和听力均需预测后核对。}
+  - {from: english.primary.framework.4.6.3, to: english.primary.framework.4.5.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 便条任务常需明确日期。}
+  - {from: english.primary.framework.5.4.1, to: english.primary.framework.5.4.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 数量限定词需结合名词用法理解。}
+  - {from: english.primary.framework.5.4.3, to: english.primary.framework.4.5.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 序数形式拓展日期表达。}
+  - {from: english.primary.framework.5.1.1, to: english.primary.framework.5.5.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 现在时人称变化扩展到助动词。}
+  - {from: english.primary.framework.5.5.2, to: english.primary.framework.5.5.3, type: RELATED, weight: 0.6, source: LLM_SUGGESTED, note: 原因询问与澄清询问服务不同信息需求。}
+  - {from: english.primary.framework.5.6.1, to: english.primary.framework.5.6.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 识别主题与细节支持提取笔记。}
+  - {from: english.primary.framework.5.6.2, to: english.primary.framework.5.6.3, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 查清关键词避免转述失真。}
+  - {from: english.primary.framework.6.4.1, to: english.primary.framework.6.4.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: be过去式在时间线中定位。}
+  - {from: english.primary.framework.6.4.2, to: english.primary.framework.6.4.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 动词词形服务事件时间表达。}
+  - {from: english.primary.framework.6.5.1, to: english.primary.framework.6.1.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 顺序连接组织过去经历。}
+  - {from: english.primary.framework.6.5.2, to: english.primary.framework.6.5.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 人物推断需区分文本事实与读者判断。}
+  - {from: english.primary.framework.6.6.1, to: english.primary.framework.6.6.3, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 听众追问能成为修改反馈。}
+  - {from: english.primary.framework.6.6.2, to: english.primary.framework.6.6.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 词典查证用于改进不恰当用词。}

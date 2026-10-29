@@ -1,0 +1,19 @@
+edges:
+  - {"from": "pe.junior.framework.7.1.1", "to": "pe.junior.framework.7.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在青春期健康与安全情境中联系生长变化与运动适应与运动负荷的多维线索，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.7.1.2", "to": "pe.junior.framework.7.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在青春期健康与安全情境中联系运动负荷的多维线索与网络健身风险，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.7.2.1", "to": "pe.junior.framework.7.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在专项动作与合作情境中联系田径动作阶段与球类支持与接应，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.7.2.2", "to": "pe.junior.framework.7.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在专项动作与合作情境中联系球类支持与接应与体操保护条件，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.7.3.1", "to": "pe.junior.framework.7.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在体育伦理与自我管理情境中联系竞赛规则与裁判与同伴支持与边界，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.7.3.2", "to": "pe.junior.framework.7.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在体育伦理与自我管理情境中联系同伴支持与边界与学习反思而非文本测评，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.8.1.1", "to": "pe.junior.framework.8.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在健康信息与风险管理情境中联系饮食信息的辨别与运动恢复与生活安排，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.8.1.2", "to": "pe.junior.framework.8.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在健康信息与风险管理情境中联系运动恢复与生活安排与运动场景风险分析，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.8.2.1", "to": "pe.junior.framework.8.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在技能选择与战术情境中联系球类决策时机与耐力活动的节奏认识，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.8.2.2", "to": "pe.junior.framework.8.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在技能选择与战术情境中联系耐力活动的节奏认识与组合动作的衔接，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.8.3.1", "to": "pe.junior.framework.8.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在公共体育与合作项目情境中联系竞赛组织岗位与体育文化的差异，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.8.3.2", "to": "pe.junior.framework.8.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在公共体育与合作项目情境中联系体育文化的差异与公平参与的调整，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.9.1.1", "to": "pe.junior.framework.9.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在健康自主性与求助情境中联系个人活动目标与伤病与复课边界，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.9.1.2", "to": "pe.junior.framework.9.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在健康自主性与求助情境中联系伤病与复课边界与环境应急中的角色，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.9.2.1", "to": "pe.junior.framework.9.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在专项理解与学习迁移情境中联系动作观察的局限与团队策略复盘，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.9.2.2", "to": "pe.junior.framework.9.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在专项理解与学习迁移情境中联系团队策略复盘与跨项目经验迁移，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.9.3.1", "to": "pe.junior.framework.9.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在持续参与与媒介素养情境中联系体育评价的多元证据与体育商业传播，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "pe.junior.framework.9.3.2", "to": "pe.junior.framework.9.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在持续参与与媒介素养情境中联系体育商业传播与升学过渡活动计划，仅建议概念关联，不表示学习先后或能力达标。"}

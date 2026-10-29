@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/phantommatthew/mathematics/pkg/education"
 )
 
 // Detail 知识点扩展内容（apply 时写入 knowledge_points.detail JSONB）。
@@ -31,14 +33,21 @@ type Point struct {
 
 // Curriculum 教材版本元信息（meta.yaml，SEED_FORMAT.md §9）。
 type Curriculum struct {
-	Code       string `yaml:"curriculum"`
-	Subject    string `yaml:"subject"` // 可选；缺省取同目录 kp 文件头
-	Name       string `yaml:"name"`
-	Publisher  string `yaml:"publisher"`
-	Stage      string `yaml:"stage"`
-	SortOrder  int    `yaml:"sort_order"`
-	Deprecated bool   `yaml:"deprecated"`
-	Version    string `yaml:"version"`
+	Code         string `yaml:"curriculum"`
+	Subject      string `yaml:"subject"` // 可选；缺省取同目录 kp 文件头
+	Name         string `yaml:"name"`
+	Publisher    string `yaml:"publisher"`
+	Stage        string `yaml:"stage"`
+	SortOrder    int    `yaml:"sort_order"`
+	Deprecated   bool   `yaml:"deprecated"`
+	Version      string `yaml:"version"`
+	GradeMin     int    `yaml:"grade_min"`
+	GradeMax     int    `yaml:"grade_max"`
+	CourseScope  string `yaml:"course_scope"`
+	ReviewStatus string `yaml:"review_status"`
+	BasedOn      string `yaml:"based_on"`
+	ReviewedBy   string `yaml:"reviewed_by"`
+	ReviewedAt   string `yaml:"reviewed_at"`
 
 	Dir         string `yaml:"-"`
 	Synthesized bool   `yaml:"-"` // true = 无 meta.yaml，由 kp 文件头合成
@@ -169,6 +178,12 @@ func Validate(dir string) (*Result, error) {
 		if c.Stage != "" && c.Stage != curriculumStage(c.Code) {
 			r.Errors = append(r.Errors, fmt.Sprintf("curriculum %s: stage %q 与 code 前缀 %q 不一致", c.Code, c.Stage, curriculumStage(c.Code)))
 		}
+		if !education.ValidStage(c.Stage) {
+			r.Errors = append(r.Errors, fmt.Sprintf("curriculum %s: stage 须为 primary / junior / senior", c.Code))
+		}
+		if err := c.metadata().Validate(c.Stage); err != nil {
+			r.Errors = append(r.Errors, fmt.Sprintf("curriculum %s: %v", c.Code, err))
+		}
 	}
 
 	// 规则 1/2：字段约束 + code 唯一与格式
@@ -201,6 +216,19 @@ func Validate(dir string) (*Result, error) {
 		if p.Level == 3 {
 			if len(p.GradeRange) != 2 {
 				r.Errors = append(r.Errors, fmt.Sprintf("point %s: level 3 必须有 grade_range [起,止]", p.Code))
+			} else {
+				lo, hi := p.GradeRange[0], p.GradeRange[1]
+				if lo < 1 || hi > 12 || lo > hi {
+					r.Errors = append(r.Errors, fmt.Sprintf("point %s: grade_range 须为 1..12 内递增的闭区间", p.Code))
+				} else if c, ok := curByKey[p.Subject+"/"+p.Curriculum]; ok {
+					if min, max, valid := education.GradeBounds(c.Stage); valid && (lo < min || hi > max) {
+						r.Errors = append(r.Errors, fmt.Sprintf("point %s: grade_range 不在 %s 学段 %d..%d 内", p.Code, c.Stage, min, max))
+					}
+					m := c.metadata()
+					if m.GradeMin > 0 && m.GradeMax > 0 && (lo < m.GradeMin || hi > m.GradeMax) {
+						r.Errors = append(r.Errors, fmt.Sprintf("point %s: grade_range 超出教材适用年级", p.Code))
+					}
+				}
 			}
 			if p.Summary == "" {
 				r.Errors = append(r.Errors, fmt.Sprintf("point %s: level 3 必须有 summary", p.Code))
@@ -224,7 +252,7 @@ func Validate(dir string) (*Result, error) {
 			r.Errors = append(r.Errors, fmt.Sprintf("point %s: parent %q 未定义", p.Code, p.Parent))
 			continue
 		}
-		if parent.Curriculum != p.Curriculum {
+		if parent.Curriculum != p.Curriculum || parent.Subject != p.Subject {
 			r.Errors = append(r.Errors, fmt.Sprintf("point %s: parent %s 属于另一教材版本（%s ≠ %s）",
 				p.Code, p.Parent, parent.Curriculum, p.Curriculum))
 		}
@@ -269,6 +297,9 @@ func Validate(dir string) (*Result, error) {
 	}
 
 	validateMappings(r, ds.Mappings, byCode)
+	if ds.Coverage != nil {
+		r.Errors = append(r.Errors, ReportCoverage(ds).Errors...)
+	}
 
 	// 规则 5：PREREQUISITE 防环（拓扑排序）
 	if cycle := findPrereqCycle(edges); cycle != nil {
@@ -282,9 +313,15 @@ func Validate(dir string) (*Result, error) {
 		}
 	}
 
-	// 规则 8：规模预算
-	if len(points) > 600 {
-		r.Warnings = append(r.Warnings, fmt.Sprintf("知识点总数 %d 超 600 预算", len(points)))
+	// 单个教材的性能预算不能限制全 K12 目录规模。
+	curriculumSizes := make(map[string]int)
+	for _, p := range points {
+		curriculumSizes[p.Subject+"/"+p.Curriculum]++
+	}
+	for key, count := range curriculumSizes {
+		if count > 600 {
+			r.Warnings = append(r.Warnings, fmt.Sprintf("教材 %s 知识点总数 %d 超 600 预算", key, count))
+		}
 	}
 
 	sort.Strings(r.Errors)

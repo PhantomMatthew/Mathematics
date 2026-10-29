@@ -347,7 +347,7 @@ mistake-server/
 - **链路追踪**：OTel SDK 全服务埋点，trace_id 贯穿 gRPC 与 MQ 事件信封——异步链路也能完整还原
 - **指标**：每服务 RED（Rate/Error/Duration）+ 业务指标（OCR 成功率、生成验证通过率、LLM 成本/小时）进 Prometheus
 - **熔断限流**：gRPC 客户端侧熔断（llm-gateway 对下游 LLM 供应商的熔断规则见 §9.2）；入口限流在 APISIX
-- **本地开发**：`scripts/devstack.sh up|e2e|status|down` 一键全栈（复用 docker 中间件容器 mistake-pg:55432 / mistakes-dev-kafka:9092 / mistake-redis:56379，独立 mistakes_dev 库，迁移降级应用 + seedctl 灌种子 + 编译起全部服务 + gateway:9080）；`e2e` 子命令跑通「登录 → catalog 同步（ETag/304）→ STS 上传 → OCR mock → confirm-ocr → 同步下行 → 复习计划/评分 → 练习生成/判分（mock LLM）→ PDF 导出 → 知识树/统计」；随后跑扩展步骤 9-14（多教材/头像/班级作业催交/部分得分/通知偏好/标签搜索批量，`e2e-extra` 可单跑；为可测 devstack 放宽 `ORG_MIN_COHORT=1`、`ORG_STATS_MIN_TENURE_DAYS=0` 与网关认证档限流，仅限本地）。compose 栈（deploy/compose）仍可用于隔离中间件
+- **本地开发**：`scripts/devstack.sh up|e2e|status|down` 一键全栈（复用 docker 中间件容器 mistake-pg:55432 / mistakes-dev-kafka:9092 / mistake-redis:56379，独立 mistakes_dev 库，迁移降级应用 + seedctl 灌种子 + 编译起全部服务 + gateway:9080）；`e2e` 子命令跑通「登录 → catalog 同步（ETag/304）→ STS 上传 → OCR mock → confirm-ocr → 同步下行 → 复习计划/评分 → 练习生成/判分（mock LLM）→ PDF 导出 → 知识树/统计」；随后跑扩展步骤 9-15（多教材/头像/班级作业催交/部分得分/通知偏好/标签搜索批量/K12 学段与跨学段错题，`e2e-extra` 可单跑；为可测 devstack 放宽 `ORG_MIN_COHORT=1`、`ORG_STATS_MIN_TENURE_DAYS=0` 与网关认证档限流，仅限本地）。compose 栈（deploy/compose）仍可用于隔离中间件
 
 ---
 
@@ -643,6 +643,19 @@ routes:
 - **种子**：`meta.yaml`（name/publisher/stage）→ `curricula`；可选 `mappings.yaml` → `kp_mappings`；seedctl validate/diff/apply 全支持，apply 幂等。
 
 ---
+
+### 10.7 K12 学段与课程框架
+
+- 错题、练习和复习面向整个 K12，不以初中为产品边界。当前默认学制映射为 `primary`（1–6）、`junior`（7–9）、`senior`（10–12）；这是一套课程目录约定，不是跨年级学习的访问限制，其他学制需后续配置扩展。
+- 保留现有 `junior-rjb`、`junior-bsd` 和知识点编码，不改历史错题、教材 ID 或用户选择，不重新组织现有种子路径。新增 `primary-framework`、`junior-framework`、`senior-framework` 是原创课程框架草稿，名称明确包含“待审核”，不冒充任何出版社教材或已审核的完整课程。
+- 教材列表与知识树接受可选 `stage`（小学/初中/高中）。不传参数保持旧行为；教材列表的 `selections` 不随 stage 过滤。知识树在显式版本与 stage 不符时拒绝请求；隐式保存版本不符时只在本次查询回退到目标学段，不修改保存的偏好。不同 stage 的树具有不同 ETag。
+- 三端教材页提供学段筛选，并保持已有选择可见。用户年级仍为 1–12，允许主动切换到其他学段；切换筛选不会删除原有错题关联。
+- `seedctl validate` 校验学段与 code 前缀、叶子年级闭区间及所属学段边界，600 节点性能提示按“学科 × 教材版本”计算，不限制整个 K12 内容库。新课程边标记为 `LLM_SUGGESTED`，未经人工审核不进入已审核脉络查询。
+- 学科画像新增生物、历史、地理、道德与法治/思想政治、科学，并补小学学科别名。knowledge-svc 以当前所选教材学段为先、个人年级为后添加出题与判分的学段提示；无学习者上下文时保留中性提示，不改变确定性比较或数学全对/全错策略。
+- 内容覆盖：小学语文/数学/英语/科学/道德与法治，高中九门主要学科，初中补生物/历史/地理/道德与法治；音乐、美术、体育与健康、信息科技、劳动、综合实践覆盖三个学段，通用技术覆盖高中。小学英语与信息科技从三年级起；初中生物/地理九年级为复习拓展。年级编排是明确声明的草稿范围，不代表全国统一课时或必修/选修安排。
+- 迁移 `000033` 添加 `curricula.metadata JSONB`：版本、适用年级、课程范围（core/required/elective/mixed）、审核状态（draft/unreviewed/reviewed）、依据与审核证据。只有非草稿版本且有审核人和 RFC3339 审核时间才接受 reviewed；旧教材缺失元数据时保守标为 unreviewed。元数据变更同事务推进 catalog 版本，全量与增量均为嵌套 JSON 对象，三端保留并展示。
+- `seed/coverage.yaml` 声明 43 个课程版本及各年级的最低概念数；`seedctl coverage ./seed` 输出可机读报告，`validate` 同样校验声明。小学主科学段草稿每年级至少 18 个概念，新增初高中主科每年级至少 24 个，综合课程每年级至少 9 个。跨学段建议边存于 `seed/bridges`，未经人工审核仍不进入权威诊断。历史 `ai-draft-pending-teacher-review` 占位符不再被导入为审核通过；下一次 apply 撤销其旧可见状态。
+- 体育、艺术、劳动等画像只支持知识、文字推理和反思，不从书面答案认定身体/艺术/实践表现，不提供危险活动处方。本次不宣称完成全部出版社教材、教师审核或全题型评测；电脑学习活动采集仍仅为规划。
 
 ## 11. 非功能性设计
 

@@ -6,6 +6,7 @@ package sqlcdb
 
 import (
 	"database/sql/driver"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -278,17 +279,36 @@ func (ns NullReviewGrade) Value() (driver.Value, error) {
 }
 
 type Assignment struct {
-	ID         uuid.UUID          `json:"id"`
-	ClassID    uuid.UUID          `json:"class_id"`
-	OrgID      uuid.UUID          `json:"org_id"`
-	Title      string             `json:"title"`
-	KpID       int64              `json:"kp_id"`
-	PerMistake int16              `json:"per_mistake"`
-	TimeLimitS pgtype.Int4        `json:"time_limit_s"`
-	DueAt      pgtype.Timestamptz `json:"due_at"`
-	CreatedBy  uuid.UUID          `json:"created_by"`
-	CreatedAt  time.Time          `json:"created_at"`
-	TenantID   string             `json:"tenant_id"`
+	ID                   uuid.UUID          `json:"id"`
+	ClassID              uuid.UUID          `json:"class_id"`
+	OrgID                uuid.UUID          `json:"org_id"`
+	Title                string             `json:"title"`
+	KpID                 int64              `json:"kp_id"`
+	PerMistake           int16              `json:"per_mistake"`
+	TimeLimitS           pgtype.Int4        `json:"time_limit_s"`
+	DueAt                pgtype.Timestamptz `json:"due_at"`
+	CreatedBy            uuid.UUID          `json:"created_by"`
+	CreatedAt            time.Time          `json:"created_at"`
+	TenantID             string             `json:"tenant_id"`
+	WithdrawnAt          pgtype.Timestamptz `json:"withdrawn_at"`
+	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
+	RemindersSetAt       time.Time          `json:"reminders_set_at"`
+}
+
+type AssignmentNudge struct {
+	AssignmentID uuid.UUID `json:"assignment_id"`
+	LastNudgedAt time.Time `json:"last_nudged_at"`
+	NudgeCount   int32     `json:"nudge_count"`
+	TenantID     string    `json:"tenant_id"`
+}
+
+type AssignmentReminder struct {
+	AssignmentID uuid.UUID `json:"assignment_id"`
+	UserID       uuid.UUID `json:"user_id"`
+	Kind         string    `json:"kind"`
+	CreatedAt    time.Time `json:"created_at"`
+	TenantID     string    `json:"tenant_id"`
+	OffsetHours  int32     `json:"offset_hours"`
 }
 
 type AssignmentStudent struct {
@@ -335,6 +355,13 @@ type Class struct {
 	ArchiveReason      pgtype.Text        `json:"archive_reason"`
 }
 
+type ClassDeparture struct {
+	ClassID  uuid.UUID `json:"class_id"`
+	UserID   uuid.UUID `json:"user_id"`
+	LeftAt   time.Time `json:"left_at"`
+	TenantID string    `json:"tenant_id"`
+}
+
 type ClassMember struct {
 	ClassID            uuid.UUID          `json:"class_id"`
 	OrgID              uuid.UUID          `json:"org_id"`
@@ -348,16 +375,26 @@ type ClassMember struct {
 	SuspendedAt        pgtype.Timestamptz `json:"suspended_at"`
 }
 
+type ClassStatsSnapshot struct {
+	ClassID    uuid.UUID `json:"class_id"`
+	WindowDays int32     `json:"window_days"`
+	SubjectID  int16     `json:"subject_id"`
+	SnapshotAt time.Time `json:"snapshot_at"`
+	Payload    []byte    `json:"payload"`
+	TenantID   string    `json:"tenant_id"`
+}
+
 type Curricula struct {
-	ID         int16  `json:"id"`
-	SubjectID  int16  `json:"subject_id"`
-	Code       string `json:"code"`
-	Name       string `json:"name"`
-	Publisher  string `json:"publisher"`
-	Stage      string `json:"stage"`
-	SortOrder  int16  `json:"sort_order"`
-	Deprecated bool   `json:"deprecated"`
-	TenantID   string `json:"tenant_id"`
+	ID         int16           `json:"id"`
+	SubjectID  int16           `json:"subject_id"`
+	Code       string          `json:"code"`
+	Name       string          `json:"name"`
+	Publisher  string          `json:"publisher"`
+	Stage      string          `json:"stage"`
+	SortOrder  int16           `json:"sort_order"`
+	Deprecated bool            `json:"deprecated"`
+	TenantID   string          `json:"tenant_id"`
+	Metadata   json.RawMessage `json:"metadata"`
 }
 
 type ExportJob struct {
@@ -497,6 +534,7 @@ type Mistake struct {
 	MasteryChangedAt pgtype.Timestamptz `json:"mastery_changed_at"`
 	OcrResultApplied bool               `json:"ocr_result_applied"`
 	OcrConfirmed     bool               `json:"ocr_confirmed"`
+	ArchivedAt       pgtype.Timestamptz `json:"archived_at"`
 }
 
 type MistakeKp struct {
@@ -520,6 +558,30 @@ type MvKpWeakness struct {
 	MistakeCount    int64       `json:"mistake_count"`
 	UnmasteredCount int64       `json:"unmastered_count"`
 	TotalLapses     interface{} `json:"total_lapses"`
+}
+
+type NotificationDeferred struct {
+	ID        uuid.UUID          `json:"id"`
+	UserID    uuid.UUID          `json:"user_id"`
+	Category  string             `json:"category"`
+	Title     string             `json:"title"`
+	Body      string             `json:"body"`
+	Data      []byte             `json:"data"`
+	DeliverAt time.Time          `json:"deliver_at"`
+	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+	CreatedAt time.Time          `json:"created_at"`
+}
+
+type NotificationPreference struct {
+	UserID            uuid.UUID   `json:"user_id"`
+	ReviewEnabled     bool        `json:"review_enabled"`
+	AssignmentEnabled bool        `json:"assignment_enabled"`
+	SystemEnabled     bool        `json:"system_enabled"`
+	QuietStart        pgtype.Text `json:"quiet_start"`
+	QuietEnd          pgtype.Text `json:"quiet_end"`
+	QuietTimezone     pgtype.Text `json:"quiet_timezone"`
+	CreatedAt         time.Time   `json:"created_at"`
+	UpdatedAt         time.Time   `json:"updated_at"`
 }
 
 type OcrTask struct {

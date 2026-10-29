@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	course "github.com/phantommatthew/mathematics/pkg/curriculum"
 )
 
 // queryer 让 diff/apply 内部逻辑同时接受连接池与事务。
@@ -51,6 +52,7 @@ type dbCurriculum struct {
 	Stage      string
 	SortOrder  int32
 	Deprecated bool
+	Metadata   []byte
 }
 
 // dbMapping 库中跨版本映射快照（只存一个方向；与种子按无序对对齐）。
@@ -243,19 +245,24 @@ func Apply(ctx context.Context, pool *pgxpool.Pool, ds *Dataset, prune bool, cre
 			continue
 		}
 		var id int16
+		metadata, err := json.Marshal(c.metadata())
+		if err != nil {
+			return nil, fmt.Errorf("curriculum metadata: %w", err)
+		}
 		if err := tx.QueryRow(ctx, `
-			INSERT INTO curricula (subject_id, code, name, publisher, stage, sort_order, deprecated)
-			VALUES ($1, $2, $3, $4, $5, $6, $7)
+			INSERT INTO curricula (subject_id, code, name, publisher, stage, sort_order, deprecated, metadata)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 			ON CONFLICT (subject_id, code) DO UPDATE SET
 				name       = EXCLUDED.name,
 				publisher  = EXCLUDED.publisher,
 				stage      = EXCLUDED.stage,
 				sort_order = EXCLUDED.sort_order,
-				deprecated = EXCLUDED.deprecated
+				deprecated = EXCLUDED.deprecated,
+				metadata   = EXCLUDED.metadata
 			RETURNING id`,
-			subjectIDs[c.Subject], c.Code, c.Name, c.Publisher, c.Stage, c.SortOrder, c.Deprecated,
+			subjectIDs[c.Subject], c.Code, c.Name, c.Publisher, c.Stage, c.SortOrder, c.Deprecated, metadata,
 		).Scan(&id); err != nil {
-			return nil, fmt.Errorf("upsert curriculum %s/%s（需先应用迁移 000023_curricula）: %w", c.Subject, c.Code, err)
+			return nil, fmt.Errorf("upsert curriculum %s/%s（需先应用迁移 000023_curricula 与 000033_curriculum_metadata）: %w", c.Subject, c.Code, err)
 		}
 		curIDs[key] = id
 		changes = append(changes, catalogChange{"curriculum", int64(id), "upsert"})
@@ -382,7 +389,7 @@ func Apply(ctx context.Context, pool *pgxpool.Pool, ds *Dataset, prune bool, cre
 				reviewed    = EXCLUDED.reviewed,
 				reviewed_by = EXCLUDED.reviewed_by
 			RETURNING id`,
-			fromID, toID, e.Type, float32(e.Weight), e.Source, e.Source != "LLM_SUGGESTED", e.ReviewedBy,
+			fromID, toID, e.Type, float32(e.Weight), e.Source, edgeReviewed(e), e.ReviewedBy,
 		).Scan(&edgeID); err != nil {
 			return nil, fmt.Errorf("upsert edge %s: %w", key, err)
 		}
@@ -650,7 +657,7 @@ func loadDBState(ctx context.Context, q queryer, subjectIDs map[string]int16) (*
 		curricula: map[string]dbCurriculum{}, mappings: map[string]dbMapping{}}
 
 	curRows, err := q.Query(ctx, `
-		SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated
+		SELECT id, subject_id, code, name, publisher, stage, sort_order, deprecated, metadata
 		FROM curricula WHERE subject_id = ANY($1) ORDER BY id`, ids)
 	if err != nil {
 		return nil, fmt.Errorf("load curricula（需先应用迁移 000023_curricula）: %w", err)
@@ -658,7 +665,7 @@ func loadDBState(ctx context.Context, q queryer, subjectIDs map[string]int16) (*
 	defer curRows.Close()
 	for curRows.Next() {
 		var c dbCurriculum
-		if err := curRows.Scan(&c.ID, &c.SubjectID, &c.Code, &c.Name, &c.Publisher, &c.Stage, &c.SortOrder, &c.Deprecated); err != nil {
+		if err := curRows.Scan(&c.ID, &c.SubjectID, &c.Code, &c.Name, &c.Publisher, &c.Stage, &c.SortOrder, &c.Deprecated, &c.Metadata); err != nil {
 			return nil, fmt.Errorf("scan curriculum: %w", err)
 		}
 		st.curricula[curriculumKey(c.SubjectID, c.Code)] = c
@@ -914,6 +921,9 @@ func compareCurriculum(c Curriculum, dc dbCurriculum) []string {
 	if dc.Deprecated != c.Deprecated {
 		ch = append(ch, fmt.Sprintf("deprecated: %v → %v", dc.Deprecated, c.Deprecated))
 	}
+	if c.metadata() != course.Decode(dc.Metadata, dc.Stage) {
+		ch = append(ch, "curriculum publication metadata changed")
+	}
 	return ch
 }
 
@@ -939,7 +949,7 @@ func compareEdge(e Edge, de dbEdge) []string {
 	if e.Source != de.Source {
 		ch = append(ch, fmt.Sprintf("source: %q → %q", de.Source, e.Source))
 	}
-	if reviewed := e.Source != "LLM_SUGGESTED"; reviewed != de.Reviewed {
+	if reviewed := edgeReviewed(e); reviewed != de.Reviewed {
 		ch = append(ch, fmt.Sprintf("reviewed: %v → %v", de.Reviewed, reviewed))
 	}
 	if e.ReviewedBy != de.ReviewedBy {

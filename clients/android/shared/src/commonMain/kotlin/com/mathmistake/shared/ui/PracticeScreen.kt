@@ -157,6 +157,7 @@ private fun CreateSetForm(state: AppState, mode: String, onDone: () -> Unit) {
             },
             style = MaterialTheme.typography.titleMedium,
         )
+        Text("体育、艺术、劳动、技术等实践类学科的文字练习仅用于知识理解与反思，不自动评定体能、艺术表现或操作技能。", style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
         if (mode == PracticeSource.MANUAL) {
             if (mistakes.isEmpty()) {
@@ -584,4 +585,3 @@ private fun practiceStatusLabel(status: String): String = when (status) {
     PracticeSetStatus.FINISHED -> "已完成"
     else -> status
 }
-

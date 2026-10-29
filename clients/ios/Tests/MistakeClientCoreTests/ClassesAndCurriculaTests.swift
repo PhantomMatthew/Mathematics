@@ -21,6 +21,35 @@ struct ClassesAndCurriculaTests {
 
     // MARK: - 教材版本
 
+    @Test("K12 学段筛选保留已选旧版本、未知学段与年级降级")
+    func stageFiltering() throws {
+        let curricula = [
+            Curriculum(id: 1, subjectID: 1, code: "junior-rjb", name: "旧初中", stage: "junior"),
+            Curriculum(id: 2, subjectID: 1, code: "primary-framework", name: "小学待审核", stage: "primary"),
+            Curriculum(id: 3, subjectID: 1, code: "senior-framework", name: "高中待审核", stage: "senior"),
+            Curriculum(id: 4, subjectID: 1, name: "未知", stage: "future")
+        ]
+        let overview = CurriculaOverview(curricula: curricula, selections: [.init(subjectID: 1, curriculumID: 1)])
+        for (stage, expected) in [(CurriculumStage.primary, [1, 2]), (.junior, [1]), (.senior, [1, 3]), (.all, [1, 2, 3, 4])] {
+            #expect(CurriculumFilter.selectable(curricula, subjectID: 1, selectedID: 1, stage: stage).map(\.id) == expected)
+            #expect(overview.selectionBySubject == [1: 1])
+        }
+        for grade in 1...12 {
+            #expect(CurriculumStage.forGrade(grade) == (grade <= 6 ? .primary : grade <= 9 ? .junior : .senior))
+            #expect(try ProfileValidation.validatedGrade(grade) == grade)
+        }
+        for grade in [nil, -1, 0, 13] {
+            #expect(CurriculumStage.forGrade(grade) == .all)
+        }
+        #expect(curricula[3].subtitle?.contains("学段未知") == true)
+        #expect(curricula[1].reviewLabel == "草案（待审核）")
+        let forest = [SubjectTree(subject: Subject(id: 1, name: "数学"),
+                                  roots: curricula.map { KnowledgeNode(point: pt(Int64($0.id), curriculum: $0.id)) })]
+        for curriculum in curricula.prefix(3) {
+            #expect(CurriculumFilter.filter(forest, selections: [1: curriculum.id])[0].roots.map(\.id) == [Int64(curriculum.id)])
+        }
+    }
+
     @Test("GET /knowledge/curricula 解码 + PUT selection 请求体与返回")
     func curriculaAndSelection() async throws {
         StubURLProtocol.setHandler(forPath: "/knowledge/curricula") { request in
@@ -41,7 +70,8 @@ struct ClassesAndCurriculaTests {
         let overview = try await client.getCurricula()
         #expect(overview.curricula.count == 2)
         #expect(overview.selectionBySubject == [1: 2])
-        #expect(overview.curricula[0].subtitle == "北师大 · 初中")
+        #expect(overview.curricula[0].subtitle?.contains("北师大 · 初中") == true)
+        #expect(overview.curricula[0].reviewLabel == "未审核")
 
         let selections = try await client.setCurriculumSelection(subjectID: 1, curriculumID: 0)
         #expect(body.get().0 == "PUT")

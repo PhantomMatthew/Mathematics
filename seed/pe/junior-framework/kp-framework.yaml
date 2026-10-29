@@ -1,0 +1,42 @@
+subject: pe
+curriculum: junior-framework
+points:
+  - {"code": "pe.junior.framework.7", "name": "7年级体育与健康", "level": 1, "grade_range": [7, 7], "sort_order": 70}
+  - {"code": "pe.junior.framework.7.1", "name": "青春期健康与安全", "level": 2, "parent": "pe.junior.framework.7", "grade_range": [7, 7], "sort_order": 10}
+  - {"code": "pe.junior.framework.7.1.1", "name": "生长变化与运动适应", "level": 3, "parent": "pe.junior.framework.7.1", "grade_range": [7, 7], "sort_order": 10, "summary": "青春期变化和适应节奏存在差异，活动安排应结合教师指导与个人情况。", "detail": {"examples": ["表达近期动作不适应的感受，不与同伴比较身体发育。"]}}
+  - {"code": "pe.junior.framework.7.1.2", "name": "运动负荷的多维线索", "level": 3, "parent": "pe.junior.framework.7.1", "grade_range": [7, 7], "sort_order": 20, "summary": "活动负担可参考任务、持续时间和主观感受，多项信息仍不能代替专业判断。", "detail": {"examples": ["记录活动时长和感受供教师交流，不推算诊断。"]}}
+  - {"code": "pe.junior.framework.7.1.3", "name": "网络健身风险", "level": 3, "parent": "pe.junior.framework.7.1", "grade_range": [7, 7], "sort_order": 30, "summary": "网络训练可能忽略个体差异与保护条件，不跟练极端挑战或快速变身承诺。", "detail": {"examples": ["辨认短视频中缺少场地保护和适用对象说明的问题。"]}}
+  - {"code": "pe.junior.framework.7.2", "name": "专项动作与合作", "level": 2, "parent": "pe.junior.framework.7", "grade_range": [7, 7], "sort_order": 20}
+  - {"code": "pe.junior.framework.7.2.1", "name": "田径动作阶段", "level": 3, "parent": "pe.junior.framework.7.2", "grade_range": [7, 7], "sort_order": 10, "summary": "跑跳投各有准备、实施和结束阶段，学习须在教师划定区域内进行。", "detail": {"examples": ["用示意图比较不同项目的安全等待区。"]}}
+  - {"code": "pe.junior.framework.7.2.2", "name": "球类支持与接应", "level": 3, "parent": "pe.junior.framework.7.2", "grade_range": [7, 7], "sort_order": 20, "summary": "接应通过合理位置支持持球同伴，需遵守无危险接触的规则。", "detail": {"examples": ["在战术板上找出不会堵塞同伴路线的接应点。"]}}
+  - {"code": "pe.junior.framework.7.2.3", "name": "体操保护条件", "level": 3, "parent": "pe.junior.framework.7.2", "grade_range": [7, 7], "sort_order": 30, "summary": "体操练习依赖适宜难度、器材和直接保护，不自行练倒立或翻腾。", "detail": {"examples": ["阅读场地示意图，指出必须由教师确认的条件。"]}}
+  - {"code": "pe.junior.framework.7.3", "name": "体育伦理与自我管理", "level": 2, "parent": "pe.junior.framework.7", "grade_range": [7, 7], "sort_order": 30}
+  - {"code": "pe.junior.framework.7.3.1", "name": "竞赛规则与裁判", "level": 3, "parent": "pe.junior.framework.7.3", "grade_range": [7, 7], "sort_order": 10, "summary": "裁判依据约定规则作出判定，争议应走规范表达路径。", "detail": {"examples": ["模拟向裁判礼貌提出规则疑问而非围堵。"]}}
+  - {"code": "pe.junior.framework.7.3.2", "name": "同伴支持与边界", "level": 3, "parent": "pe.junior.framework.7.3", "grade_range": [7, 7], "sort_order": 20, "summary": "鼓励应尊重个人意愿和安全边界，不以勇敢为由逼迫冒险。", "detail": {"examples": ["在同伴拒绝高难活动时支持其选择并请教师调整。"]}}
+  - {"code": "pe.junior.framework.7.3.3", "name": "学习反思而非文本测评", "level": 3, "parent": "pe.junior.framework.7.3", "grade_range": [7, 7], "sort_order": 30, "summary": "文字记录可说明理解和体验，真实动作与体能须在合规现场评估。", "detail": {"examples": ["把战术理解与实际表现观察分栏记录。"]}}
+  - {"code": "pe.junior.framework.8", "name": "8年级体育与健康", "level": 1, "grade_range": [8, 8], "sort_order": 80}
+  - {"code": "pe.junior.framework.8.1", "name": "健康信息与风险管理", "level": 2, "parent": "pe.junior.framework.8", "grade_range": [8, 8], "sort_order": 10}
+  - {"code": "pe.junior.framework.8.1.1", "name": "饮食信息的辨别", "level": 3, "parent": "pe.junior.framework.8.1", "grade_range": [8, 8], "sort_order": 10, "summary": "一般均衡饮食知识需与可靠公共健康资料对应，不随意节食或使用补剂。", "detail": {"examples": ["识别广告中不适用于青少年的快速减重承诺。"]}}
+  - {"code": "pe.junior.framework.8.1.2", "name": "运动恢复与生活安排", "level": 3, "parent": "pe.junior.framework.8.1", "grade_range": [8, 8], "sort_order": 20, "summary": "恢复受睡眠、休息和活动安排等影响，不靠单一产品保证效果。", "detail": {"examples": ["讨论作业、睡眠与活动的合理衔接，不给同伴开恢复处方。"]}}
+  - {"code": "pe.junior.framework.8.1.3", "name": "运动场景风险分析", "level": 3, "parent": "pe.junior.framework.8.1", "grade_range": [8, 8], "sort_order": 30, "summary": "从环境、器材、组织和参与者状态分析风险，比只说小心更具体。", "detail": {"examples": ["用清单讨论球场湿滑和人员过密时为何需调整。"]}}
+  - {"code": "pe.junior.framework.8.2", "name": "技能选择与战术", "level": 2, "parent": "pe.junior.framework.8", "grade_range": [8, 8], "sort_order": 20}
+  - {"code": "pe.junior.framework.8.2.1", "name": "球类决策时机", "level": 3, "parent": "pe.junior.framework.8.2", "grade_range": [8, 8], "sort_order": 10, "summary": "传、接或移动的选择取决于规则、空间与同伴位置，不只看单人技术。", "detail": {"examples": ["暂停观看教师提供的安全比赛片段并比较选择。"]}}
+  - {"code": "pe.junior.framework.8.2.2", "name": "耐力活动的节奏认识", "level": 3, "parent": "pe.junior.framework.8.2", "grade_range": [8, 8], "sort_order": 20, "summary": "持续活动应按个人状态和教师计划安排节奏，不能盲目追随最快同学。", "detail": {"examples": ["用情境讨论说明何时应放缓并主动沟通。"]}}
+  - {"code": "pe.junior.framework.8.2.3", "name": "组合动作的衔接", "level": 3, "parent": "pe.junior.framework.8.2", "grade_range": [8, 8], "sort_order": 30, "summary": "动作之间的方向、节奏与重心变化影响连贯性，具体练习由教师组织。", "detail": {"examples": ["为低难度操舞组合画动作衔接图。"]}}
+  - {"code": "pe.junior.framework.8.3", "name": "公共体育与合作项目", "level": 2, "parent": "pe.junior.framework.8", "grade_range": [8, 8], "sort_order": 30}
+  - {"code": "pe.junior.framework.8.3.1", "name": "竞赛组织岗位", "level": 3, "parent": "pe.junior.framework.8.3", "grade_range": [8, 8], "sort_order": 10, "summary": "记录、计时、引导和器材岗位有不同职责，学生任务不能代替安全监管。", "detail": {"examples": ["为班级活动设计岗位表，将安全总负责留给教师。"]}}
+  - {"code": "pe.junior.framework.8.3.2", "name": "体育文化的差异", "level": 3, "parent": "pe.junior.framework.8.3", "grade_range": [8, 8], "sort_order": 20, "summary": "不同体育活动有其历史与社区实践，不能以竞技知名度排高低。", "detail": {"examples": ["依据可靠资料比较传统游戏与现代竞赛的参与方式。"]}}
+  - {"code": "pe.junior.framework.8.3.3", "name": "公平参与的调整", "level": 3, "parent": "pe.junior.framework.8.3", "grade_range": [8, 8], "sort_order": 30, "summary": "适当修改场地、器材或轮换方式可支持参与，但需公开说明规则。", "detail": {"examples": ["讨论给新参与者增加无接触传递机会的游戏版本。"]}}
+  - {"code": "pe.junior.framework.9", "name": "9年级体育与健康", "level": 1, "grade_range": [9, 9], "sort_order": 90}
+  - {"code": "pe.junior.framework.9.1", "name": "健康自主性与求助", "level": 2, "parent": "pe.junior.framework.9", "grade_range": [9, 9], "sort_order": 10}
+  - {"code": "pe.junior.framework.9.1.1", "name": "个人活动目标", "level": 3, "parent": "pe.junior.framework.9.1", "grade_range": [9, 9], "sort_order": 10, "summary": "目标应适合兴趣、资源与状态，并可随反馈调整，不以身体外观为唯一标准。", "detail": {"examples": ["与教师讨论提升活动规律性的目标而非快速减重。"]}}
+  - {"code": "pe.junior.framework.9.1.2", "name": "伤病与复课边界", "level": 3, "parent": "pe.junior.framework.9.1", "grade_range": [9, 9], "sort_order": 20, "summary": "伤病后的参与需服从监护人、教师和专业人员安排，不由网络或同伴判断可恢复程度。", "detail": {"examples": ["阅读复课情境，选择先沟通而非隐瞒不适参赛。"]}}
+  - {"code": "pe.junior.framework.9.1.3", "name": "环境应急中的角色", "level": 3, "parent": "pe.junior.framework.9.1", "grade_range": [9, 9], "sort_order": 30, "summary": "学生遇突发情况应按预案停止、避险和报告，不进行未受训救护操作。", "detail": {"examples": ["在纸面演练中说明自己位置和成人求助点。"]}}
+  - {"code": "pe.junior.framework.9.2", "name": "专项理解与学习迁移", "level": 2, "parent": "pe.junior.framework.9", "grade_range": [9, 9], "sort_order": 20}
+  - {"code": "pe.junior.framework.9.2.1", "name": "动作观察的局限", "level": 3, "parent": "pe.junior.framework.9.2", "grade_range": [9, 9], "sort_order": 10, "summary": "观看片段可发现部分动作特征，但角度和时机限制结论。", "detail": {"examples": ["比较两个拍摄角度，说明哪些细节仍看不清。"]}}
+  - {"code": "pe.junior.framework.9.2.2", "name": "团队策略复盘", "level": 3, "parent": "pe.junior.framework.9.2", "grade_range": [9, 9], "sort_order": 20, "summary": "复盘需考虑对手、规则和执行条件，不把集体结果归罪于一人。", "detail": {"examples": ["用战术板回顾一次传递被截断的多方面原因。"]}}
+  - {"code": "pe.junior.framework.9.2.3", "name": "跨项目经验迁移", "level": 3, "parent": "pe.junior.framework.9.2", "grade_range": [9, 9], "sort_order": 30, "summary": "空间观察、节奏与合作经验可迁移，但专项技术与风险需重新学习。", "detail": {"examples": ["比较篮球和排球的场地观察要求，不直接套用手部动作。"]}}
+  - {"code": "pe.junior.framework.9.3", "name": "持续参与与媒介素养", "level": 2, "parent": "pe.junior.framework.9", "grade_range": [9, 9], "sort_order": 30}
+  - {"code": "pe.junior.framework.9.3.1", "name": "体育评价的多元证据", "level": 3, "parent": "pe.junior.framework.9.3", "grade_range": [9, 9], "sort_order": 10, "summary": "理解、合作、努力与动作表现是不同证据维度，文字不能自动替代现场体测。", "detail": {"examples": ["整理学习笔记与教师观察，明确各自能说明什么。"]}}
+  - {"code": "pe.junior.framework.9.3.2", "name": "体育商业传播", "level": 3, "parent": "pe.junior.framework.9.3", "grade_range": [9, 9], "sort_order": 20, "summary": "赞助、广告和平台选择影响体育信息，应辨认商业目的与证据。", "detail": {"examples": ["核对所谓冠军同款产品是否真正说明适用条件。"]}}
+  - {"code": "pe.junior.framework.9.3.3", "name": "升学过渡活动计划", "level": 3, "parent": "pe.junior.framework.9.3", "grade_range": [9, 9], "sort_order": 30, "summary": "学习阶段变化时可重新安排安全可持续活动，并保留求助和调整机制。", "detail": {"examples": ["拟定假期活动草案，经监护人确认场地与陪同条件。"]}}

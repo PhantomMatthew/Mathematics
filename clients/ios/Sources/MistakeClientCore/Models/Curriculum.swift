@@ -1,5 +1,74 @@
 import Foundation
 
+public enum CurriculumStage: String, CaseIterable, Sendable {
+    case all = "", primary, junior, senior
+
+    public var name: String {
+        switch self {
+        case .all: return "全部"
+        case .primary: return "小学"
+        case .junior: return "初中"
+        case .senior: return "高中"
+        }
+    }
+
+    public static func forGrade(_ grade: Int?) -> Self {
+        switch grade ?? 0 {
+        case 1...6: return .primary
+        case 7...9: return .junior
+        case 10...12: return .senior
+        default: return .all
+        }
+    }
+
+    public func matches(_ curriculum: Curriculum) -> Bool {
+        self == .all || curriculum.stage == rawValue
+    }
+}
+
+public struct CurriculumMetadata: Codable, Hashable, Sendable {
+    public var version: String
+    public var gradeMin: Int?
+    public var gradeMax: Int?
+    public var courseScope: String
+    public var reviewStatus: String
+    public var basedOn: String
+    public var reviewedBy: String
+    public var reviewedAt: String
+
+    public init(version: String = "", gradeMin: Int? = nil, gradeMax: Int? = nil,
+                courseScope: String = "", reviewStatus: String = "", basedOn: String = "",
+                reviewedBy: String = "", reviewedAt: String = "") {
+        self.version = version
+        self.gradeMin = gradeMin
+        self.gradeMax = gradeMax
+        self.courseScope = courseScope
+        self.reviewStatus = reviewStatus
+        self.basedOn = basedOn
+        self.reviewedBy = reviewedBy
+        self.reviewedAt = reviewedAt
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case version
+        case gradeMin = "grade_min", gradeMax = "grade_max", courseScope = "course_scope"
+        case reviewStatus = "review_status", basedOn = "based_on"
+        case reviewedBy = "reviewed_by", reviewedAt = "reviewed_at"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        version = try c.decodeIfPresent(String.self, forKey: .version) ?? ""
+        gradeMin = try c.decodeIfPresent(Int.self, forKey: .gradeMin)
+        gradeMax = try c.decodeIfPresent(Int.self, forKey: .gradeMax)
+        courseScope = try c.decodeIfPresent(String.self, forKey: .courseScope) ?? ""
+        reviewStatus = try c.decodeIfPresent(String.self, forKey: .reviewStatus) ?? ""
+        basedOn = try c.decodeIfPresent(String.self, forKey: .basedOn) ?? ""
+        reviewedBy = try c.decodeIfPresent(String.self, forKey: .reviewedBy) ?? ""
+        reviewedAt = try c.decodeIfPresent(String.self, forKey: .reviewedAt) ?? ""
+    }
+}
+
 /// 教材版本（openapi.yaml: Curriculum；catalog 域 entity_type=curriculum，仅下行）。
 public struct Curriculum: Codable, Identifiable, Hashable, Sendable {
     public var id: Int
@@ -11,10 +80,12 @@ public struct Curriculum: Codable, Identifiable, Hashable, Sendable {
     public var stage: String?
     public var sortOrder: Int?
     public var deprecated: Bool
+    public var metadata: CurriculumMetadata?
 
     public init(
         id: Int, subjectID: Int, code: String? = nil, name: String,
-        publisher: String? = nil, stage: String? = nil, sortOrder: Int? = nil, deprecated: Bool = false
+        publisher: String? = nil, stage: String? = nil, sortOrder: Int? = nil, deprecated: Bool = false,
+        metadata: CurriculumMetadata? = nil
     ) {
         self.id = id
         self.subjectID = subjectID
@@ -24,10 +95,11 @@ public struct Curriculum: Codable, Identifiable, Hashable, Sendable {
         self.stage = stage
         self.sortOrder = sortOrder
         self.deprecated = deprecated
+        self.metadata = metadata
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, code, name, publisher, stage, deprecated
+        case id, code, name, publisher, stage, deprecated, metadata
         case subjectID = "subject_id"
         case sortOrder = "sort_order"
     }
@@ -42,11 +114,61 @@ public struct Curriculum: Codable, Identifiable, Hashable, Sendable {
         stage = try c.decodeIfPresent(String.self, forKey: .stage)
         sortOrder = try c.decodeIfPresent(Int.self, forKey: .sortOrder)
         deprecated = try c.decodeIfPresent(Bool.self, forKey: .deprecated) ?? false
+        metadata = try c.decodeIfPresent(CurriculumMetadata.self, forKey: .metadata)
+    }
+
+    public var gradeSpan: ClosedRange<Int>? {
+        if let min = metadata?.gradeMin, let max = metadata?.gradeMax,
+           min >= 1, max <= 12, min <= max {
+            return min...max
+        }
+        switch stage {
+        case "primary": return 1...6
+        case "junior": return 7...9
+        case "senior": return 10...12
+        default: return nil
+        }
+    }
+
+    public func includesGrade(_ grade: Int?) -> Bool {
+        guard let grade, (1...12).contains(grade), let gradeSpan else { return true }
+        return gradeSpan.contains(grade)
+    }
+
+    public var gradeLabel: String {
+        guard let gradeSpan else { return "年级范围未知" }
+        return "\(gradeSpan.lowerBound)–\(gradeSpan.upperBound) 年级"
+    }
+
+    public var courseScopeLabel: String {
+        switch metadata?.courseScope {
+        case "core": return "课程框架"
+        case "required": return "必修"
+        case "elective": return "选修"
+        case "mixed": return "含选修"
+        default: return "课程范围未注明"
+        }
+    }
+
+    public var isDraft: Bool {
+        metadata?.reviewStatus == "draft" ||
+            metadata?.version.lowercased().contains("-draft") == true ||
+            code?.contains("-framework") == true ||
+            ["框架", "待审核", "草案", "草稿"].contains(where: { name.contains($0) })
+    }
+
+    public var reviewLabel: String {
+        isDraft ? "草案（待审核）" : metadata?.reviewStatus == "reviewed" ? "已审核" : "未审核"
     }
 
     /// 「人教版 · 初中」式副标题
     public var subtitle: String? {
-        let parts = [publisher, Self.stageName(stage)].compactMap { $0 }.filter { !$0.isEmpty }
+        let parts = [publisher, Self.stageName(stage), gradeLabel, courseScopeLabel, reviewLabel,
+                     metadata?.version.isEmpty == false ? "版本 \(metadata!.version)" : "版本未注明",
+                     metadata?.basedOn.isEmpty == false ? "依据：\(metadata!.basedOn)" : nil,
+                     metadata?.reviewedBy.isEmpty == false ? "审核标注：\(metadata!.reviewedBy)" : nil,
+                     metadata?.reviewedAt.isEmpty == false ? "审核时间：\(metadata!.reviewedAt)" : nil]
+            .compactMap { $0 }.filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -55,8 +177,7 @@ public struct Curriculum: Codable, Identifiable, Hashable, Sendable {
         case "primary": return "小学"
         case "junior": return "初中"
         case "senior": return "高中"
-        case let other?: return other
-        case nil: return nil
+        default: return "学段未知"
         }
     }
 }
@@ -224,9 +345,11 @@ public enum CurriculumFilter {
     }
 
     /// 设置页：某学科下可选版本（已弃用的仅在当前已选时保留），按 sort_order / id 排序
-    public static func selectable(_ curricula: [Curriculum], subjectID: Int, selectedID: Int?) -> [Curriculum] {
+    public static func selectable(_ curricula: [Curriculum], subjectID: Int, selectedID: Int?,
+                                  stage: CurriculumStage = .all, grade: Int? = nil) -> [Curriculum] {
         curricula
-            .filter { $0.subjectID == subjectID && (!$0.deprecated || $0.id == selectedID) }
+            .filter { $0.subjectID == subjectID && (!$0.deprecated || $0.id == selectedID)
+                && ((stage.matches($0) && $0.includesGrade(grade)) || $0.id == selectedID) }
             .sorted { ($0.sortOrder ?? .max, $0.id) < ($1.sortOrder ?? .max, $1.id) }
     }
 }

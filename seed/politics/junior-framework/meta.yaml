@@ -1,0 +1,11 @@
+curriculum: junior-framework
+name: 初中课程框架（待审核）
+publisher: ""
+stage: junior
+grade_min: 7
+grade_max: 9
+course_scope: mixed
+review_status: draft
+version: 1.0.0-draft
+based_on: 依据一般K12道德与法治中成长交往、宪法法律、公共参与及社会发展概念结构原创起草；七至九年级配置暂定，不对应特定出版社或教材，法律制度表述须依现行规范专业复核，尚未经教师审核。
+maintainers: []

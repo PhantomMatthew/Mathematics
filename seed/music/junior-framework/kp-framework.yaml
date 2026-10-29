@@ -1,0 +1,42 @@
+subject: music
+curriculum: junior-framework
+points:
+  - {"code": "music.junior.framework.7", "name": "7年级音乐", "level": 1, "grade_range": [7, 7], "sort_order": 70}
+  - {"code": "music.junior.framework.7.1", "name": "旋律与节奏组织", "level": 2, "parent": "music.junior.framework.7", "grade_range": [7, 7], "sort_order": 10}
+  - {"code": "music.junior.framework.7.1.1", "name": "拍号与拍值", "level": 3, "parent": "music.junior.framework.7.1", "grade_range": [7, 7], "sort_order": 10, "summary": "拍号约定每小节拍数与单位拍值，须结合实际节奏阅读。", "detail": {"examples": ["比较三拍与四拍的原创节奏卡，标出小节分界。"]}}
+  - {"code": "music.junior.framework.7.1.2", "name": "音程与旋律轮廓", "level": 3, "parent": "music.junior.framework.7.1", "grade_range": [7, 7], "sort_order": 20, "summary": "音程距离与方向共同构成旋律轮廓，跳进与级进可形成不同张力。", "detail": {"examples": ["用线图表示一段原创旋律中的级进和跳进。"]}}
+  - {"code": "music.junior.framework.7.1.3", "name": "调式听辨线索", "level": 3, "parent": "music.junior.framework.7.1", "grade_range": [7, 7], "sort_order": 30, "summary": "调式中心和音级组织共同影响听感，不能仅凭快乐或悲伤贴标签。", "detail": {"examples": ["比较两段教师创作旋律的结束音与常用音。"]}}
+  - {"code": "music.junior.framework.7.2", "name": "演唱与器乐协作", "level": 2, "parent": "music.junior.framework.7", "grade_range": [7, 7], "sort_order": 20}
+  - {"code": "music.junior.framework.7.2.1", "name": "变声期声音保护", "level": 3, "parent": "music.junior.framework.7.2", "grade_range": [7, 7], "sort_order": 10, "summary": "声音发展存在个体差异，应使用舒适音区，不强行模仿极端音高。", "detail": {"examples": ["小组允许调整声部，嗓音不适时停唱并告知教师。"]}}
+  - {"code": "music.junior.framework.7.2.2", "name": "合唱声部职责", "level": 3, "parent": "music.junior.framework.7.2", "grade_range": [7, 7], "sort_order": 20, "summary": "不同声部在节奏、音高与进入位置上相互支持。", "detail": {"examples": ["用图表标记两声部原创短句的进入顺序。"]}}
+  - {"code": "music.junior.framework.7.2.3", "name": "器乐排练约定", "level": 3, "parent": "music.junior.framework.7.2", "grade_range": [7, 7], "sort_order": 30, "summary": "合奏需统一拍点、停顿信号和器材使用规则。", "detail": {"examples": ["用学校提供的安全打击乐排练，音量由教师控制。"]}}
+  - {"code": "music.junior.framework.7.3", "name": "音乐文化与表达", "level": 2, "parent": "music.junior.framework.7", "grade_range": [7, 7], "sort_order": 30}
+  - {"code": "music.junior.framework.7.3.1", "name": "民歌的口传变化", "level": 3, "parent": "music.junior.framework.7.3", "grade_range": [7, 7], "sort_order": 10, "summary": "口传音乐在不同表演与地域中可出现变体，单一版本不代表全部传统。", "detail": {"examples": ["比较获授权的两个短片段，记录旋律末尾差别。"]}}
+  - {"code": "music.junior.framework.7.3.2", "name": "音乐体裁与功能", "level": 3, "parent": "music.junior.framework.7.3", "grade_range": [7, 7], "sort_order": 20, "summary": "体裁名称帮助理解常见结构和场合，不是对作品价值的排序。", "detail": {"examples": ["解释进行曲与摇篮曲在速度和使用情境上的常见差异。"]}}
+  - {"code": "music.junior.framework.7.3.3", "name": "音乐评论的依据", "level": 3, "parent": "music.junior.framework.7.3", "grade_range": [7, 7], "sort_order": 30, "summary": "评论区分描述、解释与评价，并尊重听者差异。", "detail": {"examples": ["用听到的配器变化支持自己的段落感受。"]}}
+  - {"code": "music.junior.framework.8", "name": "8年级音乐", "level": 1, "grade_range": [8, 8], "sort_order": 80}
+  - {"code": "music.junior.framework.8.1", "name": "和声与织体初步", "level": 2, "parent": "music.junior.framework.8", "grade_range": [8, 8], "sort_order": 10}
+  - {"code": "music.junior.framework.8.1.1", "name": "和弦的叠置", "level": 3, "parent": "music.junior.framework.8.1", "grade_range": [8, 8], "sort_order": 10, "summary": "和弦由多个音按一定关系同时组合，听感依上下文变化。", "detail": {"examples": ["听教师示范三音和弦，不把任意三个连续音当和弦。"]}}
+  - {"code": "music.junior.framework.8.1.2", "name": "和声功能感", "level": 3, "parent": "music.junior.framework.8.1", "grade_range": [8, 8], "sort_order": 20, "summary": "和声进行可产生稳定、期待与回归感，功能判断依调性语境。", "detail": {"examples": ["比较原创短句停在不同和弦时的结束感。"]}}
+  - {"code": "music.junior.framework.8.1.3", "name": "织体的层次", "level": 3, "parent": "music.junior.framework.8.1", "grade_range": [8, 8], "sort_order": 30, "summary": "齐奏、主调与复调等组织方式呈现不同声部关系。", "detail": {"examples": ["用箭头图表示同节奏旋律与相互模仿声部的区别。"]}}
+  - {"code": "music.junior.framework.8.2", "name": "结构与创作", "level": 2, "parent": "music.junior.framework.8", "grade_range": [8, 8], "sort_order": 20}
+  - {"code": "music.junior.framework.8.2.1", "name": "主题变奏", "level": 3, "parent": "music.junior.framework.8.2", "grade_range": [8, 8], "sort_order": 10, "summary": "主题变奏保留可辨认联系，同时改变节奏、音区或装饰。", "detail": {"examples": ["对自编四小节主题只改节奏并说明仍保留的材料。"]}}
+  - {"code": "music.junior.framework.8.2.2", "name": "复合段落关系", "level": 3, "parent": "music.junior.framework.8.2", "grade_range": [8, 8], "sort_order": 20, "summary": "较大段落可包含多个乐句，分析层级需说明观察尺度。", "detail": {"examples": ["先标乐句再标大段，避免把每次换气当新段落。"]}}
+  - {"code": "music.junior.framework.8.2.3", "name": "数字音乐编辑边界", "level": 3, "parent": "music.junior.framework.8.2", "grade_range": [8, 8], "sort_order": 30, "summary": "编辑可调整时序与音量，需保留来源并保护参与者录音权益。", "detail": {"examples": ["用自录且获同意的轻拍声制作短片，不上传同伴原声。"]}}
+  - {"code": "music.junior.framework.8.3", "name": "媒介与跨艺术", "level": 2, "parent": "music.junior.framework.8", "grade_range": [8, 8], "sort_order": 30}
+  - {"code": "music.junior.framework.8.3.1", "name": "影视音乐的叙事", "level": 3, "parent": "music.junior.framework.8.3", "grade_range": [8, 8], "sort_order": 10, "summary": "音乐通过动机、音色和时间安排参与叙事，不只是画面背景。", "detail": {"examples": ["为原创无声分镜选两个不同配乐方案并比较效果。"]}}
+  - {"code": "music.junior.framework.8.3.2", "name": "戏曲声腔与角色", "level": 3, "parent": "music.junior.framework.8.3", "grade_range": [8, 8], "sort_order": 20, "summary": "戏曲以唱念做等形式协同表达，声腔和行当具有地域及流派差异。", "detail": {"examples": ["观看合法公开示例，描述声腔与角色动作如何呼应。"]}}
+  - {"code": "music.junior.framework.8.3.3", "name": "传播中的音乐权利", "level": 3, "parent": "music.junior.framework.8.3", "grade_range": [8, 8], "sort_order": 30, "summary": "复制、改编和传播涉及不同权利，免费获取不等于任意使用。", "detail": {"examples": ["为班级视频优先选择自编或明确允许使用的音乐。"]}}
+  - {"code": "music.junior.framework.9", "name": "9年级音乐", "level": 1, "grade_range": [9, 9], "sort_order": 90}
+  - {"code": "music.junior.framework.9.1", "name": "作品理解与比较", "level": 2, "parent": "music.junior.framework.9", "grade_range": [9, 9], "sort_order": 10}
+  - {"code": "music.junior.framework.9.1.1", "name": "主题发展与统一", "level": 3, "parent": "music.junior.framework.9.1", "grade_range": [9, 9], "sort_order": 10, "summary": "作品通过材料重现与变化保持联系，并以对比形成发展。", "detail": {"examples": ["给原创器乐短篇绘制主题出现路线。"]}}
+  - {"code": "music.junior.framework.9.1.2", "name": "配器与表现选择", "level": 3, "parent": "music.junior.framework.9.1", "grade_range": [9, 9], "sort_order": 20, "summary": "配器涉及音色、音区与声部组合，应联系表达目标解释。", "detail": {"examples": ["比较同一自编旋律由木管示范与弦乐示范的不同。"]}}
+  - {"code": "music.junior.framework.9.1.3", "name": "风格判断的限制", "level": 3, "parent": "music.junior.framework.9.1", "grade_range": [9, 9], "sort_order": 30, "summary": "风格认识需多项声音证据和历史语境，不能凭一种乐器断言年代。", "detail": {"examples": ["列出听觉线索与仍需查证的背景资料。"]}}
+  - {"code": "music.junior.framework.9.2", "name": "项目创作与排练", "level": 2, "parent": "music.junior.framework.9", "grade_range": [9, 9], "sort_order": 20}
+  - {"code": "music.junior.framework.9.2.1", "name": "音乐创作提案", "level": 3, "parent": "music.junior.framework.9.2", "grade_range": [9, 9], "sort_order": 10, "summary": "提案说明受众、主题、材料来源和呈现条件，再安排创作。", "detail": {"examples": ["为校园声音地图拟定两分钟原创音乐计划。"]}}
+  - {"code": "music.junior.framework.9.2.2", "name": "排练反馈循环", "level": 3, "parent": "music.junior.framework.9.2", "grade_range": [9, 9], "sort_order": 20, "summary": "把观察转成具体修改并再次聆听，反馈不攻击个人。", "detail": {"examples": ["记录某声部遮盖歌词后，试减伴奏音量并比较。"]}}
+  - {"code": "music.junior.framework.9.2.3", "name": "呈现可及性", "level": 3, "parent": "music.junior.framework.9.2", "grade_range": [9, 9], "sort_order": 30, "summary": "演出可用字幕、文字导赏和清晰流程帮助不同观众参与。", "detail": {"examples": ["为原创歌曲配歌词字幕，事先征询演唱者授权。"]}}
+  - {"code": "music.junior.framework.9.3", "name": "文化与审美立场", "level": 2, "parent": "music.junior.framework.9", "grade_range": [9, 9], "sort_order": 30}
+  - {"code": "music.junior.framework.9.3.1", "name": "音乐交流与融合", "level": 3, "parent": "music.junior.framework.9.3", "grade_range": [9, 9], "sort_order": 10, "summary": "音乐交流可能带来材料与技法变化，需辨明借鉴背景并尊重来源。", "detail": {"examples": ["说明自编作品借鉴的节奏类型，不声称代表某群体。"]}}
+  - {"code": "music.junior.framework.9.3.2", "name": "音乐公共空间", "level": 3, "parent": "music.junior.framework.9.3", "grade_range": [9, 9], "sort_order": 20, "summary": "公共播放需兼顾共享环境、安静需求与权利边界。", "detail": {"examples": ["讨论校园广播选曲与音量如何照顾不同使用者。"]}}
+  - {"code": "music.junior.framework.9.3.3", "name": "学习档案自述", "level": 3, "parent": "music.junior.framework.9.3", "grade_range": [9, 9], "sort_order": 30, "summary": "以作品版本、聆听笔记和合作记录反思成长，不替代真实表演观察。", "detail": {"examples": ["选两次创作草稿解释结构修改，不凭文本评定歌唱水平。"]}}

@@ -1,6 +1,6 @@
 # 错题整理 App（Mathematics）
 
-面向学生的错题整理工具。核心价值链：**录入（拍照/OCR）→ 归类（学科/知识点/错因）→ 复习（间隔重复）→ 举一反三（LLM 变式题）→ 诊断（知识体系 + 薄弱分析）**。
+面向 K12（小学、初中、高中）学生的错题整理工具。核心价值链：**录入（拍照/OCR）→ 归类（学科/知识点/错因）→ 复习（间隔重复）→ 举一反三（LLM 变式题）→ 诊断（知识体系 + 薄弱分析）**。
 
 Go 1.27 monorepo 后端（微服务：gRPC + PostgreSQL + Redis + Kafka + Nacos）+ 原生客户端（iOS/macOS Swift、Android/桌面 Compose Multiplatform）+ 并行 Flutter 跨平台客户端（iOS/Android/macOS/Windows）。各客户端经 REST 边缘网关（services/gateway，9080）访问后端；APISIX 为生产前置。架构基准见 `ARCHITECTURE.md`，所有实现决策应与其对齐。
 
@@ -14,14 +14,31 @@ Go 1.27 monorepo 后端（微服务：gRPC + PostgreSQL + Redis + Kafka + Nacos�
 | [openapi.yaml](openapi.yaml) | 客户端 REST 契约 v0.1（由 services/gateway 实现，转译到后端 gRPC） |
 | [review_algorithm_test_cases.json](review_algorithm_test_cases.json) | 复习算法（SM-2 简化版）跨端共享测试用例 |
 
+## K12 覆盖与内容状态
+
+教材选择支持小学（1–6）、初中（7–9）、高中（10–12），可跨学段学习，原有错题关联不变。课程框架包括小学语数英/科学/道德与法治、高中九门主要学科、初中生物/历史/地理/道德与法治，以及三个学段的音乐、美术、体育与健康、信息科技、劳动、综合实践和高中通用技术；详见 `ARCHITECTURE.md` §10.7。
+
+`*-framework` 是**待教师审核的原创课程框架草稿**，不是完整的出版社教材版本，也不代表已完成全部 K12 课程与题型评测。新增脉络边未经审核不展示。现有 `junior-rjb`、`junior-bsd` 保留，不重置教材选择或历史错题。
+
+```bash
+go run ./cmd/seedctl validate ./seed
+go run ./cmd/seedctl coverage ./seed  # 按 coverage.yaml 输出课程/年级覆盖 JSON
+# 配置 DATABASE_URL 后导入；保留现有数据，不使用 --prune
+go run ./cmd/seedctl apply ./seed --create-subject
+```
+
+三端教材页可按学段与适用年级筛选，并显示版本、课程范围与审核状态；REST 的 `/knowledge/curricula` 和 `/knowledge/tree` 支持 `stage=primary|junior|senior`，不传时保持旧行为。先应用迁移 `000033`，再部署新版服务及导入种子。教材 `metadata` 通过 REST、RPC 和 catalog 全量/增量同步下发。
+
+覆盖声明包含 43 个课程版本（保留 6 个原初中版本，新增 37 个框架），核验每门课程的适用年级和概念数量下限。小学英语/信息科技草稿从三年级起；初中生物/地理九年级内容为复习拓展，不代表全国统一开课安排。覆盖达标不等于出版社逐章对齐、教师审核或全题型/实际技能评测完成；体育、艺术、劳动等只辅助概念学习与过程反思，不自动认定实际表现。电脑监控仍仅为规划，未实现。
+
 ## 快速开始
 
 ### 0. 一键全栈联调（推荐）
 
 ```bash
 make devstack-up    # 中间件容器 + mistakes_dev 库迁移/种子 + 编译起全部服务（gateway :9080，LLM 走 mock，无需 API key）
-make devstack-e2e   # 端到端验证：登录 → catalog 同步 → STS 上传 → OCR → 复习 → 练习生成/判分 → PDF 导出 → 知识/统计；并含扩展 9-14：多教材 / 头像 / 班级作业与催交 / 部分得分 / 通知偏好 / 标签·搜索·批量
-make devstack-e2e-extra  # 仅跑扩展步骤 9-14（随机手机号新用户，可重复运行）
+make devstack-e2e   # 端到端验证：登录 → catalog 同步 → STS 上传 → OCR → 复习 → 练习生成/判分 → PDF 导出 → 知识/统计；并含扩展 9-15：教材 / 头像 / 班级作业 / 判分 / 偏好 / 标签搜索 / K12
+make devstack-e2e-extra  # 仅跑扩展步骤 9-15（随机手机号新用户，可重复运行）
 make devstack-down  # 停止全部服务
 ```
 

@@ -1,0 +1,24 @@
+edges:
+  - {from: politics.junior.framework.7.1.1, to: politics.junior.framework.7.1.2, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 认识自身表现和需要有助于调节情绪。}
+  - {from: politics.junior.framework.7.1.2, to: politics.junior.framework.7.1.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 支持与求助意识联系生命安全。}
+  - {from: politics.junior.framework.7.2.1, to: politics.junior.framework.7.2.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 平等尊重是关系边界基础。}
+  - {from: politics.junior.framework.7.2.2, to: politics.junior.framework.7.2.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 辨认边界后区分协商与保护需求。}
+  - {from: politics.junior.framework.7.3.1, to: politics.junior.framework.7.3.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 共同目标和成员权利约束规则制定。}
+  - {from: politics.junior.framework.7.2.2, to: politics.junior.framework.7.3.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 交往隐私边界扩展到网络。}
+  - {from: politics.junior.framework.8.1.1, to: politics.junior.framework.8.1.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 宪法框架规定国家机构。}
+  - {from: politics.junior.framework.8.1.2, to: politics.junior.framework.8.1.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 明确职责才能分析越权与监督。}
+  - {from: politics.junior.framework.8.2.1, to: politics.junior.framework.8.2.2, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 在权利框架中区分法定义务与责任。}
+  - {from: politics.junior.framework.8.2.1, to: politics.junior.framework.8.2.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 确认合法权益后选择救济途径。}
+  - {from: politics.junior.framework.8.3.1, to: politics.junior.framework.8.2.3, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 理解约定和交易关系有助于处理消费争议。}
+  - {from: politics.junior.framework.8.3.2, to: politics.junior.framework.8.3.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 特殊保护框架联系个人信息处理。}
+  - {from: politics.junior.framework.9.1.1, to: politics.junior.framework.9.1.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 理解制度渠道后讨论实际参与。}
+  - {from: politics.junior.framework.9.1.2, to: politics.junior.framework.9.1.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 多方协商支持服务公平性评价。}
+  - {from: politics.junior.framework.9.2.1, to: politics.junior.framework.9.2.2, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 多维发展观联系成果分配与保障。}
+  - {from: politics.junior.framework.9.2.2, to: politics.junior.framework.9.2.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 共享原则扩展到代际与环境负担。}
+  - {from: politics.junior.framework.7.2.1, to: politics.junior.framework.9.3.1, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 平等尊重差异用于文化理解。}
+  - {from: politics.junior.framework.9.3.1, to: politics.junior.framework.9.3.2, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 尊重文化多样性支持跨地区合作。}
+  - {from: politics.junior.framework.7.1.1, to: politics.junior.framework.9.3.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 自我评价与成长目标用于发展规划。}
+  - {from: politics.junior.framework.7.3.2, to: politics.junior.framework.8.1.3, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 程序公平意识衔接权力规范。}
+  - {from: politics.junior.framework.7.3.3, to: politics.junior.framework.8.3.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 网络责任经验衔接信息保护规范。}
+  - {from: politics.junior.framework.8.1.2, to: politics.junior.framework.9.1.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 国家机构分工支持制度参与理解。}
+  - {from: politics.junior.framework.8.3.2, to: politics.junior.framework.8.2.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 未成年人维权通常需要保护支持体系。}

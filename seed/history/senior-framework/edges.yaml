@@ -1,0 +1,21 @@
+edges:
+  - {from: history.senior.framework.10.1.1, to: history.senior.framework.10.1.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 按时序比较统一秩序与分裂重组中的制度延续。}
+  - {from: history.senior.framework.10.1.2, to: history.senior.framework.10.1.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 比较人口流动和治理变化的长期影响。}
+  - {from: history.senior.framework.10.2.1, to: history.senior.framework.10.2.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 主权危机是晚清变革的重要背景。}
+  - {from: history.senior.framework.10.2.2, to: history.senior.framework.10.2.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 关注政治变革与思想文化运动的联系。}
+  - {from: history.senior.framework.10.3.1, to: history.senior.framework.10.3.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 在时序中区分抗战胜利和新中国成立。}
+  - {from: history.senior.framework.10.3.2, to: history.senior.framework.10.3.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 比较不同发展阶段的任务与政策条件。}
+  - {from: history.senior.framework.11.1.1, to: history.senior.framework.11.1.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 从古代文明转向中古区域社会。}
+  - {from: history.senior.framework.11.1.2, to: history.senior.framework.11.1.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 区域秩序为跨区交流提供政治与商业环境。}
+  - {from: history.senior.framework.11.2.1, to: history.senior.framework.11.2.2, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 考察全球联系与近代思想政治变化的并行背景。}
+  - {from: history.senior.framework.11.2.2, to: history.senior.framework.11.2.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 政治制度与工业社会形成相互影响。}
+  - {from: history.senior.framework.11.3.1, to: history.senior.framework.11.3.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 战后秩序的矛盾是两次世界大战间的重要线索。}
+  - {from: history.senior.framework.11.3.2, to: history.senior.framework.11.3.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 二战结果影响冷战与去殖民化背景。}
+  - {from: history.senior.framework.12.1.1, to: history.senior.framework.12.1.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 国家治理同时涉及官员体系和基层秩序。}
+  - {from: history.senior.framework.12.1.2, to: history.senior.framework.12.1.3, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 对照国内规则与国际规则的不同权力基础。}
+  - {from: history.senior.framework.12.2.1, to: history.senior.framework.12.2.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 商贸网络与人口迁移相互促进。}
+  - {from: history.senior.framework.12.2.2, to: history.senior.framework.12.2.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 人群流动与知识传播共同影响文化认同。}
+  - {from: history.senior.framework.12.3.1, to: history.senior.framework.12.3.2, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 当代历史解释也须检验来源与证据。}
+  - {from: history.senior.framework.12.3.2, to: history.senior.framework.12.3.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 历史因果论证应建立在可靠史料上。}
+  - {from: history.senior.framework.10.1.3, to: history.senior.framework.12.1.1, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 古代时序知识为选官制度专题提供语境。}
+  - {from: history.senior.framework.11.3.3, to: history.senior.framework.12.3.1, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 冷战后格局与当代全球联系相衔接。}

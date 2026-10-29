@@ -25,6 +25,70 @@ void main() {
     tearDown(() => database.close());
 
     for (final memory in [false, true]) {
+      test(
+        '${memory ? 'memory' : 'SQLite'} curriculum metadata survives snapshot rebuild and incremental upsert',
+        () async {
+          final LocalStore target = memory ? InMemoryLocalStore() : store;
+          const metadata = <String, dynamic>{
+            'version': '1.0.0-draft',
+            'grade_min': 1,
+            'grade_max': 6,
+            'course_scope': 'core',
+            'review_status': 'draft',
+            'based_on': '课程标准',
+            'reviewed_by': 'pending-teacher-review',
+            'reviewed_at': '2026-10-29T00:00:00Z',
+          };
+          final payload = <String, dynamic>{
+            'id': 99,
+            'subject_id': 99,
+            'code': 'primary-framework',
+            'name': '音乐框架（待审核）',
+            'stage': 'primary',
+            'metadata': metadata,
+          };
+          await target.applyChanges(SyncScopes.catalog, [
+            _change(1, 'curriculum', '99', payload),
+          ], 1);
+          expect(
+            (await target.fetchCurricula()).single.metadata!.basedOn,
+            '课程标准',
+          );
+          await target.rebuildScope(SyncScopes.catalog);
+          await target.applyChanges(SyncScopes.catalog, [
+            _change(2, 'curriculum', '99', payload),
+          ], 2);
+          expect(
+            (await target.getEntity(
+              SyncScopes.catalog,
+              'curriculum',
+              '99',
+            ))!.payload['metadata'],
+            metadata,
+          );
+          final restored = (await target.fetchCurricula()).single;
+          expect(restored.metadata!.gradeMin, 1);
+          expect(restored.metadata!.reviewedBy, 'pending-teacher-review');
+          expect(restored.metadata!.reviewedAt, '2026-10-29T00:00:00Z');
+          expect(restored.reviewLabel, '草案（待审核）');
+          final updated = {
+            ...metadata,
+            'version': '1.1.0-draft',
+            'grade_max': 5,
+          };
+          await target.applyChanges(SyncScopes.catalog, [
+            _change(3, 'curriculum', '99', {...payload, 'metadata': updated}),
+          ], 3);
+          expect(
+            (await target.fetchCurricula()).single.metadata!.version,
+            '1.1.0-draft',
+          );
+          expect((await target.fetchCurricula()).single.gradeSpan, (1, 5));
+        },
+      );
+    }
+
+    for (final memory in [false, true]) {
       final implementation = memory ? 'memory' : 'SQLite';
       for (final delete in [false, true]) {
         test(

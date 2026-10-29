@@ -1,0 +1,21 @@
+edges:
+  - {from: physics.senior.framework.10.1.1, to: physics.senior.framework.10.1.2, type: PREREQUISITE, weight: 1.0, source: LLM_SUGGESTED, note: 匀变速模型依赖速度和加速度定义。}
+  - {from: physics.senior.framework.10.1.2, to: physics.senior.framework.10.1.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 用图像核验运动方程及测量结果。}
+  - {from: physics.senior.framework.10.2.1, to: physics.senior.framework.10.2.2, type: PREREQUISITE, weight: 1.0, source: LLM_SUGGESTED, note: 写牛顿第二定律须先求研究对象合外力。}
+  - {from: physics.senior.framework.10.2.2, to: physics.senior.framework.10.2.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 合外力解释曲线运动加速度。}
+  - {from: physics.senior.framework.10.3.1, to: physics.senior.framework.10.3.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 用功与动能变化推导机械能关系。}
+  - {from: physics.senior.framework.10.2.3, to: physics.senior.framework.10.3.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 圆轨道模型需向心加速度。}
+  - {from: physics.senior.framework.11.1.1, to: physics.senior.framework.11.1.2, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 电场力与电势差提供力和能两种描述。}
+  - {from: physics.senior.framework.11.1.2, to: physics.senior.framework.11.1.3, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 电容定义依赖电势差。}
+  - {from: physics.senior.framework.11.2.1, to: physics.senior.framework.11.2.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 闭合电路模型推广电阻电路关系。}
+  - {from: physics.senior.framework.11.2.2, to: physics.senior.framework.11.2.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 比较外负载功率与电源内耗。}
+  - {from: physics.senior.framework.11.3.1, to: physics.senior.framework.11.3.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 对照磁场力与磁通变化两类现象。}
+  - {from: physics.senior.framework.11.3.2, to: physics.senior.framework.11.3.3, type: PREREQUISITE, weight: 1.0, source: LLM_SUGGESTED, note: 变压器依赖交变磁通产生感应电动势。}
+  - {from: physics.senior.framework.12.1.1, to: physics.senior.framework.12.1.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 机械波需要理解介质质点的振动。}
+  - {from: physics.senior.framework.12.1.2, to: physics.senior.framework.12.1.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 机械波与光波共用干涉衍射等波动概念。}
+  - {from: physics.senior.framework.12.2.1, to: physics.senior.framework.12.2.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 微观热运动解释内能和温度的联系。}
+  - {from: physics.senior.framework.12.2.2, to: physics.senior.framework.12.2.3, type: RELATED, weight: 0.9, source: LLM_SUGGESTED, note: 能量守恒不足以判定过程能否自发发生。}
+  - {from: physics.senior.framework.10.2.2, to: physics.senior.framework.12.3.1, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 冲量与动量变化建立于运动定律。}
+  - {from: physics.senior.framework.12.1.3, to: physics.senior.framework.12.3.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 光电效应展示经典波动描述的局限。}
+  - {from: physics.senior.framework.12.3.2, to: physics.senior.framework.12.3.3, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 区分原子电子能级变化与原子核变化。}
+  - {from: physics.senior.framework.10.3.1, to: physics.senior.framework.11.1.2, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 电势能关系沿用功与能量转移。}

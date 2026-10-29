@@ -1,0 +1,21 @@
+edges:
+  - {from: english.senior.framework.10.1.1, to: english.senior.framework.10.1.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 被动结构仍需正确选择时间参照。}
+  - {from: english.senior.framework.10.1.2, to: english.senior.framework.10.1.3, type: RELATED, weight: 0.6, source: LLM_SUGGESTED, note: 都可用于调整句子信息组织。}
+  - {from: english.senior.framework.10.2.1, to: english.senior.framework.10.2.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 主旨判断与局部衔接相互验证。}
+  - {from: english.senior.framework.10.2.2, to: english.senior.framework.10.2.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 局部推断需通过代回语境检验。}
+  - {from: english.senior.framework.10.3.1, to: english.senior.framework.10.3.2, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 邮件也需围绕目的筛选支持信息。}
+  - {from: english.senior.framework.10.3.1, to: english.senior.framework.10.3.3, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 叙事段需安排围绕中心的动作细节。}
+  - {from: english.senior.framework.11.1.1, to: english.senior.framework.11.1.2, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 对照从句与非谓语承担句子成分的方式。}
+  - {from: english.senior.framework.10.1.1, to: english.senior.framework.11.1.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 反事实形式仍需识别所指时间。}
+  - {from: english.senior.framework.11.2.1, to: english.senior.framework.11.2.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 立场与证据需放在论证结构内判断。}
+  - {from: english.senior.framework.11.2.2, to: english.senior.framework.11.2.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 转折让步是篇章关系的重要标记。}
+  - {from: english.senior.framework.11.3.1, to: english.senior.framework.11.3.2, type: RELATED, weight: 0.7, source: LLM_SUGGESTED, note: 反方回应需要先忠实转述其观点。}
+  - {from: english.senior.framework.11.3.2, to: english.senior.framework.11.3.3, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 修改议论稿时同时核查推理和语言。}
+  - {from: english.senior.framework.12.1.1, to: english.senior.framework.12.1.2, type: RELATED, weight: 0.6, source: LLM_SUGGESTED, note: 均涉及形式选择对语气焦点的影响。}
+  - {from: english.senior.framework.11.1.1, to: english.senior.framework.12.1.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 解析嵌套句需识别名词性从句。}
+  - {from: english.senior.framework.12.2.1, to: english.senior.framework.12.2.2, type: RELATED, weight: 0.8, source: LLM_SUGGESTED, note: 修辞解读需结合叙事情境。}
+  - {from: english.senior.framework.10.2.3, to: english.senior.framework.12.2.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 多源综合须保持事实与推断的边界。}
+  - {from: english.senior.framework.12.2.3, to: english.senior.framework.12.3.1, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 研究报告需评价并注明使用的来源。}
+  - {from: english.senior.framework.12.3.1, to: english.senior.framework.12.3.2, type: RELATED, weight: 0.6, source: LLM_SUGGESTED, note: 避免由局部观察概括所有文化成员。}
+  - {from: english.senior.framework.10.3.3, to: english.senior.framework.12.3.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 续写依赖连贯叙事与时间控制。}
+  - {from: english.senior.framework.10.1.3, to: english.senior.framework.12.1.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 长句拆解需识别定语修饰的边界。}

@@ -1,0 +1,11 @@
+curriculum: primary-framework
+name: 小学课程框架（待审核）
+publisher: ""
+stage: primary
+grade_min: 1
+grade_max: 6
+course_scope: core
+review_status: draft
+version: 1.0.0-draft
+based_on: 依据一般K12语文识字、阅读、表达与文化理解结构原创起草；一至六年级配置暂定，不对应特定出版社、篇目或教材进度，尚未经教师审核。
+maintainers: []

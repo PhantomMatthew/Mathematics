@@ -1,7 +1,7 @@
 profiles:
   - code: math
     name: 数学
-    aliases: [mathematics, 初中数学, 高中数学]
+    aliases: [mathematics, 小学数学, 初中数学, 高中数学]
     comparison: math
     generation_instructions: >-
       Generate mathematics questions with precise notation, sufficient conditions,
@@ -14,7 +14,7 @@ profiles:
       conditions. Equivalent mathematical notation may be normalized.
   - code: chinese
     name: 语文
-    aliases: [中文, 汉语, 初中语文, 高中语文]
+    aliases: [中文, 汉语, 小学语文, 初中语文, 高中语文]
     comparison: strict
     partial_credit: true
     generation_instructions: >-
@@ -29,7 +29,7 @@ profiles:
       Deterministic answer comparison remains strict; preserve wording and punctuation.
   - code: english
     name: 英语
-    aliases: [英文, 初中英语, 高中英语]
+    aliases: [英文, 小学英语, 初中英语, 高中英语]
     comparison: strict
     partial_credit: true
     generation_instructions: >-
@@ -72,3 +72,171 @@ profiles:
       Preserve element-symbol case, formula subscripts, charges, coefficients, and
       reaction conditions. Check atom and charge balance. Do not lowercase formulas
       or strip meaningful notation; deterministic comparison is strict.
+  - code: biology
+    name: 生物
+    aliases: [生物学, 初中生物, 高中生物]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate biology questions about cells, organisms, inheritance, evolution,
+      and ecosystems using the supplied course scope and evidence.
+    verification_instructions: >-
+      Verify biological mechanisms, experimental controls, terminology, and
+      distinctions between observations, hypotheses, and causal conclusions.
+    grading_instructions: >-
+      Assess mechanisms and evidence-based reasoning; accept scientifically valid
+      paraphrases. Do not treat correlation as causation or apply math normalization.
+  - code: history
+    name: 历史
+    aliases: [初中历史, 高中历史]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate history questions with clear periods, regions, and source context.
+      Distinguish historical facts, interpretations, and evidence.
+    verification_instructions: >-
+      Verify chronology and source attribution. Do not invent historical quotations
+      or present a disputed interpretation as an uncontested fact.
+    grading_instructions: >-
+      Assess chronology, evidence, and causal reasoning under the task rubric;
+      accept defensible source-based interpretations rather than keyword matching.
+  - code: geography
+    name: 地理
+    aliases: [初中地理, 高中地理]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate geography questions with explicit spatial scales, map conventions,
+      locations, and physical or human-geography context.
+    verification_instructions: >-
+      Verify geographic processes, coordinates, units, spatial scale, and available
+      map evidence. Never assume information absent from the supplied map.
+    grading_instructions: >-
+      Assess spatial reasoning, processes, and evidence; preserve coordinates and
+      units, accepting valid explanations supported by the task.
+  - code: politics
+    name: 道德与法治
+    aliases: [政治, 思想政治, 小学道德与法治, 初中道德与法治, 高中思想政治]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate age-appropriate civics, economics, law, and philosophy questions
+      grounded in the supplied curriculum and jurisdiction.
+    verification_instructions: >-
+      Distinguish legal rules, ethical arguments, and empirical claims. Verify dates
+      and jurisdiction of laws; do not invent statutes or sources.
+    grading_instructions: >-
+      Assess concepts, evidence, and reasoned application to the case, accepting
+      valid paraphrases. Do not infer or score the learner's personal beliefs.
+  - code: science
+    name: 科学
+    aliases: [小学科学]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate concrete science questions using observations, simple models,
+      safe investigations, and age-appropriate measurements.
+    verification_instructions: >-
+      Verify scientific accuracy, fair-test conditions, measurement units, and
+      experiment safety. Avoid hazardous procedures and unsupported conclusions.
+    grading_instructions: >-
+      Assess observations, explanations, and inquiry steps using supplied evidence;
+      accept age-appropriate descriptions without demanding advanced terminology.
+  - code: music
+    name: 音乐
+    aliases: [小学音乐, 初中音乐, 高中音乐]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate age-appropriate music-literacy, rhythm, listening-description,
+      notation, and cultural-context questions with supplied evidence.
+    verification_instructions: >-
+      Verify notation, rhythm and historical context. Do not invent audio evidence
+      or infer a learner's actual singing or instrumental performance from text.
+    grading_instructions: >-
+      Evaluate written musical reasoning and factual knowledge with a clear rubric;
+      accept defensible interpretations. Performance assessment requires separate evidence.
+  - code: art
+    name: 美术
+    aliases: [小学美术, 初中美术, 高中美术]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate questions about visual language, composition, media safety,
+      observation and art context using original or authorized examples.
+    verification_instructions: >-
+      Verify terminology and attribution; distinguish observation and interpretation.
+      Do not invent visual details or assume a single correct aesthetic preference.
+    grading_instructions: >-
+      Assess evidence-based description, concepts and reflection, not personal taste
+      or practical artistic skill unsupported by submitted evidence.
+  - code: pe
+    name: 体育与健康
+    aliases: [体育, 小学体育与健康, 初中体育与健康, 高中体育与健康]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate conceptual questions on movement safety, rules, teamwork and healthy
+      habits. Avoid personalized medical advice or unsafe exercise prescriptions.
+    verification_instructions: >-
+      Check safety, context and age suitability. Do not infer physical ability,
+      diagnose illness or recommend risky training from textual learning records.
+    grading_instructions: >-
+      Assess written safety knowledge, rules and reflection only. Do not assign
+      physical-fitness or movement-performance scores from text answers.
+  - code: information
+    name: 信息科技
+    aliases: [信息技术, 小学信息科技, 初中信息科技, 高中信息技术]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate age-appropriate questions on information literacy, data, algorithms,
+      programming, networks and responsible digital participation.
+    verification_instructions: >-
+      Verify algorithmic behavior and examples; use safe toy data and respect privacy.
+      Do not request real credentials or enable unauthorized system access.
+    grading_instructions: >-
+      Assess reasoning, algorithm correctness and test cases under the stated
+      specification. Preserve meaningful code case, punctuation and indentation.
+  - code: labour
+    name: 劳动
+    aliases: [劳动教育, 小学劳动, 初中劳动, 高中劳动]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate safe planning and reflection questions about everyday living,
+      service and production, with age-appropriate supervised activities.
+    verification_instructions: >-
+      Verify safety and feasibility. Avoid dangerous tools, live electricity,
+      hazardous chemicals and instructions beyond the learner's competence.
+    grading_instructions: >-
+      Assess written planning, safety and reflection. Practical task completion
+      and skill assessment require real evidence, not inferred activity scores.
+  - code: technology
+    name: 通用技术
+    aliases: [高中通用技术]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate conceptual design questions on needs, constraints, structures,
+      systems, control, modeling and responsible technology.
+    verification_instructions: >-
+      Check design feasibility, assumptions and safety. Keep examples conceptual
+      or low-risk and do not provide hazardous construction procedures.
+    grading_instructions: >-
+      Assess design reasoning, tradeoffs and test plans against explicit criteria;
+      accept multiple valid designs and do not claim unobserved practical proficiency.
+  - code: inquiry
+    name: 综合实践活动
+    aliases: [综合实践, 研究性学习]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate questions on inquiry planning, observation, evidence, ethical
+      community research, collaboration and interdisciplinary reflection.
+    verification_instructions: >-
+      Check evidence quality, feasible methods, consent and safe age-appropriate
+      participation. Distinguish observed results from hypotheses and invented data.
+    grading_instructions: >-
+      Assess written questions, methods, evidence and reflection against the task;
+      do not fabricate participation records or infer practical competence.

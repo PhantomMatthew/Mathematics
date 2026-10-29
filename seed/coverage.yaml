@@ -1,0 +1,45 @@
+scope: 中国K12通用课程知识与技能框架草稿；不等于出版社全教材或已审核内容
+curricula:
+  - {subject: math, curriculum: primary-framework, grade_min: 1, grade_max: 6, min_concepts_per_grade: 18}
+  - {subject: chinese, curriculum: primary-framework, grade_min: 1, grade_max: 6, min_concepts_per_grade: 18}
+  - {subject: english, curriculum: primary-framework, grade_min: 3, grade_max: 6, min_concepts_per_grade: 18, notes: 起始年级因课程体系而异；当前框架从三年级起}
+  - {subject: science, curriculum: primary-framework, grade_min: 1, grade_max: 6, min_concepts_per_grade: 18}
+  - {subject: politics, curriculum: primary-framework, grade_min: 1, grade_max: 6, min_concepts_per_grade: 18}
+  - {subject: math, curriculum: junior-rjb, grade_min: 7, grade_max: 9, min_concepts_per_grade: 8}
+  - {subject: math, curriculum: junior-bsd, grade_min: 7, grade_max: 9, min_concepts_per_grade: 8}
+  - {subject: chinese, curriculum: junior-rjb, grade_min: 7, grade_max: 9, min_concepts_per_grade: 8}
+  - {subject: english, curriculum: junior-rjb, grade_min: 7, grade_max: 9, min_concepts_per_grade: 8}
+  - {subject: physics, curriculum: junior-rjb, grade_min: 8, grade_max: 9, min_concepts_per_grade: 8}
+  - {subject: chemistry, curriculum: junior-rjb, grade_min: 9, grade_max: 9, min_concepts_per_grade: 8}
+  - {subject: biology, curriculum: junior-framework, grade_min: 7, grade_max: 9, min_concepts_per_grade: 24, notes: 九年级含复习与拓展；不是统一开课安排}
+  - {subject: history, curriculum: junior-framework, grade_min: 7, grade_max: 9, min_concepts_per_grade: 24}
+  - {subject: geography, curriculum: junior-framework, grade_min: 7, grade_max: 9, min_concepts_per_grade: 24, notes: 九年级含复习与拓展；不是统一开课安排}
+  - {subject: politics, curriculum: junior-framework, grade_min: 7, grade_max: 9, min_concepts_per_grade: 24}
+  - {subject: math, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 24}
+  - {subject: chinese, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 24}
+  - {subject: english, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 24}
+  - {subject: physics, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 24}
+  - {subject: chemistry, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 24}
+  - {subject: biology, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 24}
+  - {subject: history, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 24}
+  - {subject: geography, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 24}
+  - {subject: politics, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 24}
+  - {subject: music, curriculum: primary-framework, grade_min: 1, grade_max: 6, min_concepts_per_grade: 9}
+  - {subject: art, curriculum: primary-framework, grade_min: 1, grade_max: 6, min_concepts_per_grade: 9}
+  - {subject: pe, curriculum: primary-framework, grade_min: 1, grade_max: 6, min_concepts_per_grade: 9}
+  - {subject: information, curriculum: primary-framework, grade_min: 3, grade_max: 6, min_concepts_per_grade: 9, notes: 起始年级及课程形式由地区和学校确定}
+  - {subject: labour, curriculum: primary-framework, grade_min: 1, grade_max: 6, min_concepts_per_grade: 9}
+  - {subject: inquiry, curriculum: primary-framework, grade_min: 1, grade_max: 6, min_concepts_per_grade: 9}
+  - {subject: music, curriculum: junior-framework, grade_min: 7, grade_max: 9, min_concepts_per_grade: 9}
+  - {subject: art, curriculum: junior-framework, grade_min: 7, grade_max: 9, min_concepts_per_grade: 9}
+  - {subject: pe, curriculum: junior-framework, grade_min: 7, grade_max: 9, min_concepts_per_grade: 9}
+  - {subject: information, curriculum: junior-framework, grade_min: 7, grade_max: 9, min_concepts_per_grade: 9}
+  - {subject: labour, curriculum: junior-framework, grade_min: 7, grade_max: 9, min_concepts_per_grade: 9}
+  - {subject: inquiry, curriculum: junior-framework, grade_min: 7, grade_max: 9, min_concepts_per_grade: 9}
+  - {subject: music, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 9}
+  - {subject: art, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 9}
+  - {subject: pe, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 9}
+  - {subject: information, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 9}
+  - {subject: labour, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 9}
+  - {subject: inquiry, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 9}
+  - {subject: technology, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 9}

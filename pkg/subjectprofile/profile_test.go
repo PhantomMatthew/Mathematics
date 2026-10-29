@@ -37,7 +37,19 @@ func TestResolveActualCatalogMetadata(t *testing.T) {
 		{33, "语文", "chinese", StrictComparison},
 		{44, "Physics", "physics", StrictComparison},
 		{55, "化学", "chemistry", StrictComparison},
-		{1, "历史", "generic", StrictComparison},
+		{1, "音乐", "music", StrictComparison},
+		{1, "未配置学科", "generic", StrictComparison},
+		{2, "历史", "history", StrictComparison},
+		{3, "生物学", "biology", StrictComparison},
+		{4, "地理", "geography", StrictComparison},
+		{5, "思想政治", "politics", StrictComparison},
+		{6, "小学科学", "science", StrictComparison},
+		{7, "小学美术", "art", StrictComparison},
+		{8, "体育", "pe", StrictComparison},
+		{9, "高中信息技术", "information", StrictComparison},
+		{10, "劳动教育", "labour", StrictComparison},
+		{11, "高中通用技术", "technology", StrictComparison},
+		{12, "研究性学习", "inquiry", StrictComparison},
 		{0, "", "generic", StrictComparison},
 		{0, "数学", "math", MathComparison},
 	} {
@@ -111,10 +123,11 @@ func TestInvalidConfiguration(t *testing.T) {
 
 func TestPartialCreditPolicy(t *testing.T) {
 	r := Default()
-	for name, want := range map[string]bool{"数学": false, "语文": true, "英语": true, "物理": true, "化学": true, "历史": false} {
+	for name, want := range map[string]bool{"数学": false, "语文": true, "英语": true, "物理": true, "化学": true, "历史": true, "音乐": true, "美术": true, "体育": true, "信息技术": true, "劳动": true, "通用技术": true, "综合实践": true, "未配置学科": false} {
 		if got := r.Resolve(1, name).PartialCredit; got != want {
 			t.Errorf("%s partial_credit = %v, want %v", name, got, want)
 		}
+
 	}
 	// 旧版自定义配置不含 partial_credit：仍可加载且默认关闭
 	old, err := Load(configFile(t, customConfig))

@@ -1,0 +1,19 @@
+edges:
+  - {"from": "art.senior.framework.10.1.1", "to": "art.senior.framework.10.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在艺术鉴赏的证据情境中联系形式与语境互证与再现与表现，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.10.1.2", "to": "art.senior.framework.10.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在艺术鉴赏的证据情境中联系再现与表现与艺术史叙述的选择，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.10.2.1", "to": "art.senior.framework.10.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在造型语言深化情境中联系构图张力与色彩系统与输出，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.10.2.2", "to": "art.senior.framework.10.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在造型语言深化情境中联系色彩系统与输出与材料实验记录，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.10.3.1", "to": "art.senior.framework.10.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在设计与责任情境中联系设计需求研究与知识产权与二次创作，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.10.3.2", "to": "art.senior.framework.10.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在设计与责任情境中联系知识产权与二次创作与图像与刻板印象，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.11.1.1", "to": "art.senior.framework.11.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在创作研究与媒介情境中联系视觉研究资料整理与跨媒介转化，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.11.1.2", "to": "art.senior.framework.11.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在创作研究与媒介情境中联系跨媒介转化与观念与形式匹配，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.11.2.1", "to": "art.senior.framework.11.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在设计推演与迭代情境中联系用户旅程与触点与原型与反馈边界，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.11.2.2", "to": "art.senior.framework.11.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在设计推演与迭代情境中联系原型与反馈边界与可持续设计取舍，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.11.3.1", "to": "art.senior.framework.11.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在艺术交流与社会情境中联系策展的叙事与社区艺术的参与，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.11.3.2", "to": "art.senior.framework.11.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在艺术交流与社会情境中联系社区艺术的参与与媒介图像的真实性，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.12.1.1", "to": "art.senior.framework.12.1.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在自主创作项目情境中联系创作问题与范围与过程性艺术档案，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.12.1.2", "to": "art.senior.framework.12.1.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在自主创作项目情境中联系过程性艺术档案与艺术论证与多重解读，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.12.2.1", "to": "art.senior.framework.12.2.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在展陈与项目管理情境中联系展陈安全与审批与预算与材料计划，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.12.2.2", "to": "art.senior.framework.12.2.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在展陈与项目管理情境中联系预算与材料计划与受众沟通与授权，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.12.3.1", "to": "art.senior.framework.12.3.2", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在艺术生涯与公共素养情境中联系艺术相关职业协作与文化遗产保护边界，仅建议概念关联，不表示学习先后或能力达标。"}
+  - {"from": "art.senior.framework.12.3.2", "to": "art.senior.framework.12.3.3", "type": "RELATED", "weight": 0.7, "source": "LLM_SUGGESTED", "note": "在艺术生涯与公共素养情境中联系文化遗产保护边界与个人审美学习规划，仅建议概念关联，不表示学习先后或能力达标。"}

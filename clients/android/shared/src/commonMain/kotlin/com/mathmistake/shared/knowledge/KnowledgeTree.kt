@@ -82,9 +82,11 @@ fun buildForest(
  * 每知识点错题数/未掌握数（mastery != MASTERED 计入未掌握）。
  * 服务端 GetTree 的染色是权威（WEAK 由 weakness_score 判定），本函数仅离线降级版。
  */
+/** 归档错题不计入染色统计（与服务端一致）。 */
 fun overlayStats(mistakes: List<Mistake>): Map<Long, KnowledgeOverlayStat> {
     val counts = mutableMapOf<Long, Pair<Int, Int>>() // kp_id → (错题数, 未掌握数)
     for (m in mistakes) {
+        if (m.isArchived) continue
         val mastered = m.mastery == "MASTERED"
         for (kpId in m.kpIds) {
             val (total, unmastered) = counts[kpId] ?: (0 to 0)

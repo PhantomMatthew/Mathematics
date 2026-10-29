@@ -222,8 +222,35 @@ public final class GRDBLocalStore: LocalStore, Sendable {
                 CREATE INDEX idx_kpmap_to ON kp_mappings(to_kp);
                 """)
         }
+        // v7：practice_attempts.score_ratio（可空；旧行/旧服务端为 NULL，读路径回退 is_correct）
+        migrator.registerMigration("syncSchemaV7") { db in
+            try db.execute(sql: "ALTER TABLE practice_attempts ADD COLUMN score_ratio REAL")
+            let rows = try Row.fetchAll(db, sql: "SELECT id, payload FROM practice_attempts")
+            for row in rows {
+                let text: String = row["payload"]
+                guard let data = text.data(using: .utf8),
+                      let payload = try? JSONDecoder().decode(JSONValue.self, from: data),
+                      case .object(let obj) = payload,
+                      let ratio = obj["score_ratio"]?.doubleValue else { continue }
+                try db.execute(sql: "UPDATE practice_attempts SET score_ratio = ? WHERE id = ?",
+                               arguments: [ratio, row["id"] as String])
+            }
+        }
+        // v8：死信原因（服务端条目级 error 的 code/message，如 TAG_NAME_DUPLICATE）
+        migrator.registerMigration("syncSchemaV8") { db in
+            try db.execute(sql: "ALTER TABLE mutations ADD COLUMN error_code TEXT")
+            try db.execute(sql: "ALTER TABLE mutations ADD COLUMN error_message TEXT")
+        }
         return migrator
     }()
+
+    /// 本地练习作答的得分比例；无记录或缺省返回 nil
+    public func practiceAttemptScoreRatio(id: UUID) async throws -> Double? {
+        try await dbQueue.read { db in
+            try Double.fetchOne(db, sql: "SELECT score_ratio FROM practice_attempts WHERE id = ?",
+                                arguments: [id.uuidString.lowercased()])
+        }
+    }
 
     /// entity_type → 本地表路由。协议中单复数都出现过（§4.1 用 "mistake"、
     /// §5.2 示例用 "review_plans"），两种都接受；未知类型按 §10 忽略。
@@ -406,13 +433,17 @@ public final class GRDBLocalStore: LocalStore, Sendable {
     }
 
     public func markFailed(mutationID: UUID) async throws {
+        try await markFailed(mutationID: mutationID, code: nil, message: nil)
+    }
+
+    public func markFailed(mutationID: UUID, code: String?, message: String?) async throws {
         // §9.2：FAILED 死信（本库记 DEAD），不阻塞后续条目
         try await dbQueue.write { db in
             guard let (entityType, entityID) = try mutationEntity(db, mutationID: mutationID) else { return }
             guard let scope = try mutationScope(db, mutationID: mutationID) else { return }
             try db.execute(sql: """
-                UPDATE mutations SET status = 'DEAD' WHERE mutation_id = ?
-                """, arguments: [mutationID.uuidString.lowercased()])
+                UPDATE mutations SET status = 'DEAD', error_code = ?, error_message = ? WHERE mutation_id = ?
+                """, arguments: [code, message, mutationID.uuidString.lowercased()])
             try refreshOverlay(db, scope: scope, entityType: entityType,
                                id: entityID.uuidString.lowercased(), syncSeq: 0)
         }
@@ -660,16 +691,17 @@ public final class GRDBLocalStore: LocalStore, Sendable {
                 """, arguments: [idText, payloadText, syncSeq])
         case .practiceAttempts:
             try db.execute(sql: """
-                INSERT INTO practice_attempts (id, set_id, payload, sync_status, sync_seq)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO practice_attempts (id, set_id, payload, sync_status, sync_seq, score_ratio)
+                VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     set_id = excluded.set_id,
                     payload = excluded.payload,
                     sync_status = excluded.sync_status,
-                    sync_seq = excluded.sync_seq
+                    sync_seq = excluded.sync_seq,
+                    score_ratio = excluded.score_ratio
                 """, arguments: [idText,
                                  (payload["set_id"] ?? payload["practice_set_id"])?.stringValue?.lowercased(),
-                                 payloadText, syncStatus, syncSeq])
+                                 payloadText, syncStatus, syncSeq, payload["score_ratio"]?.doubleValue])
         // catalog 三表仅下行（§7）：无 sync_status 列，落库即 SYNCED 语义
         case .subjects:
             try db.execute(sql: """

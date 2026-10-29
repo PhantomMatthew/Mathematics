@@ -107,8 +107,10 @@ class Mistake {
     this.kpIds = const <int>[],
     DateTime? createdAt,
     DateTime? updatedAt,
+    DateTime? archivedAt,
   }) : createdAt = createdAt?.toUtc(),
-       updatedAt = updatedAt?.toUtc();
+       updatedAt = updatedAt?.toUtc(),
+       archivedAt = archivedAt?.toUtc();
 
   factory Mistake.fromJson(JsonObject json) {
     return Mistake(
@@ -123,6 +125,7 @@ class Mistake {
       kpIds: jsonIntList(json, 'kp_ids'),
       createdAt: parseRfc3339(json['created_at']),
       updatedAt: parseRfc3339(json['updated_at']),
+      archivedAt: parseRfc3339(json['archived_at']),
     );
   }
 
@@ -137,7 +140,28 @@ class Mistake {
   final List<int> kpIds;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final DateTime? archivedAt;
 
+  bool get isArchived => archivedAt != null;
+
+  Mistake withArchivedAt(DateTime? value) {
+    return Mistake(
+      id: id,
+      subjectId: subjectId,
+      content: content,
+      mastery: mastery,
+      ocrStatus: ocrStatus,
+      source: source,
+      difficulty: difficulty,
+      tagIds: tagIds,
+      kpIds: kpIds,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      archivedAt: value,
+    );
+  }
+
+  /// Keeps [archivedAt]; use [withArchivedAt] to change it.
   Mistake copyWith({
     String? id,
     int? subjectId,
@@ -163,6 +187,7 @@ class Mistake {
       kpIds: kpIds ?? this.kpIds,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      archivedAt: archivedAt,
     );
   }
 
@@ -179,6 +204,7 @@ class Mistake {
       'kp_ids': kpIds,
       'created_at': formatRfc3339(createdAt),
       'updated_at': formatRfc3339(updatedAt),
+      'archived_at': formatRfc3339(archivedAt),
     };
   }
 }
@@ -190,6 +216,7 @@ class Tag {
     this.name = '',
     this.type = 'CUSTOM',
     this.sortOrder = 0,
+    this.mistakeCount,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) : createdAt = createdAt?.toUtc(),
@@ -202,6 +229,7 @@ class Tag {
       name: jsonString(json, 'name'),
       type: jsonString(json, 'type', 'CUSTOM'),
       sortOrder: jsonInt(json, 'sort_order'),
+      mistakeCount: tryJsonInt(json['mistake_count']),
       createdAt: parseRfc3339(json['created_at']),
       updatedAt: parseRfc3339(json['updated_at']),
     );
@@ -212,6 +240,9 @@ class Tag {
   final String name;
   final String type;
   final int sortOrder;
+
+  /// Mistakes carrying the tag; null when not computed.
+  final int? mistakeCount;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -223,6 +254,7 @@ class Tag {
     String? name,
     String? type,
     int? sortOrder,
+    int? mistakeCount,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -232,6 +264,7 @@ class Tag {
       name: name ?? this.name,
       type: type ?? this.type,
       sortOrder: sortOrder ?? this.sortOrder,
+      mistakeCount: mistakeCount ?? this.mistakeCount,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

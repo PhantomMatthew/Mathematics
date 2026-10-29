@@ -278,18 +278,27 @@ func (ns NullReviewGrade) Value() (driver.Value, error) {
 }
 
 type Assignment struct {
-	ID          uuid.UUID          `json:"id"`
-	ClassID     uuid.UUID          `json:"class_id"`
-	OrgID       uuid.UUID          `json:"org_id"`
-	Title       string             `json:"title"`
-	KpID        int64              `json:"kp_id"`
-	PerMistake  int16              `json:"per_mistake"`
-	TimeLimitS  pgtype.Int4        `json:"time_limit_s"`
-	DueAt       pgtype.Timestamptz `json:"due_at"`
-	CreatedBy   uuid.UUID          `json:"created_by"`
-	CreatedAt   time.Time          `json:"created_at"`
-	TenantID    string             `json:"tenant_id"`
-	WithdrawnAt pgtype.Timestamptz `json:"withdrawn_at"`
+	ID                   uuid.UUID          `json:"id"`
+	ClassID              uuid.UUID          `json:"class_id"`
+	OrgID                uuid.UUID          `json:"org_id"`
+	Title                string             `json:"title"`
+	KpID                 int64              `json:"kp_id"`
+	PerMistake           int16              `json:"per_mistake"`
+	TimeLimitS           pgtype.Int4        `json:"time_limit_s"`
+	DueAt                pgtype.Timestamptz `json:"due_at"`
+	CreatedBy            uuid.UUID          `json:"created_by"`
+	CreatedAt            time.Time          `json:"created_at"`
+	TenantID             string             `json:"tenant_id"`
+	WithdrawnAt          pgtype.Timestamptz `json:"withdrawn_at"`
+	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
+	RemindersSetAt       time.Time          `json:"reminders_set_at"`
+}
+
+type AssignmentNudge struct {
+	AssignmentID uuid.UUID `json:"assignment_id"`
+	LastNudgedAt time.Time `json:"last_nudged_at"`
+	NudgeCount   int32     `json:"nudge_count"`
+	TenantID     string    `json:"tenant_id"`
 }
 
 type AssignmentReminder struct {
@@ -298,6 +307,7 @@ type AssignmentReminder struct {
 	Kind         string    `json:"kind"`
 	CreatedAt    time.Time `json:"created_at"`
 	TenantID     string    `json:"tenant_id"`
+	OffsetHours  int32     `json:"offset_hours"`
 }
 
 type AssignmentStudent struct {

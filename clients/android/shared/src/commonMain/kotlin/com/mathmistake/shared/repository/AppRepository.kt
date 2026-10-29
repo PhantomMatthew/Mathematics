@@ -8,6 +8,9 @@ import com.mathmistake.shared.knowledge.SubjectTree
 import com.mathmistake.shared.knowledge.buildForest
 import com.mathmistake.shared.knowledge.overlayStats
 import com.mathmistake.shared.model.Assignment
+import com.mathmistake.shared.model.NotificationPreferences
+import com.mathmistake.shared.model.NotificationPreferencesRequest
+import com.mathmistake.shared.model.NudgeResult
 import com.mathmistake.shared.model.ClassMember
 import com.mathmistake.shared.model.ClassStats
 import com.mathmistake.shared.model.CreateAssignmentRequest
@@ -41,6 +44,16 @@ import com.mathmistake.shared.model.Subject
 import com.mathmistake.shared.model.SubmitAnswersResponse
 import com.mathmistake.shared.model.SyncScopes
 import com.mathmistake.shared.model.Tag
+import com.mathmistake.shared.model.BATCH_MAX_IDS
+import com.mathmistake.shared.model.BatchAction
+import com.mathmistake.shared.model.BatchItemResult
+import com.mathmistake.shared.model.BatchItemStatus
+import com.mathmistake.shared.model.BatchResult
+import com.mathmistake.shared.ui.TagLimits
+import com.mathmistake.shared.ui.TagRuleException
+import com.mathmistake.shared.ui.normalizeTagName
+import com.mathmistake.shared.ui.requireCanCreateTag
+import com.mathmistake.shared.ui.requireTagCountPerMistake
 import com.mathmistake.shared.model.TodayQueue
 import com.mathmistake.shared.model.TokenPair
 import com.mathmistake.shared.net.ApiClient
@@ -143,6 +156,20 @@ class AppRepository(
     /** 撤回作业（教师）。 */
     suspend fun withdrawAssignment(id: String): Assignment = api.withdrawAssignment(id)
 
+    suspend fun patchAssignment(
+        id: String,
+        dueAt: String? = null,
+        clearDueAt: Boolean = false,
+        reminderOffsetsHours: List<Int>? = null,
+    ): Assignment = api.patchAssignment(id, dueAt, clearDueAt, reminderOffsetsHours)
+
+    suspend fun nudgeAssignment(id: String): NudgeResult = api.nudgeAssignment(id)
+
+    suspend fun notificationPreferences(): NotificationPreferences = api.notificationPreferences()
+
+    suspend fun updateNotificationPreferences(request: NotificationPreferencesRequest): NotificationPreferences =
+        api.updateNotificationPreferences(request)
+
     suspend fun deleteAccount() {
         api.deleteAccount()
         scheduler.stopAndJoin()
@@ -166,16 +193,19 @@ class AppRepository(
     /** 死信可见性（§9.2）：各 scope 的 DEAD mutation 计数，直读本地库。 */
     fun deadMutationCounts(): Map<String, Long> = store.deadMutationCounts()
 
+    /** 死信明细（含服务端错误码），用于展示同步失败原因。 */
+    fun deadMutationDetails(): List<com.mathmistake.shared.sync.DeadMutation> = store.deadMutationDetails()
+
     // ========== tags（离线优先：本地落库 PENDING + mutation 入队，30s 防抖上行，§9.1/§9.2）==========
 
     /** 标签列表（含系统预置）：直读本地库（§9.3），按 sort_order + name 排序。 */
     fun tags(): List<Tag> = store.fetchTags()
 
-    /** 新建标签（名称非空且 ≤30 字，对齐服务端 name VARCHAR(30)）。 */
+    /** 新建标签：名称 1..20 字符、无控制字符、大小写不敏感唯一、自有标签 ≤50（TagRules.kt，与服务端一致）。 */
     suspend fun createTag(name: String): Tag {
-        val trimmed = name.trim()
-        require(trimmed.isNotEmpty()) { "标签名不能为空" }
-        require(trimmed.length <= TAG_NAME_MAX) { "标签名不能超过 $TAG_NAME_MAX 字" }
+        val existing = store.fetchTags()
+        val trimmed = normalizeTagName(name, existing)
+        requireCanCreateTag(existing)
         val tag = store.createLocalTag(trimmed)
         scheduler.onLocalChange()
         return tag
@@ -183,17 +213,15 @@ class AppRepository(
 
     /** 重命名标签（系统预置不可改，UI 已禁用，此处兜底）。 */
     suspend fun renameTag(tag: Tag, newName: String) {
-        require(!tag.isSystem) { "系统预置标签不可修改" }
-        val trimmed = newName.trim()
-        require(trimmed.isNotEmpty()) { "标签名不能为空" }
-        require(trimmed.length <= TAG_NAME_MAX) { "标签名不能超过 $TAG_NAME_MAX 字" }
+        if (tag.isSystem) throw TagRuleException("TAG_READONLY", "系统预置标签不可修改")
+        val trimmed = normalizeTagName(newName, store.fetchTags(), selfId = tag.id)
         store.renameLocalTag(tag.id, trimmed)
         scheduler.onLocalChange()
     }
 
-    /** 删除标签（系统预置不可删，UI 已禁用，此处兜底；已打标的引用由服务端 FK CASCADE 清理，随下行收敛）。 */
+    /** 删除标签（系统预置不可删，UI 已禁用，此处兜底；本地乐观摘除错题引用，服务端级联随下行收敛）。 */
     suspend fun deleteTag(tag: Tag) {
-        require(!tag.isSystem) { "系统预置标签不可删除" }
+        if (tag.isSystem) throw TagRuleException("TAG_READONLY", "系统预置标签不可删除")
         store.deleteLocalTag(tag.id)
         scheduler.onLocalChange()
     }
@@ -232,9 +260,76 @@ class AppRepository(
     suspend fun setMistakeTags(mistakeId: String, tagIds: List<String>): Mistake {
         val current = store.fetchMistakes().firstOrNull { it.id == mistakeId }
             ?: throw IllegalStateException("错题不存在: $mistakeId")
-        val updated = store.updateLocalMistake(current.copy(tagIds = tagIds.distinct()))
+        val distinct = tagIds.distinct()
+        // 已超限的存量引用不阻止其它编辑，只拦截"变多"
+        if (distinct.size > current.tagIds.size) requireTagCountPerMistake(distinct)
+        val updated = store.updateLocalMistake(current.copy(tagIds = distinct))
         scheduler.onLocalChange()
         return updated
+    }
+
+    /** 归档/取消归档（本地 update；上行带 archived 布尔，SYNC_PROTOCOL §7.1）。 */
+    suspend fun setMistakeArchived(mistakeId: String, archived: Boolean): Mistake {
+        val batch = batchMistakes(listOf(mistakeId), if (archived) BatchAction.ARCHIVE else BatchAction.UNARCHIVE)
+        val item = batch.results.single()
+        if (item.status != BatchItemStatus.OK) throw IllegalStateException("错题不存在: $mistakeId")
+        return store.fetchMistakes().first { it.id == mistakeId }
+    }
+
+    /**
+     * 批量操作（离线优先：逐项本地落库 + mutation 入队，由 sync 上行；delete 为墓碑）。
+     * 语义对齐 POST /mistakes/batch：ids 去重 1..100、逐项结果、部分成功、幂等（changed=false）。
+     */
+    suspend fun batchMistakes(ids: List<String>, action: BatchAction, tagId: String? = null): BatchResult {
+        val distinct = ids.distinct()
+        if (distinct.isEmpty()) throw TagRuleException("VALIDATION_FAILED", "请先选择错题")
+        if (distinct.size > BATCH_MAX_IDS) throw TagRuleException("BATCH_TOO_LARGE", "一次最多处理 $BATCH_MAX_IDS 道错题")
+        if ((action == BatchAction.ADD_TAG || action == BatchAction.REMOVE_TAG) && tagId.isNullOrBlank()) {
+            throw TagRuleException("VALIDATION_FAILED", "请选择标签")
+        }
+        if (action == BatchAction.ADD_TAG && store.fetchTags().none { it.id == tagId }) {
+            throw TagRuleException("TAG_NOT_FOUND", "标签不存在或已被删除")
+        }
+        val byId = store.fetchMistakes().associateBy { it.id }
+        val nowIso = UtcTime.formatEpochSec(nowEpochSec())
+        val results = distinct.map { id ->
+            val m = byId[id] ?: return@map BatchItemResult(id, BatchItemStatus.NOT_FOUND)
+            when (action) {
+                BatchAction.ADD_TAG -> when {
+                    tagId!! in m.tagIds -> BatchItemResult(id, BatchItemStatus.OK, changed = false)
+                    m.tagIds.size >= TagLimits.PER_MISTAKE ->
+                        BatchItemResult(id, BatchItemStatus.ERROR, code = "TAG_LIMIT_PER_MISTAKE")
+                    else -> {
+                        store.updateLocalMistake(m.copy(tagIds = m.tagIds + tagId))
+                        BatchItemResult(id, BatchItemStatus.OK, changed = true)
+                    }
+                }
+                BatchAction.REMOVE_TAG ->
+                    if (tagId!! !in m.tagIds) BatchItemResult(id, BatchItemStatus.OK, changed = false)
+                    else {
+                        store.updateLocalMistake(m.copy(tagIds = m.tagIds - tagId))
+                        BatchItemResult(id, BatchItemStatus.OK, changed = true)
+                    }
+                BatchAction.ARCHIVE ->
+                    if (m.isArchived) BatchItemResult(id, BatchItemStatus.OK, changed = false)
+                    else {
+                        store.updateLocalMistake(m.copy(archivedAt = nowIso))
+                        BatchItemResult(id, BatchItemStatus.OK, changed = true)
+                    }
+                BatchAction.UNARCHIVE ->
+                    if (!m.isArchived) BatchItemResult(id, BatchItemStatus.OK, changed = false)
+                    else {
+                        store.updateLocalMistake(m.copy(archivedAt = null))
+                        BatchItemResult(id, BatchItemStatus.OK, changed = true)
+                    }
+                BatchAction.DELETE -> {
+                    store.deleteLocalMistake(id)
+                    BatchItemResult(id, BatchItemStatus.OK, changed = true)
+                }
+            }
+        }
+        scheduler.onLocalChange()
+        return BatchResult(results)
     }
 
     /**
@@ -465,8 +560,4 @@ class AppRepository(
         else -> ContentType.Image.JPEG
     }
 
-    private companion object {
-        /** 标签名长度上限（服务端 tags.name VARCHAR(30)）。 */
-        const val TAG_NAME_MAX = 30
-    }
 }

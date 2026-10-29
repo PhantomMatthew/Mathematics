@@ -21,9 +21,13 @@ import (
 
 // Topic 清单（§5.2）。
 const (
-	TopicMistakeCreated      = "mistake.created"      // mistake-svc → ocr-svc
-	TopicMistakeRecognized   = "mistake.recognized"   // ocr-svc → mistake-svc, notification-svc
-	TopicMistakeConfirmed    = "mistake.confirmed"    // mistake-svc → review-svc（OCR 确认建复习计划）
+	TopicMistakeCreated    = "mistake.created"    // mistake-svc → ocr-svc
+	TopicMistakeRecognized = "mistake.recognized" // ocr-svc → mistake-svc, notification-svc
+	TopicMistakeConfirmed  = "mistake.confirmed"  // mistake-svc → review-svc（OCR 确认建复习计划）
+	// 归档/取消归档（状态确实变化时才发）：当前消费方一律查询时 join 过滤，无需订阅；
+	// 事件供后续物化/通知类消费方（载荷 mistake_id/user_id/archived）。
+	TopicMistakeArchived     = "mistake.archived"     // mistake-svc → （预留）
+	TopicMistakeUnarchived   = "mistake.unarchived"   // mistake-svc → （预留）
 	TopicReviewCompleted     = "review.completed"     // review-svc → stats-svc
 	TopicPracticeGraded      = "practice.graded"      // practice-svc → review-svc（回灌）, stats-svc
 	TopicGenerationCompleted = "generation.completed" // practice-svc → notification-svc
@@ -44,6 +48,7 @@ const (
 func AllTopics() []string {
 	return []string{
 		TopicMistakeCreated, TopicMistakeRecognized, TopicMistakeConfirmed,
+		TopicMistakeArchived, TopicMistakeUnarchived,
 		TopicReviewCompleted, TopicPracticeGraded, TopicGenerationCompleted,
 		TopicGenerationRequested, TopicGradingRequested, TopicUserDeleted, TopicUserRestored,
 		TopicAssignmentAssigned, TopicAssignmentDueSoon, TopicAssignmentDueSummary, TopicAssignmentNudge,

@@ -649,13 +649,16 @@ public struct Assignment: Decodable, Identifiable, Hashable, Sendable {
     public var students: [AssignmentStudent]
     /// 教师已撤回（缺省 false）
     public var withdrawn: Bool
+    /// 教师视图：截止前多少小时提醒（nil = 旧服务端/学生视图未提供）
+    public var reminderOffsetsHours: [Int]?
 
     public init(
         id: String, classID: String = "", className: String = "", title: String, kpID: Int64 = 0,
         kpName: String = "", perMistake: Int = 2, timeLimitS: Int = 0, dueAt: Date? = nil,
         createdAt: Date? = nil, progress: AssignmentProgress? = nil, students: [AssignmentStudent] = [],
-        withdrawn: Bool = false
+        withdrawn: Bool = false, reminderOffsetsHours: [Int]? = nil
     ) {
+        self.reminderOffsetsHours = reminderOffsetsHours
         self.withdrawn = withdrawn
         self.id = id
         self.classID = classID
@@ -673,6 +676,7 @@ public struct Assignment: Decodable, Identifiable, Hashable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, progress, students, withdrawn
+        case reminderOffsetsHours = "reminder_offsets_hours"
         case classID = "class_id"
         case className = "class_name"
         case kpID = "kp_id"
@@ -696,6 +700,7 @@ public struct Assignment: Decodable, Identifiable, Hashable, Sendable {
         dueAt = LenientDecoding.date(c, .dueAt)
         createdAt = LenientDecoding.date(c, .createdAt)
         withdrawn = LenientDecoding.bool(c, .withdrawn)
+        reminderOffsetsHours = try? c.decodeIfPresent([Int].self, forKey: .reminderOffsetsHours)
         progress = try? c.decodeIfPresent(AssignmentProgress.self, forKey: .progress)
         students = (try? c.decodeIfPresent([AssignmentStudent].self, forKey: .students)) ?? []
     }
@@ -715,9 +720,12 @@ public struct CreateAssignmentRequest: Encodable, Sendable {
     public var timeLimitS: Int?
     public var dueAt: Date?
     public var studentIDs: [String]?
+    /// nil = 不传（服务端缺省 [24]）；[] = 不提醒；须有 dueAt
+    public var reminderOffsetsHours: [Int]?
 
     public init(title: String, kpID: Int64, perMistake: Int? = nil, timeLimitS: Int? = nil,
-                dueAt: Date? = nil, studentIDs: [String]? = nil) {
+                dueAt: Date? = nil, studentIDs: [String]? = nil, reminderOffsetsHours: [Int]? = nil) {
+        self.reminderOffsetsHours = reminderOffsetsHours
         self.title = title
         self.kpID = kpID
         self.perMistake = perMistake
@@ -733,5 +741,6 @@ public struct CreateAssignmentRequest: Encodable, Sendable {
         case timeLimitS = "time_limit_s"
         case dueAt = "due_at"
         case studentIDs = "student_ids"
+        case reminderOffsetsHours = "reminder_offsets_hours"
     }
 }

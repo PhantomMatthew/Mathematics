@@ -445,6 +445,26 @@ class _StatsTabState extends State<_StatsTab> {
             onSelectionChanged: (value) => setState(() => _days = value.first),
           ),
           const SizedBox(height: 8),
+          if (stats.snapshotAt != null ||
+              stats.minTenureDays > 0 ||
+              stats.countsRounded)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                [
+                  if (stats.snapshotAt != null)
+                    '数据截至 ${formatDateTime(stats.snapshotAt!.toLocal())}',
+                  if (stats.minTenureDays > 0)
+                    '仅统计入班满 ${stats.minTenureDays} 天的成员',
+                  if (stats.countsRounded)
+                    stats.roundingStep > 0
+                        ? '人数为近似值（按 ${stats.roundingStep} 取整）'
+                        : '人数为近似值',
+                ].join('；'),
+                key: const ValueKey('statsPrivacyNote'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           if (stats.suppressed)
             Card(
               key: const ValueKey('statsSuppressedNotice'),
@@ -463,7 +483,9 @@ class _StatsTabState extends State<_StatsTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('学生 ${stats.studentCount} 人'),
+                  Text(
+                    '学生 ${stats.countsRounded ? '约 ' : ''}${stats.studentCount} 人',
+                  ),
                   Text(
                     '错题 ${stats.totalMistakes}（未掌握 ${stats.unmasteredMistakes}，'
                     '新增 ${stats.newMistakes}，已掌握 ${stats.masteredInWindow}）',
@@ -570,7 +592,8 @@ class _AssignmentsTabState extends State<_AssignmentsTab> {
                     title: Text(item.title),
                     subtitle: Text(
                       '${item.kpName} · 完成 ${item.progress.finished}/${item.progress.total}'
-                      '${item.progress.failed > 0 ? ' · 失败 ${item.progress.failed}' : ''}',
+                      '${item.progress.failed > 0 ? ' · 失败 ${item.progress.failed}' : ''}'
+                      '${item.withdrawn ? ' · 已撤回' : ''}',
                     ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () async {

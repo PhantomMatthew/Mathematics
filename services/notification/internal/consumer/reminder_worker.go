@@ -38,6 +38,7 @@ type deliverFunc func(ctx context.Context, uid uuid.UUID, title, body string, da
 type ReminderWorker struct {
 	queue    duePopper
 	deliver  deliverFunc
+	inactive func(ctx context.Context, planID string) bool
 	interval time.Duration
 	batch    int
 }
@@ -52,6 +53,20 @@ func NewReminderWorker(pool *pgxpool.Pool, provider server.Provider, queue duePo
 		queue:    queue,
 		interval: 2 * time.Second,
 		batch:    50,
+	}
+	if pool != nil {
+		w.inactive = func(ctx context.Context, planID string) bool {
+			id, err := uuid.Parse(planID)
+			if err != nil {
+				return false
+			}
+			// 计划对应错题已归档/已软删 → 不提醒；查询失败按「提醒」放行（提醒宁多勿漏）
+			var inactive bool
+			err = pool.QueryRow(ctx,
+				`SELECT EXISTS (SELECT 1 FROM review_plans rp JOIN mistakes m ON m.id = rp.mistake_id
+				                WHERE rp.id = $1 AND (m.archived_at IS NOT NULL OR m.deleted_at IS NOT NULL))`, id).Scan(&inactive)
+			return err == nil && inactive
+		}
 	}
 	w.deliver = func(ctx context.Context, uid uuid.UUID, title, body string, data map[string]string) (int32, int32, error) {
 		return server.Dispatch(ctx, pool, provider, uid, policy.CategoryOf(policy.TypeReviewReminder), time.Time{}, title, body, data, nowFn())
@@ -112,6 +127,9 @@ func (w *ReminderWorker) Tick(ctx context.Context) error {
 		uid, err := uuid.Parse(p.UserID)
 		if err != nil {
 			log.Printf("notification reminder worker: user_id 非法（丢弃） member=%s user_id=%q", m.Member, p.UserID)
+			continue
+		}
+		if w.inactive != nil && w.inactive(ctx, p.PlanID) {
 			continue
 		}
 		_, failed, err := w.deliver(ctx, uid,

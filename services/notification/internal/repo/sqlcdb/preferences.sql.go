@@ -61,6 +61,54 @@ func (q *Queries) ClaimDueDeferredNotifications(ctx context.Context, arg ClaimDu
 	return items, nil
 }
 
+const deleteDeferredForUser = `-- name: DeleteDeferredForUser :execrows
+DELETE FROM notification_deferred WHERE user_id = $1
+`
+
+func (q *Queries) DeleteDeferredForUser(ctx context.Context, userID uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteDeferredForUser, userID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const deletePreferencesForUser = `-- name: DeletePreferencesForUser :execrows
+DELETE FROM notification_preferences WHERE user_id = $1
+`
+
+func (q *Queries) DeletePreferencesForUser(ctx context.Context, userID uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, deletePreferencesForUser, userID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const deletePushTokensForUser = `-- name: DeletePushTokensForUser :execrows
+DELETE FROM push_tokens WHERE user_id = $1
+`
+
+func (q *Queries) DeletePushTokensForUser(ctx context.Context, userID uuid.UUID) (int64, error) {
+	result, err := q.db.Exec(ctx, deletePushTokensForUser, userID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const getAccountDeletedAt = `-- name: GetAccountDeletedAt :one
+SELECT deleted_at FROM users WHERE id = $1
+`
+
+// 账号状态唯一事实源：users.deleted_at（与 org-svc 对账方式一致）。
+func (q *Queries) GetAccountDeletedAt(ctx context.Context, id uuid.UUID) (pgtype.Timestamptz, error) {
+	row := q.db.QueryRow(ctx, getAccountDeletedAt, id)
+	var deleted_at pgtype.Timestamptz
+	err := row.Scan(&deleted_at)
+	return deleted_at, err
+}
+
 const getNotificationPreferences = `-- name: GetNotificationPreferences :one
 SELECT user_id, review_enabled, assignment_enabled, system_enabled, quiet_start, quiet_end, quiet_timezone, created_at, updated_at FROM notification_preferences
 WHERE user_id = $1
@@ -109,6 +157,46 @@ func (q *Queries) InsertDeferredNotification(ctx context.Context, arg InsertDefe
 		arg.ExpiresAt,
 	)
 	return err
+}
+
+const listDeletedUsersNeedingNotificationCleanup = `-- name: ListDeletedUsersNeedingNotificationCleanup :many
+SELECT u.id, u.deleted_at
+FROM users u
+WHERE u.deleted_at IS NOT NULL
+  AND (
+    EXISTS (SELECT 1 FROM notification_deferred d WHERE d.user_id = u.id)
+    OR (u.deleted_at <= $1 AND (
+        EXISTS (SELECT 1 FROM notification_preferences p WHERE p.user_id = u.id)
+        OR EXISTS (SELECT 1 FROM push_tokens t WHERE t.user_id = u.id)))
+  )
+LIMIT 200
+`
+
+type ListDeletedUsersNeedingNotificationCleanupRow struct {
+	ID        uuid.UUID          `json:"id"`
+	DeletedAt pgtype.Timestamptz `json:"deleted_at"`
+}
+
+// sweeper 对账：已注销且仍有延后条目（冷静期内即应清除）；
+// 或冷静期已满（deleted_at <= $1）且仍残留偏好 / 设备令牌（需最终清除）。
+func (q *Queries) ListDeletedUsersNeedingNotificationCleanup(ctx context.Context, deletedAt pgtype.Timestamptz) ([]ListDeletedUsersNeedingNotificationCleanupRow, error) {
+	rows, err := q.db.Query(ctx, listDeletedUsersNeedingNotificationCleanup, deletedAt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListDeletedUsersNeedingNotificationCleanupRow
+	for rows.Next() {
+		var i ListDeletedUsersNeedingNotificationCleanupRow
+		if err := rows.Scan(&i.ID, &i.DeletedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const upsertNotificationPreferences = `-- name: UpsertNotificationPreferences :one

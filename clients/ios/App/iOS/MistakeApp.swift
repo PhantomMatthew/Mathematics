@@ -17,6 +17,7 @@ struct MistakeApp: App {
             service: env.pushTokens,
             scheduler: env.syncScheduler
         )
+        pushManager.onRoute = { [env] route in env.handlePush(route) }
     }
 
     var body: some Scene {

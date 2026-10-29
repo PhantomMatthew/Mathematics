@@ -2,7 +2,7 @@
 PROTOC_GEN_GO      := $(shell which protoc-gen-go)
 PROTOC_GEN_GO_GRPC := $(shell which protoc-gen-go-grpc)
 
-.PHONY: proto build test fmt migrate-up migrate-down seed-validate compose-up compose-down devstack-up devstack-e2e devstack-down flutter-analyze flutter-test flutter-smoke flutter-apk
+.PHONY: proto build test fmt migrate-up migrate-down seed-validate compose-up compose-down devstack-up devstack-e2e devstack-e2e-extra devstack-down flutter-analyze flutter-test flutter-smoke flutter-apk
 
 ## 重新生成 protobuf 代码（proto/ → gen/）
 proto:
@@ -52,9 +52,13 @@ compose-down:
 devstack-up:
 	scripts/devstack.sh up
 
-## 端到端联调（登录/同步/录入 OCR/复习/练习/导出/知识/统计）
+## 端到端联调（登录/同步/录入 OCR/复习/练习/导出/知识/统计 + 扩展：多教材/头像/班级/部分得分/通知偏好/标签搜索批量）
 devstack-e2e:
 	scripts/devstack.sh e2e
+
+## 仅跑扩展 e2e 步骤 9-14（调试用）
+devstack-e2e-extra:
+	scripts/devstack.sh e2e-extra
 
 devstack-down:
 	scripts/devstack.sh down

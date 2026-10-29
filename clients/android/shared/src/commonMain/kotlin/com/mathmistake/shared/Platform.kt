@@ -9,3 +9,6 @@ expect val defaultBaseUrl: String
 
 /** 当前 Unix 秒（UTC），各平台实现。 */
 expect fun currentEpochSec(): Long
+
+/** 设备时区 IANA ID（如 Asia/Shanghai），免打扰时区默认值。 */
+expect fun deviceTimeZoneId(): String

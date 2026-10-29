@@ -93,11 +93,14 @@ final class ClassesViewModel: ObservableObject {
 struct ClassesView: View {
     @EnvironmentObject private var env: AppEnvironment
     @State private var vm: ClassesViewModel?
+    let route: PushRoute?
+
+    init(route: PushRoute? = nil) { self.route = route }
 
     var body: some View {
         Group {
             if let vm {
-                ClassesContent(vm: vm)
+                ClassesContent(vm: vm, route: route)
             } else {
                 ProgressView()
             }
@@ -115,6 +118,9 @@ struct ClassesView: View {
 
 private struct ClassesContent: View {
     @ObservedObject var vm: ClassesViewModel
+    let route: PushRoute?
+    @State private var openAssignmentID: String?
+    @State private var routeHandled = false
     @State private var showCreateOrg = false
     @State private var newOrgName = ""
     @State private var classOrg: Org?
@@ -151,6 +157,18 @@ private struct ClassesContent: View {
             }
         }
         .refreshable { await vm.load() }
+        // 推送深链：教师作业汇总直达作业详情；其余（含目标缺失）停留在班级列表
+        .navigationDestination(isPresented: Binding(
+            get: { openAssignmentID != nil },
+            set: { if !$0 { openAssignmentID = nil } }
+        )) {
+            if let id = openAssignmentID { AssignmentDetailView(assignmentID: id) }
+        }
+        .onAppear {
+            guard !routeHandled, case .classAssignment(_, let assignmentID)? = route else { return }
+            routeHandled = true
+            openAssignmentID = assignmentID
+        }
         .alert("创建组织", isPresented: $showCreateOrg) {
             TextField("组织/学校名称", text: $newOrgName)
             Button("创建") {
@@ -418,6 +436,10 @@ private struct ClassDetailContent: View {
                 if let notice = stats.suppressedNotice {
                     Label(notice, systemImage: "lock.shield").foregroundStyle(.orange)
                 }
+                if let notice = stats.antiDifferencingNotice {
+                    Label(notice, systemImage: "clock.arrow.circlepath")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 LabeledContent("学生数", value: "\(stats.studentCount)")
                 LabeledContent("错题总数", value: "\(stats.totalMistakes)")
                 LabeledContent("未掌握", value: "\(stats.unmasteredMistakes)")
@@ -483,7 +505,9 @@ private struct ClassDetailContent: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(assignment.title)
-                        if let progress = assignment.progress {
+                        if assignment.withdrawn {
+                            Text("已撤回").font(.caption).foregroundStyle(.orange)
+                        } else if let progress = assignment.progress {
                             Text("完成 \(progress.finished)/\(progress.total)" + (progress.failed > 0 ? " · 失败 \(progress.failed)" : ""))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
@@ -505,6 +529,9 @@ struct CreateAssignmentView: View {
     @State private var points: [KnowledgePoint] = []
     @State private var kpID: Int64?
     @State private var perMistake = 2
+    @State private var hasDue = false
+    @State private var dueAt = Date().addingTimeInterval(86_400 * 3)
+    @State private var offsets: [Int] = ReminderOffsets.default
     @State private var isBusy = false
     @State private var errorMessage: String?
 
@@ -523,6 +550,16 @@ struct CreateAssignmentView: View {
             Section("作业") {
                 TextField("标题（可选，默认取知识点名）", text: $title)
                 Stepper("每道错题出 \(perMistake) 题", value: $perMistake, in: 1...5)
+            }
+            Section("截止与提醒") {
+                Toggle("设置截止时间", isOn: $hasDue)
+                if hasDue {
+                    DatePicker("截止", selection: $dueAt, in: Date()...)
+                }
+                ReminderOffsetsEditor(offsets: $offsets).disabled(!hasDue)
+                if !hasDue {
+                    Text("未设置截止时间时无法设置提醒").font(.caption).foregroundStyle(.secondary)
+                }
             }
             if let errorMessage {
                 Section { Text(errorMessage).foregroundStyle(.red) }
@@ -547,10 +584,12 @@ struct CreateAssignmentView: View {
         defer { isBusy = false }
         let name = points.first { $0.id == kpID }?.name ?? ""
         let trimmed = title.trimmingCharacters(in: .whitespaces)
+        let due: Date? = hasDue ? dueAt : nil
         do {
             _ = try await env.org.createAssignment(
                 classID: classID,
-                CreateAssignmentRequest(title: trimmed.isEmpty ? name : trimmed, kpID: kpID, perMistake: perMistake))
+                CreateAssignmentRequest(title: trimmed.isEmpty ? name : trimmed, kpID: kpID, perMistake: perMistake,
+                                        dueAt: due, reminderOffsetsHours: ReminderOffsets.payload(offsets, dueAt: due)))
             onCreated()
             dismiss()
         } catch {
@@ -565,16 +604,32 @@ struct AssignmentDetailView: View {
     @State private var assignment: Assignment?
     @State private var errorMessage: String?
     @State private var isBusy = false
+    @State private var showWithdraw = false
+    @State private var showNudge = false
+    @State private var showEdit = false
+    @State private var notice: String?
 
     var body: some View {
         Form {
             if let errorMessage {
                 Section { Text(errorMessage).foregroundStyle(.red) }
             }
+            if let notice {
+                Section { Text(notice).foregroundStyle(.green) }
+            }
             if let assignment {
                 Section {
                     Text(assignment.title).font(.headline)
+                    if assignment.withdrawn {
+                        Label("已撤回", systemImage: "arrow.uturn.backward.circle").foregroundStyle(.orange)
+                    }
                     if !assignment.kpName.isEmpty { Text("知识点：\(assignment.kpName)") }
+                    if let due = assignment.dueAt {
+                        Text("截止：\(due.formatted(date: .abbreviated, time: .shortened))")
+                    }
+                    if assignment.reminderOffsetsHours != nil {
+                        Text("提醒：\(ReminderOffsets.summary(assignment.reminderOffsetsHours))")
+                    }
                     if let progress = assignment.progress {
                         Text("完成 \(progress.finished)/\(progress.total) · 进行中 \(progress.inProgress) · 失败 \(progress.failed)")
                         if progress.scored > 0 {
@@ -588,7 +643,7 @@ struct AssignmentDetailView: View {
                             Text(student.nickname.isEmpty ? "未命名" : student.nickname)
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(AssignmentPresentation.statusText(student)).font(.caption)
+                                Text(AssignmentPresentation.statusText(student, withdrawn: assignment.withdrawn)).font(.caption)
                                 if let score = AssignmentPresentation.scoreText(student) {
                                     Text(score).font(.caption.bold())
                                 }
@@ -596,14 +651,37 @@ struct AssignmentDetailView: View {
                         }
                     }
                 }
-                if assignment.failedCount > 0 {
+                if !assignment.withdrawn {
                     Section {
-                        Button(isBusy ? "重新派发中…" : "重新派发失败项") { Task { await redispatch() } }
+                        if assignment.failedCount > 0 {
+                            Button(isBusy ? "处理中…" : "重新派发失败项") { Task { await redispatch() } }
+                                .disabled(isBusy)
+                        }
+                        Button("编辑截止与提醒") { showEdit = true }.disabled(isBusy)
+                        Button("一键催交") { showNudge = true }.disabled(isBusy)
+                        Button("撤回作业", role: .destructive) { showWithdraw = true }
                             .disabled(isBusy)
+                    } footer: {
+                        Text("撤回后学生将不再收到提醒，且不能再重新派发。催交会提醒所有未完成的学生，6 小时内只能催交一次。")
                     }
                 }
             } else if errorMessage == nil {
                 ProgressView()
+            }
+        }
+        .confirmationDialog("确定撤回该作业？", isPresented: $showWithdraw, titleVisibility: .visible) {
+            Button("撤回作业", role: .destructive) { Task { await withdraw() } }
+            Button("取消", role: .cancel) {}
+        }
+        .confirmationDialog("向所有未完成的学生发送催交提醒？", isPresented: $showNudge, titleVisibility: .visible) {
+            Button("催交") { Task { await nudge() } }
+            Button("取消", role: .cancel) {}
+        }
+        .sheet(isPresented: $showEdit) {
+            if let current = assignment {
+                NavigationStack {
+                    EditAssignmentScheduleView(assignment: current, onSaved: applyUpdated)
+                }
             }
         }
         .navigationTitle("作业详情")
@@ -617,6 +695,34 @@ struct AssignmentDetailView: View {
             errorMessage = nil
         } catch {
             errorMessage = OrgErrorMessages.message(for: error)
+        }
+    }
+
+    private func withdraw() async {
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            assignment = try await env.org.withdrawAssignment(id: assignmentID)
+            errorMessage = nil
+        } catch {
+            errorMessage = OrgErrorMessages.message(for: error)
+        }
+    }
+
+    private func applyUpdated(_ updated: Assignment) {
+        assignment = updated
+    }
+
+    private func nudge() async {
+        isBusy = true
+        defer { isBusy = false }
+        notice = nil
+        do {
+            let result = try await env.org.nudgeAssignment(id: assignmentID)
+            notice = result.message
+            errorMessage = nil
+        } catch {
+            errorMessage = OrgErrorMessages.message(for: error, context: .nudge)
         }
     }
 
@@ -680,7 +786,7 @@ struct MyAssignmentsView: View {
         isLoading = true
         defer { isLoading = false }
         do {
-            items = try await env.org.listMyAssignments()
+            items = try await env.org.listMyAssignments().filter { !$0.withdrawn }
             errorMessage = nil
         } catch {
             errorMessage = OrgErrorMessages.message(for: error)

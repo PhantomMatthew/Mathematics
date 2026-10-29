@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:math_mistakes/core/models/mistake.dart';
+import 'package:math_mistakes/data/repository/tag_rules.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 
@@ -51,11 +52,21 @@ class _TagFormDialogState extends State<TagFormDialog> {
               autofocus: true,
               decoration: const InputDecoration(
                 labelText: '标签名称',
-                hintText: '1–30 字',
+                hintText: '1–20 字',
+                counterText: '',
               ),
+              maxLength: 40,
               validator: (value) {
-                final length = (value ?? '').trim().runes.length;
-                return length < 1 || length > 30 ? '请输入 1–30 字标签名称' : null;
+                final text = (value ?? '').trim();
+                if (widget.original != null && text == widget.original!.name) {
+                  return null;
+                }
+                try {
+                  normalizeTagName(text);
+                  return null;
+                } on TagException catch (error) {
+                  return error.displayMessage;
+                }
               },
             ),
             const SizedBox(height: 12),

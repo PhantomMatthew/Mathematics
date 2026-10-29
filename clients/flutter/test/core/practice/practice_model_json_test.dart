@@ -127,4 +127,70 @@ void main() {
     expect(response.nextCursor, 99);
     expect(response.changes.single.syncSeq, 99);
   });
+
+  test('部分得分字段：score_ratio、rubric、earned/total，缺失时回退旧行为', () {
+    Map<String, dynamic> item(Map<String, dynamic> extra) => {
+      'item_id': 'i',
+      'problem': {'content': {}},
+      ...extra,
+    };
+    final result = PracticeSetResult.fromJson({
+      'set': {'id': 's', 'status': 'FINISHED', 'score': 62.5},
+      'earned': 2.5,
+      'total': 4,
+      'items': [
+        item({
+          'is_correct': false,
+          'score_ratio': 0.5,
+          'rubric': [
+            {'point': '列式', 'awarded': true, 'reason': '正确'},
+            {'point': '结果', 'awarded': false},
+          ],
+        }),
+        item({'is_correct': true, 'score_ratio': 1}),
+        item({'is_correct': false, 'score_ratio': 0}),
+        item({'is_correct': false}),
+        item({'is_correct': null}),
+        item({'is_correct': true, 'score_ratio': 7}),
+      ],
+    });
+
+    expect(result.earned, 2.5);
+    expect(result.total, 4);
+    final first = result.items.first;
+    expect(first.rubric.map((e) => e.point), ['列式', '结果']);
+    expect(first.rubric.first.awarded, isTrue);
+    expect(first.rubric.last.reason, isEmpty);
+    expect(result.items.map((e) => e.outcome), [
+      PracticeOutcome.partial,
+      PracticeOutcome.correct,
+      PracticeOutcome.wrong,
+      PracticeOutcome.wrong,
+      PracticeOutcome.pending,
+      PracticeOutcome.correct,
+    ]);
+    expect(result.items[3].scoreRatio, isNull);
+    expect(result.items[3].rubric, isEmpty);
+    expect(result.items[5].scoreRatio, isNull);
+
+    final legacy = PracticeSetResult.fromJson({
+      'set': {'id': 's'},
+      'items': <dynamic>[],
+    });
+    expect(legacy.earned, isNull);
+    expect(legacy.total, isNull);
+  });
+
+  test('同步 practice_attempt 的 score_ratio 可空', () {
+    final base = {'id': 'a', 'item_id': 'i', 'is_correct': false};
+    expect(PracticeAttempt.fromJson(base).scoreRatio, isNull);
+    expect(
+      PracticeAttempt.fromJson({...base, 'score_ratio': null}).scoreRatio,
+      isNull,
+    );
+    expect(
+      PracticeAttempt.fromJson({...base, 'score_ratio': 0.75}).scoreRatio,
+      0.75,
+    );
+  });
 }

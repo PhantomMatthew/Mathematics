@@ -60,6 +60,11 @@ func main() {
 	eventConsumer := eventbus.NewConsumerFromEnv(consumer.Name)
 	defer eventConsumer.Close()
 	nc := consumer.New(pool, provider)
+	coolingDays, err := consumer.CoolingDaysFromEnv()
+	if err != nil {
+		log.Fatalf("cooling days config: %v", err)
+	}
+	lifecycle := consumer.NewLifecycle(pool, coolingDays)
 	subCtx, stop := context.WithCancel(context.Background())
 	defer stop()
 	for _, sub := range []struct {
@@ -71,6 +76,8 @@ func main() {
 		{eventbus.TopicAssignmentAssigned, nc.HandleAssignmentAssigned},
 		{eventbus.TopicAssignmentDueSoon, nc.HandleAssignmentDueSoon},
 		{eventbus.TopicAssignmentDueSummary, nc.HandleAssignmentDueSummary},
+		{eventbus.TopicUserDeleted, lifecycle.HandleUserDeleted},
+		{eventbus.TopicUserRestored, lifecycle.HandleUserRestored},
 		{eventbus.TopicAssignmentNudge, nc.HandleAssignmentNudge},
 	} {
 		go func() {
@@ -90,6 +97,7 @@ func main() {
 		deferredInterval = d
 	}
 	go consumer.NewDeferredWorker(pool, provider, deferredInterval).Run(subCtx)
+	go lifecycle.RunSweeper(subCtx, 10*time.Minute)
 
 	// 复习提醒延迟队列 worker：每 2s 轮询 PopDue，到期推送（REDIS_ADDR 未配置则不启动）。
 	if redisAddr := os.Getenv("REDIS_ADDR"); redisAddr != "" {

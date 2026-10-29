@@ -60,6 +60,15 @@ extension JSONValue {
         return nil
     }
 
+    /// 宽松取浮点（int / number 都接受）
+    public var doubleValue: Double? {
+        switch self {
+        case .int(let i): return Double(i)
+        case .number(let d): return d
+        default: return nil
+        }
+    }
+
     /// 宽松取整数（int / number 都接受）
     public var intValue: Int64? {
         switch self {

@@ -272,13 +272,23 @@ export-svc → mistake-svc / practice-svc（组卷数据）
 - **发送前决策**（`internal/policy`）：① 类别关闭 → 丢弃（日志记原因，不重试，事件仍记 `processed_events`）；② 处于免打扰：`system` 丢弃，`review`/`assignment` 延后到免打扰结束的本地时刻（取 now 之后最近一次 `quiet_end`，按 IANA 时区含夏令时）；若延后后时刻不早于事件 `expires_at`（作业事件携带；复习提醒无过期）则丢弃；③ 否则立即发送。
 - **幂等**：Kafka 事件的「去重标记 + 偏好决策 + 延后记录」在同一事务，重复事件不会重复入延后队列。延后推送由 `DeferredWorker` 轮询 PG 认领（`SKIP LOCKED`，认领即删，at-most-once；DB 故障时放回 1 分钟后重试），到点**重新套用偏好**（期间改了偏好则按新偏好丢弃/再延后）并再次检查 `expires_at`。
 - **环境变量**：`NOTIFICATION_DEFERRED_POLL_INTERVAL`（Go duration，默认 `30s`）。
+- **账号注销生命周期**（与 org-svc 同套路，无新迁移）：以 `users.deleted_at` 为唯一事实源，notification-svc 订阅 `user.deleted` / `user.restored`（`processed_events` 幂等；标记 event_id 由 `consumer|event_id` 派生 UUIDv5，避免多服务共库时被 org-svc 的同一事件标记误判重复），并每 10 分钟 sweeper 对账（覆盖事件丢失 / 冷静期自然届满）。
+  - 冷静期内：清空该用户 `notification_deferred`；之后任何发送路径（Kafka 事件、复习提醒、延后 worker、SendPush）发送前检查 `deleted_at`，**一律丢弃**（原因 `account_deleted`，不重试）；偏好与设备令牌保留。
+  - 冷静期内恢复（`user.restored`）：不删任何数据，偏好原样保留，推送自动恢复。
+  - 冷静期届满：删除偏好、延后队列与设备令牌（不可逆）。冷静期取 `NOTIFICATION_USER_DELETE_COOLING_DAYS`，其次 `USER_DELETE_COOLING_DAYS`，缺省 15（须与 user-svc 一致；≤0 表示注销即清除）。
 - **取舍**：偏好读取失败时事件返回错误由 Kafka 重投（不 fail-open 以免违反用户的关闭意愿）；教师的 `due_summary` 同属 `assignment` 类，随教师本人的偏好处理。
 
 ### 5.2.2 错题搜索、标签与批量操作（mistake-svc，迁移 000031）
 
 - **标签**：`GET/POST /tags`、`PATCH/DELETE /tags/{id}`、`PUT/DELETE /mistakes/{id}/tags/{tag_id}`（经 gateway → mistake-svc gRPC）。规则：每用户 ≤50 个自有标签（系统预置不计）、名称 trim 后 1..20 字符、无控制/零宽字符、同用户内大小写不敏感唯一、每题 ≤10 标签。唯一性/上限不建唯一索引（历史数据可能已有重名，会使迁移失败），改由「每用户 `pg_advisory_xact_lock` + 事务内校验」串行保证，REST 与 sync push 走同一套 `checkTagWrite`；`lower(name)` 部分索引加速查重。删除标签＝软删 + 摘除 `mistake_tags` + 推进受影响错题 `sync_seq`（其他设备经 pull 收敛，见 SYNC_PROTOCOL §7.1）。
 - **搜索**（`GET /mistakes?q=`）：选用 **`pg_trgm` + `ILIKE '%q%' ESCAPE '\'`**，不用 tsvector/zhparser（中文分词扩展非托管库通用，且用户期望是子串匹配）。覆盖 `content->>'stem_text'`、`stem_latex`、`analysis`、`my_answer`（笔记）与关联知识点名称（SQL 内 EXISTS 读 `mistake_kps`/`knowledge_points`）。`q` trim 后 ≤50 字符、无控制字符，`% _ \` 先转义再拼接，且始终参数化。迁移内 `CREATE EXTENSION IF NOT EXISTS pg_trgm`（000001 已创建，幂等；需超级用户或受信扩展）并新增 GIN trgm 索引。取舍：trgm 对 <3 字符的词无法用索引（回退为按用户 + 时间索引扫描后过滤）；多列 OR + EXISTS 使规划器不走 BitmapOr，实际靠 `idx_mistakes_user_created` 先按用户缩小范围——对单用户数千～数万条错题足够；代价是写放大与索引体积（新增 4 个 trgm GIN 索引）。筛选还支持 `tag_ids`（AND 语义，≤10）、`subject_id`、`kp_id`、`mastery`、`created_from/created_to`（[from, to)）、`archived=exclude|only|include`，沿用 keyset 游标分页，只返回本人且未软删的错题。
-- **归档**：`mistakes.archived_at`，默认列表隐藏；经 sync 下行 `archived_at`、上行可选 `archived`。review/practice 等服务暂不感知归档。
+- **归档**：`mistakes.archived_at`，默认列表隐藏；经 sync 下行 `archived_at`、上行可选 `archived`。
+- **归档语义（迁移 000032）**：归档 = 移出「活跃学习集」，复习计划与历史（`review_plans`/`review_logs`）原样保留，取消归档后立即恢复且按原 `next_review_at` 到期。各服务口径：
+  - review：今日队列 `GetTodayQueue` 与 catch-up（用户批量/逾期计划/日负载）排除归档错题，归档计划不被改期；归档错题仍可提交复习（作历史）。
+  - notification：提醒到点触发时检查错题是否已归档/软删，是则不推送（Redis 延迟队列为至多一次，被抑制的提醒不补发，取消归档后由今日队列/catch-up 接管；检查查询失败时放行）。
+  - practice：KP/SMART 取样（`ListMistakes` 显式 `archived=exclude`、SMART 经 review 队列）排除归档；MANUAL 与「生成相似题」由用户显式指定 ids，予以保留。export 仅按学科/筛选取样（无 ids 路径），默认排除。
+  - stats/knowledge/org：总览、趋势 new/mastered、`mv_kp_weakness`（000032 重建，下次刷新生效，约 15 分钟）、knowledge `GetKpStats`、班级错题/逾期/薄弱点统计均排除归档；基于复习日志的统计属历史，不变。
+  - 取舍：跨服务沿用既有 `deleted_at` 的**查询时 JOIN**（强一致、无回填、无事件延迟），而非「事件 + 冗余列」。`mistake.archived` / `mistake.unarchived` 仍经 outbox 在状态真实变化时发出（payload `mistake_id,user_id,archived`；幂等重复操作不发），目前无订阅者，供后续异步消费者使用。
 - **批量**（`POST /mistakes/batch`）：`ids` 1..100 去重，`action` ∈ add_tag/remove_tag/archive/unarchive/delete；每项独立事务、逐项 `ok|not_found|error` + `changed`（false＝幂等空操作），部分成功整体 200；他人/不存在的错题统一 `not_found`；delete 复用软删语义（sync 墓碑）。
 - **新增环境变量**：无（上限为代码常量：50/20/10/100/50）。
 

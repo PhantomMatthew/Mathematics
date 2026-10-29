@@ -55,6 +55,8 @@ class _AssignmentCard extends StatelessWidget {
         '得分：${mine!.score.toStringAsFixed(0)}'
       else if (failed)
         '未能生成练习，请联系老师重新派发'
+      else if (item.withdrawn)
+        '老师已撤回该作业'
       else if (mine != null && mine.practiceStatus.isNotEmpty)
         _practiceStatusText(mine.practiceStatus),
     ];
@@ -64,7 +66,7 @@ class _AssignmentCard extends StatelessWidget {
         title: Text(item.title.isEmpty ? '作业' : item.title),
         subtitle: Text(lines.join('\n')),
         isThreeLine: lines.length > 1,
-        trailing: setId.isEmpty
+        trailing: setId.isEmpty || (item.withdrawn && !finished)
             ? null
             : FilledButton(
                 key: ValueKey('startAssignment_${item.id}'),

@@ -27,6 +27,9 @@ public protocol LocalStore: Sendable {
     /// push 返回 error：标记 FAILED（UI 角标提示，支持手动重试/丢弃，§9.2）。
     func markFailed(mutationID: UUID) async throws
 
+    /// 同 markFailed，并记录服务端条目级 error 的 code/message（死信页展示原因）。
+    func markFailed(mutationID: UUID, code: String?, message: String?) async throws
+
     /// push 返回 conflict（§6.3）：
     /// 1. 把本地被覆盖版本存入 local_snapshots（保留 7 天，「历史版本」可找回）
     /// 2. 只确认 mutationID；保留后续本地编辑/删除并重设 base_seq
@@ -53,4 +56,10 @@ public protocol LocalStore: Sendable {
     /// 登出/换号：清空全部本地数据（含 PENDING 上行队列），sync 游标归零。
     /// 与 clearScope 不同，这是隐私边界——清不净会导致换号串数据，必须全量清除。
     func resetAll() async throws
+}
+
+extension LocalStore {
+    public func markFailed(mutationID: UUID, code: String?, message: String?) async throws {
+        try await markFailed(mutationID: mutationID)
+    }
 }

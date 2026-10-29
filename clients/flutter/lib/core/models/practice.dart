@@ -244,6 +244,7 @@ class PracticeAttempt {
     this.userId = '',
     this.userAnswer = '',
     this.isCorrect,
+    this.scoreRatio,
     this.gradedBy = '',
     this.gradingComment = '',
     this.durationMs = 0,
@@ -260,6 +261,7 @@ class PracticeAttempt {
       userId: jsonString(json, 'user_id'),
       userAnswer: _flexibleString(json['user_answer']),
       isCorrect: _flexibleBool(json['is_correct']),
+      scoreRatio: parseScoreRatio(json['score_ratio']),
       gradedBy: _flexibleString(json['graded_by']),
       gradingComment: jsonString(json, 'grading_comment'),
       durationMs: _flexibleInt(json['duration_ms']) ?? 0,
@@ -275,6 +277,7 @@ class PracticeAttempt {
   final String userId;
   final String userAnswer;
   final bool? isCorrect;
+  final double? scoreRatio;
   final String gradedBy;
   final String gradingComment;
   final int durationMs;
@@ -283,6 +286,36 @@ class PracticeAttempt {
   final int syncSeq;
 }
 
+/// Score ratios at or above this count as fully correct (matches the server).
+const double fullScoreThreshold = 0.999;
+
+/// Parses a 0..1 score ratio; missing/invalid values stay null (old behavior).
+double? parseScoreRatio(Object? value) {
+  final ratio = tryJsonDouble(value);
+  if (ratio == null || ratio.isNaN || ratio < 0 || ratio > 1) {
+    return null;
+  }
+  return ratio;
+}
+
+class RubricPoint {
+  const RubricPoint({this.point = '', this.awarded = false, this.reason = ''});
+
+  factory RubricPoint.fromJson(JsonObject json) {
+    return RubricPoint(
+      point: jsonString(json, 'point'),
+      awarded: jsonBool(json, 'awarded'),
+      reason: jsonString(json, 'reason'),
+    );
+  }
+
+  final String point;
+  final bool awarded;
+  final String reason;
+}
+
+enum PracticeOutcome { pending, correct, partial, wrong }
+
 class PracticeResultItem {
   const PracticeResultItem({
     required this.itemId,
@@ -290,6 +323,8 @@ class PracticeResultItem {
     required this.problem,
     this.userAnswer = '',
     this.isCorrect,
+    this.scoreRatio,
+    this.rubric = const <RubricPoint>[],
     this.gradedBy = '',
     this.gradingComment = '',
     this.durationMs = 0,
@@ -297,12 +332,20 @@ class PracticeResultItem {
   });
 
   factory PracticeResultItem.fromJson(JsonObject json) {
+    final rubric = json['rubric'];
     return PracticeResultItem(
       itemId: jsonString(json, 'item_id'),
       seq: jsonInt(json, 'seq'),
       problem: GeneratedProblem.fromJson(asJsonObject(json['problem'])),
       userAnswer: jsonString(json, 'user_answer'),
       isCorrect: json['is_correct'] as bool?,
+      scoreRatio: parseScoreRatio(json['score_ratio']),
+      rubric: rubric is List
+          ? rubric
+                .whereType<Map<Object?, Object?>>()
+                .map((value) => RubricPoint.fromJson(asJsonObject(value)))
+                .toList(growable: false)
+          : const <RubricPoint>[],
       gradedBy: jsonString(json, 'graded_by'),
       gradingComment: jsonString(json, 'grading_comment'),
       durationMs: jsonInt(json, 'duration_ms'),
@@ -315,10 +358,26 @@ class PracticeResultItem {
   final GeneratedProblem problem;
   final String userAnswer;
   final bool? isCorrect;
+  final double? scoreRatio;
+  final List<RubricPoint> rubric;
   final String gradedBy;
   final String gradingComment;
   final int durationMs;
   final String sourceMistakeId;
+
+  /// Partial only when a ratio strictly between 0 and full marks is present;
+  /// without score_ratio this falls back to the is_correct behavior.
+  PracticeOutcome get outcome {
+    final ratio = scoreRatio;
+    if (isCorrect == null && ratio == null) {
+      return PracticeOutcome.pending;
+    }
+    if (ratio != null) {
+      if (ratio >= fullScoreThreshold) return PracticeOutcome.correct;
+      return ratio > 0 ? PracticeOutcome.partial : PracticeOutcome.wrong;
+    }
+    return isCorrect! ? PracticeOutcome.correct : PracticeOutcome.wrong;
+  }
 
   PracticeResultItem copyWith({GeneratedProblem? problem}) {
     return PracticeResultItem(
@@ -327,6 +386,8 @@ class PracticeResultItem {
       problem: problem ?? this.problem,
       userAnswer: userAnswer,
       isCorrect: isCorrect,
+      scoreRatio: scoreRatio,
+      rubric: rubric,
       gradedBy: gradedBy,
       gradingComment: gradingComment,
       durationMs: durationMs,
@@ -470,6 +531,8 @@ class PracticeSetResult {
   const PracticeSetResult({
     required this.set,
     this.items = const <PracticeResultItem>[],
+    this.earned,
+    this.total,
     this.fromCache = false,
   });
 
@@ -479,9 +542,16 @@ class PracticeSetResult {
       items: jsonList(json, 'items')
           .map((value) => PracticeResultItem.fromJson(asJsonObject(value)))
           .toList(growable: false),
+      earned: tryJsonDouble(json['earned']),
+      total: tryJsonInt(json['total']),
     );
   }
 
+  /// Sum of score ratios over graded items; null when the server omitted it.
+  final double? earned;
+
+  /// Number of graded items; null when the server omitted it.
+  final int? total;
   final PracticeSet set;
   final List<PracticeResultItem> items;
   final bool fromCache;

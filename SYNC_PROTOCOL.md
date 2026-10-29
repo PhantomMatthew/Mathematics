@@ -256,7 +256,7 @@ Pull 同样不得覆盖仍有 PENDING/FAILED mutation 的本地实体或复活�
 - **标签规则（服务端强制，sync 与 REST 同一套）**：每用户 ≤50 个自有标签；名称去首尾空白后 1..20 个字符，不含控制/零宽/双向控制字符；同一用户内大小写不敏感唯一；每条错题 ≤10 个不同标签。违反时条目级 `status=error`，`code` 见 §12（`TAG_NAME_INVALID`、`TAG_NAME_DUPLICATE`、`TAG_LIMIT_EXCEEDED`、`TAG_LIMIT_PER_MISTAKE`），客户端按死信处理；旧客户端不识别这些 code 时视为通用 `error`。客户端应在本地做同样校验以避免死信。已存在的、改名前就不合规的旧标签，只要名称不变仍可更新。
 - **标签 create 复活**：对自己已软删的标签 id 再次 `create`，视作复活（而非主键冲突）。
 - **标签 delete 级联**：服务端软删标签的同时软删其全部 `mistake_tags`，并推进受影响错题的 `sync_seq`。其他设备会先后收到 `tag` 的 delete 与对应 `mistake` 的 upsert（新的 `tag_ids` 不含该标签），无需客户端自行摘除；客户端本地仍可乐观摘除，LWW 下结果一致。
-- **归档**：`mistakes.archived_at`。下行 payload（protojson）新增 `archived_at`（RFC3339，缺省/null = 未归档）；上行 payload 可选 `archived`（bool）。**缺省表示不改变**，因此旧客户端的全量 push 不会取消他人/其他设备已设的归档。归档只影响服务端 `GET /mistakes` 默认过滤与客户端展示，不改变其它同步语义。
+- **归档**：`mistakes.archived_at`。下行 payload（protojson）新增 `archived_at`（RFC3339，缺省/null = 未归档）；上行 payload 可选 `archived`（bool）。**缺省表示不改变**，因此旧客户端的全量 push 不会取消他人/其他设备已设的归档。归档不改变同步语义（plans/logs 照常下行，历史保留）；服务端 `GET /mistakes` 默认过滤，且 review 队列/提醒、practice 取样、导出、统计均排除归档错题（见 ARCHITECTURE.md §5.2.2）。**离线客户端**在本地构建复习队列/练习取样时也应排除 `archived_at` 非空的错题；取消归档后按原 `review_plans.next_review_at` 恢复，无需额外同步实体。归档/取消归档在状态真实变化时发出 outbox 事件 `mistake.archived` / `mistake.unarchived`。
 - **批量操作（REST `POST /mistakes/batch`）** 不是同步行为，但其效果经 sync 下行：`delete` = 既有软删（下行为 delete 墓碑）；`add_tag/remove_tag/archive/unarchive` 推进错题 `sync_seq`，下行为 mistake upsert。批量结果里的 `sync_seq` 可用于客户端推进本地判断，但游标仍以 pull 的 `next_cursor` 为准。
 
 ## 8. 首次同步与重建

@@ -276,6 +276,10 @@ class ClassStats {
     this.aggregateOnly = true,
     this.suppressed = false,
     this.minCohort = 0,
+    this.snapshotAt,
+    this.minTenureDays = 0,
+    this.countsRounded = false,
+    this.roundingStep = 0,
   });
 
   factory ClassStats.fromJson(JsonObject json) {
@@ -296,6 +300,10 @@ class ClassStats {
       aggregateOnly: jsonBool(json, 'aggregate_only', true),
       suppressed: jsonBool(json, 'suppressed'),
       minCohort: jsonInt(json, 'min_cohort'),
+      snapshotAt: _tryDate(json['snapshot_at']),
+      minTenureDays: jsonInt(json, 'min_tenure_days'),
+      countsRounded: jsonBool(json, 'counts_rounded'),
+      roundingStep: jsonInt(json, 'rounding_step'),
     );
   }
 
@@ -313,6 +321,10 @@ class ClassStats {
   final bool aggregateOnly;
   final bool suppressed;
   final int minCohort;
+  final DateTime? snapshotAt;
+  final int minTenureDays;
+  final bool countsRounded;
+  final int roundingStep;
 }
 
 class AssignmentStudent {
@@ -397,6 +409,8 @@ class Assignment {
     this.timeLimitS = 0,
     this.dueAt,
     this.createdAt,
+    this.withdrawn = false,
+    this.reminderOffsetsHours = const <int>[],
     this.progress = const AssignmentProgress(),
     this.students = const <AssignmentStudent>[],
   });
@@ -413,6 +427,8 @@ class Assignment {
       timeLimitS: jsonInt(json, 'time_limit_s'),
       dueAt: _tryDate(json['due_at']),
       createdAt: _tryDate(json['created_at']),
+      withdrawn: jsonBool(json, 'withdrawn'),
+      reminderOffsetsHours: jsonIntList(json, 'reminder_offsets_hours'),
       progress: AssignmentProgress.fromJson(asJsonObject(json['progress'])),
       students: jsonList(json, 'students')
           .map((value) => AssignmentStudent.fromJson(asJsonObject(value)))
@@ -430,6 +446,10 @@ class Assignment {
   final int timeLimitS;
   final DateTime? dueAt;
   final DateTime? createdAt;
+  final bool withdrawn;
+
+  /// Hours before [dueAt] at which reminders fire (teacher view only).
+  final List<int> reminderOffsetsHours;
   final AssignmentProgress progress;
   final List<AssignmentStudent> students;
 

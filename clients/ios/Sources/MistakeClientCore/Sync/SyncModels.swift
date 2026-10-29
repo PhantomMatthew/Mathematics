@@ -324,8 +324,16 @@ public struct DeadMutation: Identifiable, Hashable, Sendable {
     public var entityID: String
     public var op: MutationOp
     public var clientUpdatedAt: Date
+    /// 服务端条目级 error 的 code/message（旧死信为 nil）
+    public var errorCode: String?
+    public var errorMessage: String?
 
     public var id: UUID { mutationID }
+
+    /// 面向用户的失败原因（已知错误码给中文，未知回退服务端 message/码）
+    public var reasonText: String? {
+        TagRules.displayReason(code: errorCode, message: errorMessage)
+    }
 
     public init(
         mutationID: UUID,
@@ -333,8 +341,12 @@ public struct DeadMutation: Identifiable, Hashable, Sendable {
         entityType: String,
         entityID: String,
         op: MutationOp,
-        clientUpdatedAt: Date
+        clientUpdatedAt: Date,
+        errorCode: String? = nil,
+        errorMessage: String? = nil
     ) {
+        self.errorCode = errorCode
+        self.errorMessage = errorMessage
         self.mutationID = mutationID
         self.scope = scope
         self.entityType = entityType

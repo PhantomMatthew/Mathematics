@@ -3,6 +3,7 @@ package com.mathmistake.shared.ui
 /**
  * 作业推送路由（FCM data 键均为字符串）。
  * - assignment.assigned / assignment.due_soon（学生）：/practice/sets/<practice_set_id>
+ * - assignment.nudge（学生，预留）：同学生作业路由
  * - assignment.due_summary（教师）：/classes/<class_id>/assignments/<assignment_id>
  */
 sealed interface PushRoute {
@@ -13,7 +14,7 @@ sealed interface PushRoute {
 }
 
 private val ID_PATTERN = Regex("^[A-Za-z0-9_-]{1,64}$")
-private val ASSIGNMENT_TYPES = setOf("assignment.assigned", "assignment.due_soon", "assignment.due_summary")
+private val ASSIGNMENT_TYPES = setOf("assignment.assigned", "assignment.due_soon", "assignment.due_summary", "assignment.nudge")
 
 /**
  * 解析推送 data → 路由；非作业类推送返回 null（不处理）。

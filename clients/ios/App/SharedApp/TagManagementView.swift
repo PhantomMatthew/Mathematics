@@ -16,22 +16,31 @@ final class TagManagementViewModel: ObservableObject {
     @Published var deleting: Tag?
 
     private let service: TagService
+    private let mistakes: MistakeService?
+    @Published private(set) var counts: [UUID: Int] = [:]
 
-    init(service: TagService) {
+    init(service: TagService, mistakes: MistakeService? = nil) {
         self.service = service
+        self.mistakes = mistakes
     }
 
-    /// 名称预校验（服务端 VARCHAR(30)，store 层会再兜底）
+    var customCount: Int { tags.filter { !$0.isSystem }.count }
+    var atLimit: Bool { customCount >= TagRules.maxTagsPerUser }
+
+    /// 名称预校验（trim 后 1-20 字符、无控制字符，与服务端一致；store 层会再兜底）
     static func validate(name: String) -> String? {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-        return trimmed.count <= 30 ? trimmed : nil
+        TagRules.normalizedName(name)
     }
 
     func load() {
         Task {
             do {
                 tags = try await service.list()
+                if let mistakes {
+                    var result: [UUID: Int] = [:]
+                    for id in try await mistakes.list().flatMap({ $0.tagIDs ?? [] }) { result[id, default: 0] += 1 }
+                    counts = result
+                }
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -40,7 +49,7 @@ final class TagManagementViewModel: ObservableObject {
 
     func create() {
         guard let name = Self.validate(name: newName) else {
-            errorMessage = "标签名需为 1-30 字符"
+            errorMessage = TagRules.codeMessages["TAG_NAME_INVALID"]
             return
         }
         errorMessage = nil
@@ -57,7 +66,7 @@ final class TagManagementViewModel: ObservableObject {
 
     func rename(_ id: UUID, to name: String) {
         guard let trimmed = Self.validate(name: name) else {
-            errorMessage = "标签名需为 1-30 字符"
+            errorMessage = TagRules.codeMessages["TAG_NAME_INVALID"]
             return
         }
         errorMessage = nil
@@ -104,7 +113,7 @@ struct TagManagementView: View {
         .presentationDetents([.medium, .large])
         .onAppear {
             if vm == nil {
-                let viewModel = TagManagementViewModel(service: env.tags)
+                let viewModel = TagManagementViewModel(service: env.tags, mistakes: env.mistakes)
                 vm = viewModel
                 viewModel.load()
             }
@@ -120,17 +129,25 @@ private struct TagManagementContent: View {
         List {
             Section {
                 HStack(spacing: 8) {
-                    TextField("新标签名称（≤30 字符）", text: $vm.newName)
+                    TextField("新标签名称（≤20 字符）", text: $vm.newName)
                         .onSubmit { vm.create() }
                     Button("添加") { vm.create() }
-                        .disabled(TagManagementViewModel.validate(name: vm.newName) == nil)
+                        .disabled(TagManagementViewModel.validate(name: vm.newName) == nil || vm.atLimit)
                 }
+            } footer: {
+                Text(vm.atLimit
+                     ? "自定义标签已达上限（\(TagRules.maxTagsPerUser) 个），请先删除不用的标签"
+                     : "已创建 \(vm.customCount)/\(TagRules.maxTagsPerUser) 个自定义标签；名称不区分大小写，不可重复")
             }
 
             Section("全部标签") {
                 ForEach(vm.tags) { tag in
                     HStack(spacing: 8) {
                         Text(tag.name)
+                        if let count = vm.counts[tag.id] ?? tag.mistakeCount {
+                            Text("\(count)").font(.caption).foregroundStyle(.secondary)
+                                .accessibilityLabel("\(count) 道错题")
+                        }
                         if tag.isSystem {
                             Text("系统")
                                 .font(.caption2)
@@ -217,7 +234,7 @@ private struct TagRenameView: View {
         NavigationStack {
             Form {
                 Section("标签名称") {
-                    TextField("名称（≤30 字符）", text: $name)
+                    TextField("名称（≤20 字符）", text: $name)
                 }
             }
             .navigationTitle("重命名标签")

@@ -56,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('修改标签'), findsOneWidget);
-    expect(find.text('排序 5 · CUSTOM'), findsOneWidget);
+    expect(find.text('0 道错题 · 排序 5'), findsOneWidget);
     final pending = await harness.store.pendingMutations(SyncScopes.userData);
     expect(pending.last.op, SyncOps.update);
     expect(pending.last.payload?['name'], '修改标签');

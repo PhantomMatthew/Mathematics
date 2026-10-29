@@ -58,6 +58,59 @@ void main() {
     expect(find.textContaining('判分反馈'), findsNothing);
   });
 
+  testWidgets('部分正确有独立样式、无障碍文案与得分点；缺字段回退', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    final handle = tester.ensureSemantics();
+    harness.api.getPracticeResultHandler = (id) async => PracticeSetResult(
+      set: PracticeSet(id: id, status: PracticeSetStatus.finished, score: 62.5),
+      earned: 2.5,
+      total: 4,
+      items: [
+        PracticeResultItem(
+          itemId: 'p',
+          seq: 1,
+          problem: GeneratedProblem(),
+          isCorrect: false,
+          scoreRatio: 0.5,
+          rubric: const [
+            RubricPoint(point: '列式', awarded: true, reason: '正确'),
+            RubricPoint(point: '结果', awarded: false),
+          ],
+        ),
+        PracticeResultItem(
+          itemId: 'w',
+          seq: 2,
+          problem: GeneratedProblem(),
+          isCorrect: false,
+        ),
+      ],
+    );
+    final controller = AppController(harness.repository);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      AppScope(
+        repository: harness.repository,
+        controller: controller,
+        imageCaptureService: FakeImageCaptureService(),
+        exportLinkOpener: (_) async => false,
+        child: const MaterialApp(home: PracticeResultPage(setId: 'set-1')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('得分比例 2.5/4'), findsOneWidget);
+    expect(find.text('第 1 题 · 部分正确（得分 50%）'), findsOneWidget);
+    expect(find.text('第 2 题 · 答错'), findsOneWidget);
+    expect(find.text('列式（正确）'), findsOneWidget);
+    expect(find.text('结果'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('第 1 题，部分正确')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^得分：列式，正确')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^未得分：结果')), findsOneWidget);
+    expect(find.text('得分点'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('创建、逐题作答、交卷、成绩、转错题和举报形成真实闭环', (tester) async {
     _useSurface(tester);
     final harness = AppWidgetHarness(sleeper: (_) async {});

@@ -181,6 +181,7 @@ fun KnowledgeGraphView(
                         focusId = (scope as? GraphScope.Focus)?.kpId,
                         overlay = overlay,
                         onTapNode = onOpenDetail,
+                        onLongPressNode = { scope = GraphScope.Focus(it) },
                     )
                 }
             }
@@ -194,6 +195,7 @@ private fun GraphCanvas(
     focusId: Long?,
     overlay: Map<Long, KnowledgeOverlayStat>,
     onTapNode: (Long) -> Unit,
+    onLongPressNode: (Long) -> Unit,
 ) {
     var positions by remember(view) { mutableStateOf<Map<Long, Vec>>(emptyMap()) }
     var transform by remember(view) { mutableStateOf(ViewTransform()) }
@@ -215,6 +217,7 @@ private fun GraphCanvas(
     val density = androidx.compose.ui.platform.LocalDensity.current
     val radiusPx = NODE_RADIUS_DP * density.density
     val touchSlop = LocalViewConfiguration.current.touchSlop
+    val longPressMs = LocalViewConfiguration.current.longPressTimeoutMillis
     val textMeasurer = rememberTextMeasurer()
     val colors = MaterialTheme.colorScheme
     val currentPositions by rememberUpdatedState(positions)
@@ -237,9 +240,11 @@ private fun GraphCanvas(
                 Modifier
                     .fillMaxSize()
                     .semantics {
-                        contentDescription = "知识图谱网络图，共 ${view.nodes.size} 个知识点；可双指缩放、拖动平移，点击节点查看详情"
+                        contentDescription = "知识图谱网络图，共 ${view.nodes.size} 个知识点；可双指缩放、拖动平移，点击节点查看详情，长按节点聚焦"
                         customActions = a11y.map { (id, label) ->
                             CustomAccessibilityAction(label) { onTapNode(id); true }
+                        } + a11y.map { (id, label) ->
+                            CustomAccessibilityAction("聚焦：$label") { onLongPressNode(id); true }
                         }
                     }
                     .pointerInput(Unit) {
@@ -265,7 +270,10 @@ private fun GraphCanvas(
                             while (true) {
                                 val event = awaitPointerEvent()
                                 if (event.changes.all { it.changedToUp() }) {
-                                    if (moved < touchSlop && tapCandidate != null) onTapNode(tapCandidate)
+                                    val held = event.changes.first().uptimeMillis - down.uptimeMillis
+                                    if (moved < touchSlop && tapCandidate != null) {
+                                        if (held >= longPressMs) onLongPressNode(tapCandidate) else onTapNode(tapCandidate)
+                                    }
                                     break
                                 }
                                 if (event.type == PointerEventType.Scroll) continue

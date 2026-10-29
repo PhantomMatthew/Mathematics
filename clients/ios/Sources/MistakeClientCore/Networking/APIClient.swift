@@ -711,7 +711,7 @@ public final class APIClient: @unchecked Sendable {
             return .cursorExpired(minAvailableSeq: seq ?? 0)
         case 413: return .batchTooLarge
         case 429:
-            let retryAfter = http.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init)
+            let retryAfter = errorBody?.retryAfterS ?? http.value(forHTTPHeaderField: "Retry-After").flatMap(Int.init)
             return .rateLimited(retryAfterSeconds: retryAfter)
         case 500...599: return .serverError(status: http.statusCode)
         default:

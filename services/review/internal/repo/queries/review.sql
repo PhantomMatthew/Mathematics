@@ -57,10 +57,10 @@ WHERE id = $1 AND user_id = $2;
 
 -- name: GetTodayQueue :many
 -- 今日到期队列（SYNC 之外的服务端视图；离线时客户端本地同算法生成）
--- join mistakes 过滤已软删错题的计划：错题删除后不再出现在今日队列
--- （计划行保留，复习历史与同步口径不受影响）
+-- join mistakes 过滤已软删/已归档错题的计划：删除或归档后不再出现在今日队列
+-- （计划行保留，复习历史与同步口径不受影响；取消归档后按原 next_review_at 重新到期）
 SELECT rp.* FROM review_plans rp
-JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL
+JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL AND m.archived_at IS NULL
 WHERE rp.user_id = $1 AND rp.next_review_at <= now()
 ORDER BY rp.next_review_at
 LIMIT $2;

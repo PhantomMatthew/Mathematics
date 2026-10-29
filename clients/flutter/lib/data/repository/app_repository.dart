@@ -20,7 +20,10 @@ import 'package:math_mistakes/data/repository/knowledge_repository.dart';
 import 'package:math_mistakes/data/repository/org_repository.dart';
 import 'package:math_mistakes/data/repository/practice_repository.dart';
 import 'package:math_mistakes/data/repository/stats_repository.dart';
+import 'package:math_mistakes/data/repository/tag_rules.dart';
 import 'package:uuid/uuid.dart';
+
+export 'package:math_mistakes/data/repository/tag_rules.dart';
 
 abstract interface class AppApi
     implements SyncApi, PracticeApi, KnowledgeApi, StatsApi, ExportApi, OrgApi {
@@ -109,27 +112,72 @@ class MistakeListItem {
   final PendingUpload? pendingUpload;
 }
 
+/// Values for [MistakeFilter.archived], matching `GET /mistakes?archived=`.
+abstract final class ArchivedFilter {
+  static const exclude = 'exclude';
+  static const only = 'only';
+  static const include = 'include';
+}
+
 class MistakeFilter {
   const MistakeFilter({
     this.query = '',
     this.subjectId,
     this.knowledgePointId,
     this.tagId,
+    this.tagIds = const <String>[],
     this.mastery,
+    this.createdFrom,
+    this.createdTo,
+    this.archived = ArchivedFilter.exclude,
   });
 
   final String query;
   final int? subjectId;
   final int? knowledgePointId;
   final String? tagId;
+
+  /// Extra tags; a mistake must carry all of them (AND), plus [tagId].
+  final List<String> tagIds;
   final String? mastery;
+
+  /// Creation window `[createdFrom, createdTo)`.
+  final DateTime? createdFrom;
+  final DateTime? createdTo;
+  final String archived;
+
+  /// Every tag a mistake must carry.
+  Set<String> get allTagIds => {?tagId, ...tagIds};
+
+  MistakeFilter copyWith({
+    String? query,
+    String? tagId,
+    bool clearTagId = false,
+    List<String>? tagIds,
+    String? archived,
+  }) {
+    return MistakeFilter(
+      query: query ?? this.query,
+      subjectId: subjectId,
+      knowledgePointId: knowledgePointId,
+      tagId: clearTagId ? null : tagId ?? this.tagId,
+      tagIds: tagIds ?? this.tagIds,
+      mastery: mastery,
+      createdFrom: createdFrom,
+      createdTo: createdTo,
+      archived: archived ?? this.archived,
+    );
+  }
 
   bool get hasConditions {
     return query.trim().isNotEmpty ||
         subjectId != null ||
         knowledgePointId != null ||
-        tagId != null ||
-        mastery != null;
+        allTagIds.isNotEmpty ||
+        mastery != null ||
+        createdFrom != null ||
+        createdTo != null ||
+        archived != ArchivedFilter.exclude;
   }
 }
 
@@ -473,29 +521,56 @@ class AppRepository {
         knowledgePointId = null;
       }
     }
-    final tagId =
-        filter.tagId != null && tags.any((tag) => tag.id == filter.tagId)
+    final knownTagIds = {for (final tag in tags) tag.id};
+    final tagId = filter.tagId != null && knownTagIds.contains(filter.tagId)
         ? filter.tagId
         : null;
+    final tagIds = [
+      for (final id in filter.tagIds)
+        if (knownTagIds.contains(id) && id != tagId) id,
+    ];
+    final requiredTags = {?tagId, ...tagIds};
     const masteryValues = {'UNMASTERED', 'REVIEWING', 'MASTERED'};
     final mastery = masteryValues.contains(filter.mastery)
         ? filter.mastery
         : null;
+    final archived =
+        const {
+          ArchivedFilter.exclude,
+          ArchivedFilter.only,
+          ArchivedFilter.include,
+        }.contains(filter.archived)
+        ? filter.archived
+        : ArchivedFilter.exclude;
     final effectiveFilter = MistakeFilter(
       query: filter.query,
       subjectId: subjectId,
       knowledgePointId: knowledgePointId,
       tagId: tagId,
+      tagIds: tagIds,
       mastery: mastery,
+      createdFrom: filter.createdFrom,
+      createdTo: filter.createdTo,
+      archived: archived,
     );
-    final query = filter.query.trim().toLowerCase();
+    var query = filter.query.trim().toLowerCase();
+    if (query.runes.length > maxSearchQueryLength) {
+      query = String.fromCharCodes(query.runes.take(maxSearchQueryLength));
+    }
+    final kpNames = <int, String>{
+      for (final point in catalog.knowledgePoints)
+        point.id: point.name.toLowerCase(),
+    };
+    final from = filter.createdFrom?.toUtc();
+    final to = filter.createdTo?.toUtc();
     final items = await fetchMistakes();
     final filtered = items
         .where((item) {
           final mistake = item.mistake;
-          if (query.isNotEmpty &&
-              !mistake.content.stemText.toLowerCase().contains(query) &&
-              !mistake.content.analysis.toLowerCase().contains(query)) {
+          if (item.pendingUpload != null && archived == ArchivedFilter.only) {
+            return false;
+          }
+          if (query.isNotEmpty && !_matchesQuery(mistake, query, kpNames)) {
             return false;
           }
           if (subjectId != null && mistake.subjectId != subjectId) {
@@ -505,10 +580,24 @@ class AppRepository {
               !mistake.kpIds.contains(knowledgePointId)) {
             return false;
           }
-          if (tagId != null && !mistake.tagIds.contains(tagId)) {
+          if (requiredTags.isNotEmpty &&
+              !requiredTags.every(mistake.tagIds.contains)) {
             return false;
           }
           if (mastery != null && mistake.mastery != mastery) {
+            return false;
+          }
+          if (archived == ArchivedFilter.exclude && mistake.isArchived) {
+            return false;
+          }
+          if (archived == ArchivedFilter.only && !mistake.isArchived) {
+            return false;
+          }
+          final created = mistake.createdAt;
+          if (from != null && (created == null || created.isBefore(from))) {
+            return false;
+          }
+          if (to != null && (created == null || !created.isBefore(to))) {
             return false;
           }
           return true;
@@ -518,6 +607,29 @@ class AppRepository {
       items: List.unmodifiable(filtered),
       filter: effectiveFilter,
     );
+  }
+
+  /// Local equivalent of the server's ILIKE search: case-insensitive literal
+  /// substring (so `%`, `_` and `\` match themselves) over stem text/LaTeX,
+  /// analysis, my answer and associated knowledge point names.
+  static bool _matchesQuery(
+    Mistake mistake,
+    String lowerQuery,
+    Map<int, String> kpNames,
+  ) {
+    final content = mistake.content;
+    for (final text in [
+      content.stemText,
+      content.stemLatex,
+      content.analysis,
+      content.myAnswer,
+      for (final id in mistake.kpIds) kpNames[id] ?? '',
+    ]) {
+      if (text.toLowerCase().contains(lowerQuery)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   Future<Mistake> createMistake({
@@ -538,6 +650,7 @@ class AppRepository {
       difficulty: difficulty,
     );
     await _requireCatalogSubject(subjectId, kpIds);
+    _requireMistakeTagLimit(_deduplicate(tagIds));
     final now = _clock().toUtc();
     final mistake = Mistake(
       id: _idGenerator(),
@@ -825,6 +938,9 @@ class AppRepository {
       difficulty: nextDifficulty,
     );
     await _requireCatalogSubject(nextSubjectId, kpIds ?? original.kpIds);
+    if (tagIds != null) {
+      _requireMistakeTagLimit(_deduplicate(tagIds));
+    }
     final entity = await _mistakeEntity(original.id);
     final mistake = original.copyWith(
       subjectId: nextSubjectId,
@@ -888,12 +1004,23 @@ class AppRepository {
   }
 
   Future<List<Tag>> fetchTags() async {
-    return List.unmodifiable(await _store.fetchTags());
+    final tags = await _store.fetchTags();
+    final counts = <String, int>{};
+    for (final mistake in await _store.fetchMistakes()) {
+      for (final id in mistake.tagIds) {
+        counts[id] = (counts[id] ?? 0) + 1;
+      }
+    }
+    return List.unmodifiable([
+      for (final tag in tags) tag.copyWith(mistakeCount: counts[tag.id] ?? 0),
+    ]);
   }
 
   Future<Tag> createTag(String name, {int? sortOrder}) async {
-    final normalizedName = _validateTagName(name);
+    final normalizedName = normalizeTagName(name);
     final tags = await _store.fetchTags();
+    _requireTagCapacity(tags);
+    _requireUniqueTagName(tags, normalizedName);
     final nextSortOrder =
         sortOrder ??
         (tags.isEmpty
@@ -921,8 +1048,19 @@ class AppRepository {
     _ensureCustomTag(original);
     final nextSortOrder = sortOrder ?? original.sortOrder;
     _validateTagSortOrder(nextSortOrder);
+    // Legacy names that predate the rules stay valid while unchanged.
+    final nextName = name == null || name == original.name
+        ? original.name
+        : normalizeTagName(name);
+    if (nextName != original.name) {
+      _requireUniqueTagName(
+        await _store.fetchTags(),
+        nextName,
+        exceptId: original.id,
+      );
+    }
     final tag = original.copyWith(
-      name: _validateTagName(name ?? original.name),
+      name: nextName,
       sortOrder: nextSortOrder,
       updatedAt: _clock().toUtc(),
     );
@@ -931,8 +1069,14 @@ class AppRepository {
     return tag;
   }
 
-  Future<void> deleteTag(Tag original) async {
+  /// Deletes a custom tag and returns how many mistakes carried it. The
+  /// server detaches it (advancing those mistakes' sync_seq); locally the
+  /// stale id is ignored everywhere because lookups go through live tags.
+  Future<int> deleteTag(Tag original) async {
     _ensureCustomTag(original);
+    final detached = (await _store.fetchMistakes())
+        .where((mistake) => mistake.tagIds.contains(original.id))
+        .length;
     final entity = await _tagEntity(original.id);
     await _store.applyLocalMutation(
       SyncScopes.userData,
@@ -946,13 +1090,135 @@ class AppRepository {
       ),
     );
     _notifyLocalChange();
+    return detached;
+  }
+
+  /// Offline batch operation over local mutations (delete uses tombstones).
+  /// Request-level problems throw [TagException]; per-item outcomes are
+  /// returned like the server's `POST /mistakes/batch` results.
+  Future<BatchOutcome> batchMistakes(
+    Iterable<String> ids,
+    BatchAction action, {
+    String? tagId,
+  }) async {
+    final unique = ids.toSet().toList(growable: false);
+    if (unique.isEmpty) {
+      throw const TagException('VALIDATION_FAILED', 'ids 不能为空');
+    }
+    if (unique.length > maxBatchSize) {
+      throw const TagException('BATCH_TOO_LARGE');
+    }
+    final needsTag =
+        action == BatchAction.addTag || action == BatchAction.removeTag;
+    final liveTags = await _store.fetchTags();
+    if (needsTag) {
+      if (tagId == null || tagId.isEmpty) {
+        throw const TagException('VALIDATION_FAILED', '需要指定标签');
+      }
+      if (liveTags.every((tag) => tag.id != tagId)) {
+        throw const TagException('TAG_NOT_FOUND');
+      }
+    }
+    final liveTagIds = {for (final tag in liveTags) tag.id};
+    final byId = {
+      for (final mistake in await _store.fetchMistakes()) mistake.id: mistake,
+    };
+    final results = <BatchItemResult>[];
+    for (final id in unique) {
+      results.add(await _batchOne(id, action, tagId, byId[id], liveTagIds));
+    }
+    return BatchOutcome(List.unmodifiable(results));
+  }
+
+  Future<BatchItemResult> _batchOne(
+    String id,
+    BatchAction action,
+    String? tagId,
+    Mistake? mistake,
+    Set<String> liveTagIds,
+  ) async {
+    try {
+      final pending = await _uploadQueue.get(id);
+      if (mistake == null) {
+        if (pending != null && action == BatchAction.delete) {
+          await deleteMistake(id);
+          return BatchItemResult(id: id, status: BatchStatus.ok, changed: true);
+        }
+        return BatchItemResult(
+          id: id,
+          status: pending != null ? BatchStatus.error : BatchStatus.notFound,
+          code: pending != null ? 'PENDING_UPLOAD' : 'NOT_FOUND',
+          message: pending != null ? '图片仍在上传，暂不可操作' : '错题不存在或已删除',
+        );
+      }
+      final entity = await _mistakeEntity(id);
+      final baseSeq = entity?.syncSeq ?? 0;
+      switch (action) {
+        case BatchAction.delete:
+          await deleteMistake(id);
+          return BatchItemResult(id: id, status: BatchStatus.ok, changed: true);
+        case BatchAction.addTag:
+          if (mistake.tagIds.contains(tagId)) {
+            return BatchItemResult(id: id, status: BatchStatus.ok);
+          }
+          final live = mistake.tagIds.where(liveTagIds.contains).length;
+          if (live >= maxTagsPerMistake) {
+            throw const TagException('TAG_LIMIT_PER_MISTAKE');
+          }
+          await _writeMistake(
+            mistake.copyWith(
+              tagIds: [...mistake.tagIds, tagId!],
+              updatedAt: _clock().toUtc(),
+            ),
+            op: SyncOps.update,
+            baseSeq: baseSeq,
+          );
+        case BatchAction.removeTag:
+          if (!mistake.tagIds.contains(tagId)) {
+            return BatchItemResult(id: id, status: BatchStatus.ok);
+          }
+          await _writeMistake(
+            mistake.copyWith(
+              tagIds: mistake.tagIds.where((t) => t != tagId).toList(),
+              updatedAt: _clock().toUtc(),
+            ),
+            op: SyncOps.update,
+            baseSeq: baseSeq,
+          );
+        case BatchAction.archive:
+        case BatchAction.unarchive:
+          final archive = action == BatchAction.archive;
+          if (mistake.isArchived == archive) {
+            return BatchItemResult(id: id, status: BatchStatus.ok);
+          }
+          final now = _clock().toUtc();
+          await _writeMistake(
+            mistake
+                .copyWith(updatedAt: now)
+                .withArchivedAt(archive ? now : null),
+            op: SyncOps.update,
+            baseSeq: baseSeq,
+            archived: archive,
+          );
+      }
+      return BatchItemResult(id: id, status: BatchStatus.ok, changed: true);
+    } on TagException catch (error) {
+      return BatchItemResult(
+        id: id,
+        status: BatchStatus.error,
+        code: error.code,
+        message: error.displayMessage,
+      );
+    }
   }
 
   Future<List<DueReviewItem>> fetchDueReviewQueue({
     DateTime? now,
     int limit = 50,
   }) async {
-    final plans = await _store.fetchDueReviewPlans(now: now, limit: limit);
+    // Archived/deleted mistakes are dropped after fetching, so over-fetch to
+    // keep the queue full; their plans stay untouched for unarchiving.
+    final plans = await _store.fetchDueReviewPlans(now: now, limit: 100000);
     final mistakes = await _store.mistakesByIds(
       plans.map((plan) => plan.mistakeId),
     );
@@ -960,12 +1226,15 @@ class AppRepository {
       for (final mistake in mistakes) mistake.id: mistake,
     };
     return List.unmodifiable(
-      plans.map((plan) {
-        final mistake = byId[plan.mistakeId];
-        return mistake == null
-            ? null
-            : DueReviewItem(plan: plan, mistake: mistake);
-      }).whereType<DueReviewItem>(),
+      plans
+          .map((plan) {
+            final mistake = byId[plan.mistakeId];
+            return mistake == null || mistake.isArchived
+                ? null
+                : DueReviewItem(plan: plan, mistake: mistake);
+          })
+          .whereType<DueReviewItem>()
+          .take(limit),
     );
   }
 
@@ -1153,6 +1422,7 @@ class AppRepository {
     Mistake mistake, {
     required String op,
     required int baseSeq,
+    bool? archived,
   }) async {
     await _store.applyLocalMutation(
       SyncScopes.userData,
@@ -1163,7 +1433,9 @@ class AppRepository {
         op: op,
         baseSeq: baseSeq,
         clientUpdatedAt: _clock(),
-        payload: mistake.toJson(),
+        // `archived` is only sent when the archive state changed locally;
+        // absent means "leave unchanged" on the server.
+        payload: {...mistake.toJson(), 'archived': ?archived},
       ),
     );
     _notifyLocalChange();
@@ -1318,13 +1590,33 @@ class AppRepository {
     return List<T>.unmodifiable(values.toSet());
   }
 
-  static String _validateTagName(String name) {
-    final normalized = name.trim();
-    final length = normalized.runes.length;
-    if (length < 1 || length > 30) {
-      throw ArgumentError.value(name, 'name', '标签名称需为 1–30 字');
+  static void _requireTagCapacity(List<Tag> tags) {
+    if (tags.where((tag) => !tag.isSystem).length >= maxTagsPerUser) {
+      throw const TagException('TAG_LIMIT_EXCEEDED');
     }
-    return normalized;
+  }
+
+  static void _requireUniqueTagName(
+    List<Tag> tags,
+    String name, {
+    String? exceptId,
+  }) {
+    final lower = name.toLowerCase();
+    final duplicate = tags.any(
+      (tag) =>
+          !tag.isSystem &&
+          tag.id != exceptId &&
+          tag.name.trim().toLowerCase() == lower,
+    );
+    if (duplicate) {
+      throw const TagException('TAG_NAME_DUPLICATE');
+    }
+  }
+
+  static void _requireMistakeTagLimit(List<String> tagIds) {
+    if (tagIds.length > maxTagsPerMistake) {
+      throw const TagException('TAG_LIMIT_PER_MISTAKE');
+    }
   }
 
   static void _validateTagSortOrder(int sortOrder) {
@@ -1339,7 +1631,7 @@ class AppRepository {
 
   static void _ensureCustomTag(Tag tag) {
     if (tag.isSystem) {
-      throw StateError('系统预置标签为只读');
+      throw const TagException('TAG_READONLY');
     }
   }
 

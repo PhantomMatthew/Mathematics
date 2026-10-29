@@ -170,6 +170,7 @@ const (
 // 丢弃 / 延后原因（写日志，便于排查「为什么没收到推送」）。
 const (
 	ReasonCategoryDisabled = "category_disabled"
+	ReasonAccountDeleted   = "account_deleted"     // 账号注销（冷静期内 / 已清除）：不向该用户推送任何内容
 	ReasonQuietHours       = "quiet_hours"         // system 类免打扰期间丢弃
 	ReasonQuietExpired     = "quiet_hours_expired" // 延后到免打扰结束时已过 expires_at
 	ReasonQuietDeferred    = "quiet_hours_deferred"

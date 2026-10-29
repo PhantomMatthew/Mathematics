@@ -131,7 +131,7 @@ public actor SyncEngine {
                     )
                 case .error:
                     // 校验失败等：FAILED 死信，不阻塞本批其他条目（§4.2）
-                    try await store.markFailed(mutationID: result.mutationID)
+                    try await store.markFailed(mutationID: result.mutationID, code: result.code, message: result.message)
                 }
             }
 

@@ -5,6 +5,9 @@ import com.mathmistake.shared.currentEpochSec
 import com.mathmistake.shared.defaultBaseUrl
 import com.mathmistake.shared.model.ApiError
 import com.mathmistake.shared.model.Assignment
+import com.mathmistake.shared.model.NotificationPreferences
+import com.mathmistake.shared.model.NotificationPreferencesRequest
+import com.mathmistake.shared.model.NudgeResult
 import com.mathmistake.shared.model.AssignmentList
 import com.mathmistake.shared.model.ClassList
 import com.mathmistake.shared.model.ClassMember
@@ -239,6 +242,7 @@ class ApiClient(
      */
     private suspend fun executeWithBackoff(
         retries: Int = maxRetries,
+        retry429: Boolean = true,
         request: suspend (String?) -> HttpResponse,
     ): HttpResponse {
         var backoffMs = BASE_BACKOFF_MS
@@ -246,6 +250,7 @@ class ApiClient(
             val resp = request(accessToken())
             val status = resp.status.value
             val retry = when {
+                status == 429 && !retry429 -> false
                 status == 429 -> {
                     val retryAfterMs = resp.headers[HttpHeaders.RetryAfter]?.toLongOrNull()?.times(1000)
                     sleeper(retryAfterMs ?: jittered(backoffMs))
@@ -266,11 +271,12 @@ class ApiClient(
     /** 401 时刷新令牌后整链重试一次（§12 TOKEN_EXPIRED）。 */
     private suspend fun authed(
         retries: Int = maxRetries,
+        retry429: Boolean = true,
         request: suspend (String?) -> HttpResponse,
     ): HttpResponse {
-        var resp = executeWithBackoff(retries, request)
+        var resp = executeWithBackoff(retries, retry429, request)
         if (resp.status.value == 401 && refreshTokens()) {
-            resp = executeWithBackoff(retries, request)
+            resp = executeWithBackoff(retries, retry429, request)
         }
         return resp
     }
@@ -700,6 +706,41 @@ class ApiClient(
         authed(retries = NON_IDEMPOTENT_MAX_RETRIES) {
             client.post("$baseUrl/assignments/$id/withdraw") { syncHeaders(it) }
         }.requireOk()
+
+    /**
+     * 修改截止与提醒（教师）。仅提交被指定的字段：clearDueAt=true 显式发 due_at:null；
+     * reminderOffsetsHours 非 null 才发送（[] = 不提醒）。已撤回 409 ASSIGNMENT_WITHDRAWN。
+     */
+    suspend fun patchAssignment(
+        id: String,
+        dueAt: String? = null,
+        clearDueAt: Boolean = false,
+        reminderOffsetsHours: List<Int>? = null,
+    ): Assignment {
+        val body = kotlinx.serialization.json.buildJsonObject {
+            if (clearDueAt) put("due_at", kotlinx.serialization.json.JsonNull)
+            else if (dueAt != null) put("due_at", kotlinx.serialization.json.JsonPrimitive(dueAt))
+            if (reminderOffsetsHours != null) {
+                put(
+                    "reminder_offsets_hours",
+                    kotlinx.serialization.json.JsonArray(reminderOffsetsHours.map { kotlinx.serialization.json.JsonPrimitive(it) }),
+                )
+            }
+        }
+        return authed { client.patch("$baseUrl/assignments/$id") { syncHeaders(it); setBody(body) } }.requireOk()
+    }
+
+    /** 一键催交（教师）：notified=0 表示没有未完成的学生；429 NUDGE_TOO_SOON 带 retry_after_s（小时级，不自动等待重试）。 */
+    suspend fun nudgeAssignment(id: String): NudgeResult =
+        authed(retries = NON_IDEMPOTENT_MAX_RETRIES, retry429 = false) {
+            client.post("$baseUrl/assignments/$id/nudge") { syncHeaders(it) }
+        }.requireOk()
+
+    suspend fun notificationPreferences(): NotificationPreferences =
+        authed { client.get("$baseUrl/notifications/preferences") { syncHeaders(it) } }.requireOk()
+
+    suspend fun updateNotificationPreferences(request: NotificationPreferencesRequest): NotificationPreferences =
+        authed { client.put("$baseUrl/notifications/preferences") { syncHeaders(it); setBody(request) } }.requireOk()
 
     suspend fun myAssignments(): List<Assignment> =
         authed { client.get("$baseUrl/me/assignments") { syncHeaders(it) } }.requireOk<AssignmentList>().items

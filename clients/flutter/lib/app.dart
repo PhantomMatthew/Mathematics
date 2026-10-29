@@ -20,8 +20,10 @@ class MathApp extends StatefulWidget {
     this.imageCaptureService,
     this.exportLinkOpener,
     this.pdfPreviewServices,
+    this.navigatorKey,
   });
 
+  final GlobalKey<NavigatorState>? navigatorKey;
   final AppRepository repository;
   final SyncScheduler? syncScheduler;
   final UploadScheduler? uploadScheduler;
@@ -66,6 +68,7 @@ class _MathAppState extends State<MathApp> {
       pdfPreviewServices:
           widget.pdfPreviewServices ?? const PlatformPdfPreviewServices(),
       child: MaterialApp(
+        navigatorKey: widget.navigatorKey,
         title: '错题本',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(

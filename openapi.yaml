@@ -789,8 +789,7 @@ paths:
                   selections:
                     type: array
                     items: { $ref: '#/components/schemas/CurriculumSelection' }
-        '404': { description: 教材版本不存在 }
-        '400': { description: 版本与学科不匹配 }
+        '400': { description: 教材版本不存在或与学科不匹配（INVALID_ARGUMENT） }
         '409': { description: 版本已弃用 }
 
   /knowledge/points/{id}/mappings:
@@ -1037,7 +1036,7 @@ paths:
                 name: { type: string }
                 org_type: { type: string, enum: [SCHOOL, INSTITUTION] }
       responses:
-        '200': { description: 组织, content: { application/json: { schema: { $ref: '#/components/schemas/Org' } } } }
+        '201': { description: 组织, content: { application/json: { schema: { $ref: '#/components/schemas/Org' } } } }
     get:
       tags: [org]
       summary: 我所在的组织
@@ -1108,7 +1107,7 @@ paths:
                 grade: { type: integer }
                 subject_id: { type: integer }
       responses:
-        '200': { description: 班级, content: { application/json: { schema: { $ref: '#/components/schemas/Class' } } } }
+        '201': { description: 班级, content: { application/json: { schema: { $ref: '#/components/schemas/Class' } } } }
     get:
       tags: [org]
       summary: 组织内班级（ORG_ADMIN 全部；TEACHER 仅自己参与的）
@@ -1179,7 +1178,7 @@ paths:
       summary: 创建班级邀请码（班级 TEACHER 仅可发 STUDENT；发 TEACHER 码需 ORG_ADMIN）
       requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/CreateInviteRequest' } } } }
       responses:
-        '200': { description: 邀请码, content: { application/json: { schema: { $ref: '#/components/schemas/Invite' } } } }
+        '201': { description: 邀请码, content: { application/json: { schema: { $ref: '#/components/schemas/Invite' } } } }
     get:
       tags: [org]
       summary: 班级邀请码列表（教师）
@@ -1224,7 +1223,7 @@ paths:
                   org_id: { type: string }
                   class_id: { type: string, nullable: true }
                   role: { type: string }
-        '400': { description: CONSENT_REQUIRED / BAD_REQUEST, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '400': { description: "BAD_REQUEST（缺少同意时 message 以 CONSENT_REQUIRED 开头）", content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '404': { description: INVITE_NOT_FOUND, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
         '409': { description: 'ALREADY_MEMBER / INVITE_EXPIRED / INVITE_REVOKED / INVITE_EXHAUSTED / CLASS_ARCHIVED / CLASS_FULL / REJOIN_COOLDOWN（退班冷却期内，错误体附加 retry_after_s 并设 Retry-After 头；ORG_REJOIN_COOLDOWN_DAYS，缺省 7）', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
   /classes/{id}/stats:

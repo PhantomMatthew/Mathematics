@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:math_mistakes/core/models/catalog.dart';
 import 'package:math_mistakes/core/models/org.dart';
 import 'package:math_mistakes/features/classes/async_section.dart';
+import 'package:math_mistakes/features/classes/edit_assignment_reminders_dialog.dart';
+import 'package:math_mistakes/features/classes/reminder_offsets_editor.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 
@@ -31,6 +33,7 @@ class _CreateAssignmentDialogState extends State<CreateAssignmentDialog> {
   int? _kpId;
   int _perMistake = 2;
   DateTime? _dueAt;
+  List<int> _offsets = const [24];
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -149,7 +152,18 @@ class _CreateAssignmentDialogState extends State<CreateAssignmentDialog> {
                   onPressed: _pickDue,
                   child: const Text('选择'),
                 ),
+                if (_dueAt != null)
+                  TextButton(
+                    key: const ValueKey('assignmentDueClear'),
+                    onPressed: () => setState(() => _dueAt = null),
+                    child: const Text('不限'),
+                  ),
               ],
+            ),
+            ReminderOffsetsEditor(
+              value: _offsets,
+              enabled: _dueAt != null,
+              onChanged: (value) => setState(() => _offsets = value),
             ),
             if (_error != null)
               Text(
@@ -210,6 +224,7 @@ class _CreateAssignmentDialogState extends State<CreateAssignmentDialog> {
             perMistake: _perMistake,
             timeLimitS: minutes == null || minutes <= 0 ? null : minutes * 60,
             dueAt: _dueAt,
+            reminderOffsetsHours: _dueAt == null ? null : _offsets,
           );
       if (mounted) {
         Navigator.pop(context, assignment);
@@ -283,6 +298,21 @@ class _AssignmentBodyState extends State<_AssignmentBody> {
                   Text('知识点：${assignment.kpName}'),
                 if (assignment.dueAt != null)
                   Text('截止：${formatDateTime(assignment.dueAt!)}'),
+                if (assignment.dueAt != null)
+                  Text(
+                    assignment.reminderOffsetsHours.isEmpty
+                        ? '提醒：不提醒'
+                        : '提醒：${assignment.reminderOffsetsHours.map(reminderOffsetLabel).join('、')}',
+                    key: const ValueKey('assignmentReminderText'),
+                  ),
+                if (assignment.withdrawn)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Chip(
+                      key: const ValueKey('assignmentWithdrawnChip'),
+                      label: const Text('已撤回'),
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 Text(
                   '共 ${progress.total} 人 · 已派发 ${progress.assigned} · '
@@ -295,7 +325,36 @@ class _AssignmentBodyState extends State<_AssignmentBody> {
             ),
           ),
         ),
-        if (progress.failed > 0)
+        if (!assignment.withdrawn)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                key: const ValueKey('editReminderButton'),
+                onPressed: _redispatching ? null : _editDueAndReminders,
+                icon: const Icon(Icons.alarm),
+                label: const Text('编辑截止与提醒'),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey('nudgeButton'),
+                onPressed: _redispatching ? null : _nudge,
+                icon: const Icon(Icons.campaign_outlined),
+                label: const Text('一键催交'),
+              ),
+            ],
+          ),
+        if (!assignment.withdrawn)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: OutlinedButton.icon(
+              key: const ValueKey('withdrawButton'),
+              onPressed: _redispatching ? null : _withdraw,
+              icon: const Icon(Icons.undo),
+              label: const Text('撤回作业'),
+            ),
+          ),
+        if (progress.failed > 0 && !assignment.withdrawn)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: FilledButton.icon(
@@ -343,6 +402,97 @@ class _AssignmentBodyState extends State<_AssignmentBody> {
         subtitle: Text(status),
       ),
     );
+  }
+
+  Future<void> _withdraw() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('撤回作业'),
+        content: const Text('撤回后将不再向学生发送提醒，也无法重新派发。确定撤回吗？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            key: const ValueKey('confirmWithdrawButton'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('撤回'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    setState(() => _redispatching = true);
+    try {
+      await AppScope.repositoryOf(
+        context,
+      ).org.api.withdrawAssignment(widget.assignment.id);
+      await widget.onReload();
+    } catch (error) {
+      if (mounted) {
+        showMessage(context, friendlyErrorMessage(error));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _redispatching = false);
+      }
+    }
+  }
+
+  Future<void> _editDueAndReminders() async {
+    final updated = await showDialog<bool>(
+      context: context,
+      builder: (context) =>
+          EditAssignmentRemindersDialog(assignment: widget.assignment),
+    );
+    if (updated == true && mounted) {
+      await widget.onReload();
+    }
+  }
+
+  Future<void> _nudge() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('一键催交'),
+        content: const Text('将向尚未完成的学生推送催交提醒。同一作业 6 小时内只能催交一次，确定吗？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            key: const ValueKey('confirmNudgeButton'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('催交'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
+    setState(() => _redispatching = true);
+    try {
+      final notified = await AppScope.repositoryOf(
+        context,
+      ).org.api.nudgeAssignment(widget.assignment.id);
+      if (mounted) {
+        showMessage(context, notified <= 0 ? '没有未完成的学生' : '已提醒 $notified 位学生');
+      }
+    } catch (error) {
+      if (mounted) {
+        showMessage(context, friendlyErrorMessage(error));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _redispatching = false);
+      }
+    }
   }
 
   Future<void> _redispatch() async {

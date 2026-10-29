@@ -54,9 +54,9 @@ class SyncEngine(
                                 syncSeq = r.syncSeq,
                                 mutationId = mutation.mutationId,
                             )
-                        } else store.markFailed(scope, r.mutationId)
+                        } else store.markFailed(scope, r.mutationId, r.code)
                     }
-                    else -> store.markFailed(scope, r.mutationId) // error → 死信，不阻塞
+                    else -> store.markFailed(scope, r.mutationId, r.code) // error → 死信，不阻塞
                 }
             }
         }

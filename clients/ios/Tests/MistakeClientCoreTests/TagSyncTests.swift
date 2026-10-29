@@ -120,14 +120,14 @@ struct TagSyncTests {
         ]))
     }
 
-    @Test("新建：名称非法（空 / 超 30 字符，服务端 VARCHAR(30)）直接拒绝，不产生队列垃圾")
+    @Test("新建：名称非法（空 / 超 20 字符 / 控制字符）直接拒绝，不产生队列垃圾")
     func createLocalTagValidatesName() async throws {
         let store = try GRDBLocalStore.makeInMemory()
-        await #expect(throws: DatabaseError.self) {
+        await #expect(throws: TagRules.Violation.nameInvalid) {
             try await store.createLocalTag(name: "   ")
         }
-        await #expect(throws: DatabaseError.self) {
-            try await store.createLocalTag(name: String(repeating: "长", count: 31))
+        await #expect(throws: TagRules.Violation.nameInvalid) {
+            try await store.createLocalTag(name: String(repeating: "长", count: 21))
         }
         let pending = try await store.pendingMutations(for: .userData, limit: 10)
         #expect(pending.isEmpty)
@@ -197,10 +197,10 @@ struct TagSyncTests {
             tagChange(seq: 5, id: id, name: "粗心大意", sortOrder: 0, system: true),
         ], nextCursor: 5, scope: .userData)
 
-        await #expect(throws: DatabaseError.self) {
+        await #expect(throws: TagRules.Violation.readonly) {
             try await store.renameLocalTag(id: id, name: "改名")
         }
-        await #expect(throws: DatabaseError.self) {
+        await #expect(throws: TagRules.Violation.readonly) {
             try await store.deleteLocalTag(id: id)
         }
         let tags = try await store.fetchTags()

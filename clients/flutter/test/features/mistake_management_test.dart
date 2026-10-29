@@ -68,29 +68,35 @@ void main() {
 
     await expectLater(
       harness.repository.updateTag(system, name: '不应成功'),
-      throwsStateError,
+      throwsA(isA<TagException>()),
     );
-    await expectLater(harness.repository.deleteTag(system), throwsStateError);
+    await expectLater(
+      harness.repository.deleteTag(system),
+      throwsA(isA<TagException>()),
+    );
     expect(
       await harness.store.pendingMutations(SyncScopes.userData),
       hasLength(3),
     );
   });
 
-  test('标签名称限 1–30 字且排序值不能为负数', () async {
+  test('标签名称限 1–20 字且排序值不能为负数', () async {
     final harness = AppWidgetHarness();
 
-    await expectLater(harness.repository.createTag('   '), throwsArgumentError);
     await expectLater(
-      harness.repository.createTag('长' * 31),
-      throwsArgumentError,
+      harness.repository.createTag('   '),
+      throwsA(isA<TagException>()),
+    );
+    await expectLater(
+      harness.repository.createTag('长' * 21),
+      throwsA(isA<TagException>()),
     );
     await expectLater(
       harness.repository.createTag('合法', sortOrder: -1),
       throwsArgumentError,
     );
-    final created = await harness.repository.createTag('长' * 30);
-    expect(created.name.runes.length, 30);
+    final created = await harness.repository.createTag('长' * 20);
+    expect(created.name.runes.length, 20);
     expect(
       await harness.store.pendingMutations(SyncScopes.userData),
       hasLength(1),

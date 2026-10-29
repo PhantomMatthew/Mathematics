@@ -101,6 +101,7 @@ struct TodayReviewView: View {
 }
 
 private struct TodayReviewContent: View {
+    @EnvironmentObject private var env: AppEnvironment
     @ObservedObject var vm: TodayReviewViewModel
     @State private var showSettings = false
 
@@ -138,6 +139,11 @@ private struct TodayReviewContent: View {
         }
         .sheet(isPresented: $showSettings) {
             SettingsView()
+        }
+        // 推送深链进入班级/教师作业页：打开设置 sheet，由 SettingsView 消费路由
+        .onAppear { if env.pendingClassRoute != nil { showSettings = true } }
+        .onChange(of: env.pendingClassRoute) { route in
+            if route != nil { showSettings = true }
         }
     }
 

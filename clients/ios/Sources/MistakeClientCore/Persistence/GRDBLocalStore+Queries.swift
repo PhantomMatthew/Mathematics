@@ -116,14 +116,21 @@ extension GRDBLocalStore {
         ])
     }
 
-    /// 标签名校验（服务端 VARCHAR(30)）：去首尾空白后 1-30 字符
+    /// 标签名校验（对齐服务端）：trim 后 1-20 字符且无控制字符
     private static func normalizedTagName(_ raw: String) throws -> String {
-        let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, name.count <= 30 else {
-            throw DatabaseError(resultCode: .SQLITE_CONSTRAINT,
-                                message: "标签名需为 1-30 字符")
-        }
+        guard let name = TagRules.normalizedName(raw) else { throw TagRules.Violation.nameInvalid }
         return name
+    }
+
+    /// 名称大小写不敏感唯一（含系统预置）；excluding 为重命名自身
+    private static func requireUniqueTagName(_ db: Database, name: String, excluding id: String? = nil) throws {
+        let rows = try Row.fetchAll(db, sql: "SELECT id, name FROM tags")
+        let clash = rows.contains { row in
+            let rowID: String = row["id"]
+            let rowName: String = row["name"]
+            return rowID != id && rowName.lowercased() == name.lowercased()
+        }
+        if clash { throw TagRules.Violation.nameDuplicate }
     }
 
     /// 读 tags 行并解码；系统预置标签客户端不可改/删（§7），store 层兜底拒绝
@@ -138,8 +145,7 @@ extension GRDBLocalStore {
         let payloadText: String = row["payload"]
         let tag = try JSONCoding.makeDecoder().decode(Tag.self, from: Data(payloadText.utf8))
         guard !tag.isSystem else {
-            throw DatabaseError(resultCode: .SQLITE_CONSTRAINT,
-                                message: "系统预置标签不可修改/删除: \(idText)")
+            throw TagRules.Violation.readonly
         }
         return (tag, row["sync_seq"])
     }
@@ -153,6 +159,12 @@ extension GRDBLocalStore {
     public func createLocalTag(id: UUID = UUID(), name: String, now: Date = Date()) async throws -> Tag {
         let normalized = try Self.normalizedTagName(name)
         return try await dbQueue.write { db in
+            try Self.requireUniqueTagName(db, name: normalized)
+            let decoder = JSONCoding.makeDecoder()
+            let customCount = try String.fetchAll(db, sql: "SELECT payload FROM tags").filter {
+                (try? decoder.decode(Tag.self, from: Data($0.utf8)))?.isSystem == false
+            }.count
+            guard customCount < TagRules.maxTagsPerUser else { throw TagRules.Violation.limitExceeded }
             let maxSort = try Int64.fetchOne(db, sql: "SELECT MAX(sort_order) FROM tags") ?? -1
             let tag = Tag(id: id, name: normalized, type: "CUSTOM", sortOrder: Int(maxSort + 1),
                           isSystem: false, createdAt: now, updatedAt: now)
@@ -181,6 +193,7 @@ extension GRDBLocalStore {
         return try await dbQueue.write { db in
             let idText = id.uuidString.lowercased()
             let (tag0, baseSeq) = try requireEditableTag(db, idText: idText)
+            try Self.requireUniqueTagName(db, name: normalized, excluding: idText)
             var tag = tag0
             tag.name = normalized
             tag.updatedAt = now
@@ -210,6 +223,20 @@ extension GRDBLocalStore {
             let idText = id.uuidString.lowercased()
             let (_, baseSeq) = try requireEditableTag(db, idText: idText)
             try db.execute(sql: "DELETE FROM tags WHERE id = ?", arguments: [idText])
+            // 乐观摘除错题上的引用（服务端删标签会推进这些错题的 sync_seq，下行再对齐）
+            let affected = try String.fetchAll(db, sql: """
+                SELECT id FROM mistakes WHERE EXISTS (
+                    SELECT 1 FROM json_each(mistakes.payload, '$.tag_ids')
+                    WHERE json_each.value = ? COLLATE NOCASE)
+                """, arguments: [idText])
+            for mistakeID in affected {
+                guard let text = try String.fetchOne(db, sql: "SELECT payload FROM mistakes WHERE id = ?", arguments: [mistakeID]),
+                      var mistake = try? JSONCoding.makeDecoder().decode(Mistake.self, from: Data(text.utf8)) else { continue }
+                mistake.tagIDs = (mistake.tagIDs ?? []).filter { $0 != id }
+                let data = try JSONCoding.makeEncoder().encode(mistake)
+                try db.execute(sql: "UPDATE mistakes SET payload = ? WHERE id = ?",
+                               arguments: [String(decoding: data, as: UTF8.self), mistakeID])
+            }
             let mutation = Mutation(
                 entityType: "tag", entityID: id, op: .delete,
                 baseSeq: baseSeq, clientUpdatedAt: now
@@ -351,6 +378,8 @@ extension GRDBLocalStore {
             for text in texts {
                 guard let payload = try? Self.decodePayload(text),
                       case .array(let kpIDs) = payload["kp_ids"] else { continue }
+                // 归档错题不计入知识点关联数/掌握度统计
+                if let archivedAt = payload["archived_at"], archivedAt != .null { continue }
                 let mastered = payload["mastery"]?.stringValue == "MASTERED"
                 for kpValue in kpIDs {
                     guard let kpID = kpValue.intValue else { continue }
@@ -372,7 +401,7 @@ extension GRDBLocalStore {
     public func fetchDeadMutations() async throws -> [DeadMutation] {
         try await dbQueue.read { db in
             let rows = try Row.fetchAll(db, sql: """
-                SELECT mutation_id, scope, entity_type, entity_id, op, client_updated_at
+                SELECT mutation_id, scope, entity_type, entity_id, op, client_updated_at, error_code, error_message
                 FROM mutations WHERE status = 'DEAD'
                 ORDER BY client_updated_at ASC, mutation_id ASC
                 """)
@@ -391,7 +420,9 @@ extension GRDBLocalStore {
                     entityType: row["entity_type"],
                     entityID: row["entity_id"],
                     op: op,
-                    clientUpdatedAt: updatedAt
+                    clientUpdatedAt: updatedAt,
+                    errorCode: row["error_code"],
+                    errorMessage: row["error_message"]
                 )
             }
         }
@@ -419,13 +450,14 @@ extension GRDBLocalStore {
     /// mistake 上行 mutation payload（对齐 services/mistake 的 mistakePayload 全量字段：
     /// subject_id/content/source/difficulty/kp_ids/tag_ids；create 与 update 同一结构，§4.1）。
     /// content 经 JSONValue 中转保持 wire 键。
-    private static func mistakeMutationPayload(
+    static func mistakeMutationPayload(
         subjectID: Int,
         content: MistakeContent,
         source: String?,
         difficulty: Int?,
         kpIDs: [Int64],
-        tagIDs: [UUID]
+        tagIDs: [UUID],
+        archived: Bool? = nil
     ) throws -> JSONValue {
         let contentData = try JSONCoding.makeEncoder().encode(content)
         let contentValue = try JSONDecoder().decode(JSONValue.self, from: contentData)
@@ -435,6 +467,7 @@ extension GRDBLocalStore {
             "kp_ids": .array(kpIDs.map { .int($0) }),
             "tag_ids": .array(tagIDs.map { .string($0.uuidString.lowercased()) }),
         ]
+        if let archived { fields["archived"] = .bool(archived) }
         if let source { fields["source"] = .string(source) }
         if let difficulty { fields["difficulty"] = .int(Int64(difficulty)) }
         return .object(fields)
@@ -519,6 +552,7 @@ extension GRDBLocalStore {
     @discardableResult
     public func updateLocalMistake(_ mistake: Mistake, now: Date = Date()) async throws -> Mistake {
         try await dbQueue.write { db in
+            if (mistake.tagIDs?.count ?? 0) > TagRules.maxTagsPerMistake { throw TagRules.Violation.limitPerMistake }
             let idText = mistake.id.uuidString.lowercased()
             guard let row = try Row.fetchOne(
                 db, sql: "SELECT sync_seq FROM mistakes WHERE id = ? AND deleted = 0",
@@ -543,7 +577,8 @@ extension GRDBLocalStore {
                 payload: try Self.mistakeMutationPayload(
                     subjectID: mistake.subjectID, content: mistake.content,
                     source: mistake.source, difficulty: mistake.difficulty,
-                    kpIDs: mistake.kpIDs ?? [], tagIDs: mistake.tagIDs ?? []
+                    kpIDs: mistake.kpIDs ?? [], tagIDs: mistake.tagIDs ?? [],
+                    archived: mistake.isArchived
                 )
             )
             try insertMutation(db, mutation: mutation, scope: .userData)

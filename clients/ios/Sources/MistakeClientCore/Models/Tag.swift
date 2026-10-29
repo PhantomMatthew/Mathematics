@@ -21,6 +21,8 @@ public struct Tag: Codable, Identifiable, Hashable, Sendable {
     public var isSystem: Bool
     public var createdAt: Date?
     public var updatedAt: Date?
+    /// 服务端 GET /tags 附带的引用计数（本地库不存；UI 以本地统计为准）
+    public var mistakeCount: Int?
 
     public init(
         id: UUID = UUID(),
@@ -29,8 +31,10 @@ public struct Tag: Codable, Identifiable, Hashable, Sendable {
         sortOrder: Int = 0,
         isSystem: Bool = false,
         createdAt: Date? = nil,
-        updatedAt: Date? = nil
+        updatedAt: Date? = nil,
+        mistakeCount: Int? = nil
     ) {
+        self.mistakeCount = mistakeCount
         self.id = id
         self.name = name
         self.type = type
@@ -47,10 +51,12 @@ public struct Tag: Codable, Identifiable, Hashable, Sendable {
         case isSystem = "is_system"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case mistakeCount = "mistake_count"
     }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        mistakeCount = try? container.decodeIfPresent(Int.self, forKey: .mistakeCount)
         id = try container.decode(UUID.self, forKey: .id)
         name = try container.decode(String.self, forKey: .name)
         type = try container.decodeIfPresent(String.self, forKey: .type)

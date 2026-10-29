@@ -73,7 +73,11 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
   }
 
   Widget _buildResult(PracticeSetResult result) {
-    final pending = result.items.where((item) => item.isCorrect == null).length;
+    final pending = result.items
+        .where((item) => item.outcome == PracticeOutcome.pending)
+        .length;
+    final earned = result.earned;
+    final total = result.total;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -103,6 +107,12 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
               '${result.set.status} · 待判 $pending 题'
               '${pending == 0 ? '' : '（pending_llm=$pending）'}',
             ),
+            trailing: earned != null && total != null && total > 0
+                ? Text(
+                    '得分比例 ${formatScoreNumber(earned)}/$total',
+                    key: const ValueKey('practiceScoreRatioText'),
+                  )
+                : null,
           ),
         ),
         if (result.set.status != PracticeSetStatus.finished)
@@ -119,11 +129,21 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
 
   Widget _buildItem(PracticeSetResult result, PracticeResultItem item) {
     final finished = result.set.status == PracticeSetStatus.finished;
-    final status = item.isCorrect == null
-        ? '判分中'
-        : item.isCorrect!
-        ? '答对'
-        : '答错';
+    final outcome = item.outcome;
+    final status = outcomeLabel(item);
+    final scheme = Theme.of(context).colorScheme;
+    final statusColor = switch (outcome) {
+      PracticeOutcome.partial => Colors.orange.shade800,
+      PracticeOutcome.wrong => scheme.error,
+      _ => null,
+    };
+    final statusIcon = switch (outcome) {
+      PracticeOutcome.correct => Icons.check_circle_outline,
+      PracticeOutcome.partial => Icons.timelapse,
+      PracticeOutcome.wrong => Icons.cancel_outlined,
+      PracticeOutcome.pending => Icons.hourglass_empty,
+    };
+    final showRubric = finished && item.rubric.isNotEmpty;
     return Card(
       key: ValueKey('practiceResultItem_${item.itemId}'),
       child: Padding(
@@ -131,7 +151,52 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('第 ${item.seq} 题 · $status'),
+            Semantics(
+              label: '第 ${item.seq} 题，$status',
+              excludeSemantics: true,
+              child: Row(
+                children: [
+                  Icon(statusIcon, size: 18, color: statusColor),
+                  const SizedBox(width: 6),
+                  Text(
+                    '第 ${item.seq} 题 · $status',
+                    key: ValueKey('practiceOutcome_${item.itemId}'),
+                    style: TextStyle(color: statusColor),
+                  ),
+                ],
+              ),
+            ),
+            if (showRubric) ...[
+              const SizedBox(height: 8),
+              Text('得分点', style: Theme.of(context).textTheme.labelLarge),
+              for (final point in item.rubric)
+                Semantics(
+                  label:
+                      '${point.awarded ? '得分' : '未得分'}：${point.point}'
+                      '${point.reason.isEmpty ? '' : '，${point.reason}'}',
+                  excludeSemantics: true,
+                  container: true,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        point.awarded
+                            ? Icons.check_circle_outline
+                            : Icons.cancel_outlined,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          point.reason.isEmpty
+                              ? point.point
+                              : '${point.point}（${point.reason}）',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
             const SizedBox(height: 8),
             Text(item.problem.content.stemText),
             if (item.problem.content.stemLatex.isNotEmpty) ...[
@@ -144,7 +209,7 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
             Text('耗时：${item.durationMs} ms'),
             if (finished) ...[
               const SizedBox(height: 8),
-              if (item.isCorrect != null &&
+              if (outcome != PracticeOutcome.pending &&
                   item.gradingComment.trim().isNotEmpty)
                 Text('判分反馈：${item.gradingComment}'),
               Text('参考答案：${item.problem.content.answer}'),
@@ -156,7 +221,8 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                if (item.isCorrect == false)
+                if (outcome == PracticeOutcome.wrong ||
+                    outcome == PracticeOutcome.partial)
                   OutlinedButton.icon(
                     key: ValueKey('convertPracticeItem_${item.itemId}'),
                     onPressed: _acting ? null : () => _convert(item),
@@ -263,6 +329,26 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
         setState(() => _acting = false);
       }
     }
+  }
+}
+
+String formatScoreNumber(double value) {
+  final fixed = value.toStringAsFixed(1);
+  return fixed.endsWith('.0') ? fixed.substring(0, fixed.length - 2) : fixed;
+}
+
+/// Label for an item's outcome; partial credit shows the percentage.
+String outcomeLabel(PracticeResultItem item) {
+  switch (item.outcome) {
+    case PracticeOutcome.pending:
+      return '判分中';
+    case PracticeOutcome.correct:
+      return '答对';
+    case PracticeOutcome.wrong:
+      return '答错';
+    case PracticeOutcome.partial:
+      final percent = (item.scoreRatio! * 100).round().clamp(1, 99);
+      return '部分正确（得分 $percent%）';
   }
 }
 

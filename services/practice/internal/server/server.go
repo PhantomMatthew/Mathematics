@@ -271,8 +271,9 @@ func (s *PracticeServer) collectSourceMistakes(ctx context.Context, src practice
 		commonv1.MasteryStatus_UNMASTERED, commonv1.MasteryStatus_REVIEWING,
 	} {
 		listReq := &mistakev1.ListMistakesRequest{
-			Mastery: mastery,
-			Page:    &commonv1.PageRequest{Limit: maxSourceMistakes},
+			Mastery:  mastery,
+			Archived: "exclude", // 归档错题不进入 KP/全学科组卷（MANUAL 显式 ids 例外）
+			Page:     &commonv1.PageRequest{Limit: maxSourceMistakes},
 		}
 		if src == practicev1.PracticeSource_KP {
 			listReq.KpId = kpID

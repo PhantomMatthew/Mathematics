@@ -6,6 +6,7 @@ import 'package:math_mistakes/core/models/curriculum.dart';
 import 'package:math_mistakes/core/models/export.dart';
 import 'package:math_mistakes/core/models/knowledge.dart';
 import 'package:math_mistakes/core/models/mistake.dart';
+import 'package:math_mistakes/core/models/notification_preferences.dart';
 import 'package:math_mistakes/core/models/org.dart';
 import 'package:math_mistakes/core/models/practice.dart';
 import 'package:math_mistakes/core/models/stats.dart';
@@ -513,6 +514,7 @@ class ApiClientAppGateway implements AppApi {
     int? timeLimitS,
     DateTime? dueAt,
     List<String>? studentIds,
+    List<int>? reminderOffsetsHours,
     CancelToken? cancelToken,
   }) => _client.createAssignment(
     classId,
@@ -522,8 +524,42 @@ class ApiClientAppGateway implements AppApi {
     timeLimitS: timeLimitS,
     dueAt: dueAt,
     studentIds: studentIds,
+    reminderOffsetsHours: reminderOffsetsHours,
     cancelToken: cancelToken,
   );
+
+  @override
+  Future<Assignment> updateAssignment(
+    String assignmentId, {
+    bool setDueAt = false,
+    DateTime? dueAt,
+    List<int>? reminderOffsetsHours,
+    CancelToken? cancelToken,
+  }) => _client.updateAssignment(
+    assignmentId,
+    setDueAt: setDueAt,
+    dueAt: dueAt,
+    reminderOffsetsHours: reminderOffsetsHours,
+    cancelToken: cancelToken,
+  );
+
+  @override
+  Future<int> nudgeAssignment(
+    String assignmentId, {
+    CancelToken? cancelToken,
+  }) => _client.nudgeAssignment(assignmentId, cancelToken: cancelToken);
+
+  @override
+  Future<NotificationPreferences> getNotificationPreferences({
+    CancelToken? cancelToken,
+  }) => _client.getNotificationPreferences(cancelToken: cancelToken);
+
+  @override
+  Future<NotificationPreferences> putNotificationPreferences(
+    NotificationPreferences preferences, {
+    CancelToken? cancelToken,
+  }) =>
+      _client.putNotificationPreferences(preferences, cancelToken: cancelToken);
 
   @override
   Future<List<Assignment>> listClassAssignments(
@@ -542,6 +578,12 @@ class ApiClientAppGateway implements AppApi {
     String assignmentId, {
     CancelToken? cancelToken,
   }) => _client.redispatchAssignment(assignmentId, cancelToken: cancelToken);
+
+  @override
+  Future<Assignment> withdrawAssignment(
+    String assignmentId, {
+    CancelToken? cancelToken,
+  }) => _client.withdrawAssignment(assignmentId, cancelToken: cancelToken);
 
   @override
   Future<List<Assignment>> listMyAssignments({CancelToken? cancelToken}) =>

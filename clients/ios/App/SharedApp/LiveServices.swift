@@ -87,6 +87,12 @@ final class LocalMistakeService: MistakeService, @unchecked Sendable {
     func snapshots(mistakeID: UUID) async throws -> [LocalSnapshot] {
         try await store.fetchMistakeSnapshots(mistakeID: mistakeID)
     }
+
+    func batch(ids: [UUID], action: MistakeBatchAction) async throws -> MistakeBatchResult {
+        let result = try await store.applyLocalBatch(ids: ids, action: action)
+        await scheduler.notifyChanged()
+        return result
+    }
 }
 
 /// 自由标签：本地库 SSOT（离线优先）——读全量列表；增/改/删本地落库 PENDING +

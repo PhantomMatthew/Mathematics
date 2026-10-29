@@ -119,6 +119,14 @@ func (s *NotificationServer) SendPush(ctx context.Context, req *notificationv1.S
 // system 丢弃，review/assignment 延后到免打扰结束（若届时已过 expiresAt 则丢弃）。
 // 丢弃 / 延后时返回 (0,0,nil) 并记录原因；expiresAt 为零值表示无过期。
 func Dispatch(ctx context.Context, db sqlcdb.DBTX, provider Provider, uid uuid.UUID, cat policy.Category, expiresAt time.Time, title, body string, data map[string]string, now time.Time) (delivered, failed int32, err error) {
+	deleted, err := policy.AccountDeleted(ctx, db, uid)
+	if err != nil {
+		return 0, 0, fmt.Errorf("check account state: %w", err)
+	}
+	if deleted {
+		log.Printf("notification dropped: user=%s category=%s reason=%s title=%q", uid, cat, policy.ReasonAccountDeleted, title)
+		return 0, 0, nil
+	}
 	prefs, _, err := policy.Load(ctx, db, uid)
 	if err != nil {
 		return 0, 0, fmt.Errorf("load notification preferences: %w", err)

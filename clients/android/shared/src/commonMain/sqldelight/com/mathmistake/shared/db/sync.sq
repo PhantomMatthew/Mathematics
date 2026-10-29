@@ -27,7 +27,8 @@ CREATE TABLE mutations (
     base_seq INTEGER NOT NULL DEFAULT 0,
     client_updated_at TEXT NOT NULL DEFAULT '',
     payload TEXT,
-    status TEXT NOT NULL DEFAULT 'PENDING'
+    status TEXT NOT NULL DEFAULT 'PENDING',
+    error_code TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX idx_mutations_scope_status ON mutations(scope, status);
@@ -51,7 +52,10 @@ deleteMutation:
 DELETE FROM mutations WHERE mutation_id = :mutationId;
 
 markMutationDead:
-UPDATE mutations SET status = 'DEAD' WHERE mutation_id = :mutationId;
+UPDATE mutations SET status = 'DEAD', error_code = :errorCode WHERE mutation_id = :mutationId;
+
+selectDeadMutations:
+SELECT scope, entity_type, entity_id, op, error_code FROM mutations WHERE status = 'DEAD' ORDER BY rowid ASC;
 
 -- 死信可见性（§9.2）：各 scope 的 DEAD 计数，UI 汇总提示用
 countDeadMutations:

@@ -9,11 +9,21 @@ final class MistakeListViewModel: ObservableObject {
     @Published private(set) var subjects: [Subject] = []
     @Published private(set) var knowledgePoints: [KnowledgePoint] = []
     @Published private(set) var deadLetters: [DeadMutation] = []
-    @Published private(set) var selectedTagID: UUID?
+    @Published private(set) var selectedTagIDs: [UUID] = []
+    @Published var archivedMode: ArchivedMode = .exclude
+    @Published var isSelecting = false
+    @Published var selectedIDs: Set<UUID> = []
+    @Published var batchNotice: String?
     @Published var selectedSubjectID: Int?
     @Published var selectedKnowledgePointID: Int64?
     @Published var selectedMastery: Mastery?
-    @Published var searchText = ""
+    @Published var searchText = "" {
+        didSet {
+            if searchText.count > MistakeFilter.maxQueryLength {
+                searchText = String(searchText.prefix(MistakeFilter.maxQueryLength))
+            }
+        }
+    }
     @Published var isLoading = false
     @Published var errorMessage: String?
 
@@ -31,18 +41,63 @@ final class MistakeListViewModel: ObservableObject {
 
     var filter: MistakeFilter {
         MistakeFilter(query: searchText, subjectID: selectedSubjectID,
-                      knowledgePointID: selectedKnowledgePointID, tagID: selectedTagID,
-                      mastery: selectedMastery)
+                      knowledgePointID: selectedKnowledgePointID,
+                      mastery: selectedMastery, tagIDs: selectedTagIDs, archived: archivedMode)
     }
 
-    var filtered: [Mistake] { filter.apply(to: mistakes) }
+    var filtered: [Mistake] {
+        filter.apply(to: mistakes, kpNames: Dictionary(knowledgePoints.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a }))
+    }
 
     var availableKnowledgePoints: [KnowledgePoint] {
         knowledgePoints.filter { selectedSubjectID == nil || $0.subjectID == selectedSubjectID }
     }
 
+    /// 标签筛选多选（AND，≤10）；传 nil 清空
     func selectTag(_ tagID: UUID?) {
-        selectedTagID = (tagID == selectedTagID) ? nil : tagID
+        guard let tagID else { selectedTagIDs = []; return }
+        if let index = selectedTagIDs.firstIndex(of: tagID) {
+            selectedTagIDs.remove(at: index)
+        } else if selectedTagIDs.count < MistakeFilter.maxTagFilters {
+            selectedTagIDs.append(tagID)
+        }
+    }
+
+    func toggleSelecting() {
+        isSelecting.toggle()
+        selectedIDs = []
+    }
+
+    func toggleSelected(_ id: UUID) {
+        if selectedIDs.contains(id) { selectedIDs.remove(id) } else { selectedIDs.insert(id) }
+    }
+
+    func selectAllVisible() {
+        selectedIDs = Set(filtered.prefix(TagRules.maxBatchIDs).map(\.id))
+    }
+
+    /// 批量操作（本地 + 同步）；超过 100 道自动分批
+    func runBatch(_ action: MistakeBatchAction) {
+        let ids = filtered.map(\.id).filter(selectedIDs.contains)
+        guard !ids.isEmpty else { return }
+        Task {
+            var succeeded = 0, failed = 0
+            var firstFailure: String?
+            do {
+                for start in stride(from: 0, to: ids.count, by: TagRules.maxBatchIDs) {
+                    let chunk = Array(ids[start..<min(start + TagRules.maxBatchIDs, ids.count)])
+                    let result = try await service.batch(ids: chunk, action: action)
+                    succeeded += result.succeeded
+                    failed += result.failed
+                    firstFailure = firstFailure ?? result.firstFailureMessage
+                }
+                batchNotice = failed == 0 ? "已处理 \(succeeded) 道错题" : "成功 \(succeeded) 道，失败 \(failed) 道：\(firstFailure ?? "")"
+            } catch {
+                batchNotice = error.localizedDescription
+            }
+            selectedIDs = []
+            mistakes = (try? await service.list()) ?? mistakes
+        }
     }
 
     func selectSubject(_ subjectID: Int?) {
@@ -71,9 +126,7 @@ final class MistakeListViewModel: ObservableObject {
                 if !availableKnowledgePoints.contains(where: { $0.id == selectedKnowledgePointID }) {
                     selectedKnowledgePointID = nil
                 }
-                if let selected = selectedTagID, !tags.contains(where: { $0.id == selected }) {
-                    selectedTagID = nil
-                }
+                selectedTagIDs = selectedTagIDs.filter { id in tags.contains { $0.id == id } }
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -189,12 +242,35 @@ private struct MistakeListContent: View {
     @State private var showDeadLetters = false
     @State private var showTagManagement = false
     @State private var showCreate = false
+    @State private var showBatchTag: BatchTagMode?
+    @State private var confirmDelete = false
+
+    enum BatchTagMode: Identifiable {
+        case add, remove
+        var id: Int { self == .add ? 0 : 1 }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             advancedFilters
             tagFilterChips
-            if let selection {
+            if let notice = vm.batchNotice {
+                Text(notice).font(.caption).foregroundStyle(.secondary).padding(.horizontal)
+            }
+            if vm.isSelecting {
+                List(vm.filtered) { mistake in
+                    Button { vm.toggleSelected(mistake.id) } label: {
+                        HStack {
+                            Image(systemName: vm.selectedIDs.contains(mistake.id) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(vm.selectedIDs.contains(mistake.id) ? Color.accentColor : .secondary)
+                            MistakeRow(mistake: mistake)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(vm.selectedIDs.contains(mistake.id) ? .isSelected : [])
+                }
+                batchBar
+            } else if let selection {
                 // 双栏：选中驱动右侧详情栏（显式 tag，与 selectedMistakeID 对应）
                 List(selection: selection) {
                     ForEach(vm.filtered) { mistake in
@@ -212,8 +288,22 @@ private struct MistakeListContent: View {
                 }
             }
         }
-        .searchable(text: $vm.searchText, prompt: "搜索题干或解析（本地离线）")
+        .searchable(text: $vm.searchText, prompt: "搜索题干、解析、我的答案、知识点（本地离线，≤50 字）")
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(vm.isSelecting ? "完成" : "多选") { vm.toggleSelecting() }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Picker("归档", selection: $vm.archivedMode) {
+                        Text("不含归档").tag(ArchivedMode.exclude)
+                        Text("仅归档").tag(ArchivedMode.only)
+                        Text("全部").tag(ArchivedMode.include)
+                    }
+                } label: {
+                    Label(vm.archivedMode == .exclude ? "归档" : "归档（已筛选）", systemImage: "archivebox")
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button { showCreate = true } label: { Label("新建", systemImage: "plus") }
             }
@@ -249,6 +339,17 @@ private struct MistakeListContent: View {
         }
         .sheet(isPresented: $showDeadLetters) {
             DeadLetterListView(vm: vm)
+        }
+        .sheet(item: $showBatchTag) { mode in
+            BatchTagPicker(tags: vm.tags, title: mode == .add ? "打标签" : "去标签") { tagID in
+                vm.runBatch(mode == .add ? .addTag(tagID) : .removeTag(tagID))
+            }
+        }
+        .confirmationDialog("删除选中的 \(vm.selectedIDs.count) 道错题？", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("删除", role: .destructive) { vm.runBatch(.delete) }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("删除后无法恢复。")
         }
         .overlay {
             if vm.filtered.isEmpty && !vm.isLoading {
@@ -296,11 +397,11 @@ private struct MistakeListContent: View {
         if !vm.tags.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    filterChip(title: "全部", selected: vm.selectedTagID == nil) {
+                    filterChip(title: "全部", selected: vm.selectedTagIDs.isEmpty) {
                         vm.selectTag(nil)
                     }
                     ForEach(vm.tags) { tag in
-                        filterChip(title: tag.name, selected: vm.selectedTagID == tag.id) {
+                        filterChip(title: tag.name, selected: vm.selectedTagIDs.contains(tag.id)) {
                             vm.selectTag(tag.id)
                         }
                     }
@@ -309,6 +410,26 @@ private struct MistakeListContent: View {
                 .padding(.vertical, 8)
             }
         }
+    }
+
+    private var batchBar: some View {
+        HStack(spacing: 12) {
+            Text("已选 \(vm.selectedIDs.count)").font(.footnote)
+            Button("全选") { vm.selectAllVisible() }
+            Spacer()
+            Button("打标签") { showBatchTag = .add }
+            Button("去标签") { showBatchTag = .remove }
+            Button(vm.archivedMode == .only ? "取消归档" : "归档") {
+                vm.runBatch(vm.archivedMode == .only ? .unarchive : .archive)
+            }
+            Button("删除", role: .destructive) { confirmDelete = true }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .disabled(vm.selectedIDs.isEmpty)
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(.bar)
     }
 
     private func filterChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -322,6 +443,24 @@ private struct MistakeListContent: View {
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)
+    }
+}
+
+private struct BatchTagPicker: View {
+    let tags: [Tag]
+    let title: String
+    let onPick: (UUID) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List(tags) { tag in
+                Button(tag.name) { onPick(tag.id); dismiss() }
+            }
+            .overlay { if tags.isEmpty { Text("还没有标签，请先在标签管理中新建").foregroundStyle(.secondary) } }
+            .navigationTitle(title)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } } }
+        }
     }
 }
 
@@ -346,6 +485,9 @@ private struct DeadLetterListView: View {
                         Text(opLabel(entry.op))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                        if let reason = entry.reasonText {
+                            Text(reason).font(.caption).foregroundStyle(.red)
+                        }
                         Spacer()
                         Button("重试") { vm.retryDeadLetter(entry.mutationID) }
                             .buttonStyle(.bordered)
@@ -406,6 +548,9 @@ private struct MistakeRow: View {
             HStack(spacing: 8) {
                 if let source = mistake.source {
                     Text(source)
+                }
+                if mistake.isArchived {
+                    Label("已归档", systemImage: "archivebox")
                 }
                 if let created = mistake.createdAt {
                     Text(created, style: .date)

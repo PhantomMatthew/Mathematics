@@ -6,6 +6,8 @@ public enum OrgErrorMessages {
         case general
         /// 预览/加入邀请码：404 即邀请码不存在
         case invite
+        /// 催交：429 即冷却期内
+        case nudge
     }
 
     static let codeMessages: [String: String] = [
@@ -24,7 +26,9 @@ public enum OrgErrorMessages {
         "NO_STUDENTS": "班级内还没有学生，无法布置作业",
         "FORBIDDEN": "你当前的角色没有权限执行该操作",
         "PERMISSION_DENIED": "你当前的角色没有权限执行该操作",
-        "ASSIGNMENT_WITHDRAWN": "该作业已被撤回，不能再重新派发",
+        "ASSIGNMENT_WITHDRAWN": "该作业已被撤回，不能再修改、催交或重新派发",
+        "ASSIGNMENT_EXPIRED": "作业已过期超过 7 天，不能再催交",
+        "NUDGE_TOO_SOON": "催交过于频繁，请稍后再试",
         "REJOIN_COOLDOWN": "退出班级后需等待一段时间才能重新加入",
         "MISTAKE_DETAIL_DISABLED": "该班级未开启错题明细查看",
         "MISTAKE_DETAIL_NOT_CONSENTED": "该学生未同意向老师开放错题内容",
@@ -58,8 +62,8 @@ public enum OrgErrorMessages {
                 return "登录已失效，请重新登录"
             case .quotaExceeded:
                 return "额度已用完，请稍后再试"
-            case .rateLimited:
-                return "操作过于频繁，请稍后再试"
+            case .rateLimited(let seconds):
+                return context == .nudge ? nudgeCooldownMessage(retryAfterSeconds: seconds) : "操作过于频繁，请稍后再试"
             case .serverError:
                 return "服务暂时不可用，请稍后重试"
             case .transport:

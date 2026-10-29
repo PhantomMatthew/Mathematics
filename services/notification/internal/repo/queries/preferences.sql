@@ -33,3 +33,30 @@ WHERE id IN (
     FOR UPDATE SKIP LOCKED
 )
 RETURNING *;
+
+-- name: GetAccountDeletedAt :one
+-- 账号状态唯一事实源：users.deleted_at（与 org-svc 对账方式一致）。
+SELECT deleted_at FROM users WHERE id = $1;
+
+-- name: DeleteDeferredForUser :execrows
+DELETE FROM notification_deferred WHERE user_id = $1;
+
+-- name: DeletePreferencesForUser :execrows
+DELETE FROM notification_preferences WHERE user_id = $1;
+
+-- name: DeletePushTokensForUser :execrows
+DELETE FROM push_tokens WHERE user_id = $1;
+
+-- name: ListDeletedUsersNeedingNotificationCleanup :many
+-- sweeper 对账：已注销且仍有延后条目（冷静期内即应清除）；
+-- 或冷静期已满（deleted_at <= $1）且仍残留偏好 / 设备令牌（需最终清除）。
+SELECT u.id, u.deleted_at
+FROM users u
+WHERE u.deleted_at IS NOT NULL
+  AND (
+    EXISTS (SELECT 1 FROM notification_deferred d WHERE d.user_id = u.id)
+    OR (u.deleted_at <= $1 AND (
+        EXISTS (SELECT 1 FROM notification_preferences p WHERE p.user_id = u.id)
+        OR EXISTS (SELECT 1 FROM push_tokens t WHERE t.user_id = u.id)))
+  )
+LIMIT 200;

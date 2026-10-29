@@ -115,12 +115,20 @@ func (c *Consumer) deliver(ctx context.Context, e eventbus.Event, uid uuid.UUID,
 	}
 
 	// 偏好检查与去重标记同事务：丢弃 = 标记已处理（不重试）；延后 = 标记 + 延后记录原子落库
+	deleted, err := policy.AccountDeleted(ctx, tx, uid)
+	if err != nil {
+		tx.Rollback(ctx)
+		return fmt.Errorf("check account state: %w", err)
+	}
 	prefs, _, err := policy.Load(ctx, tx, uid)
 	if err != nil {
 		tx.Rollback(ctx)
 		return fmt.Errorf("load notification preferences: %w", err)
 	}
 	d := prefs.Decide(cat, nowFn(), expiresAt)
+	if deleted {
+		d = policy.Decision{Action: policy.Drop, Reason: policy.ReasonAccountDeleted}
+	}
 	switch d.Action {
 	case policy.Drop:
 		log.Printf("notification dropped: event=%s type=%s user=%s category=%s reason=%s", e.ID, e.Type, uid, cat, d.Reason)

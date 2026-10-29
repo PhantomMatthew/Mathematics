@@ -61,6 +61,19 @@ func Save(ctx context.Context, db sqlcdb.DBTX, uid uuid.UUID, p Prefs) (time.Tim
 	return row.UpdatedAt, nil
 }
 
+// AccountDeleted 账号是否处于注销状态（users.deleted_at 非空：冷静期内或已最终清除）。
+// 用户行不存在视为未注销（无对账依据，不误拦）。
+func AccountDeleted(ctx context.Context, db sqlcdb.DBTX, uid uuid.UUID) (bool, error) {
+	d, err := sqlcdb.New(db).GetAccountDeletedAt(ctx, uid)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return d.Valid, nil
+}
+
 // Enqueue 把推送延后到 deliverAt（db 可为事务，与 processed_events 标记同事务落库）。
 func Enqueue(ctx context.Context, db sqlcdb.DBTX, uid uuid.UUID, cat Category, title, body string, data map[string]string, deliverAt, expiresAt time.Time) error {
 	raw, err := json.Marshal(data)

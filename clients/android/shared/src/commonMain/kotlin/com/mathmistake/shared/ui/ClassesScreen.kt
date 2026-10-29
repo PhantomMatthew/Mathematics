@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -18,6 +19,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +57,8 @@ fun ClassesScreen(state: AppState) {
 private fun ClassesHome(state: AppState) {
     val orgs by state.orgs.collectAsState()
     val classes by state.classes.collectAsState()
-    val assignments by state.myAssignments.collectAsState()
+    val allAssignments by state.myAssignments.collectAsState()
+    val assignments = remember(allAssignments) { visibleMyAssignments(allAssignments) }
     val consent by state.detailConsent.collectAsState()
     val busy by state.busy.collectAsState()
 
@@ -246,6 +249,7 @@ private fun ManagedClassSection(state: AppState, c: SchoolClass) {
     if (st == null) Text("暂无统计") else {
         Text("学生 ${st.studentCount} · 错题 ${st.totalMistakes}（未掌握 ${st.unmasteredMistakes}，新增 ${st.newMistakes}，近期掌握 ${st.masteredInWindow}）")
         if (!st.suppressed) Text("复习完成 ${st.reviewsDone} 次 · 参与率 ${formatPercent(st.reviewParticipationRate)}（${st.studentsReviewed}/${st.studentCount}）· 逾期 ${st.overdueReviews}")
+        statsSnapshotNotice(st)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         val suppressedNotice = statsSuppressedNotice(st)
         Text("薄弱知识点", style = MaterialTheme.typography.titleSmall)
         if (suppressedNotice != null) Text(suppressedNotice, color = MaterialTheme.colorScheme.primary)
@@ -311,6 +315,8 @@ private fun AssignmentSection(state: AppState, assignments: List<Assignment>, de
     var kpMenu by remember { mutableStateOf(false) }
     var per by remember { mutableStateOf("2") }
     var limit by remember { mutableStateOf("") }
+    var dueText by remember { mutableStateOf("") }
+    var offsetsText by remember { mutableStateOf("") }
     val options = remember(forest) { flattenKnowledgePoints(forest).filter { it.level >= 3 || it.level == 0 } }
 
     Text("作业", style = MaterialTheme.typography.titleMedium)
@@ -326,12 +332,31 @@ private fun AssignmentSection(state: AppState, assignments: List<Assignment>, de
         OutlinedTextField(value = per, onValueChange = { per = it }, label = { Text("每道错题出题数 1-5") }, singleLine = true, modifier = Modifier.weight(1f))
         OutlinedTextField(value = limit, onValueChange = { limit = it }, label = { Text("限时分钟（可选）") }, singleLine = true, modifier = Modifier.weight(1f))
     }
-    Button(onClick = { state.createAssignment(title, kpId, per, limit) }, enabled = !busy && title.isNotBlank() && kpId != null) { Text("布置作业") }
+    val dueParsed = parseDueHours(dueText)
+    val hasDue = dueParsed.ok && dueParsed.value != null
+    // 无截止时偏移被禁用（服务端会 400）；开启截止后默认 24 小时
+    LaunchedEffect(hasDue) { if (!hasDue) offsetsText = "" else if (offsetsText.isBlank()) offsetsText = "$DEFAULT_REMINDER_OFFSET_HOURS" }
+    val offsetsParsed = parseReminderOffsets(offsetsText)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = dueText, onValueChange = { dueText = it }, singleLine = true, modifier = Modifier.weight(1f),
+            label = { Text("几小时后截止（可选）") }, isError = !dueParsed.ok, supportingText = { dueParsed.error?.let { Text(it) } },
+        )
+        OutlinedTextField(
+            value = offsetsText, onValueChange = { offsetsText = it }, singleLine = true, modifier = Modifier.weight(1f),
+            enabled = hasDue, label = { Text("截止前提醒（小时，≤3 个，留空=不提醒）") },
+            isError = hasDue && !offsetsParsed.ok, supportingText = { if (hasDue) offsetsParsed.error?.let { Text(it) } },
+        )
+    }
+    Button(
+        onClick = { state.createAssignment(title, kpId, per, limit, dueParsed.value, offsetsParsed.value) },
+        enabled = !busy && title.isNotBlank() && kpId != null && dueParsed.ok && (!hasDue || offsetsParsed.ok),
+    ) { Text("布置作业") }
 
     for (a in assignments) {
         val p = a.progress
         TextButton(onClick = { state.openAssignment(a.id) }) {
-            Text("${a.title} · ${a.kpName}" + (p?.let { " · 完成 ${it.finished}/${it.total}" } ?: ""))
+            Text("${a.title} · ${a.kpName}" + (p?.let { " · 完成 ${it.finished}/${it.total}" } ?: "") + if (a.withdrawn) " · 已撤回" else "")
         }
     }
     detail?.let { a ->
@@ -340,11 +365,114 @@ private fun AssignmentSection(state: AppState, assignments: List<Assignment>, de
             Text(a.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             TextButton(onClick = { state.closeAssignment() }) { Text("收起") }
         }
+        Text(
+            (a.dueAt?.let { "截止：$it" } ?: "未设置截止") +
+                (a.reminderOffsetsHours?.let { if (it.isEmpty()) " · 不提醒" else " · 提前 ${it.joinToString("、")} 小时提醒" } ?: ""),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        val notice by state.assignmentNotice.collectAsState()
+        notice?.let {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                TextButton(onClick = { state.clearAssignmentNotice() }) { Text("知道了") }
+            }
+        }
         a.progress?.let {
             Text("共 ${it.total} 人 · 已派发 ${it.assigned} · 失败 ${it.failed} · 进行中 ${it.inProgress} · 已完成 ${it.finished}" +
                 if (it.scored > 0) " · 平均分 ${formatScore(it.avgScore)}" else "", style = MaterialTheme.typography.bodySmall)
         }
         for (s in a.students) Text("${s.nickname.ifBlank { s.userId.take(8) }}：${assignmentStudentLabel(s)}", style = MaterialTheme.typography.bodySmall)
-        if (hasRedispatchable(a)) OutlinedButton(onClick = { state.redispatchAssignment(a.id) }, enabled = !busy) { Text("重新派发失败项") }
+        if (a.withdrawn) {
+            Text("该作业已撤回：不再提醒学生，也不可重新派发", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        } else {
+            if (hasRedispatchable(a)) OutlinedButton(onClick = { state.redispatchAssignment(a.id) }, enabled = !busy) { Text("重新派发失败项") }
+            var editing by remember(a.id) { mutableStateOf(false) }
+            var confirmNudge by remember(a.id) { mutableStateOf(false) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { editing = true }, enabled = !busy) { Text("编辑截止与提醒") }
+                OutlinedButton(onClick = { confirmNudge = true }, enabled = !busy) { Text("一键催交") }
+            }
+            if (editing) ScheduleEditDialog(a, onDismiss = { editing = false }) { dueHours, clearDue, offsets ->
+                editing = false
+                state.updateAssignmentSchedule(a.id, dueHours, clearDue, offsets)
+            }
+            if (confirmNudge) {
+                AlertDialog(
+                    onDismissRequest = { confirmNudge = false },
+                    title = { Text("催交未完成的学生？") },
+                    text = { Text("将向本作业所有未完成的学生推送提醒；同一作业短时间内不可重复催交。") },
+                    confirmButton = { TextButton(onClick = { confirmNudge = false; state.nudgeAssignment(a.id) }) { Text("确认催交") } },
+                    dismissButton = { TextButton(onClick = { confirmNudge = false }) { Text("取消") } },
+                )
+            }
+            var confirmWithdraw by remember(a.id) { mutableStateOf(false) }
+            if (confirmWithdraw) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { confirmWithdraw = false; state.withdrawAssignment(a.id) }, enabled = !busy) { Text("确认撤回") }
+                    TextButton(onClick = { confirmWithdraw = false }) { Text("取消") }
+                }
+            } else {
+                OutlinedButton(onClick = { confirmWithdraw = true }, enabled = !busy) { Text("撤回作业") }
+            }
+        }
     }
+}
+
+/** 编辑截止与提醒：截止以“从现在起 N 小时后”输入（空白 = 清除/不设）；未改动截止时不重发 due_at。 */
+@Composable
+private fun ScheduleEditDialog(
+    a: Assignment,
+    onDismiss: () -> Unit,
+    onSave: (dueHours: Int?, clearDue: Boolean, offsets: List<Int>?) -> Unit,
+) {
+    val hadDue = a.dueAt != null
+    var dueText by remember(a.id) { mutableStateOf("") }
+    var offsetsText by remember(a.id) { mutableStateOf(a.reminderOffsetsHours?.joinToString(",") ?: "") }
+    var dueTouched by remember(a.id) { mutableStateOf(false) }
+    val dueParsed = parseDueHours(dueText)
+    val willHaveDue = if (dueTouched) dueParsed.ok && dueParsed.value != null else hadDue
+    val offsetsParsed = parseReminderOffsets(offsetsText)
+    val conflict = validateOffsetsWithDue(willHaveDue, offsetsParsed.value ?: emptyList())
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("编辑截止与提醒") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    (a.dueAt?.let { "当前截止：$it" } ?: "当前未设置截止") + "（新的截止必须在未来）",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedTextField(
+                    value = dueText,
+                    onValueChange = { dueText = it; dueTouched = true },
+                    label = { Text(if (hadDue) "改为几小时后截止（留空并修改=清除）" else "几小时后截止") },
+                    singleLine = true,
+                    isError = dueTouched && !dueParsed.ok,
+                    supportingText = { if (dueTouched) dueParsed.error?.let { Text(it) } },
+                )
+                if (hadDue && !dueTouched) {
+                    TextButton(onClick = { dueTouched = true }) { Text("清除截止") }
+                }
+                OutlinedTextField(
+                    value = offsetsText,
+                    onValueChange = { offsetsText = it },
+                    label = { Text("截止前提醒（小时，≤3 个，留空=不提醒）") },
+                    singleLine = true,
+                    enabled = willHaveDue,
+                    isError = !offsetsParsed.ok || conflict != null,
+                    supportingText = { (offsetsParsed.error ?: conflict)?.let { Text(it) } },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = (!dueTouched || dueParsed.ok) && offsetsParsed.ok && conflict == null,
+                onClick = {
+                    val clear = dueTouched && dueParsed.value == null
+                    onSave(if (dueTouched) dueParsed.value else null, clear, offsetsParsed.value)
+                },
+            ) { Text("保存") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+    )
 }

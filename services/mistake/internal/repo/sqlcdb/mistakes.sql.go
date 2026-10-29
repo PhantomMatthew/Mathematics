@@ -156,6 +156,7 @@ JOIN mistakes m ON m.id = mk.mistake_id
 LEFT JOIN review_plans rp ON rp.mistake_id = m.id AND rp.user_id = m.user_id
 WHERE m.user_id = $1
   AND m.deleted_at IS NULL
+  AND m.archived_at IS NULL
   AND mk.deleted_at IS NULL
   AND ($2::smallint = 0 OR m.subject_id = $2)
   AND (cardinality($3::bigint[]) = 0 OR mk.kp_id = ANY($3))

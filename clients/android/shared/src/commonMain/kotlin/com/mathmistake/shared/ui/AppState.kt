@@ -27,6 +27,9 @@ import com.mathmistake.shared.model.KnowledgeEdge
 import com.mathmistake.shared.model.KnowledgeLineage
 import com.mathmistake.shared.model.KnowledgePointDetail
 import com.mathmistake.shared.model.Mistake
+import com.mathmistake.shared.model.NotificationPreferences
+import com.mathmistake.shared.model.NotificationPreferencesRequest
+import com.mathmistake.shared.time.UtcTime
 import com.mathmistake.shared.model.MistakeContent
 import com.mathmistake.shared.model.PracticeAnswer
 import com.mathmistake.shared.model.PracticeSet
@@ -39,6 +42,8 @@ import com.mathmistake.shared.model.StatsSnapshot
 import com.mathmistake.shared.model.Subject
 import com.mathmistake.shared.model.SubmitAnswersResponse
 import com.mathmistake.shared.model.Tag
+import com.mathmistake.shared.model.BatchAction
+import com.mathmistake.shared.sync.DeadMutation
 import com.mathmistake.shared.model.TodayQueue
 import com.mathmistake.shared.model.TokenPair
 import com.mathmistake.shared.net.AccountCoolingException
@@ -72,6 +77,7 @@ enum class Screen(val label: String) {
     Settings("设置"),
     Profile("个人资料"),
     Curricula("教材版本"),
+    Notifications("通知设置"),
     Classes("班级"),
 }
 
@@ -107,8 +113,18 @@ class AppState(
     private val _tags = MutableStateFlow<List<Tag>>(emptyList())
     val tags: StateFlow<List<Tag>> = _tags
 
-    private val _tagFilter = MutableStateFlow<String?>(null)
-    val tagFilter: StateFlow<String?> = _tagFilter
+    private val _tagFilter = MutableStateFlow<Set<String>>(emptySet())
+
+    /** 标签筛选（多选，AND；空 = 全部，上限 10）。 */
+    val tagFilter: StateFlow<Set<String>> = _tagFilter
+
+    private val _archiveMode = MutableStateFlow(ArchiveMode.EXCLUDE)
+    val archiveMode: StateFlow<ArchiveMode> = _archiveMode
+
+    private val _batchNotice = MutableStateFlow<String?>(null)
+
+    /** 最近一次批量操作结果摘要（成功/失败数）。 */
+    val batchNotice: StateFlow<String?> = _batchNotice
 
     /**
      * 录入链路状态（ARCHITECTURE.md §5）：选图后为本地新建的错题（PENDING）；
@@ -266,11 +282,61 @@ class AppState(
             refreshToday()
             refreshMistakes()
             refreshTags()
+            consumePendingPush()
         }
     }
 
     fun navigate(to: Screen) {
         _screen.value = to
+    }
+
+    private var pendingPushRoute: PushRoute? = null
+
+    /** 推送/深链入口：未登录先暂存，登录（或会话恢复）后再跳；目标不可达时降级到班级或首页。 */
+    fun handlePushRoute(route: PushRoute) {
+        if (_token.value == null) {
+            pendingPushRoute = route
+            return
+        }
+        pendingPushRoute = null
+        scope.launch { applyPushRoute(route) }
+    }
+
+    private fun consumePendingPush() {
+        pendingPushRoute?.let { handlePushRoute(it) }
+    }
+
+    private suspend fun applyPushRoute(route: PushRoute) {
+        when (route) {
+            PushRoute.Home -> navigate(Screen.TodayReview)
+            is PushRoute.ClassHome -> openClasses()
+            is PushRoute.PracticeSet -> {
+                val mine = runCatching { repo.myAssignments() }.getOrNull()
+                val withdrawn = mine?.any { it.withdrawn && myRow(it)?.practiceSetId == route.setId } == true
+                if (withdrawn) {
+                    openClasses()
+                    return
+                }
+                navigate(Screen.Practice)
+                openPracticeSet(route.setId).join()
+                if (_error.value != null) openClasses()
+            }
+            is PushRoute.ClassAssignment -> {
+                navigate(Screen.Classes)
+                runCatching {
+                    _classes.value = repo.classes()
+                    _orgs.value = runCatching { repo.orgs() }.getOrDefault(_orgs.value)
+                }
+                val c = _classes.value.firstOrNull { it.id == route.classId && it.myRole == com.mathmistake.shared.model.OrgRole.TEACHER }
+                    ?: _classes.value.firstOrNull { it.id == route.classId && it.myRole == com.mathmistake.shared.model.OrgRole.ORG_ADMIN }
+                if (c == null) {
+                    openClasses()
+                    return
+                }
+                openManagedClass(c).join()
+                openAssignment(route.assignmentId).join()
+            }
+        }
     }
 
     /**
@@ -285,6 +351,7 @@ class AppState(
             refreshToday()
             refreshMistakes()
             refreshTags()
+            consumePendingPush()
         } catch (e: AccountCoolingException) {
             _coolingRestore.value = CoolingRestorePrompt(phone, code, e.message ?: "")
         }
@@ -313,17 +380,49 @@ class AppState(
         _deadMutations.value = repo.deadMutationCounts()
     }
 
-    /** 直读本地标签表（§9.3 离线可用，含系统预置）；筛选指向已删标签时回退「全部」。 */
+    /** 直读本地标签表（§9.3 离线可用，含系统预置）；筛选指向已删标签时自动剔除。 */
     fun refreshTags() = run("加载标签失败") {
         _tags.value = repo.tags()
-        if (_tagFilter.value != null && _tags.value.none { it.id == _tagFilter.value }) {
-            _tagFilter.value = null
+        val ids = _tags.value.map { it.id }.toSet()
+        if (!ids.containsAll(_tagFilter.value)) _tagFilter.value = _tagFilter.value.intersect(ids)
+    }
+
+    /** 切换某标签的筛选状态（多选 AND，≤10）；null = 清空。 */
+    fun selectTagFilter(tagId: String?) {
+        _tagFilter.value = when {
+            tagId == null -> emptySet()
+            tagId in _tagFilter.value -> _tagFilter.value - tagId
+            _tagFilter.value.size >= TagLimits.PER_MISTAKE -> _tagFilter.value
+            else -> _tagFilter.value + tagId
         }
     }
 
-    /** 错题屏标签筛选（单选；null = 全部，过滤逻辑见 MistakeTagging.kt 纯函数）。 */
-    fun selectTagFilter(tagId: String?) {
-        _tagFilter.value = tagId
+    fun setArchiveMode(mode: ArchiveMode) {
+        _archiveMode.value = mode
+    }
+
+    fun clearBatchNotice() {
+        _batchNotice.value = null
+    }
+
+    private val _deadDetails = MutableStateFlow<List<DeadMutation>>(emptyList())
+
+    /** 死信明细（含错误码），横幅展示具体原因。 */
+    val deadDetails: StateFlow<List<DeadMutation>> = _deadDetails
+
+    /** 批量操作（本地 + sync；delete 为墓碑）：返回摘要写入 batchNotice。 */
+    fun batchMistakes(ids: Collection<String>, action: BatchAction, tagId: String? = null, onDone: () -> Unit = {}) =
+        run("批量操作失败") {
+            val result = repo.batchMistakes(ids.toList(), action, tagId)
+            val firstCode = result.results.firstOrNull { it.code.isNotEmpty() }?.code
+            _batchNotice.value = batchSummary(result.succeeded, result.failed, firstCode)
+            refreshMistakes()
+            onDone()
+        }
+
+    fun setMistakeArchived(id: String, archived: Boolean) = run("归档失败") {
+        repo.setMistakeArchived(id, archived)
+        refreshMistakes()
     }
 
     /** 新建标签（离线优先：本地 PENDING + mutation 入队，30s 防抖上行，§9.1/§9.2）。 */
@@ -468,7 +567,13 @@ class AppState(
         _today.value = null
         _mistakes.value = emptyList()
         _tags.value = emptyList()
-        _tagFilter.value = null
+        _tagFilter.value = emptySet()
+        _archiveMode.value = ArchiveMode.EXCLUDE
+        _batchNotice.value = null
+        _deadDetails.value = emptyList()
+        _notificationPrefs.value = null
+        _notificationNotice.value = null
+        _assignmentNotice.value = null
         _captureMistake.value = null
         _ocrPreview.value = null
         _coolingRestore.value = null
@@ -892,7 +997,7 @@ class AppState(
     }
 
     /** 进入班级管理（教师/管理员）：并行加载成员、邀请码、统计、作业，单项失败不影响其余。 */
-    fun openManagedClass(c: SchoolClass) {
+    fun openManagedClass(c: SchoolClass): Job {
         _managedClass.value = c
         _classMembers.value = emptyList()
         _classInvites.value = emptyList()
@@ -900,7 +1005,7 @@ class AppState(
         _classStats.value = null
         _classAssignments.value = emptyList()
         _assignmentDetail.value = null
-        run("加载班级管理数据失败") {
+        return run("加载班级管理数据失败") {
             val isAdmin = _orgs.value.any { it.id == c.orgId && it.myRole == com.mathmistake.shared.model.OrgRole.ORG_ADMIN }
             _classMembers.value = runCatching { repo.classMembers(c.id) }.onFailure { if (it is CancellationException) throw it }.getOrDefault(emptyList())
             _classInvites.value = runCatching { repo.classInvites(c.id) }.onFailure { if (it is CancellationException) throw it }.getOrDefault(emptyList())
@@ -962,16 +1067,29 @@ class AppState(
         }
     }
 
-    fun createAssignment(title: String, kpId: Long?, perMistakeText: String, timeLimitMinText: String) {
+    fun createAssignment(
+        title: String,
+        kpId: Long?,
+        perMistakeText: String,
+        timeLimitMinText: String,
+        dueHours: Int? = null,
+        reminderOffsets: List<Int>? = null,
+    ) {
         val c = _managedClass.value ?: return
         if (title.isBlank()) { _error.value = "请输入作业标题"; return }
         if (kpId == null) { _error.value = "请选择知识点"; return }
         val per = perMistakeText.trim().toIntOrNull()?.takeIf { it in 1..5 } ?: run { _error.value = "每道错题出题数应为 1-5"; return }
         val limit = parseOptionalPositive(timeLimitMinText) ?: run { _error.value = "限时需为正整数（分钟）"; return }
+        // 无截止不带偏移（服务端 400）；有截止且未填偏移时省略字段，沿用服务端默认 [24]
+        val dueAt = dueHours?.let { UtcTime.formatEpochSec(currentEpochSec() + it * 3600L) }
+        val offsets = if (dueAt == null) null else reminderOffsets
         run("布置作业失败") {
             val created = repo.createAssignment(
                 c.id,
-                CreateAssignmentRequest(title = title.trim(), kpId = kpId, perMistake = per, timeLimitS = limit.value?.let { it * 60 }),
+                CreateAssignmentRequest(
+                    title = title.trim(), kpId = kpId, perMistake = per, timeLimitS = limit.value?.let { it * 60 },
+                    dueAt = dueAt, reminderOffsetsHours = offsets,
+                ),
             )
             _classAssignments.value = repo.classAssignments(c.id)
             _assignmentDetail.value = created
@@ -984,6 +1102,12 @@ class AppState(
 
     fun closeAssignment() {
         _assignmentDetail.value = null
+    }
+
+    fun withdrawAssignment(id: String) = run("撤回作业失败") {
+        _assignmentDetail.value = repo.withdrawAssignment(id)
+        _managedClass.value?.let { _classAssignments.value = repo.classAssignments(it.id) }
+        _notice.value = "作业已撤回"
     }
 
     fun redispatchAssignment(id: String) = run("重新派发失败") {
@@ -1020,6 +1144,55 @@ class AppState(
     fun openProfile() {
         navigate(Screen.Profile)
         refreshProfile()
+    }
+
+    private val _notificationPrefs = MutableStateFlow<NotificationPreferences?>(null)
+    val notificationPrefs: StateFlow<NotificationPreferences?> = _notificationPrefs
+
+    private val _notificationNotice = MutableStateFlow<String?>(null)
+    val notificationNotice: StateFlow<String?> = _notificationNotice
+
+    fun openNotificationSettings() {
+        navigate(Screen.Notifications)
+        _notificationNotice.value = null
+        run("加载通知偏好失败") { _notificationPrefs.value = repo.notificationPreferences() }
+    }
+
+    /** PUT 整体替换；校验失败直接提示，不发请求。 */
+    fun saveNotificationPreferences(request: Parsed<NotificationPreferencesRequest>) {
+        val body = request.value
+        if (body == null) {
+            _error.value = request.error
+            return
+        }
+        run("保存通知偏好失败") {
+            _notificationPrefs.value = repo.updateNotificationPreferences(body)
+            _notificationNotice.value = "已保存"
+        }
+    }
+
+    private val _assignmentNotice = MutableStateFlow<String?>(null)
+
+    /** 催交/编辑结果提示（一次性）。 */
+    val assignmentNotice: StateFlow<String?> = _assignmentNotice
+
+    fun clearAssignmentNotice() {
+        _assignmentNotice.value = null
+    }
+
+    /** 编辑截止与提醒：dueChanged=false 时不发 due_at；clearDue 显式清除。 */
+    fun updateAssignmentSchedule(id: String, dueHours: Int?, clearDue: Boolean, offsets: List<Int>?) =
+        run("保存截止与提醒失败") {
+            val dueAt = dueHours?.let { UtcTime.formatEpochSec(currentEpochSec() + it * 3600L) }
+            val updated = repo.patchAssignment(id, dueAt, clearDue, offsets)
+            _assignmentDetail.value = updated
+            _managedClass.value?.let { _classAssignments.value = repo.classAssignments(it.id) }
+            _assignmentNotice.value = "已更新截止与提醒"
+        }
+
+    /** 一键催交：notified=0 提示没有未完成学生。 */
+    fun nudgeAssignment(id: String) = run("催交失败") {
+        _assignmentNotice.value = nudgeResultMessage(repo.nudgeAssignment(id).notified)
     }
 
     fun refreshProfile() = run("加载个人资料失败") { _profile.value = repo.profile() }

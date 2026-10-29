@@ -9,6 +9,8 @@ final class PushNotificationManager: NSObject, UIApplicationDelegate, UNUserNoti
     private var scheduler: SyncScheduler?
     private var cachedToken: String?
     private var uploadTask: Task<Void, Never>?
+    /// 点击通知后的深链回调（由 App 入口接到 AppEnvironment.handlePush）
+    var onRoute: ((PushRoute) -> Void)?
 
     func configure(deviceID: UUID, service: PushTokenService, scheduler: SyncScheduler?) {
         self.deviceID = deviceID
@@ -71,9 +73,10 @@ final class PushNotificationManager: NSObject, UIApplicationDelegate, UNUserNoti
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        let route = PushRoute.parse(userInfo: response.notification.request.content.userInfo)
         Task { @MainActor in
+            onRoute?(route)
             await scheduler?.syncNow()
-            completionHandler()
         }
     }
 

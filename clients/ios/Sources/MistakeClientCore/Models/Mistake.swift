@@ -78,6 +78,10 @@ public struct Mistake: Codable, Identifiable, Hashable, Sendable {
     public var kpIDs: [Int64]?
     public var createdAt: Date?
     public var updatedAt: Date?
+    /// 归档时间（nil = 未归档；旧服务端缺省）
+    public var archivedAt: Date?
+
+    public var isArchived: Bool { archivedAt != nil }
 
     public init(
         id: UUID = UUID(),
@@ -90,8 +94,10 @@ public struct Mistake: Codable, Identifiable, Hashable, Sendable {
         tagIDs: [UUID]? = nil,
         kpIDs: [Int64]? = nil,
         createdAt: Date? = nil,
-        updatedAt: Date? = nil
+        updatedAt: Date? = nil,
+        archivedAt: Date? = nil
     ) {
+        self.archivedAt = archivedAt
         self.id = id
         self.subjectID = subjectID
         self.content = content
@@ -119,45 +125,90 @@ public struct Mistake: Codable, Identifiable, Hashable, Sendable {
         case kpIDs = "kp_ids"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case archivedAt = "archived_at"
     }
 }
 
+/// GET /mistakes?archived=exclude|only|include（缺省 exclude）
+public enum ArchivedMode: String, CaseIterable, Hashable, Sendable {
+    case exclude, only, include
+}
+
+/// 本地列表过滤，语义对齐 GET /mistakes：q（≤50 字符，按字面量大小写不敏感匹配）、
+/// tag_ids（AND）、created_from/created_to（[from, to)）、archived。
 public struct MistakeFilter: Hashable, Sendable {
+    public static let maxQueryLength = 50
+    public static let maxTagFilters = 10
+
     public var query: String
     public var subjectID: Int?
     public var knowledgePointID: Int64?
     public var tagID: UUID?
+    public var tagIDs: [UUID]
     public var mastery: Mastery?
+    public var archived: ArchivedMode
+    public var createdFrom: Date?
+    public var createdTo: Date?
 
     public init(query: String = "", subjectID: Int? = nil, knowledgePointID: Int64? = nil,
-                tagID: UUID? = nil, mastery: Mastery? = nil) {
+                tagID: UUID? = nil, mastery: Mastery? = nil, tagIDs: [UUID] = [],
+                archived: ArchivedMode = .exclude, createdFrom: Date? = nil, createdTo: Date? = nil) {
         self.query = query
         self.subjectID = subjectID
         self.knowledgePointID = knowledgePointID
         self.tagID = tagID
+        self.tagIDs = tagIDs
         self.mastery = mastery
+        self.archived = archived
+        self.createdFrom = createdFrom
+        self.createdTo = createdTo
     }
 
+    /// 无任何用户可见的筛选条件（归档缺省 exclude 不算筛选）
     public var isEmpty: Bool {
-        query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-            subjectID == nil && knowledgePointID == nil && tagID == nil && mastery == nil
+        normalizedQuery.isEmpty && subjectID == nil && knowledgePointID == nil && tagID == nil &&
+            tagIDs.isEmpty && mastery == nil && archived == .exclude && createdFrom == nil && createdTo == nil
     }
 
-    public func matches(_ mistake: Mistake) -> Bool {
-        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !query.isEmpty,
-           !(mistake.content.stemText ?? "").localizedCaseInsensitiveContains(query),
-           !(mistake.content.analysis ?? "").localizedCaseInsensitiveContains(query) {
-            return false
+    public var normalizedQuery: String {
+        String(query.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.maxQueryLength))
+    }
+
+    /// 生效的标签集合（tagID 与 tagIDs 取并集，AND 语义，≤10）
+    public var requiredTagIDs: [UUID] {
+        var all = tagIDs
+        if let tagID, !all.contains(tagID) { all.append(tagID) }
+        return Array(all.prefix(Self.maxTagFilters))
+    }
+
+    /// kpNames：知识点 id → 名称，用于 q 命中知识点名称
+    public func matches(_ mistake: Mistake, kpNames: [Int64: String] = [:]) -> Bool {
+        switch archived {
+        case .exclude: if mistake.isArchived { return false }
+        case .only: if !mistake.isArchived { return false }
+        case .include: break
+        }
+        let query = normalizedQuery
+        if !query.isEmpty {
+            let kpText = (mistake.kpIDs ?? []).compactMap { kpNames[$0] }
+            let haystacks = [mistake.content.stemText, mistake.content.analysis, mistake.content.myAnswer] + kpText.map(Optional.some)
+            let hit = haystacks.contains { ($0 ?? "").range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+            if !hit { return false }
         }
         if let subjectID, mistake.subjectID != subjectID { return false }
         if let knowledgePointID, !(mistake.kpIDs ?? []).contains(knowledgePointID) { return false }
-        if let tagID, !(mistake.tagIDs ?? []).contains(tagID) { return false }
+        let tags = Set(mistake.tagIDs ?? [])
+        if !requiredTagIDs.allSatisfy(tags.contains) { return false }
         if let mastery, mistake.mastery != mastery { return false }
+        if createdFrom != nil || createdTo != nil {
+            guard let created = mistake.createdAt else { return false }
+            if let createdFrom, created < createdFrom { return false }
+            if let createdTo, created >= createdTo { return false }
+        }
         return true
     }
 
-    public func apply(to mistakes: [Mistake]) -> [Mistake] {
-        isEmpty ? mistakes : mistakes.filter(matches)
+    public func apply(to mistakes: [Mistake], kpNames: [Int64: String] = [:]) -> [Mistake] {
+        mistakes.filter { matches($0, kpNames: kpNames) }
     }
 }

@@ -9,6 +9,7 @@ import 'package:math_mistakes/core/models/curriculum.dart';
 import 'package:math_mistakes/core/models/export.dart';
 import 'package:math_mistakes/core/models/knowledge.dart';
 import 'package:math_mistakes/core/models/mistake.dart';
+import 'package:math_mistakes/core/models/notification_preferences.dart';
 import 'package:math_mistakes/core/models/org.dart';
 import 'package:math_mistakes/core/models/practice.dart';
 import 'package:math_mistakes/core/models/stats.dart';
@@ -733,6 +734,122 @@ class FakeAppApi implements AppApi {
   Future<List<Assignment>> listMyAssignments({CancelToken? cancelToken}) async {
     if (myAssignmentsError != null) throw myAssignmentsError!;
     return myAssignments;
+  }
+
+  Assignment? assignmentDetail;
+  final List<String> withdrawnIds = [];
+
+  @override
+  Future<Assignment> getAssignment(
+    String assignmentId, {
+    CancelToken? cancelToken,
+  }) async {
+    final detail = assignmentDetail;
+    if (detail == null || detail.id != assignmentId) {
+      throw const ApiHttpException(404, 'NOT_FOUND', '');
+    }
+    return detail;
+  }
+
+  @override
+  Future<Assignment> withdrawAssignment(
+    String assignmentId, {
+    CancelToken? cancelToken,
+  }) async {
+    withdrawnIds.add(assignmentId);
+    final detail = assignmentDetail!;
+    return assignmentDetail = Assignment(
+      id: detail.id,
+      title: detail.title,
+      withdrawn: true,
+      progress: detail.progress,
+    );
+  }
+
+  @override
+  Future<Assignment> updateAssignment(
+    String assignmentId, {
+    bool setDueAt = false,
+    DateTime? dueAt,
+    List<int>? reminderOffsetsHours,
+    CancelToken? cancelToken,
+  }) async {
+    updateCalls.add((
+      setDueAt: setDueAt,
+      dueAt: dueAt,
+      offsets: reminderOffsetsHours,
+    ));
+    if (updateError != null) throw updateError!;
+    final detail = assignmentDetail!;
+    return assignmentDetail = Assignment(
+      id: detail.id,
+      title: detail.title,
+      dueAt: setDueAt ? dueAt : detail.dueAt,
+      reminderOffsetsHours: reminderOffsetsHours ?? detail.reminderOffsetsHours,
+      progress: detail.progress,
+    );
+  }
+
+  final List<({bool setDueAt, DateTime? dueAt, List<int>? offsets})>
+  updateCalls = [];
+  Object? updateError;
+  int nudgeResult = 3;
+  Object? nudgeError;
+  int nudgeCalls = 0;
+  Map<String, dynamic>? createdAssignment;
+
+  @override
+  Future<Assignment> createAssignment(
+    String classId, {
+    required String title,
+    required int kpId,
+    int? perMistake,
+    int? timeLimitS,
+    DateTime? dueAt,
+    List<String>? studentIds,
+    List<int>? reminderOffsetsHours,
+    CancelToken? cancelToken,
+  }) async {
+    createdAssignment = {
+      'title': title,
+      'kpId': kpId,
+      'dueAt': dueAt,
+      'offsets': reminderOffsetsHours,
+    };
+    return Assignment(id: 'created', title: title);
+  }
+
+  @override
+  Future<int> nudgeAssignment(
+    String assignmentId, {
+    CancelToken? cancelToken,
+  }) async {
+    nudgeCalls++;
+    if (nudgeError != null) throw nudgeError!;
+    return nudgeResult;
+  }
+
+  NotificationPreferences preferences = const NotificationPreferences();
+  Object? preferencesError;
+  Object? putPreferencesError;
+  final List<NotificationPreferences> putPreferences = [];
+
+  @override
+  Future<NotificationPreferences> getNotificationPreferences({
+    CancelToken? cancelToken,
+  }) async {
+    if (preferencesError != null) throw preferencesError!;
+    return preferences;
+  }
+
+  @override
+  Future<NotificationPreferences> putNotificationPreferences(
+    NotificationPreferences value, {
+    CancelToken? cancelToken,
+  }) async {
+    if (putPreferencesError != null) throw putPreferencesError!;
+    putPreferences.add(value);
+    return preferences = value;
   }
 
   @override

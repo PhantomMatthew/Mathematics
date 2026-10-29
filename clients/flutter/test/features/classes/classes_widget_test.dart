@@ -8,7 +8,9 @@ import 'package:math_mistakes/core/models/sync.dart';
 import 'package:math_mistakes/data/api/api_models.dart';
 import 'package:math_mistakes/data/repository/app_repository.dart';
 import 'package:math_mistakes/data/repository/org_repository.dart';
+import 'package:math_mistakes/features/classes/assignment_pages.dart';
 import 'package:math_mistakes/features/practice/practice_answer_page.dart';
+import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 
 import '../test_doubles.dart';
@@ -257,6 +259,115 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('北师大方程'), findsOneWidget);
+  });
+
+  testWidgets('统计展示快照时间、入班天数门槛与近似人数说明', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.myClasses = const [
+      SchoolClass(id: 'c1', orgId: 'o1', name: '一班', myRole: OrgRole.teacher),
+    ];
+    harness.api.classStats = ClassStats(
+      studentCount: 10,
+      snapshotAt: DateTime.utc(2026, 10, 28, 16),
+      minTenureDays: 7,
+      countsRounded: true,
+      roundingStep: 5,
+    );
+    await _openSettingsTile(tester, harness, 'classesTile');
+    await tester.tap(find.byKey(const ValueKey('classTile_c1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tabStats')));
+    await tester.pumpAndSettle();
+
+    final note = tester
+        .widget<Text>(find.byKey(const ValueKey('statsPrivacyNote')))
+        .data!;
+    expect(note, contains('数据截至 2026-10-'));
+    expect(note, contains('仅统计入班满 7 天的成员'));
+    expect(note, contains('人数为近似值（按 5 取整）'));
+    expect(find.text('学生 约 10 人'), findsOneWidget);
+  });
+
+  testWidgets('教师可撤回作业并显示已撤回，之后不再提供撤回/重派', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.assignmentDetail = const Assignment(
+      id: 'a1',
+      title: '方程练习',
+      progress: AssignmentProgress(total: 3, failed: 1),
+    );
+    final controller = AppController(harness.repository);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      AppScope(
+        repository: harness.repository,
+        controller: controller,
+        imageCaptureService: FakeImageCaptureService(),
+        exportLinkOpener: (_) async => false,
+        child: const MaterialApp(
+          home: AssignmentDetailPage(assignmentId: 'a1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('redispatchButton')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('withdrawButton')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('confirmWithdrawButton')));
+    await tester.pumpAndSettle();
+
+    expect(harness.api.withdrawnIds, ['a1']);
+    expect(
+      find.byKey(const ValueKey('assignmentWithdrawnChip')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('withdrawButton')), findsNothing);
+    expect(find.byKey(const ValueKey('redispatchButton')), findsNothing);
+  });
+
+  testWidgets('学生端已撤回且未完成的作业不再提供开始入口', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.myAssignments = const [
+      Assignment(
+        id: 'a1',
+        title: '已撤回作业',
+        withdrawn: true,
+        students: [AssignmentStudent(practiceSetId: 'ps-1')],
+      ),
+      Assignment(
+        id: 'a2',
+        title: '已撤回但已完成',
+        withdrawn: true,
+        students: [
+          AssignmentStudent(practiceSetId: 'ps-2', practiceStatus: 'FINISHED'),
+        ],
+      ),
+    ];
+    await _openSettingsTile(tester, harness, 'classesTile');
+    await tester.tap(find.byKey(const ValueKey('myAssignmentsTile')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('老师已撤回该作业'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('startAssignment_a1')), findsNothing);
+    expect(find.byKey(const ValueKey('startAssignment_a2')), findsOneWidget);
+  });
+
+  test('Assignment.withdrawn 与 REJOIN_COOLDOWN 提示', () {
+    expect(Assignment.fromJson({'id': 'a'}).withdrawn, isFalse);
+    expect(
+      Assignment.fromJson({'id': 'a', 'withdrawn': true}).withdrawn,
+      isTrue,
+    );
+    expect(backendErrorMessage('ASSIGNMENT_WITHDRAWN'), contains('撤回'));
+    expect(
+      friendlyErrorMessage(
+        const ApiHttpException(409, 'REJOIN_COOLDOWN', '', retryAfterS: 172800),
+      ),
+      contains('2 天'),
+    );
   });
 }
 

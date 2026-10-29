@@ -322,6 +322,9 @@ class KnowledgeRepository {
     final mistakes = await _store.fetchMistakes();
     final counts = <int, List<int>>{};
     for (final mistake in mistakes) {
+      if (mistake.isArchived) {
+        continue;
+      }
       for (final kpId in mistake.kpIds.toSet()) {
         final current = counts.putIfAbsent(kpId, () => [0, 0]);
         current[0] += 1;

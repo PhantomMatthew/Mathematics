@@ -578,7 +578,7 @@ SELECT count(*)::int AS total_mistakes,
        (count(*) FILTER (WHERE m.created_at >= $2))::int AS new_mistakes,
        (count(*) FILTER (WHERE m.mastery = 'MASTERED' AND m.mastery_changed_at >= $2))::int AS mastered_in_window
 FROM mistakes m
-WHERE m.deleted_at IS NULL
+WHERE m.deleted_at IS NULL AND m.archived_at IS NULL
   AND ($3::smallint = 0 OR m.subject_id = $3)
   AND m.user_id IN (SELECT cm.user_id FROM class_members cm JOIN users u ON u.id = cm.user_id AND u.deleted_at IS NULL
                     WHERE cm.class_id = $1 AND cm.role = 'STUDENT' AND cm.suspended_at IS NULL AND cm.joined_at <= $4::timestamptz)
@@ -619,7 +619,7 @@ func (q *Queries) GetClassMistakeTotals(ctx context.Context, arg GetClassMistake
 const getClassOverdueReviews = `-- name: GetClassOverdueReviews :one
 SELECT count(*)::int
 FROM review_plans rp
-JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL AND m.mastery <> 'MASTERED'
+JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL AND m.archived_at IS NULL AND m.mastery <> 'MASTERED'
 WHERE rp.next_review_at < now()
   AND ($2::smallint = 0 OR m.subject_id = $2)
   AND rp.user_id IN (SELECT cm.user_id FROM class_members cm JOIN users u ON u.id = cm.user_id AND u.deleted_at IS NULL
@@ -1408,7 +1408,7 @@ FROM mistakes m
 JOIN mistake_kps mk ON mk.mistake_id = m.id AND mk.deleted_at IS NULL
 JOIN knowledge_points kp ON kp.id = mk.kp_id
 LEFT JOIN review_plans rp ON rp.mistake_id = m.id
-WHERE m.deleted_at IS NULL
+WHERE m.deleted_at IS NULL AND m.archived_at IS NULL
   AND ($2::smallint = 0 OR kp.subject_id = $2)
   AND m.user_id IN (SELECT cm.user_id FROM class_members cm JOIN users u ON u.id = cm.user_id AND u.deleted_at IS NULL
                     WHERE cm.class_id = $1 AND cm.role = 'STUDENT' AND cm.suspended_at IS NULL AND cm.joined_at <= $5::timestamptz)

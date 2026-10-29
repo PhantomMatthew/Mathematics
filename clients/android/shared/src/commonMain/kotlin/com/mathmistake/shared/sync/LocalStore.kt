@@ -47,6 +47,15 @@ data class PendingMutation(
     val status: LocalSyncStatus = LocalSyncStatus.PENDING,
 )
 
+/** 死信（push 条目级 error）：code 为服务端错误码，旧数据为空。 */
+data class DeadMutation(
+    val scope: String,
+    val entityType: String,
+    val entityId: String,
+    val op: String,
+    val code: String,
+)
+
 /** 本地实体记录：payload=null 表示 tombstone（已软删）。 */
 data class LocalEntity(
     val entityType: String,
@@ -79,7 +88,7 @@ interface LocalStore {
     suspend fun markSynced(scope: String, mutationId: String, entityId: String, syncSeq: Long)
 
     /** push 结果 error：标记 FAILED（死信，UI 角标，不阻塞后续，§9.2）。 */
-    suspend fun markFailed(scope: String, mutationId: String)
+    suspend fun markFailed(scope: String, mutationId: String, code: String = "")
 
     /** Snapshot the displaced edit, acknowledge only mutationId, retain/rebase remaining overlays.
      * Without mutationId, compatibility callers adjudicate the oldest pending edit. */
@@ -147,7 +156,7 @@ class InMemoryLocalStore : LocalStore {
         refreshOverlay(scope, mutation.entityType, mutation.entityId, syncSeq)
     }
 
-    override suspend fun markFailed(scope: String, mutationId: String) {
+    override suspend fun markFailed(scope: String, mutationId: String, code: String) {
         queues[scope]?.replaceAll { if (it.mutationId == mutationId) it.copy(status = LocalSyncStatus.FAILED) else it }
         val mutation = queues[scope]?.firstOrNull { it.mutationId == mutationId } ?: return
         refreshOverlay(scope, mutation.entityType, mutation.entityId, mutation.baseSeq)

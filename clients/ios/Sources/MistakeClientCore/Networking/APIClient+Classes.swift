@@ -234,6 +234,18 @@ extension APIClient {
                           body: nil as Empty?, authorized: true, retryTransientFailures: false)
     }
 
+    /// 修改作业截止时间/提醒偏移（教师）；已撤回 409 ASSIGNMENT_WITHDRAWN
+    public func updateAssignment(id: String, _ body: UpdateAssignmentRequest) async throws -> Assignment {
+        try await request(path: "/assignments/\(segment(id))", method: "PATCH",
+                          body: body, authorized: true, retryTransientFailures: false)
+    }
+
+    /// 一键催交：429 NUDGE_TOO_SOON 带 retry_after_s；已撤回/过期/班级归档为 409
+    public func nudgeAssignment(id: String) async throws -> NudgeResult {
+        try await request(path: "/assignments/\(segment(id))/nudge", method: "POST",
+                          body: nil as Empty?, authorized: true, retryTransientFailures: false)
+    }
+
     /// 我的作业（学生，含 practice_set_id/status/score）
     public func listMyAssignments() async throws -> [Assignment] { try await list("/me/assignments") }
 }

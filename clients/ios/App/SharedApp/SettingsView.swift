@@ -1,3 +1,4 @@
+import MistakeClientCore
 import SwiftUI
 
 /// 设置页（今日复习页工具栏进入）：账号操作。
@@ -23,6 +24,8 @@ struct SettingsView: View {
     @State private var isLoggingOut = false
     @State private var showDeleteConfirm = false
     @State private var deletionError: String?
+    @State private var openClasses = false
+    @State private var classesRoute: PushRoute?
 
     var body: some View {
         NavigationStack {
@@ -30,6 +33,9 @@ struct SettingsView: View {
                 Section("学习") {
                     NavigationLink("教材版本") { CurriculumSettingsView() }
                     NavigationLink("班级") { ClassesView() }
+                }
+                Section("通知") {
+                    NavigationLink("通知与免打扰") { NotificationSettingsView() }
                 }
                 Section("账号") {
                     NavigationLink("个人资料") { ProfileView() }
@@ -55,6 +61,11 @@ struct SettingsView: View {
                 }
             }
             .environment(\.closeSettings) { dismiss() }
+            .navigationDestination(isPresented: $openClasses) {
+                ClassesView(route: classesRoute)
+            }
+            .onAppear(perform: consumeClassRoute)
+            .onChange(of: env.pendingClassRoute) { _ in consumeClassRoute() }
             .navigationTitle("设置")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -97,6 +108,13 @@ struct SettingsView: View {
                 Text("账号将停用，成功后清空本机登录凭据、错题和同步缓存。恢复账号须遵循服务端冷静期规则。")
             }
         }
+    }
+
+    private func consumeClassRoute() {
+        guard let route = env.pendingClassRoute else { return }
+        env.pendingClassRoute = nil
+        classesRoute = route
+        openClasses = true
     }
 }
 

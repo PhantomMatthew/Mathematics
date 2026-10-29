@@ -97,7 +97,7 @@ func RunCatchUp(ctx context.Context, pool *pgxpool.Pool, cfg CatchUpConfig, now 
 	for {
 		rows, err := pool.Query(ctx,
 			`SELECT DISTINCT rp.user_id FROM review_plans rp
-			 JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL
+			 JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL AND m.archived_at IS NULL
 			 WHERE rp.next_review_at < $1 AND rp.user_id > $2
 			 ORDER BY rp.user_id LIMIT $3`, missedBefore, after, cfg.UserBatch)
 		if err != nil {
@@ -143,7 +143,7 @@ func catchUpUser(ctx context.Context, pool *pgxpool.Pool, cfg CatchUpConfig, uid
 	// SKIP LOCKED：正在被复习提交/判分回灌持锁的计划本轮跳过，不与之争用
 	rows, err := tx.Query(ctx,
 		`SELECT rp.id FROM review_plans rp
-		 JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL
+		 JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL AND m.archived_at IS NULL
 		 WHERE rp.user_id = $1 AND rp.next_review_at < $2
 		 ORDER BY rp.next_review_at, rp.id LIMIT $3
 		 FOR UPDATE OF rp SKIP LOCKED`, uid, missedBefore, cfg.DailyCap*cfg.WindowDays)
@@ -193,7 +193,7 @@ func dayLoad(ctx context.Context, tx pgx.Tx, uid uuid.UUID, now, missedBefore ti
 	rows, err := tx.Query(ctx,
 		`SELECT GREATEST(0, floor(extract(epoch FROM (rp.next_review_at - $3::timestamptz)) / 86400))::int AS d, count(*)::int
 		 FROM review_plans rp
-		 JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL
+		 JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL AND m.archived_at IS NULL
 		 WHERE rp.user_id = $1 AND rp.next_review_at >= $2 AND rp.next_review_at < $4
 		 GROUP BY 1`, uid, missedBefore, dayStart, end)
 	if err != nil {

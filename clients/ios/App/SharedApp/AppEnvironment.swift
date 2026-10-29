@@ -42,6 +42,8 @@ final class AppEnvironment: ObservableObject {
     @Published var selectedTab: MainTab = .review
     /// 「我的作业」请求打开的练习集（PracticeView 消费后清空）
     @Published var pendingPracticeSetID: UUID?
+    /// 推送深链请求打开的班级/教师作业页（设置 sheet 内消费）
+    @Published var pendingClassRoute: PushRoute?
     private let sessionRestorer: (@Sendable () async -> Bool)?
 
     init(auth: AuthService, review: ReviewService, mistakes: MistakeService, tags: TagService, knowledge: KnowledgeService, deadLetters: DeadLetterService, capture: CaptureService, practice: PracticeService, stats: StatsService, export: ExportService, pushTokens: PushTokenService, profile: ProfileService, sync: SyncTriggerService, onDeviceOCR: OnDeviceTextRecognizing, org: OrgService = UnavailableOrgService(), isLoggedIn: Bool = false, syncScheduler: SyncScheduler? = nil, signOut: SignOutCoordinator? = nil, sessionRestorer: (@Sendable () async -> Bool)? = nil) {
@@ -90,7 +92,23 @@ final class AppEnvironment: ObservableObject {
         syncErrorMessage = nil
         isLoggedIn = false
         pendingPracticeSetID = nil
+        pendingClassRoute = nil
         knowledge.resetSession()
+    }
+
+    /// 作业推送深链：练习集 → 练习 Tab；教师作业/班级 → 设置内班级页；无法解析回首页。
+    /// 未登录时暂存，登录后由对应页面消费；登出清空。
+    @MainActor
+    func handlePush(_ route: PushRoute) {
+        switch route {
+        case .practiceSet(let id):
+            openPractice(setID: id)
+        case .classAssignment, .classes:
+            pendingClassRoute = route
+            selectedTab = .review
+        case .home:
+            selectedTab = .review
+        }
     }
 
     /// 从作业进入既有练习流程
@@ -183,6 +201,8 @@ protocol MistakeService: Sendable {
     func delete(id: UUID) async throws
     /// 历史版本：冲突时被覆盖的本地快照（local_snapshots，保留 7 天，§6.3），倒序只读
     func snapshots(mistakeID: UUID) async throws -> [LocalSnapshot]
+    /// 批量操作（≤100）：本地落库 + mutation 入队，离线可用；逐项结果，部分成功不抛错
+    func batch(ids: [UUID], action: MistakeBatchAction) async throws -> MistakeBatchResult
 }
 
 extension MistakeService {
@@ -257,6 +277,11 @@ protocol OrgService: Sendable {
     func listAssignments(classID: String) async throws -> [Assignment]
     func getAssignment(id: String) async throws -> Assignment
     func redispatchAssignment(id: String) async throws -> Assignment
+    func withdrawAssignment(id: String) async throws -> Assignment
+    func updateAssignment(id: String, _ body: UpdateAssignmentRequest) async throws -> Assignment
+    func nudgeAssignment(id: String) async throws -> NudgeResult
+    func getNotificationPreferences() async throws -> NotificationPreferences
+    func putNotificationPreferences(_ prefs: NotificationPreferences) async throws -> NotificationPreferences
     func listMyAssignments() async throws -> [Assignment]
 }
 
@@ -280,6 +305,11 @@ struct UnavailableOrgService: OrgService {
     func listAssignments(classID: String) async throws -> [Assignment] { throw offline }
     func getAssignment(id: String) async throws -> Assignment { throw offline }
     func redispatchAssignment(id: String) async throws -> Assignment { throw offline }
+    func withdrawAssignment(id: String) async throws -> Assignment { throw offline }
+    func updateAssignment(id: String, _ body: UpdateAssignmentRequest) async throws -> Assignment { throw offline }
+    func nudgeAssignment(id: String) async throws -> NudgeResult { throw offline }
+    func getNotificationPreferences() async throws -> NotificationPreferences { throw offline }
+    func putNotificationPreferences(_ prefs: NotificationPreferences) async throws -> NotificationPreferences { throw offline }
     func listMyAssignments() async throws -> [Assignment] { throw offline }
 }
 

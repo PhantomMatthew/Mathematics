@@ -324,6 +324,9 @@ func (s *MistakeServer) applyMistakeMutation(ctx context.Context, tx pgx.Tx, q *
 			}
 			if err == nil {
 				seq = row.SyncSeq
+				if err := s.publishArchiveEvent(ctx, tx, uid, entityID, *p.Archived); err != nil {
+					return errResult(m, "INTERNAL", "publish archive event: "+err.Error())
+				}
 			}
 		}
 	}

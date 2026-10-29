@@ -1,0 +1,2 @@
+-- v3 → v4：死信记录服务端条目级错误码（TAG_NAME_DUPLICATE 等），供 UI 展示原因。
+ALTER TABLE mutations ADD COLUMN error_code TEXT NOT NULL DEFAULT '';

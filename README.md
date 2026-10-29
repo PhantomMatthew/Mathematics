@@ -20,9 +20,12 @@ Go 1.27 monorepo 后端（微服务：gRPC + PostgreSQL + Redis + Kafka + Nacos�
 
 ```bash
 make devstack-up    # 中间件容器 + mistakes_dev 库迁移/种子 + 编译起全部服务（gateway :9080，LLM 走 mock，无需 API key）
-make devstack-e2e   # 端到端验证：登录 → catalog 同步 → STS 上传 → OCR → 复习 → 练习生成/判分 → PDF 导出 → 知识/统计
+make devstack-e2e   # 端到端验证：登录 → catalog 同步 → STS 上传 → OCR → 复习 → 练习生成/判分 → PDF 导出 → 知识/统计；并含扩展 9-14：多教材 / 头像 / 班级作业与催交 / 部分得分 / 通知偏好 / 标签·搜索·批量
+make devstack-e2e-extra  # 仅跑扩展步骤 9-14（随机手机号新用户，可重复运行）
 make devstack-down  # 停止全部服务
 ```
+
+> devstack 为让 e2e 可测放宽了 org 防差分（`ORG_MIN_COHORT=1`、`ORG_STATS_MIN_TENURE_DAYS=0`）与网关认证档限流（`GATEWAY_RATE_LIMIT_AUTH_*`），仅限本地，生产保持默认。
 
 前置：docker 容器 mistake-pg / mistakes-dev-kafka / mistake-redis 存在（脚本会自动 docker start；SeaweedFS S3 容器缺失时自动创建）。日志在 `.devstack/logs/`。真实 LLM 联调：把 `.devstack/llm-mock.yaml` 换成按 `services/llmgateway/config.example.yaml` 填好 key 的配置。
 

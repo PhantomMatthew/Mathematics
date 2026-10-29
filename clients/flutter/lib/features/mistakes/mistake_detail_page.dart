@@ -5,6 +5,7 @@ import 'package:math_mistakes/core/upload/pending_upload.dart';
 import 'package:math_mistakes/data/db/local_store.dart';
 import 'package:math_mistakes/data/repository/app_repository.dart';
 import 'package:math_mistakes/features/mistakes/mistake_form_dialog.dart';
+import 'package:math_mistakes/features/mistakes/mistake_tags_dialog.dart';
 import 'package:math_mistakes/features/mistakes/pending_upload_status.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
@@ -96,6 +97,17 @@ class _MistakeDetailPageState extends State<MistakeDetailPage> {
         actions: [
           if (_pending == null)
             IconButton(
+              key: const ValueKey('archiveMistakeButton'),
+              tooltip: _mistake.isArchived ? '取消归档' : '归档',
+              onPressed: _toggleArchive,
+              icon: Icon(
+                _mistake.isArchived
+                    ? Icons.unarchive_outlined
+                    : Icons.archive_outlined,
+              ),
+            ),
+          if (_pending == null)
+            IconButton(
               key: const ValueKey('editMistakeDetailButton'),
               tooltip: '编辑错题',
               onPressed: _edit,
@@ -127,6 +139,11 @@ class _MistakeDetailPageState extends State<MistakeDetailPage> {
               Chip(label: Text(subjectName)),
               Chip(label: Text('难度 ${_mistake.difficulty}')),
               Chip(label: Text(_mistake.mastery)),
+              if (_mistake.isArchived)
+                const Chip(
+                  key: ValueKey('mistakeArchivedChip'),
+                  label: Text('已归档'),
+                ),
               if (widget.syncStatus != LocalSyncStatus.synced)
                 Chip(label: Text(widget.syncStatus)),
             ],
@@ -163,6 +180,15 @@ class _MistakeDetailPageState extends State<MistakeDetailPage> {
               ),
               ('标签', tagNames.isEmpty ? '未设置' : tagNames.join('、')),
             ],
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              key: const ValueKey('editMistakeTagsButton'),
+              onPressed: _pending == null ? _editTags : null,
+              icon: const Icon(Icons.label_outline),
+              label: const Text('编辑标签'),
+            ),
           ),
           _DetailSection(
             title: '其他信息',
@@ -252,6 +278,74 @@ class _MistakeDetailPageState extends State<MistakeDetailPage> {
     );
     if (mounted && updated != null) {
       setState(() => _mistake = updated);
+    }
+  }
+
+  Future<void> _editTags() async {
+    final repository = _repository;
+    if (repository == null) {
+      return;
+    }
+    final tags = await repository.fetchTags();
+    if (!mounted) {
+      return;
+    }
+    final selected = await showDialog<List<String>>(
+      context: context,
+      builder: (context) =>
+          MistakeTagsDialog(tags: tags, selectedIds: _mistake.tagIds),
+    );
+    if (selected == null || !mounted) {
+      return;
+    }
+    try {
+      final updated = await repository.updateMistake(
+        _mistake,
+        tagIds: selected,
+      );
+      if (mounted) {
+        setState(() => _mistake = updated);
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error))));
+      }
+    }
+  }
+
+  Future<void> _toggleArchive() async {
+    final repository = _repository;
+    if (repository == null) {
+      return;
+    }
+    final archive = !_mistake.isArchived;
+    try {
+      final outcome = await repository.batchMistakes([
+        _mistake.id,
+      ], archive ? BatchAction.archive : BatchAction.unarchive);
+      if (!mounted) {
+        return;
+      }
+      final item = outcome.results.single;
+      if (item.succeeded) {
+        setState(
+          () => _mistake = _mistake.withArchivedAt(
+            archive ? DateTime.now().toUtc() : null,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(item.message)));
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error))));
+      }
     }
   }
 

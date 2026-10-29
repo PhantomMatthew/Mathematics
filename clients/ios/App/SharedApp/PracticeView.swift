@@ -368,6 +368,8 @@ final class PracticeSessionViewModel: ObservableObject {
 final class PracticeResultViewModel: ObservableObject {
     @Published private(set) var set: PracticeSet?
     @Published private(set) var items: [PracticeResultItem] = []
+    /// 「得分 3.5 / 5」；服务端未返回 earned/total 时为 nil（回退整套 score）
+    @Published private(set) var earnedText: String?
     @Published var isLoading = false
     @Published var errorMessage: String?
     /// 已成功转错题的 item_id（按钮防重复）
@@ -400,6 +402,7 @@ final class PracticeResultViewModel: ObservableObject {
                 let result = try await service.result(setID: setID)
                 set = result.set
                 items = result.items
+                earnedText = result.earnedText
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -1002,7 +1005,11 @@ private struct PracticeResultView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(result.set?.title ?? "成绩单")
                             .font(.headline)
-                        if let score = result.set?.score {
+                        if let earned = result.earnedText {
+                            Text("得分 \(earned)" + (result.set?.score.map { "（\(PracticeSetRow.scoreText($0)) 分）" } ?? ""))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        } else if let score = result.set?.score {
                             Text("得分 \(PracticeSetRow.scoreText(score))")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
@@ -1094,6 +1101,26 @@ private struct PracticeResultRow: View {
                 Text("判分反馈：\(feedback)")
                     .font(.caption)
             }
+            if finished, item.verdict == .partial, let rubric = item.rubric, !rubric.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("得分点").font(.caption.bold())
+                    ForEach(Array(rubric.enumerated()), id: \.offset) { _, point in
+                        HStack(alignment: .top, spacing: 4) {
+                            Image(systemName: point.awarded ? "checkmark.square.fill" : "square")
+                                .foregroundStyle(point.awarded ? .green : .secondary)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(point.point)
+                                if let reason = point.reason, !reason.isEmpty {
+                                    Text(reason).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .font(.caption)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("\(point.point)，\(point.awarded ? "得分" : "未得分")" + (point.reason.map { "，\($0)" } ?? ""))
+                    }
+                }
+            }
             if finished, let answer = item.problem?.content?.answer {
                 Label("正确答案：\(answer)", systemImage: "checkmark.circle")
                     .font(.caption)
@@ -1136,18 +1163,25 @@ private struct PracticeResultRow: View {
 
     @ViewBuilder
     private var verdictBadge: some View {
-        switch item.isCorrect {
-        case .some(true):
-            Label("正确", systemImage: "checkmark.circle.fill")
-                .foregroundStyle(.green)
-        case .some(false):
-            Label("错误", systemImage: "xmark.circle.fill")
-                .foregroundStyle(.red)
-        case .none:
-            // is_correct = null：LLM 判分中
-            Label("判分中", systemImage: "hourglass")
-                .foregroundStyle(.orange)
+        Group {
+            switch item.verdict {
+            case .correct:
+                Label("正确", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            case .partial:
+                Label("部分正确 \(item.scorePercentText ?? "")", systemImage: "circle.lefthalf.filled")
+                    .foregroundStyle(.yellow)
+            case .incorrect:
+                Label("错误", systemImage: "xmark.circle.fill")
+                    .foregroundStyle(.red)
+            case .pending:
+                // is_correct = null：LLM 判分中
+                Label("判分中", systemImage: "hourglass")
+                    .foregroundStyle(.orange)
+            }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(item.verdictAccessibilityText)
     }
 }
 

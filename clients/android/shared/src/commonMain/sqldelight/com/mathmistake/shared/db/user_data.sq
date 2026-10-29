@@ -33,6 +33,10 @@ DELETE FROM mistakes;
 mistakesAll:
 SELECT payload FROM mistakes ORDER BY rowid DESC;
 
+-- 删标签时本地乐观摘除引用（需保留 sync_seq/状态，不入队 mutation）
+mistakesRowsAll:
+SELECT * FROM mistakes;
+
 CREATE TABLE tags (
     id TEXT NOT NULL PRIMARY KEY,
     payload TEXT NOT NULL,

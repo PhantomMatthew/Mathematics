@@ -62,7 +62,13 @@ private val ORG_ERROR_MESSAGES = mapOf(
     "NOT_FOUND" to "内容不存在或无权访问",
     "UNAVAILABLE" to "班级服务暂不可用，请稍后再试",
     "QUOTA_EXCEEDED" to "今日出题额度已用完",
-    "ASSIGNMENT_WITHDRAWN" to "该作业已被老师撤回，无法重新派发",
+    "ASSIGNMENT_WITHDRAWN" to "该作业已被老师撤回，无法继续此操作",
+    "ASSIGNMENT_EXPIRED" to "作业已过期超过 7 天，无法催交",
+    "INVALID_NOTIFICATION_CATEGORY" to "通知类别无效",
+    "INVALID_CATEGORY_VALUE" to "通知类别的值无效",
+    "INVALID_QUIET_TIME" to "免打扰时间格式应为 HH:MM",
+    "INVALID_QUIET_HOURS" to "免打扰需同时设置开始、结束时间和时区，且开始与结束不能相同",
+    "INVALID_TIMEZONE" to "时区无效，请选择有效的 IANA 时区（如 Asia/Shanghai）",
 )
 
 /** 后端错误码 → 友好中文；未知码返回 null（调用方回退原始 message）。 */
@@ -70,8 +76,24 @@ fun friendlyOrgErrorMessage(code: String): String? = ORG_ERROR_MESSAGES[code]
 
 /** 异常 → 友好中文（仅 ApiHttpException 且错误码已知时有值）。 */
 fun friendlyApiError(e: Throwable): String? = (e as? ApiHttpException)?.let {
-    if (it.code == "REJOIN_COOLDOWN") rejoinCooldownMessage(it.retryAfterS) else friendlyOrgErrorMessage(it.code)
+    when (it.code) {
+        "REJOIN_COOLDOWN" -> rejoinCooldownMessage(it.retryAfterS)
+        "NUDGE_TOO_SOON" -> nudgeTooSoonMessage(it.retryAfterS)
+        else -> friendlyOrgErrorMessage(it.code) ?: friendlyTagErrorMessage(it.code)
+    }
 }
+
+/** 催交限流：按 retry_after_s 向上取整为小时；缺省给通用提示。 */
+fun nudgeTooSoonMessage(retryAfterS: Long?): String {
+    if (retryAfterS == null || retryAfterS <= 0) return "刚刚催交过，请稍后再试"
+    val hours = (retryAfterS + 3_599) / 3_600
+    return "${hours}小时后可再次催交"
+}
+
+/** 催交结果提示：notified=0 表示没有未完成的学生。 */
+fun nudgeResultMessage(notified: Int): String =
+    if (notified <= 0) "没有未完成的学生，无需催交" else "已提醒 $notified 位未完成的学生"
+
 
 private const val SECONDS_PER_DAY = 86_400L
 

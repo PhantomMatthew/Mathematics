@@ -3,6 +3,7 @@
 #
 #   scripts/devstack.sh up      # 建库迁移+种子 → 编译 → 起全部服务（含 gateway:9080）
 #   scripts/devstack.sh e2e     # 端到端联调脚本（登录→同步→录入→OCR→复习→练习→导出→知识→统计）
+#   scripts/devstack.sh e2e-extra  # 仅跑扩展步骤 9-14（多教材/头像/班级/部分得分/通知偏好/标签搜索批量）
 #   scripts/devstack.sh status  # 端口/进程检查
 #   scripts/devstack.sh down    # 停全部服务
 #
@@ -39,6 +40,14 @@ export S3_ACCESS_KEY="minioadmin"
 export S3_SECRET_KEY="minioadmin"
 # 联调反复跑 e2e 会撞练习生成日配额（默认 3 次/日），devstack 放宽
 export PRACTICE_DAILY_GENERATE_LIMIT=100
+# org 防差分默认值（最小群体 5、入班满 7 天才计入统计）会让 e2e 里 1 个教师+2 个新学生的班级
+# 永远 suppressed/空统计；devstack 放宽以便端到端可测。生产/冒烟保持默认，勿照搬。
+export ORG_MIN_COHORT=1
+export ORG_STATS_MIN_TENURE_DAYS=0
+# 扩展 e2e 会注册多个随机手机号用户（每人 sms-code+login 两次认证档请求），
+# 默认认证档（2 rps / 突发 5，按 IP）会 429；devstack 放宽。生产保持默认。
+export GATEWAY_RATE_LIMIT_AUTH_RPS=20
+export GATEWAY_RATE_LIMIT_AUTH_BURST=100
 
 # ocr 是纯 worker/消费者守护进程（无 gRPC 端口），不参与端口等待
 SERVICES="llmgateway mistake review practice knowledge user stats export notification org gateway outboxrelay ocr"
@@ -408,8 +417,319 @@ JSON
     req GET "/stats/trend?range=week&subject_id=$SUBJECT_ID" | jq -e '.points' >/dev/null
     echo "知识/统计 ✓"
 
+    cmd_e2e_extra
+
     echo
     echo "e2e: ALL GREEN"
+}
+
+# ---------- e2e 扩展（9-14）：每步断言 HTTP 状态与关键字段，失败打印响应并退出非 0 ----------
+# 全部使用随机手机号新用户，可重复运行；不依赖步骤 1-8 的状态。
+
+# call TOKEN METHOD PATH [BODY] → 设置 HTTP（状态码）与 BODY（响应体）
+call() {
+    local tok="$1" method="$2" path="$3" body="${4:-}" out
+    local args=(-sS -X "$method" -H "X-Device-Id: $DEVICE_ID" -H "X-Protocol-Version: 1"
+                -H "Content-Type: application/json" -w $'\n%{http_code}')
+    [ -n "$tok" ] && args+=(-H "Authorization: Bearer $tok")
+    [ -n "$body" ] && args+=(-d "$body")
+    out="$(curl "${args[@]}" "$BASE$path")" || die "curl 失败: $method $path"
+    HTTP="${out##*$'\n'}"
+    BODY="${out%$'\n'*}"
+    LAST="$method $path"
+}
+
+# expect_http CODE：断言上一次 call 的状态码
+expect_http() {
+    [ "$HTTP" = "$1" ] || die "e2e: $LAST 期望 HTTP $1，实得 $HTTP: $BODY"
+}
+
+# expect_created：创建类接口 openapi 标 200，网关实际可能返回 201，二者都接受
+expect_created() {
+    [ "$HTTP" = 200 ] || [ "$HTTP" = 201 ] || die "e2e: $LAST 期望 HTTP 200/201，实得 $HTTP: $BODY"
+}
+
+# expect_json JQ表达式 [--arg k v ...]：断言上一次响应体满足 jq 表达式
+expect_json() {
+    local expr="$1"; shift
+    echo "$BODY" | jq -e "$@" "$expr" >/dev/null \
+        || die "e2e: $LAST 断言失败 [$expr]: $BODY"
+}
+
+# expect_err CODE ERRCODE：状态码 + error code 同时断言
+expect_err() {
+    expect_http "$1"
+    # 部分网关路径把业务码放在 message 前缀（code=BAD_REQUEST，message="CODE: ..."），两种都接受
+    expect_json '.code == $c or ((.message // "") | startswith($c))' --arg c "$2"
+}
+
+# new_user → 设置 NU_TOKEN / NU_ID（随机手机号注册登录，验证码从 DB 取）
+new_user() {
+    local phone="139$(printf '%08d' $(( (RANDOM * 32768 + RANDOM) % 100000000 )))" code="" login
+    call "" POST /auth/sms-code "{\"phone\":\"$phone\"}"
+    expect_http 204
+    for _ in $(seq 1 10); do
+        code="$(psql_dev "SELECT code FROM sms_codes WHERE phone='$phone' AND consumed_at IS NULL AND expires_at > now() ORDER BY id DESC LIMIT 1")"
+        [ -n "$code" ] && break
+        sleep 1
+    done
+    [ -n "$code" ] || die "e2e: $phone 未取到验证码"
+    call "" POST /auth/login "{\"phone\":\"$phone\",\"code\":\"$code\",\"device_id\":\"$DEVICE_ID\"}"
+    expect_http 200
+    NU_TOKEN="$(echo "$BODY" | jq -r '.access_token')"
+    NU_ID="$(echo "$BODY" | jq -r '.user.id')"
+    [ -n "$NU_TOKEN" ] && [ "$NU_TOKEN" != null ] && [ -n "$NU_ID" ] && [ "$NU_ID" != null ] \
+        || die "e2e: 登录响应缺 token/user.id: $BODY"
+}
+
+# 新建错题（经 sync push，含 kp 关联）→ 设置 NM_ID
+new_mistake() { # $1=token $2=题干 [$3=kp_ids JSON 数组，默认 [KP_ID]] [$4=tag_ids]
+    local mid mut now; mid="$(uuidgen | tr 'A-Z' 'a-z')"; mut="$(uuidgen | tr 'A-Z' 'a-z')"
+    now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    call "$1" POST /sync/push "{\"scope\":\"user_data\",\"mutations\":[{\"mutation_id\":\"$mut\",\"entity_type\":\"mistake\",\"entity_id\":\"$mid\",\"op\":\"create\",\"base_seq\":0,\"client_updated_at\":\"$now\",\"payload\":{\"subject_id\":$SUBJECT_ID,\"content\":{\"stem_text\":\"$2\"},\"source\":\"e2e\",\"difficulty\":2,\"kp_ids\":${3:-[$KP_ID]},\"tag_ids\":[]}}]}"
+    expect_http 200
+    expect_json '[.results[].status] | all(. == "applied" or . == "duplicate")'
+    NM_ID="$mid"
+}
+
+cmd_e2e_extra() {
+    command -v jq >/dev/null || die "需要 jq"
+    local TMPD; TMPD="$(mktemp -d)"
+    trap 'rm -rf "$TMPD"' EXIT
+
+    new_user; local UT="$NU_TOKEN" UID_="$NU_ID"
+
+    step "9. 多教材（curricula → 选择 → tree 过滤 → mappings）"
+    call "$UT" GET /knowledge/curricula; expect_http 200
+    expect_json '(.curricula | length) > 0 and (.selections | type) == "array"'
+    local CUR_A CUR_B
+    CUR_A="$(echo "$BODY" | jq -r --argjson s "$SUBJECT_ID" '[.curricula[] | select(.subject_id==$s and (.deprecated|not))] | .[0].id // empty')"
+    CUR_B="$(echo "$BODY" | jq -r --argjson s "$SUBJECT_ID" '[.curricula[] | select(.subject_id==$s and (.deprecated|not))] | .[1].id // empty')"
+    [ -n "$CUR_A" ] || die "e2e: 学科 $SUBJECT_ID 无教材版本: $BODY"
+    call "$UT" PUT /knowledge/curricula/selection "{\"subject_id\":$SUBJECT_ID,\"curriculum_id\":$CUR_A}"
+    expect_http 200
+    expect_json '[.selections[] | select(.subject_id==$s and .curriculum_id==$c)] | length == 1' --argjson s "$SUBJECT_ID" --argjson c "$CUR_A"
+    # 未显式指定 curriculum_id → 取用户选择
+    call "$UT" GET "/knowledge/tree?subject_id=$SUBJECT_ID"; expect_http 200
+    expect_json '.curriculum_id == $c and (.nodes | length) > 0' --argjson c "$CUR_A"
+    local N_A; N_A="$(echo "$BODY" | jq '.nodes | length')"
+    call "$UT" GET "/knowledge/tree?subject_id=$SUBJECT_ID&curriculum_id=-1"; expect_http 200
+    expect_json '.curriculum_id == 0 and (.nodes | length) >= $n' --argjson n "$N_A"
+    local N_ALL; N_ALL="$(echo "$BODY" | jq '.nodes | length')"
+    if [ -n "$CUR_B" ]; then
+        call "$UT" GET "/knowledge/tree?subject_id=$SUBJECT_ID&curriculum_id=$CUR_B"; expect_http 200
+        expect_json '.curriculum_id == $c and (.nodes | length) > 0 and (.nodes | length) <= $all' --argjson c "$CUR_B" --argjson all "$N_ALL"
+        call "$UT" PUT /knowledge/curricula/selection "{\"subject_id\":$SUBJECT_ID,\"curriculum_id\":$CUR_B}"
+        expect_http 200
+        expect_json '[.selections[] | select(.subject_id==$s and .curriculum_id==$c)] | length == 1' --argjson s "$SUBJECT_ID" --argjson c "$CUR_B"
+    else
+        echo "（学科仅 1 个教材版本，跳过版本切换断言）"
+    fi
+    # openapi 标 404，实测不存在的版本返回 400 INVALID_ARGUMENT（文档/实现不一致，见汇报）；两者都接受
+    call "$UT" PUT /knowledge/curricula/selection "{\"subject_id\":$SUBJECT_ID,\"curriculum_id\":999999}"
+    [ "$HTTP" = 404 ] || [ "$HTTP" = 400 ] || die "e2e: 不存在教材版本应 404/400，实得 $HTTP: $BODY"
+    call "$UT" PUT /knowledge/curricula/selection "{\"subject_id\":$SUBJECT_ID,\"curriculum_id\":0}"
+    expect_http 200
+    expect_json '[.selections[] | select(.subject_id==$s and .curriculum_id != 0)] | length == 0' --argjson s "$SUBJECT_ID"
+    local MAP_KP; MAP_KP="$(psql_dev 'SELECT from_kp FROM kp_mappings ORDER BY id LIMIT 1')"
+    if [ -n "$MAP_KP" ]; then
+        call "$UT" GET "/knowledge/points/$MAP_KP/mappings"; expect_http 200
+        expect_json '.kp_id == $k and (.mappings | length) > 0 and all(.mappings[]; (.relation == "EQUIVALENT" or .relation == "PARTIAL") and .weight > 0 and (.kp.id | type) == "number")' --argjson k "$MAP_KP"
+    else
+        call "$UT" GET "/knowledge/points/$KP_ID/mappings"; expect_http 200
+        expect_json '.kp_id == $k' --argjson k "$KP_ID"
+    fi
+    echo "多教材 ✓（A=$CUR_A B=${CUR_B:-无}，全部节点 ${N_ALL}）"
+
+    step "10. 头像（sts → PUT jpeg → PATCH avatar_key → GET 校验 → 清除；越权 key / avatar_url 400）"
+    call "$UT" POST /uploads/sts '{"purpose":"avatar","file_ext":"jpg"}'; expect_http 200
+    expect_json '(.object_key | startswith("avatars/" + $u + "/")) and (.object_key | endswith(".jpg")) and .max_bytes == 1048576 and (.credential.url | length) > 0' --arg u "$UID_"
+    local AV_KEY AV_URL AV_CT; AV_KEY="$(echo "$BODY" | jq -r '.object_key')"
+    AV_URL="$(echo "$BODY" | jq -r '.credential.url')"
+    AV_CT="$(echo "$BODY" | jq -r '.content_type // "image/jpeg"')"
+    printf '\xff\xd8\xff\xe0\x00\x10\x4a\x46\x49\x46\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xdb\x00\x43\x00\x08\x06\x06\x07\x06\x05\x08\x07\x07\x07\x09\x09\x08\x0a\x0c\x14\x0d\x0c\x0b\x0b\x0c\x19\x12\x13\x0f\x14\x1d\x1a\x1f\x1e\x1d\x1a\x1c\x1c\x20\x24\x2e\x27\x20\x22\x2c\x23\x1c\x1c\x28\x37\x29\x2c\x30\x31\x34\x34\x34\x1f\x27\x39\x3d\x38\x32\x3c\x2e\x33\x34\x32\xff\xc0\x00\x0b\x08\x00\x01\x00\x01\x01\x01\x11\x00\xff\xc4\x00\x1f\x00\x00\x01\x05\x01\x01\x01\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\xff\xc4\x00\xb5\x10\x00\x02\x01\x03\x03\x02\x04\x03\x05\x05\x04\x04\x00\x00\x01\x7d\xff\xda\x00\x08\x01\x01\x00\x00\x3f\x00\x7f\xff\xd9' > "$TMPD/avatar.jpg"
+    local PUT_ARGS=(-sS -X PUT -H "Content-Type: $AV_CT" --data-binary "@$TMPD/avatar.jpg" -o /dev/null -w '%{http_code}')
+    # 预签名 URL 禁止附 Authorization；dev 本地盘模式需要
+    [[ "$AV_URL" == *X-Amz-Signature=* ]] || PUT_ARGS+=(-H "Authorization: Bearer $UT")
+    local PUT_CODE; PUT_CODE="$(curl "${PUT_ARGS[@]}" "$AV_URL")"
+    [ "$PUT_CODE" = 200 ] || die "e2e: 头像 PUT 期望 200，实得 $PUT_CODE"
+    call "$UT" PATCH /users/me "{\"avatar_key\":\"$AV_KEY\"}"; expect_http 200
+    expect_json '.avatar_key == $k and (.avatar_url | length) > 0' --arg k "$AV_KEY"
+    call "$UT" GET /users/me; expect_http 200
+    expect_json '.avatar_key == $k and (.avatar_url | length) > 0' --arg k "$AV_KEY"
+    local GOT_URL; GOT_URL="$(echo "$BODY" | jq -r '.avatar_url')"
+    [[ "$GOT_URL" == http* ]] || GOT_URL="$BASE$GOT_URL"
+    # 他人 key / 遗留 avatar_url 写入被拒
+    call "$UT" PATCH /users/me "{\"avatar_key\":\"avatars/$(uuidgen | tr 'A-Z' 'a-z')/$(uuidgen | tr 'A-Z' 'a-z').jpg\"}"
+    expect_err 400 INVALID_AVATAR_KEY
+    call "$UT" PATCH /users/me '{"avatar_url":"https://example.com/a.jpg"}'
+    expect_err 400 AVATAR_URL_DEPRECATED
+    call "$UT" GET /users/me; expect_http 200
+    expect_json '.avatar_key == $k' --arg k "$AV_KEY"   # 被拒的写入不得改动头像
+    call "$UT" PATCH /users/me '{"avatar_key":""}'; expect_http 200
+    expect_json '(.avatar_key // "") == ""'
+    call "$UT" GET /users/me; expect_http 200
+    expect_json '(.avatar_key // "") == ""'
+    echo "头像 ✓（key=${AV_KEY}）"
+
+    step "11. 班级（建班→加入+consent→作业+提醒→改期→催交限流→撤回→统计→退出再加入冷却）"
+    new_user; local TT="$NU_TOKEN"
+    new_user; local S1T="$NU_TOKEN" S1ID="$NU_ID"
+    call "$TT" POST /orgs "{\"name\":\"e2e-org-$RANDOM\",\"org_type\":\"SCHOOL\"}"; expect_created
+    local ORG_ID; ORG_ID="$(echo "$BODY" | jq -r '.id')"; [ -n "$ORG_ID" ] && [ "$ORG_ID" != null ] || die "e2e: 创建组织失败: $BODY"
+    call "$TT" POST "/orgs/$ORG_ID/classes" "{\"name\":\"e2e-class-$RANDOM\",\"grade\":7,\"subject_id\":$SUBJECT_ID}"; expect_created
+    local CLS_ID; CLS_ID="$(echo "$BODY" | jq -r '.id')"; [ -n "$CLS_ID" ] && [ "$CLS_ID" != null ] || die "e2e: 创建班级失败: $BODY"
+    call "$TT" POST "/classes/$CLS_ID/invites" '{"role":"STUDENT"}'; expect_created
+    local INV_CODE; INV_CODE="$(echo "$BODY" | jq -r '.code')"; [ -n "$INV_CODE" ] && [ "$INV_CODE" != null ] || die "e2e: 创建邀请码失败: $BODY"
+    call "$S1T" POST /invites/join "{\"code\":\"$INV_CODE\"}"
+    expect_err 400 CONSENT_REQUIRED
+    call "$S1T" POST /invites/join "{\"code\":\"$INV_CODE\",\"consent\":true}"; expect_http 200
+    expect_json '.class_id == $c and .role == "STUDENT"' --arg c "$CLS_ID"
+    call "$TT" GET "/classes/$CLS_ID/members?role=STUDENT"; expect_http 200
+    expect_json '[.items[] | select(.user_id == $u)] | length == 1' --arg u "$S1ID"
+    # 学生需有该 kp 的错题，作业才能派发成功（否则 NO_SOURCE_MISTAKES），催交才有未完成学生
+    new_mistake "$S1T" "班级作业源错题 $RANDOM"
+    local DUE_1 DUE_2
+    DUE_1="$(date -u -v+3d +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '+3 days' +%Y-%m-%dT%H:%M:%SZ)"
+    DUE_2="$(date -u -v+5d +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '+5 days' +%Y-%m-%dT%H:%M:%SZ)"
+    call "$TT" POST "/classes/$CLS_ID/assignments" "{\"title\":\"e2e 作业\",\"kp_id\":$KP_ID,\"per_mistake\":1,\"due_at\":\"$DUE_1\",\"reminder_offsets_hours\":[24,2]}"
+    expect_created
+    expect_json '.id != null and (.reminder_offsets_hours | sort) == [2,24] and (.students | length) == 1' 
+    local ASG_ID; ASG_ID="$(echo "$BODY" | jq -r '.id')"
+    call "$TT" POST "/classes/$CLS_ID/assignments" "{\"title\":\"e2e 无截止\",\"kp_id\":$KP_ID,\"reminder_offsets_hours\":[24]}"
+    expect_http 400
+    call "$TT" PATCH "/assignments/$ASG_ID" "{\"due_at\":\"$DUE_2\",\"reminder_offsets_hours\":[48]}"; expect_http 200
+    expect_json '.reminder_offsets_hours == [48] and (.due_at | startswith($d))' --arg d "${DUE_2%T*}"
+    call "$TT" PATCH "/assignments/$ASG_ID" '{"due_at":"2000-01-01T00:00:00Z"}'
+    expect_http 400
+    call "$S1T" GET /me/assignments; expect_http 200
+    expect_json '[.items[] | select(.id == $a or .assignment_id == $a)] | length >= 1' --arg a "$ASG_ID"
+    call "$TT" POST "/assignments/$ASG_ID/nudge"; expect_http 200
+    expect_json '.notified | type == "number"'
+    local NOTIFIED; NOTIFIED="$(echo "$BODY" | jq '.notified')"
+    if [ "$NOTIFIED" -gt 0 ]; then
+        call "$TT" POST "/assignments/$ASG_ID/nudge"
+        expect_err 429 NUDGE_TOO_SOON
+        expect_json '.retry_after_s > 0'
+    else
+        # 无未完成学生时不消耗限流（派发失败/已完成），第二次仍应 200，无法断言 429
+        die "e2e: 催交 notified=0，学生作业未派发成功（检查 org/practice 日志）: $BODY"
+    fi
+    call "$S1T" POST "/assignments/$ASG_ID/nudge"; [ "$HTTP" = 403 ] || [ "$HTTP" = 404 ] || die "e2e: 学生催交应 403/404，实得 $HTTP: $BODY"
+    call "$TT" POST "/assignments/$ASG_ID/withdraw"; expect_http 200
+    expect_json '.withdrawn == true'
+    call "$TT" PATCH "/assignments/$ASG_ID" "{\"due_at\":\"$DUE_1\"}"
+    expect_err 409 ASSIGNMENT_WITHDRAWN
+    call "$TT" GET "/classes/$CLS_ID/stats"; expect_http 200
+    expect_json '.aggregate_only == true and .suppressed == false and .student_count == 1 and .total_mistakes >= 1 and (.snapshot_at | type == "string")'
+    echo "stats: $(echo "$BODY" | jq -c 'del(.weak_kps)')"
+    call "$S1T" POST "/classes/$CLS_ID/leave"; expect_http 204
+    call "$S1T" POST /invites/join "{\"code\":\"$INV_CODE\",\"consent\":true}"
+    expect_err 409 REJOIN_COOLDOWN
+    expect_json '.retry_after_s > 0'
+    echo "班级 ✓（class=$CLS_ID assignment=${ASG_ID}）"
+
+    step "12. 部分得分（结果接口 earned/total/score_ratio 与 is_correct 语义；不伪造 LLM）"
+    new_user; local PT="$NU_TOKEN"
+    new_mistake "$PT" "部分分练习源错题 $RANDOM"
+    call "$PT" POST /practice/sets "{\"source\":\"MANUAL\",\"mistake_ids\":[\"$NM_ID\"],\"per_mistake\":2}"; expect_http 202
+    local PSET; PSET="$(echo "$BODY" | jq -r '.set_id')"
+    poll "套卷生成完成" 180 \
+        "call $PT GET /practice/sets/$PSET; echo \"\$BODY\" | jq -r 'select((.set.status==\"READY\" or .set.status==\"IN_PROGRESS\") and (.items|length>0)) | .set.id'" >/dev/null
+    call "$PT" GET "/practice/sets/$PSET"; expect_http 200
+    local PITEMS; PITEMS="$(echo "$BODY" | jq -c '[.items[] | {item_id: .item_id, user_answer: "B", duration_ms: 3000}]')"
+    call "$PT" POST "/practice/sets/$PSET/answers" "{\"answers\":$PITEMS}"; expect_http 200
+    expect_json '.graded_auto >= 0'
+    poll "客观题判分完成" 60 \
+        "call $PT GET /practice/sets/$PSET/result; echo \"\$BODY\" | jq -r 'select(.items | any(.graded_by==\"AUTO\" and .is_correct != null)) | .set.id'" >/dev/null
+    call "$PT" GET "/practice/sets/$PSET/result"; expect_http 200
+    expect_json '(.total | type == "number") and .total >= 1 and (.earned | type == "number") and .earned >= 0 and .earned <= .total'
+    # 已判分的客观题：有 score_ratio（0..1），且 is_correct 恒等于 score_ratio>=0.999
+    expect_json '[.items[] | select(.graded_by == "AUTO" and .is_correct != null)] | length >= 1 and all(.[]; (.score_ratio | type == "number") and .score_ratio >= 0 and .score_ratio <= 1 and (.is_correct == (.score_ratio >= 0.999)) and (if .is_correct then .score_ratio == 1 else .score_ratio == 0 end))'
+    # earned 等于已判分条目 score_ratio 之和（LLM 待判条目不计）
+    expect_json '([.items[] | select(.is_correct != null) | .score_ratio] | add // 0) as $s | ($s - .earned | fabs) < 0.001'
+    echo "部分得分 ✓（earned/total=$(echo "$BODY" | jq -c '[.earned,.total]')）"
+
+    step "13. 通知偏好（默认 / PUT 合法 / 非法时区 / 跨午夜免打扰往返）"
+    new_user; local NT="$NU_TOKEN"
+    call "$NT" GET /notifications/preferences; expect_http 200
+    expect_json '.categories.review == true and .categories.assignment == true and .categories.system == true and .quiet_hours == null and .updated_at == null'
+    call "$NT" PUT /notifications/preferences '{"categories":{"review":true,"assignment":false,"system":true}}'
+    expect_http 200
+    expect_json '.categories.assignment == false and .categories.review == true and .quiet_hours == null and (.updated_at | type == "string")'
+    call "$NT" PUT /notifications/preferences '{"categories":{"review":true},"quiet_hours":{"start":"22:00","end":"07:00","timezone":"Mars/Olympus"}}'
+    expect_err 400 INVALID_TIMEZONE
+    call "$NT" PUT /notifications/preferences '{"quiet_hours":{"start":"22:00","end":"22:00","timezone":"Asia/Shanghai"}}'
+    expect_err 400 INVALID_QUIET_HOURS
+    call "$NT" PUT /notifications/preferences '{"categories":{"bogus":true}}'
+    expect_err 400 INVALID_NOTIFICATION_CATEGORY
+    call "$NT" GET /notifications/preferences; expect_http 200   # 被拒写入不改变已存值
+    expect_json '.categories.assignment == false'
+    call "$NT" PUT /notifications/preferences '{"categories":{"review":true,"assignment":true,"system":false},"quiet_hours":{"start":"22:00","end":"07:00","timezone":"Asia/Shanghai"}}'
+    expect_http 200
+    call "$NT" GET /notifications/preferences; expect_http 200
+    expect_json '.categories.system == false and .categories.assignment == true and .quiet_hours == {"start":"22:00","end":"07:00","timezone":"Asia/Shanghai"}'
+    call "$NT" PUT /notifications/preferences '{"categories":{"review":true,"assignment":true,"system":true}}'
+    expect_http 200
+    expect_json '.quiet_hours == null'
+    echo "通知偏好 ✓"
+
+    step "14. 标签 / 搜索 / 批量（tag_ids AND、q 转义、archived、批量部分成功）"
+    new_user; local MT="$NU_TOKEN"
+    new_user; local OT="$NU_TOKEN"   # 他人
+    local TAG_NAME="t$RANDOM$RANDOM"
+    call "$MT" POST /tags "{\"name\":\"$TAG_NAME\"}"; expect_http 201
+    expect_json '.name == $n and .id != null' --arg n "$TAG_NAME"
+    local TAG1; TAG1="$(echo "$BODY" | jq -r '.id')"
+    call "$MT" POST /tags "{\"name\":\"$(echo "$TAG_NAME" | tr 'a-z' 'A-Z')\"}"
+    expect_err 409 TAG_NAME_DUPLICATE
+    call "$MT" POST /tags "{\"name\":\"u$RANDOM$RANDOM\"}"; expect_http 201
+    local TAG2; TAG2="$(echo "$BODY" | jq -r '.id')"
+    local TK="e2ek$RANDOM$RANDOM"
+    new_mistake "$MT" "$TK 100% 完成率"; local M1="$NM_ID"
+    new_mistake "$MT" "$TK 100 次计算";  local M2="$NM_ID"
+    new_mistake "$MT" "$TK under_score"; local M3="$NM_ID"
+    new_mistake "$MT" "$TK 其它";        local M4="$NM_ID"
+    call "$MT" PUT "/mistakes/$M1/tags/$TAG1"; expect_http 200
+    expect_json '.tag_ids | index($t) != null' --arg t "$TAG1"
+    call "$MT" PUT "/mistakes/$M2/tags/$TAG1"; expect_http 200
+    call "$MT" PUT "/mistakes/$M2/tags/$TAG2"; expect_http 200
+    call "$MT" GET "/mistakes?tag_ids=$TAG1&q=$TK"; expect_http 200
+    expect_json '[.items[].id] | sort == ([$a,$b] | sort)' --arg a "$M1" --arg b "$M2"
+    call "$MT" GET "/mistakes?tag_ids=$TAG1,$TAG2"; expect_http 200      # AND 语义
+    expect_json '[.items[].id] == [$a]' --arg a "$M2"
+    call "$OT" GET "/mistakes?tag_ids=$TAG1"; expect_http 200            # 他人标签无结果
+    expect_json '.items | length == 0'
+    call "$MT" GET "/mistakes?q=$TK%20100%25"; expect_http 200            # q="<TK> 100%"：% 字面匹配
+    expect_json '[.items[].id] == [$a]' --arg a "$M1"
+    call "$MT" GET "/mistakes?q=$TK%20under_"; expect_http 200            # _ 字面匹配（不当通配符）
+    expect_json '[.items[].id] == [$a]' --arg a "$M3"
+    call "$MT" GET "/mistakes?q=$TK%20100%25%25"; expect_http 200         # 多余 % 不得通配
+    expect_json '.items | length == 0'
+    # 批量归档 + archived 过滤（含他人/不存在 id → not_found）
+    local GHOST; GHOST="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$MT" POST /mistakes/batch "{\"ids\":[\"$M1\",\"$M3\",\"$GHOST\"],\"action\":\"archive\"}"; expect_http 200
+    expect_json '.succeeded == 2 and .failed == 1 and ([.results[] | select(.status == "ok" and .changed == true)] | length == 2) and ([.results[] | select(.id == $g and .status == "not_found")] | length == 1)' --arg g "$GHOST"
+    call "$MT" POST /mistakes/batch "{\"ids\":[\"$M1\"],\"action\":\"archive\"}"; expect_http 200   # 幂等
+    expect_json '.results[0].status == "ok" and .results[0].changed == false'
+    call "$MT" GET "/mistakes?q=$TK&archived=exclude"; expect_http 200
+    expect_json '[.items[].id] | sort == ([$a,$b] | sort)' --arg a "$M2" --arg b "$M4"
+    call "$MT" GET "/mistakes?q=$TK&archived=only"; expect_http 200
+    expect_json '[.items[].id] | sort == ([$a,$b] | sort)' --arg a "$M1" --arg b "$M3"
+    call "$MT" GET "/mistakes?q=$TK&archived=include"; expect_http 200
+    expect_json '.items | length == 4'
+    # 批量删除：他人 + 不存在 → not_found，自己的 → ok
+    call "$OT" POST /mistakes/batch "{\"ids\":[\"$M2\"],\"action\":\"delete\"}"; expect_http 200
+    expect_json '.succeeded == 0 and .failed == 1 and .results[0].status == "not_found"'
+    call "$MT" POST /mistakes/batch "{\"ids\":[\"$M2\",\"$M4\",\"$GHOST\"],\"action\":\"delete\"}"; expect_http 200
+    expect_json '.succeeded == 2 and .failed == 1 and ([.results[] | select(.id == $g and .status == "not_found")] | length == 1)' --arg g "$GHOST"
+    call "$MT" GET "/mistakes?q=$TK&archived=include"; expect_http 200
+    expect_json '[.items[].id] | sort == ([$a,$b] | sort)' --arg a "$M1" --arg b "$M3"
+    call "$MT" POST /mistakes/batch '{"ids":[],"action":"archive"}'
+    expect_err 400 VALIDATION_FAILED
+    echo "标签/搜索/批量 ✓"
+
+    rm -rf "$TMPD"; trap - EXIT
 }
 
 # ---------- main ----------
@@ -428,7 +748,14 @@ case "${1:-}" in
         [ -n "$SUBJECT_ID" ] && [ -n "$KP_ID" ] || die "种子数据缺失，先 scripts/devstack.sh up"
         cmd_e2e
         ;;
+    e2e-extra)
+        SUBJECT_ID="$(psql_dev 'SELECT id FROM subjects ORDER BY id LIMIT 1')"
+        KP_ID="$(psql_dev 'SELECT id FROM knowledge_points ORDER BY id LIMIT 1')"
+        [ -n "$SUBJECT_ID" ] && [ -n "$KP_ID" ] || die "种子数据缺失，先 scripts/devstack.sh up"
+        cmd_e2e_extra
+        echo; echo "e2e-extra: ALL GREEN"
+        ;;
     status) cmd_status ;;
     down) cmd_down ;;
-    *) echo "usage: $0 {up|e2e|status|down}" >&2; exit 1 ;;
+    *) echo "usage: $0 {up|e2e|e2e-extra|status|down}" >&2; exit 1 ;;
 esac

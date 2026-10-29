@@ -299,6 +299,8 @@ class PracticeRepository {
       } catch (_) {}
       return PracticeSetResult(
         set: result.set,
+        earned: result.earned,
+        total: result.total,
         items: result.items
             .map((item) {
               final problemId = problemIds[item.itemId] ?? '';
@@ -417,6 +419,7 @@ class PracticeRepository {
               problem: problem,
               userAnswer: attempt?.userAnswer ?? '',
               isCorrect: attempt?.isCorrect,
+              scoreRatio: attempt?.scoreRatio,
               gradedBy: attempt?.gradedBy ?? '',
               durationMs: attempt?.durationMs ?? 0,
               sourceMistakeId: item.mistakeId,

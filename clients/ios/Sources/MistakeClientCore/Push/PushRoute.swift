@@ -30,7 +30,7 @@ public enum PushRoute: Equatable, Sendable {
         guard let type = data["type"], type.hasPrefix("assignment.") else { return .home }
         let route = data["route"] ?? ""
         switch type {
-        case "assignment.assigned", "assignment.due_soon":
+        case "assignment.assigned", "assignment.due_soon", "assignment.nudge":
             if let id = uuid(afterPrefix: "/practice/sets/", in: route) ?? data["practice_set_id"].flatMap(UUID.init) {
                 return .practiceSet(id)
             }

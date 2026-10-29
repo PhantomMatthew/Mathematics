@@ -7,10 +7,12 @@ import 'package:math_mistakes/app.dart';
 import 'package:math_mistakes/data/repository/production_dependencies.dart';
 import 'package:math_mistakes/features/notifications/background_sync.dart';
 import 'package:math_mistakes/features/notifications/push_notifications.dart';
+import 'package:math_mistakes/features/notifications/push_router.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final dependencies = await createProductionDependencies();
+  final pushRouter = PushRouter(dependencies.repository);
   try {
     await dependencies.repository.sweepOrphanUploads();
   } catch (error) {
@@ -27,7 +29,10 @@ Future<void> main() async {
   }
   if (firebaseReady) {
     try {
-      await PushNotifications(dependencies.repository).initialize();
+      await PushNotifications(
+        dependencies.repository,
+        router: pushRouter,
+      ).initialize();
     } catch (error) {
       debugPrint('推送初始化失败: $error');
     }
@@ -43,6 +48,7 @@ Future<void> main() async {
       repository: dependencies.repository,
       syncScheduler: dependencies.syncScheduler,
       uploadScheduler: dependencies.uploadScheduler,
+      navigatorKey: pushRouter.navigatorKey,
     ),
   );
 }

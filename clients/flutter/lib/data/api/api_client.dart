@@ -11,6 +11,7 @@ import 'package:math_mistakes/core/models/export.dart';
 import 'package:math_mistakes/core/models/json_utils.dart';
 import 'package:math_mistakes/core/models/knowledge.dart';
 import 'package:math_mistakes/core/models/mistake.dart';
+import 'package:math_mistakes/core/models/notification_preferences.dart';
 import 'package:math_mistakes/core/models/org.dart';
 import 'package:math_mistakes/core/models/practice.dart';
 import 'package:math_mistakes/core/models/stats.dart';
@@ -774,6 +775,7 @@ class ApiClient implements SyncApi {
     int? timeLimitS,
     DateTime? dueAt,
     List<String>? studentIds,
+    List<int>? reminderOffsetsHours,
     CancelToken? cancelToken,
   }) async {
     final json = await _orgRequest(
@@ -786,10 +788,69 @@ class ApiClient implements SyncApi {
         'time_limit_s': ?timeLimitS,
         'due_at': ?formatRfc3339(dueAt),
         'student_ids': ?studentIds,
+        'reminder_offsets_hours': ?reminderOffsetsHours,
       },
       cancelToken: cancelToken,
     );
     return Assignment.fromJson(json);
+  }
+
+  /// PATCH /assignments/{id}. [setDueAt] distinguishes "clear due_at" (true
+  /// with a null [dueAt]) from "leave unchanged" (false).
+  Future<Assignment> updateAssignment(
+    String assignmentId, {
+    bool setDueAt = false,
+    DateTime? dueAt,
+    List<int>? reminderOffsetsHours,
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'PATCH',
+      '/assignments/$assignmentId',
+      data: <String, dynamic>{
+        if (setDueAt) 'due_at': formatRfc3339(dueAt),
+        'reminder_offsets_hours': ?reminderOffsetsHours,
+      },
+      cancelToken: cancelToken,
+    );
+    return Assignment.fromJson(json);
+  }
+
+  /// POST /assignments/{id}/nudge; returns the number of students notified.
+  Future<int> nudgeAssignment(
+    String assignmentId, {
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'POST',
+      '/assignments/$assignmentId/nudge',
+      cancelToken: cancelToken,
+    );
+    return jsonInt(json, 'notified');
+  }
+
+  Future<NotificationPreferences> getNotificationPreferences({
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'GET',
+      '/notifications/preferences',
+      cancelToken: cancelToken,
+    );
+    return NotificationPreferences.fromJson(json);
+  }
+
+  Future<NotificationPreferences> putNotificationPreferences(
+    NotificationPreferences preferences, {
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'PUT',
+      '/notifications/preferences',
+      data: preferences.toRequestJson(),
+      cancelToken: cancelToken,
+    );
+    return NotificationPreferences.fromJson(json);
   }
 
   Future<List<Assignment>> listClassAssignments(
@@ -823,6 +884,18 @@ class ApiClient implements SyncApi {
     final json = await _orgRequest(
       'POST',
       '/assignments/$assignmentId/redispatch',
+      cancelToken: cancelToken,
+    );
+    return Assignment.fromJson(json);
+  }
+
+  Future<Assignment> withdrawAssignment(
+    String assignmentId, {
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'POST',
+      '/assignments/$assignmentId/withdraw',
       cancelToken: cancelToken,
     );
     return Assignment.fromJson(json);

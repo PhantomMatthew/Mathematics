@@ -58,6 +58,40 @@ private const val USER_JSON = """{"id":"u1","phone":"138","nickname":"n","grade"
 class ApiClientTest {
 
     @Test
+    fun nudgeTooSoonSurfacesRetryAfterWithoutSleeping() = runTest {
+        var calls = 0
+        val engine = MockEngine {
+            calls++
+            jsonResp("""{"code":"NUDGE_TOO_SOON","message":"wait","retry_after_s":7200}""", HttpStatusCode.TooManyRequests,
+                listOf(HttpHeaders.RetryAfter to "7200"))
+        }
+        val sleeps = mutableListOf<Long>()
+        val api = ApiClient(baseUrl = "http://test", deviceId = "d1", engine = engine, sleeper = { sleeps += it })
+
+        val e = assertFailsWith<ApiHttpException> { api.nudgeAssignment("a1") }
+
+        assertEquals(1, calls)
+        assertTrue(sleeps.isEmpty())
+        assertEquals(7200L, e.retryAfterS)
+        assertEquals("NUDGE_TOO_SOON", e.code)
+    }
+
+    @Test
+    fun patchAssignmentSendsExplicitNullToClearDue() = runTest {
+        var body = ""
+        val engine = MockEngine { req ->
+            body = (req.body as io.ktor.http.content.OutgoingContent.ByteArrayContent).bytes().decodeToString()
+            jsonResp("""{"id":"a1","reminder_offsets_hours":[]}""")
+        }
+        val api = ApiClient(baseUrl = "http://test", deviceId = "d1", engine = engine, sleeper = {})
+
+        val a = api.patchAssignment("a1", clearDueAt = true, reminderOffsetsHours = emptyList())
+
+        assertEquals("""{"due_at":null,"reminder_offsets_hours":[]}""", body)
+        assertEquals(emptyList(), a.reminderOffsetsHours)
+    }
+
+    @Test
     fun rateLimitedHonorsRetryAfter() = runTest {
         var calls = 0
         val engine = MockEngine {

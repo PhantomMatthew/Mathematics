@@ -92,8 +92,8 @@ struct GRDBLocalStoreTests {
         let started = SyncEngineTests.ResponseGate()
         let release = SyncEngineTests.ResponseGate()
         let editID = UUID(), deleteID = UUID(), deadDeleteID = UUID(), failedID = UUID()
-        for id in [deleteID, deadDeleteID] {
-            _ = try await store.createLocalTag(id: id, name: "before")
+        for (index, id) in [deleteID, deadDeleteID].enumerated() {
+            _ = try await store.createLocalTag(id: id, name: "before\(index)")
         }
         for mutation in try await store.pendingMutations(for: .userData, limit: 10) {
             try await store.markSynced(mutationID: mutation.mutationID, syncSeq: 5)

@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:math_mistakes/data/repository/app_repository.dart';
 import 'package:math_mistakes/data/repository/production_dependencies.dart';
+import 'package:math_mistakes/features/notifications/push_router.dart';
 
 final FlutterLocalNotificationsPlugin _localNotifications =
     FlutterLocalNotificationsPlugin();
@@ -57,9 +58,10 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 class PushNotifications {
-  PushNotifications(this.repository);
+  PushNotifications(this.repository, {this.router});
 
   final AppRepository repository;
+  final PushRouter? router;
   final List<StreamSubscription<void>> _subscriptions = [];
 
   Future<void> initialize() async {
@@ -88,10 +90,16 @@ class PushNotifications {
       }),
     );
     _subscriptions.add(
-      FirebaseMessaging.onMessageOpenedApp.listen((_) => repository.syncNow()),
+      FirebaseMessaging.onMessageOpenedApp.listen((message) async {
+        unawaited(router?.handle(message.data) ?? Future<void>.value());
+        await repository.syncNow();
+      }),
     );
     final initial = await FirebaseMessaging.instance.getInitialMessage();
-    if (initial != null) await repository.syncNow();
+    if (initial != null) {
+      unawaited(router?.handle(initial.data) ?? Future<void>.value());
+      await repository.syncNow();
+    }
   }
 
   Future<void> _registerCurrentToken() async {

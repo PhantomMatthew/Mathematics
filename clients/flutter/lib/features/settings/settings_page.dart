@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:math_mistakes/data/repository/app_repository.dart';
 import 'package:math_mistakes/features/classes/class_home_page.dart';
 import 'package:math_mistakes/features/settings/curriculum_page.dart';
+import 'package:math_mistakes/features/settings/notification_preferences_page.dart';
 import 'package:math_mistakes/features/settings/profile_page.dart';
 import 'package:math_mistakes/shared/user_avatar.dart';
 import 'package:math_mistakes/features/settings/dead_mutations_page.dart';
@@ -88,6 +89,20 @@ class _SettingsPageState extends State<SettingsPage> {
                       : () => Navigator.of(context).push<void>(
                           MaterialPageRoute(
                             builder: (_) => const CurriculumPage(),
+                          ),
+                        ),
+                ),
+                ListTile(
+                  key: const ValueKey('notificationPrefsTile'),
+                  leading: const Icon(Icons.notifications_outlined),
+                  title: const Text('通知设置'),
+                  subtitle: const Text('通知类别与免打扰'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: _loggingOut
+                      ? null
+                      : () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => const NotificationPreferencesPage(),
                           ),
                         ),
                 ),

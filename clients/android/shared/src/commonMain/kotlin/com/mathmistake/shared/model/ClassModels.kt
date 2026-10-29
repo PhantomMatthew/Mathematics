@@ -234,6 +234,8 @@ data class Assignment(
     val progress: AssignmentProgress? = null,
     /** 教师已撤回：不再提醒/汇总，不可重新派发。 */
     val withdrawn: Boolean = false,
+    /** 到期前提醒偏移（小时，教师视图；空 = 不提醒）。 */
+    @SerialName("reminder_offsets_hours") val reminderOffsetsHours: List<Int>? = null,
     val students: List<AssignmentStudent> = emptyList(),
 )
 
@@ -285,5 +287,7 @@ data class CreateAssignmentRequest(
     @SerialName("per_mistake") val perMistake: Int? = null,
     @SerialName("time_limit_s") val timeLimitS: Int? = null,
     @SerialName("due_at") val dueAt: String? = null,
+    /** null = 省略（服务端默认 [24]）；[] = 不提醒；仅可在设置 due_at 时提供。 */
+    @SerialName("reminder_offsets_hours") val reminderOffsetsHours: List<Int>? = null,
     @SerialName("student_ids") val studentIds: List<String>? = null,
 )

@@ -32,6 +32,9 @@ class _TagManagementPageState extends State<TagManagementPage> {
     }
   }
 
+  int get _customCount => _tags.where((tag) => !tag.isSystem).length;
+  bool get _atLimit => _customCount >= maxTagsPerUser;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -39,13 +42,25 @@ class _TagManagementPageState extends State<TagManagementPage> {
       body: Column(
         children: [
           if (_loading) const LinearProgressIndicator(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _atLimit
+                    ? '自定义标签 $_customCount/$maxTagsPerUser，已达上限，请先删除不用的标签'
+                    : '自定义标签 $_customCount/$maxTagsPerUser · 名称 1–$maxTagNameLength 字，不区分大小写',
+                key: const ValueKey('tagLimitHint'),
+              ),
+            ),
+          ),
           Expanded(child: _buildBody()),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('addTagButton'),
         heroTag: 'addTagFab',
-        onPressed: () => _showEditor(),
+        onPressed: _atLimit ? null : () => _showEditor(),
         icon: const Icon(Icons.add),
         label: const Text('新建标签'),
       ),
@@ -68,7 +83,10 @@ class _TagManagementPageState extends State<TagManagementPage> {
           key: ValueKey('tagCard_${tag.id}'),
           child: ListTile(
             title: Text(tag.name),
-            subtitle: Text('排序 ${tag.sortOrder} · ${tag.type}'),
+            subtitle: Text(
+              '${tag.mistakeCount ?? 0} 道错题 · 排序 ${tag.sortOrder}',
+              key: ValueKey('tagCount_${tag.id}'),
+            ),
             trailing: tag.isSystem
                 ? Text(
                     '系统预置 · 只读',
@@ -164,7 +182,12 @@ class _TagManagementPageState extends State<TagManagementPage> {
       return;
     }
     try {
-      await AppScope.repositoryOf(context).deleteTag(tag);
+      final detached = await AppScope.repositoryOf(context).deleteTag(tag);
+      if (mounted && detached > 0) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('已从 $detached 道错题中移除该标签')));
+      }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(

@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.mathmistake.shared.ui.App
 import com.mathmistake.shared.ui.AppState
+import com.mathmistake.shared.ui.parsePushRoute
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
@@ -34,9 +35,24 @@ class MainActivity : ComponentActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 100)
         }
         val state = (application as MistakeApplication).graph.appState
+        routePush(state, intent)
         setContent {
             MistakeApp(state)
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        routePush((application as MistakeApplication).graph.appState, intent)
+    }
+
+    // 通知点击（含后台系统托盘通知）的 data 以字符串 extras 到达；非作业类推送 parsePushRoute 返回 null
+    private fun routePush(state: AppState, intent: android.content.Intent?) {
+        val extras = intent?.extras ?: return
+        val data = extras.keySet().mapNotNull { k -> extras.getString(k)?.let { k to it } }.toMap()
+        parsePushRoute(data)?.let { state.handlePushRoute(it) }
+        listOf("type", "route").forEach { intent.removeExtra(it) }
     }
 }
 

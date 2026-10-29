@@ -110,6 +110,25 @@ enum MockServices {
             items.removeAll { $0.id == id }
         }
 
+        func batch(ids: [UUID], action: MistakeBatchAction) async throws -> MistakeBatchResult {
+            var results: [MistakeBatchItemResult] = []
+            for id in ids {
+                guard let index = items.firstIndex(where: { $0.id == id }) else {
+                    results.append(.init(id: id, status: .notFound, changed: false, code: nil))
+                    continue
+                }
+                switch action {
+                case .addTag(let tag): if !(items[index].tagIDs ?? []).contains(tag) { items[index].tagIDs = (items[index].tagIDs ?? []) + [tag] }
+                case .removeTag(let tag): items[index].tagIDs = (items[index].tagIDs ?? []).filter { $0 != tag }
+                case .archive: items[index].archivedAt = items[index].archivedAt ?? Date()
+                case .unarchive: items[index].archivedAt = nil
+                case .delete: items.remove(at: index)
+                }
+                results.append(.init(id: id, status: .ok, changed: true, code: nil))
+            }
+            return MistakeBatchResult(results: results)
+        }
+
         func snapshots(mistakeID: UUID) async throws -> [LocalSnapshot] {
             guard let mistake = items.first(where: { $0.id == mistakeID }),
                   let stem = mistake.content.stemText else { return [] }

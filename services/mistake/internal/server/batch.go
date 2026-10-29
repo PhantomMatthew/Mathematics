@@ -11,10 +11,31 @@ import (
 	"google.golang.org/grpc/status"
 
 	mistakev1 "github.com/phantommatthew/mathematics/gen/mistake/v1"
+	"github.com/phantommatthew/mathematics/pkg/eventbus"
 	"github.com/phantommatthew/mathematics/services/mistake/internal/repo/sqlcdb"
 )
 
 const maxBatchIDs = 100
+
+// archiveEventPayload mistake.archived / mistake.unarchived 事件载荷。
+type archiveEventPayload struct {
+	MistakeID string `json:"mistake_id"`
+	UserID    string `json:"user_id"`
+	Archived  bool   `json:"archived"`
+}
+
+// publishArchiveEvent 在调用方事务内落 outbox：仅在归档状态确实变化时调用（幂等空操作不发事件）。
+func (s *MistakeServer) publishArchiveEvent(ctx context.Context, tx pgx.Tx, uid, id uuid.UUID, archived bool) error {
+	topic := eventbus.TopicMistakeUnarchived
+	if archived {
+		topic = eventbus.TopicMistakeArchived
+	}
+	ev, err := eventbus.NewEvent(topic, archiveEventPayload{MistakeID: id.String(), UserID: uid.String(), Archived: archived})
+	if err != nil {
+		return err
+	}
+	return s.pub.PublishTx(ctx, tx, topic, uid.String(), ev)
+}
 
 // BatchMistakeAction 逐项执行批量操作：每项独立事务，部分成功，只触达调用方自己的错题。
 // 全部动作天然幂等（目标状态已满足 → status=ok, changed=false），重试安全。
@@ -116,6 +137,9 @@ func (s *MistakeServer) batchOne(ctx context.Context, uid uuid.UUID, rawID, acti
 		row, err := q.SetMistakeArchived(ctx, sqlcdb.SetMistakeArchivedParams{Archived: want, MistakeID: id, OwnerID: uid})
 		if err != nil {
 			return fail("INTERNAL", "archive")
+		}
+		if err := s.publishArchiveEvent(ctx, tx, uid, id, want); err != nil {
+			return fail("INTERNAL", "publish archive event")
 		}
 		seq, changed = row.SyncSeq, true
 	case "add_tag", "remove_tag":

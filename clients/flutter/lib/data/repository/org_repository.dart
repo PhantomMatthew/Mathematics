@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:math_mistakes/core/models/notification_preferences.dart';
 import 'package:math_mistakes/core/models/org.dart';
 
 /// Online-only class/org endpoints; never part of the sync SSOT.
@@ -104,6 +105,26 @@ abstract interface class OrgApi {
     int? timeLimitS,
     DateTime? dueAt,
     List<String>? studentIds,
+    List<int>? reminderOffsetsHours,
+    CancelToken? cancelToken,
+  });
+
+  Future<Assignment> updateAssignment(
+    String assignmentId, {
+    bool setDueAt = false,
+    DateTime? dueAt,
+    List<int>? reminderOffsetsHours,
+    CancelToken? cancelToken,
+  });
+
+  Future<int> nudgeAssignment(String assignmentId, {CancelToken? cancelToken});
+
+  Future<NotificationPreferences> getNotificationPreferences({
+    CancelToken? cancelToken,
+  });
+
+  Future<NotificationPreferences> putNotificationPreferences(
+    NotificationPreferences preferences, {
     CancelToken? cancelToken,
   });
 
@@ -118,6 +139,11 @@ abstract interface class OrgApi {
   });
 
   Future<Assignment> redispatchAssignment(
+    String assignmentId, {
+    CancelToken? cancelToken,
+  });
+
+  Future<Assignment> withdrawAssignment(
     String assignmentId, {
     CancelToken? cancelToken,
   });

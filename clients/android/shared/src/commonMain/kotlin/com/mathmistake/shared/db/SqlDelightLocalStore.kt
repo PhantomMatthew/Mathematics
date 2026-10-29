@@ -20,6 +20,7 @@ import com.mathmistake.shared.review.Grade
 import com.mathmistake.shared.review.Mastery
 import com.mathmistake.shared.review.ReviewEngine
 import com.mathmistake.shared.review.ReviewState
+import com.mathmistake.shared.sync.DeadMutation
 import com.mathmistake.shared.sync.LocalEntity
 import com.mathmistake.shared.sync.LocalStore
 import com.mathmistake.shared.sync.LocalSyncStatus
@@ -30,6 +31,7 @@ import com.mathmistake.shared.time.UtcTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.random.Random
@@ -136,10 +138,10 @@ class SqlDelightLocalStore(
         }
     }
 
-    override suspend fun markFailed(scope: String, mutationId: String) {
+    override suspend fun markFailed(scope: String, mutationId: String, code: String) {
         db.transaction {
             val mutation = db.syncQueries.selectMutation(scope, mutationId).executeAsOneOrNull() ?: return@transaction
-            db.syncQueries.markMutationDead(mutationId)
+            db.syncQueries.markMutationDead(code, mutationId)
             refreshOverlay(scope, mutation.entity_type, mutation.entity_id, mutation.base_seq)
         }
     }
@@ -302,6 +304,11 @@ class SqlDelightLocalStore(
     fun deadMutationCounts(): Map<String, Long> =
         db.syncQueries.countDeadMutations().executeAsList().associate { it.scope to it.cnt }
 
+    /** 死信明细（含服务端条目级错误码，旧版本写入的为空串）。 */
+    fun deadMutationDetails(): List<DeadMutation> =
+        db.syncQueries.selectDeadMutations().executeAsList()
+            .map { DeadMutation(it.scope, it.entity_type, it.entity_id, it.op, it.error_code) }
+
     // ---------- Repository 读路径（直读本地库，离线可用，§9.3；对齐 iOS GRDBLocalStore+Queries.swift） ----------
 
     /** 全部错题（浏览列表；删除为整行移除的 tombstone，故全表即未删除集）。 */
@@ -322,7 +329,10 @@ class SqlDelightLocalStore(
             .mapNotNull { plan ->
                 val mistake = db.user_dataQueries.mistakesById(plan.mistakeId).executeAsOneOrNull()
                     ?: return@mapNotNull null // mistake 已删除（tombstone）
-                TodayItem(plan = plan, mistake = json.decodeFromString<Mistake>(mistake.payload))
+                val decoded = json.decodeFromString<Mistake>(mistake.payload)
+                // 归档错题不进入今日队列（计划与历史保留，取消归档后按原 next_review_at 到期）
+                if (decoded.isArchived) return@mapNotNull null
+                TodayItem(plan = plan, mistake = decoded)
             }
             .take(limit)
     }
@@ -493,7 +503,7 @@ class SqlDelightLocalStore(
                 op = SyncOps.CREATE,
                 baseSeq = 0,
                 clientUpdatedAt = nowIso,
-                payload = payload,
+                payload = uploadMistakePayload(payload, null),
                 status = "PENDING",
             )
             mistake
@@ -519,6 +529,9 @@ class SqlDelightLocalStore(
                 ?: throw IllegalStateException("mistakes 不存在: ${mistake.id}")
             val updated = mistake.copy(updatedAt = nowIso)
             val payload = json.encodeToString(Mistake.serializer(), updated)
+            val previous = runCatching { json.decodeFromString<Mistake>(row.payload) }.getOrNull()
+            val archivedChange = previous?.let { it.isArchived != updated.isArchived }
+                ?.takeIf { it }?.let { updated.isArchived }
             db.user_dataQueries.mistakesUpsert(
                 id = updated.id,
                 payload = payload,
@@ -534,11 +547,21 @@ class SqlDelightLocalStore(
                 op = SyncOps.UPDATE,
                 baseSeq = row.sync_seq,
                 clientUpdatedAt = nowIso,
-                payload = payload,
+                payload = uploadMistakePayload(payload, archivedChange),
                 status = "PENDING",
             )
             updated
         }
+    }
+
+    /** 上行 payload：去掉下行专用的 archived_at；仅归档状态变化时带 archived（缺省 = 不改，§7.1）。 */
+    private fun uploadMistakePayload(payload: String, archived: Boolean?): String {
+        val obj = json.parseToJsonElement(payload) as JsonObject
+        val out = obj.toMutableMap().apply {
+            remove("archived_at")
+            if (archived != null) put("archived", JsonPrimitive(archived))
+        }
+        return json.encodeToString(JsonObject.serializer(), JsonObject(out))
     }
 
     fun deleteLocalMistake(id: String) {
@@ -661,6 +684,18 @@ class SqlDelightLocalStore(
                 status = "PENDING",
             )
             db.user_dataQueries.tagsDelete(tagId)
+            // 乐观摘除本地错题对该标签的引用（服务端级联后随下行收敛，LWW 下结果一致，§7.1）
+            for (m in db.user_dataQueries.mistakesRowsAll().executeAsList()) {
+                val mistake = runCatching { json.decodeFromString<Mistake>(m.payload) }.getOrNull() ?: continue
+                if (tagId !in mistake.tagIds) continue
+                db.user_dataQueries.mistakesUpsert(
+                    id = m.id,
+                    payload = json.encodeToString(Mistake.serializer(), mistake.copy(tagIds = mistake.tagIds - tagId)),
+                    syncSeq = m.sync_seq,
+                    syncStatus = m.sync_status,
+                    localUpdatedAt = m.local_updated_at,
+                )
+            }
         }
     }
 

@@ -260,7 +260,7 @@ func (q *Queries) GetProcessedMutation(ctx context.Context, mutationID uuid.UUID
 
 const getTodayQueue = `-- name: GetTodayQueue :many
 SELECT rp.id, rp.user_id, rp.mistake_id, rp.next_review_at, rp.interval_days, rp.ease_factor, rp.review_count, rp.lapse_count, rp.consecutive_remembered, rp.created_at, rp.updated_at, rp.sync_seq FROM review_plans rp
-JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL
+JOIN mistakes m ON m.id = rp.mistake_id AND m.deleted_at IS NULL AND m.archived_at IS NULL
 WHERE rp.user_id = $1 AND rp.next_review_at <= now()
 ORDER BY rp.next_review_at
 LIMIT $2
@@ -272,8 +272,8 @@ type GetTodayQueueParams struct {
 }
 
 // 今日到期队列（SYNC 之外的服务端视图；离线时客户端本地同算法生成）
-// join mistakes 过滤已软删错题的计划：错题删除后不再出现在今日队列
-// （计划行保留，复习历史与同步口径不受影响）
+// join mistakes 过滤已软删/已归档错题的计划：删除或归档后不再出现在今日队列
+// （计划行保留，复习历史与同步口径不受影响；取消归档后按原 next_review_at 重新到期）
 func (q *Queries) GetTodayQueue(ctx context.Context, arg GetTodayQueueParams) ([]ReviewPlan, error) {
 	rows, err := q.db.Query(ctx, getTodayQueue, arg.UserID, arg.Limit)
 	if err != nil {

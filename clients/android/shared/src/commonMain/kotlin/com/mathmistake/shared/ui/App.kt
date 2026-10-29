@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.mathmistake.shared.model.Mistake
+import com.mathmistake.shared.model.BATCH_MAX_IDS
+import com.mathmistake.shared.model.BatchAction
 import com.mathmistake.shared.model.MistakeContent
 import com.mathmistake.shared.model.Tag
 import com.mathmistake.shared.review.Grade
@@ -82,6 +84,7 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
                     Screen.Settings -> ConstrainedWidth(wide) { SettingsScreen(state) }
                     Screen.Profile -> ConstrainedWidth(wide) { ProfileScreen(state) }
                     Screen.Curricula -> ConstrainedWidth(wide) { CurriculaScreen(state) }
+                    Screen.Notifications -> ConstrainedWidth(wide) { NotificationSettingsScreen(state) }
                     Screen.Classes -> ConstrainedWidth(wide) { ClassesScreen(state) }
                 }
             }
@@ -123,6 +126,7 @@ private fun SettingsScreen(state: AppState) {
         Text("设置", style = MaterialTheme.typography.titleLarge)
         OutlinedButton(onClick = { state.openProfile() }, enabled = !busy) { Text("个人资料") }
         OutlinedButton(onClick = { state.openCurricula() }, enabled = !busy) { Text("教材版本") }
+        OutlinedButton(onClick = { state.openNotificationSettings() }, enabled = !busy) { Text("通知与免打扰") }
         OutlinedButton(onClick = { state.logout() }, enabled = !busy) { Text("退出登录") }
         OutlinedButton(onClick = { confirmDeletion = true }, enabled = !busy) {
             Text("注销账号", color = MaterialTheme.colorScheme.error)
@@ -225,7 +229,14 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
     val mistakes by state.mistakes.collectAsState()
     val tags by state.tags.collectAsState()
     val tagFilter by state.tagFilter.collectAsState()
-    // 死信可见性（§9.2，最小版）：DEAD 计数非空时顶部横幅提示（行级标记后续再做）
+    val archiveMode by state.archiveMode.collectAsState()
+    val batchNotice by state.batchNotice.collectAsState()
+    val deadDetails by state.deadDetails.collectAsState()
+    var selectMode by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var batchTagAction by remember { mutableStateOf<BatchAction?>(null) }
+    var confirmBatchDelete by remember { mutableStateOf(false) }
+    // 死信可见性（§9.2）：DEAD 计数非空时顶部横幅提示，并展示服务端错误码对应原因
     val deadMutations by state.deadMutations.collectAsState()
     // 详情展示用：学科名 + kp_id→名称映射（本地 catalog，断网可用，§9.3）
     val subjects by state.subjects.collectAsState()
@@ -255,11 +266,21 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
     val kpOptions = remember(forest, subjectFilter) {
         flattenKnowledgePoints(forest.filter { subjectFilter == null || it.subject.id == subjectFilter })
     }
-    val filter = MistakeFilter(query, subjectFilter, kpFilter, tagFilter, masteryFilter)
+    val filter = MistakeFilter(
+        query = query,
+        subjectId = subjectFilter,
+        knowledgePointId = kpFilter,
+        mastery = masteryFilter,
+        tagIds = tagFilter,
+        archived = archiveMode,
+        kpNames = kpNames,
+    )
     val filtered = remember(mistakes, filter) { filterMistakes(mistakes, filter) }
+    // 多选模式：selectedIds 仅保留仍在当前过滤结果中的项
+    val visibleSelected = selectedIds.filter { id -> filtered.any { it.id == id } }.toSet()
 
     Column(Modifier.fillMaxSize()) {
-        // 顶部：标签管理入口 + 筛选 chips（单选，本地按 tag_ids 过滤）
+        // 顶部：标签管理入口 + 筛选 chips（多选 AND，本地按 tag_ids 过滤）
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -269,12 +290,16 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { showCreate = true }) { Text("新建") }
                 OutlinedButton(onClick = { showTagManager = true }) { Text("管理标签") }
+                OutlinedButton(onClick = {
+                    selectMode = !selectMode
+                    selectedIds = emptySet()
+                }) { Text(if (selectMode) "退出多选" else "多选") }
             }
         }
         OutlinedTextField(
             value = query,
-            onValueChange = { query = it },
-            label = { Text("搜索题干或解析（本地离线）") },
+            onValueChange = { query = it.take(SEARCH_QUERY_MAX) },
+            label = { Text("搜索题干、解析、我的答案或知识点（本地离线，≤$SEARCH_QUERY_MAX 字）") },
             modifier = Modifier.fillMaxWidth(),
         )
         Row(
@@ -292,6 +317,17 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
                 listOf("UNMASTERED" to "未掌握", "REVIEWING" to "复习中", "MASTERED" to "已掌握"),
                 onSelect = { masteryFilter = it },
             )
+            for ((mode, label) in listOf(
+                ArchiveMode.EXCLUDE to "未归档",
+                ArchiveMode.ONLY to "仅已归档",
+                ArchiveMode.INCLUDE to "含归档",
+            )) {
+                if (archiveMode == mode) {
+                    Button(onClick = {}) { Text(label) }
+                } else {
+                    OutlinedButton(onClick = { state.setArchiveMode(mode) }) { Text(label) }
+                }
+            }
         }
         val deadTotal = deadMutations.values.sum()
         if (deadTotal > 0) {
@@ -300,20 +336,58 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
             )
+            for (d in deadDetails.take(3)) {
+                if (d.code.isNotEmpty()) {
+                    Text(
+                        deadMutationMessage(d.entityType, d.code),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        }
+        batchNotice?.let {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                TextButton(onClick = { state.clearBatchNotice() }) { Text("知道了") }
+            }
+        }
+        if (selectMode) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("已选 ${visibleSelected.size}/${filtered.size}", style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = { selectedIds = filtered.map { it.id }.take(BATCH_MAX_IDS).toSet() }) { Text("全选") }
+                val none = visibleSelected.isEmpty()
+                OutlinedButton(enabled = !none, onClick = { batchTagAction = BatchAction.ADD_TAG }) { Text("打标签") }
+                OutlinedButton(enabled = !none, onClick = { batchTagAction = BatchAction.REMOVE_TAG }) { Text("去标签") }
+                if (archiveMode == ArchiveMode.ONLY) {
+                    OutlinedButton(enabled = !none, onClick = {
+                        state.batchMistakes(visibleSelected, BatchAction.UNARCHIVE) { selectedIds = emptySet() }
+                    }) { Text("取消归档") }
+                } else {
+                    OutlinedButton(enabled = !none, onClick = {
+                        state.batchMistakes(visibleSelected, BatchAction.ARCHIVE) { selectedIds = emptySet() }
+                    }) { Text("归档") }
+                }
+                OutlinedButton(enabled = !none, onClick = { confirmBatchDelete = true }) { Text("删除") }
+            }
         }
         Spacer(Modifier.height(4.dp))
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (tagFilter == null) {
+            if (tagFilter.isEmpty()) {
                 Button(onClick = {}) { Text("全部") }
             } else {
                 OutlinedButton(onClick = { state.selectTagFilter(null) }) { Text("全部") }
             }
             for (t in tags) {
-                if (tagFilter == t.id) {
-                    Button(onClick = {}) { Text(t.name) }
+                if (t.id in tagFilter) {
+                    Button(onClick = { state.selectTagFilter(t.id) }) { Text(t.name) }
                 } else {
                     OutlinedButton(onClick = { state.selectTagFilter(t.id) }) { Text(t.name) }
                 }
@@ -334,8 +408,12 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
                             m,
                             tagNames,
                             selected = m.id == selectedMistakeId,
-                            onSelect = { selectedMistakeId = m.id },
+                            onSelect = {
+                                if (selectMode) selectedIds = toggleSelection(selectedIds, m.id) else selectedMistakeId = m.id
+                            },
                             onTag = null, // 宽屏打标走右栏面板，不再弹对话框
+                            selectMode = selectMode,
+                            checked = m.id in selectedIds,
                         )
                     }
                 }
@@ -364,8 +442,12 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
                         m,
                         tagNames,
                         selected = false,
-                        onSelect = { detailMistakeId = m.id },
+                        onSelect = {
+                            if (selectMode) selectedIds = toggleSelection(selectedIds, m.id) else detailMistakeId = m.id
+                        },
                         onTag = { taggingMistakeId = m.id },
+                        selectMode = selectMode,
+                        checked = m.id in selectedIds,
                     )
                 }
             }
@@ -373,7 +455,32 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
     }
 
     if (showTagManager) {
-        TagManagerDialog(state = state, tags = tags, onDismiss = { showTagManager = false })
+        TagManagerDialog(state = state, tags = tags, mistakes = mistakes, onDismiss = { showTagManager = false })
+    }
+    batchTagAction?.let { action ->
+        BatchTagDialog(
+            title = if (action == BatchAction.ADD_TAG) "给所选错题打标签" else "从所选错题去标签",
+            tags = tags,
+            onDismiss = { batchTagAction = null },
+            onPick = { tagId ->
+                state.batchMistakes(visibleSelected, action, tagId) { selectedIds = emptySet() }
+                batchTagAction = null
+            },
+        )
+    }
+    if (confirmBatchDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmBatchDelete = false },
+            title = { Text("删除所选 ${visibleSelected.size} 道错题？") },
+            text = { Text("删除会进入同步队列，此操作不可撤销。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.batchMistakes(visibleSelected, BatchAction.DELETE) { selectedIds = emptySet() }
+                    confirmBatchDelete = false
+                }) { Text("删除") }
+            },
+            dismissButton = { TextButton(onClick = { confirmBatchDelete = false }) { Text("取消") } },
+        )
     }
     taggingMistakeId?.let { id ->
         filtered.firstOrNull { it.id == id }?.let { m ->
@@ -466,7 +573,11 @@ private fun MistakeRow(
     selected: Boolean,
     onSelect: (() -> Unit)?,
     onTag: (() -> Unit)?,
+    selectMode: Boolean = false,
+    checked: Boolean = false,
 ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (selectMode) Checkbox(checked = checked, onCheckedChange = { onSelect?.invoke() })
     Column(
         Modifier.fillMaxWidth().then(if (onSelect != null) Modifier.clickable(onClick = onSelect) else Modifier),
     ) {
@@ -475,6 +586,7 @@ private fun MistakeRow(
             style = MaterialTheme.typography.titleMedium,
             color = if (selected) MaterialTheme.colorScheme.primary else Color.Unspecified,
         )
+        if (m.isArchived) Text("已归档", style = MaterialTheme.typography.labelSmall)
         Text(
             "掌握度 ${m.mastery} · OCR ${m.ocrStatus} · 来源 ${m.source.ifBlank { "—" }}",
             style = MaterialTheme.typography.bodySmall,
@@ -493,6 +605,26 @@ private fun MistakeRow(
             }
         }
     }
+    }
+}
+
+private fun toggleSelection(current: Set<String>, id: String): Set<String> =
+    if (id in current) current - id else if (current.size >= BATCH_MAX_IDS) current else current + id
+
+@Composable
+private fun BatchTagDialog(title: String, tags: List<Tag>, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (tags.isEmpty()) Text("暂无标签，请先在“管理标签”中新建", style = MaterialTheme.typography.bodySmall)
+                for (t in tags) TextButton(onClick = { onPick(t.id) }) { Text(t.name) }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+    )
 }
 
 /**
@@ -748,7 +880,8 @@ private fun TagAssignDialog(mistake: Mistake, tags: List<Tag>, onDismiss: () -> 
  * + 重命名（行内编辑）+ 删除；全部走本地 + mutation 上行（create/update/delete op）。
  */
 @Composable
-private fun TagManagerDialog(state: AppState, tags: List<Tag>, onDismiss: () -> Unit) {
+private fun TagManagerDialog(state: AppState, tags: List<Tag>, mistakes: List<Mistake>, onDismiss: () -> Unit) {
+    val counts = remember(mistakes) { tagMistakeCounts(mistakes) }
     var newName by remember { mutableStateOf("") }
     var editingTagId by remember { mutableStateOf<String?>(null) }
     var editingName by remember { mutableStateOf("") }
@@ -779,11 +912,11 @@ private fun TagManagerDialog(state: AppState, tags: List<Tag>, onDismiss: () -> 
                                     state.renameTag(t, editingName)
                                     editingTagId = null
                                 },
-                                enabled = editingName.isNotBlank() && editingName.length <= TAG_NAME_MAX_LEN,
+                                enabled = editingName.isNotBlank() && editingName.trim().length <= TagLimits.NAME_MAX,
                             ) { Text("确定") }
                         } else {
                             Text(
-                                t.name + if (t.isSystem) "（系统预置）" else "",
+                                t.name + (if (t.isSystem) "（系统预置·只读）" else "") + "  ${counts[t.id] ?: 0} 题",
                                 Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
@@ -799,11 +932,19 @@ private fun TagManagerDialog(state: AppState, tags: List<Tag>, onDismiss: () -> 
                     }
                 }
                 Spacer(Modifier.height(8.dp))
+                val ownCount = tags.count { !it.isSystem }
+                val atLimit = ownCount >= TagLimits.PER_USER
+                Text(
+                    if (atLimit) "已达标签上限（${TagLimits.PER_USER} 个），请先删除不用的标签"
+                    else "自有标签 $ownCount/${TagLimits.PER_USER}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (atLimit) MaterialTheme.colorScheme.error else Color.Unspecified,
+                )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it },
-                        label = { Text("新标签名（≤30 字）") },
+                        label = { Text("新标签名（≤${TagLimits.NAME_MAX} 字）") },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
                     )
@@ -812,7 +953,7 @@ private fun TagManagerDialog(state: AppState, tags: List<Tag>, onDismiss: () -> 
                             state.createTag(newName)
                             newName = ""
                         },
-                        enabled = newName.isNotBlank() && newName.length <= TAG_NAME_MAX_LEN,
+                        enabled = !atLimit && newName.isNotBlank() && newName.trim().length <= TagLimits.NAME_MAX,
                     ) { Text("添加") }
                 }
             }
@@ -820,9 +961,6 @@ private fun TagManagerDialog(state: AppState, tags: List<Tag>, onDismiss: () -> 
         confirmButton = { TextButton(onClick = onDismiss) { Text("关闭") } },
     )
 }
-
-/** 标签名长度上限（服务端 tags.name VARCHAR(30)，repository 层另有兜底校验）。 */
-private const val TAG_NAME_MAX_LEN = 30
 
 /**
  * 录入屏（ARCHITECTURE.md §5 链路：选图 → STS 直传 → 本地 PENDING 入队 → OCR 回写 → 确认）。

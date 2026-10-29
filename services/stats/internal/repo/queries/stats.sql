@@ -7,12 +7,12 @@
 REFRESH MATERIALIZED VIEW CONCURRENTLY mv_kp_weakness;
 
 -- name: GetOverviewCounts :one
--- 错题总量 / 已掌握 / 本周新增（本周 = date_trunc('week')，周一为起点）
+-- 错题总量 / 已掌握 / 本周新增（本周 = date_trunc('week')，周一为起点）；不含已归档（归档＝移出当前学习集）
 SELECT count(*)::int                                                  AS total_mistakes,
        count(*) FILTER (WHERE mastery = 'MASTERED')::int              AS mastered_count,
        count(*) FILTER (WHERE created_at >= date_trunc('week', now()))::int AS week_new_count
 FROM mistakes
-WHERE user_id = $1 AND deleted_at IS NULL;
+WHERE user_id = $1 AND deleted_at IS NULL AND archived_at IS NULL;
 
 -- name: GetWeekReviewCount :one
 SELECT count(*)::int
@@ -73,7 +73,7 @@ WITH days AS (
 new AS (
     SELECT m.created_at::date AS d, count(*)::int AS c
     FROM mistakes m
-    WHERE m.user_id = $1 AND m.deleted_at IS NULL
+    WHERE m.user_id = $1 AND m.deleted_at IS NULL AND m.archived_at IS NULL
       AND ($3::smallint = 0 OR m.subject_id = $3)
       AND m.created_at::date >= CURRENT_DATE - ($2::int - 1)
     GROUP BY 1
@@ -88,7 +88,7 @@ reviewed AS (
 mastered AS (
     SELECT mm.mastery_changed_at::date AS d, count(*)::int AS c
     FROM mistakes mm
-    WHERE mm.user_id = $1 AND mm.deleted_at IS NULL AND mm.mastery = 'MASTERED'
+    WHERE mm.user_id = $1 AND mm.deleted_at IS NULL AND mm.archived_at IS NULL AND mm.mastery = 'MASTERED'
       AND ($3::smallint = 0 OR mm.subject_id = $3)
       AND mm.mastery_changed_at::date >= CURRENT_DATE - ($2::int - 1)
     GROUP BY 1

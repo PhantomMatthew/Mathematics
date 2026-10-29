@@ -96,6 +96,11 @@ class _DeadMutationsPageState extends State<DeadMutationsPage> {
                       : '失败原因：${item.failureMessage}',
                   key: ValueKey('deadFailureMessage_${mutation.mutationId}'),
                 ),
+                if (backendErrorMessage(item.failureCode) != null)
+                  Text(
+                    '说明：${backendErrorMessage(item.failureCode)}',
+                    key: ValueKey('deadFailureHint_${mutation.mutationId}'),
+                  ),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 12,

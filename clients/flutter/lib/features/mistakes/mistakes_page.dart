@@ -33,6 +33,8 @@ class _MistakesPageState extends State<MistakesPage> {
   AppCatalog? _catalog;
   List<Tag> _tags = const [];
   MistakeFilter _filter = const MistakeFilter();
+  bool _selecting = false;
+  final Set<String> _selected = {};
 
   @override
   void initState() {
@@ -65,14 +67,37 @@ class _MistakesPageState extends State<MistakesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('错题'),
+        title: Text(_selecting ? '已选 ${_selected.length}' : '错题'),
         actions: [
+          if (_selecting)
+            IconButton(
+              key: const ValueKey('selectAllButton'),
+              tooltip: '全选',
+              onPressed: () => setState(
+                () => _selected.addAll(
+                  _items
+                      .where((item) => item.pendingUpload == null)
+                      .map((item) => item.mistake.id),
+                ),
+              ),
+              icon: const Icon(Icons.select_all),
+            ),
           IconButton(
-            key: const ValueKey('manageTagsButton'),
-            tooltip: '标签管理',
-            onPressed: _showTagManager,
-            icon: const Icon(Icons.label_outline),
+            key: const ValueKey('selectModeButton'),
+            tooltip: _selecting ? '退出多选' : '多选',
+            onPressed: () => setState(() {
+              _selecting = !_selecting;
+              _selected.clear();
+            }),
+            icon: Icon(_selecting ? Icons.close : Icons.checklist),
           ),
+          if (!_selecting)
+            IconButton(
+              key: const ValueKey('manageTagsButton'),
+              tooltip: '标签管理',
+              onPressed: _showTagManager,
+              icon: const Icon(Icons.label_outline),
+            ),
         ],
       ),
       body: Column(
@@ -84,27 +109,30 @@ class _MistakesPageState extends State<MistakesPage> {
           ),
         ],
       ),
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          FloatingActionButton.extended(
-            key: const ValueKey('captureMistakeButton'),
-            heroTag: 'captureMistakeFab',
-            onPressed: _showCapture,
-            icon: const Icon(Icons.photo_camera_outlined),
-            label: const Text('图片录入'),
-          ),
-          const SizedBox(height: 12),
-          FloatingActionButton.extended(
-            key: const ValueKey('addMistakeButton'),
-            heroTag: 'addMistakeFab',
-            onPressed: () => _showEditor(),
-            icon: const Icon(Icons.add),
-            label: const Text('新建错题'),
-          ),
-        ],
-      ),
+      bottomNavigationBar: _selecting ? _buildBatchBar() : null,
+      floatingActionButton: _selecting
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                FloatingActionButton.extended(
+                  key: const ValueKey('captureMistakeButton'),
+                  heroTag: 'captureMistakeFab',
+                  onPressed: _showCapture,
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: const Text('图片录入'),
+                ),
+                const SizedBox(height: 12),
+                FloatingActionButton.extended(
+                  key: const ValueKey('addMistakeButton'),
+                  heroTag: 'addMistakeFab',
+                  onPressed: () => _showEditor(),
+                  icon: const Icon(Icons.add),
+                  label: const Text('新建错题'),
+                ),
+              ],
+            ),
     );
   }
 
@@ -127,21 +155,63 @@ class _MistakesPageState extends State<MistakesPage> {
           TextField(
             key: const ValueKey('mistakeSearchField'),
             controller: _searchController,
+            maxLength: maxSearchQueryLength,
             decoration: const InputDecoration(
-              labelText: '搜索题干或解析',
+              labelText: '搜索题干、解析、答案或知识点',
               prefixIcon: Icon(Icons.search),
               isDense: true,
+              counterText: '',
             ),
-            onChanged: (value) => _updateFilter(
-              MistakeFilter(
-                query: value,
-                subjectId: _filter.subjectId,
-                knowledgePointId: _filter.knowledgePointId,
-                tagId: _filter.tagId,
-                mastery: _filter.mastery,
+            onChanged: (value) => _updateFilter(_next(query: value)),
+          ),
+          const SizedBox(height: 8),
+          SegmentedButton<String>(
+            key: const ValueKey('archiveFilter'),
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(
+                value: ArchivedFilter.exclude,
+                label: Text('未归档', key: ValueKey('archiveFilter_exclude')),
+              ),
+              ButtonSegment(
+                value: ArchivedFilter.only,
+                label: Text('已归档', key: ValueKey('archiveFilter_only')),
+              ),
+              ButtonSegment(
+                value: ArchivedFilter.include,
+                label: Text('全部', key: ValueKey('archiveFilter_include')),
+              ),
+            ],
+            selected: {_filter.archived},
+            onSelectionChanged: (value) =>
+                _updateFilter(_next(archived: value.first)),
+          ),
+          if (_tags.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 40,
+              child: ListView(
+                key: const ValueKey('tagFilterBar'),
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final tag in _tags)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: FilterChip(
+                        key: ValueKey('tagFilterChip_${tag.id}'),
+                        label: Text(tag.name),
+                        selected: _filter.allTagIds.contains(tag.id),
+                        onSelected: (value) {
+                          final ids = {..._filter.allTagIds};
+                          value ? ids.add(tag.id) : ids.remove(tag.id);
+                          _updateFilter(_next(tagIds: ids.toList()));
+                        },
+                      ),
+                    ),
+                ],
               ),
             ),
-          ),
+          ],
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -164,14 +234,8 @@ class _MistakesPageState extends State<MistakesPage> {
                         child: Text(subject.name),
                       ),
                   ],
-                  onChanged: (value) => _updateFilter(
-                    MistakeFilter(
-                      query: _filter.query,
-                      subjectId: value == 0 ? null : value,
-                      tagId: _filter.tagId,
-                      mastery: _filter.mastery,
-                    ),
-                  ),
+                  onChanged: (value) =>
+                      _updateFilter(_next(subjectId: value ?? 0)),
                 ),
               ),
               SizedBox(
@@ -194,43 +258,8 @@ class _MistakesPageState extends State<MistakesPage> {
                         ),
                       ),
                   ],
-                  onChanged: (value) => _updateFilter(
-                    MistakeFilter(
-                      query: _filter.query,
-                      subjectId: _filter.subjectId,
-                      knowledgePointId: value == 0 ? null : value,
-                      tagId: _filter.tagId,
-                      mastery: _filter.mastery,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 160,
-                child: DropdownButtonFormField<String>(
-                  key: const ValueKey('mistakeTagFilter'),
-                  initialValue: _filter.tagId ?? '',
-                  decoration: const InputDecoration(
-                    labelText: '标签',
-                    isDense: true,
-                  ),
-                  items: [
-                    const DropdownMenuItem(value: '', child: Text('全部')),
-                    for (final tag in _tags)
-                      DropdownMenuItem(
-                        value: tag.id,
-                        child: Text(tag.name, overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                  onChanged: (value) => _updateFilter(
-                    MistakeFilter(
-                      query: _filter.query,
-                      subjectId: _filter.subjectId,
-                      knowledgePointId: _filter.knowledgePointId,
-                      tagId: value == null || value.isEmpty ? null : value,
-                      mastery: _filter.mastery,
-                    ),
-                  ),
+                  onChanged: (value) =>
+                      _updateFilter(_next(knowledgePointId: value ?? 0)),
                 ),
               ),
               SizedBox(
@@ -248,15 +277,8 @@ class _MistakesPageState extends State<MistakesPage> {
                     DropdownMenuItem(value: 'REVIEWING', child: Text('复习中')),
                     DropdownMenuItem(value: 'MASTERED', child: Text('已掌握')),
                   ],
-                  onChanged: (value) => _updateFilter(
-                    MistakeFilter(
-                      query: _filter.query,
-                      subjectId: _filter.subjectId,
-                      knowledgePointId: _filter.knowledgePointId,
-                      tagId: _filter.tagId,
-                      mastery: value == null || value.isEmpty ? null : value,
-                    ),
-                  ),
+                  onChanged: (value) =>
+                      _updateFilter(_next(mastery: value ?? '')),
                 ),
               ),
             ],
@@ -332,7 +354,16 @@ class _MistakesPageState extends State<MistakesPage> {
         return Card(
           key: ValueKey('mistakeCard_${mistake.id}'),
           child: ListTile(
-            onTap: () => _showDetail(item),
+            onTap: _selecting
+                ? () => _toggle(mistake.id)
+                : () => _showDetail(item),
+            leading: _selecting
+                ? Checkbox(
+                    key: ValueKey('selectMistake_${mistake.id}'),
+                    value: _selected.contains(mistake.id),
+                    onChanged: (_) => _toggle(mistake.id),
+                  )
+                : null,
             title: Text(
               mistake.content.stemText,
               maxLines: 3,
@@ -350,6 +381,8 @@ class _MistakesPageState extends State<MistakesPage> {
                         '学科 ${mistake.subjectId}',
                   ),
                   Text('难度 ${mistake.difficulty}'),
+                  if (mistake.isArchived)
+                    Text('已归档', key: ValueKey('mistakeArchived_${mistake.id}')),
                   if (item.syncStatus != LocalSyncStatus.synced)
                     Text(
                       item.syncStatus,
@@ -364,23 +397,25 @@ class _MistakesPageState extends State<MistakesPage> {
                 ],
               ),
             ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  key: ValueKey('editMistake_${mistake.id}'),
-                  tooltip: '编辑',
-                  onPressed: () => _showEditor(item.mistake),
-                  icon: const Icon(Icons.edit_outlined),
-                ),
-                IconButton(
-                  key: ValueKey('deleteMistake_${mistake.id}'),
-                  tooltip: '删除',
-                  onPressed: () => _delete(item.mistake),
-                  icon: const Icon(Icons.delete_outline),
-                ),
-              ],
-            ),
+            trailing: _selecting
+                ? null
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: ValueKey('editMistake_${mistake.id}'),
+                        tooltip: '编辑',
+                        onPressed: () => _showEditor(item.mistake),
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+                      IconButton(
+                        key: ValueKey('deleteMistake_${mistake.id}'),
+                        tooltip: '删除',
+                        onPressed: () => _delete(item.mistake),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                    ],
+                  ),
           ),
         );
       },
@@ -423,6 +458,174 @@ class _MistakesPageState extends State<MistakesPage> {
         setState(() => _loading = false);
       }
     }
+  }
+
+  void _toggle(String id) {
+    setState(
+      () => _selected.contains(id) ? _selected.remove(id) : _selected.add(id),
+    );
+  }
+
+  Widget _buildBatchBar() {
+    final enabled = _selected.isNotEmpty;
+    Widget button(String key, IconData icon, String label, VoidCallback run) {
+      return TextButton.icon(
+        key: ValueKey(key),
+        onPressed: enabled ? run : null,
+        icon: Icon(icon),
+        label: Text(label),
+      );
+    }
+
+    return BottomAppBar(
+      key: const ValueKey('batchBar'),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            button(
+              'batchAddTag',
+              Icons.label_outline,
+              '打标签',
+              () => _batchTag(true),
+            ),
+            button(
+              'batchRemoveTag',
+              Icons.label_off_outlined,
+              '去标签',
+              () => _batchTag(false),
+            ),
+            button(
+              'batchArchive',
+              Icons.archive_outlined,
+              '归档',
+              () => _runBatch(BatchAction.archive),
+            ),
+            button(
+              'batchUnarchive',
+              Icons.unarchive_outlined,
+              '取消归档',
+              () => _runBatch(BatchAction.unarchive),
+            ),
+            button('batchDelete', Icons.delete_outline, '删除', _batchDelete),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _batchTag(bool add) async {
+    final tags = _tags.where((tag) => !tag.isSystem || add == false).toList();
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(add ? '选择要添加的标签' : '选择要移除的标签'),
+        children: [
+          if (tags.isEmpty)
+            const Padding(padding: EdgeInsets.all(24), child: Text('还没有可用标签')),
+          for (final tag in tags)
+            SimpleDialogOption(
+              key: ValueKey('batchTagOption_${tag.id}'),
+              onPressed: () => Navigator.pop(context, tag.id),
+              child: Text(tag.name),
+            ),
+        ],
+      ),
+    );
+    if (chosen == null || !mounted) {
+      return;
+    }
+    await _runBatch(
+      add ? BatchAction.addTag : BatchAction.removeTag,
+      tagId: chosen,
+    );
+  }
+
+  Future<void> _batchDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('删除 ${_selected.length} 道错题？'),
+        content: const Text('删除操作会保存在本地，并在下次同步时上传。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            key: const ValueKey('confirmBatchDelete'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('删除'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _runBatch(BatchAction.delete);
+    }
+  }
+
+  Future<void> _runBatch(BatchAction action, {String? tagId}) async {
+    final ids = _selected.toList();
+    try {
+      final outcome = await AppScope.repositoryOf(
+        context,
+      ).batchMistakes(ids, action, tagId: tagId);
+      if (!mounted) {
+        return;
+      }
+      final failures = outcome.results.where((item) => !item.succeeded);
+      final detail = failures.isEmpty
+          ? ''
+          : '：${failures.first.message.isEmpty ? failures.first.code : failures.first.message}';
+      setState(() {
+        _selected
+          ..clear()
+          ..addAll(outcome.failedIds);
+        if (_selected.isEmpty) {
+          _selecting = false;
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '成功 ${outcome.succeeded}，失败 ${outcome.failed}$detail',
+            key: const ValueKey('batchResultText'),
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error))));
+      }
+    }
+  }
+
+  // 0 / '' clear the subject, knowledge point or mastery condition.
+  MistakeFilter _next({
+    String? query,
+    int? subjectId,
+    int? knowledgePointId,
+    String? mastery,
+    List<String>? tagIds,
+    String? archived,
+  }) {
+    final subject = subjectId ?? _filter.subjectId;
+    final point = knowledgePointId ?? _filter.knowledgePointId;
+    final level = mastery ?? _filter.mastery;
+    return MistakeFilter(
+      query: query ?? _filter.query,
+      subjectId: subject == 0 ? null : subject,
+      knowledgePointId: point == 0 ? null : point,
+      tagId: tagIds == null ? _filter.tagId : null,
+      tagIds: tagIds ?? _filter.tagIds,
+      mastery: level == null || level.isEmpty ? null : level,
+      createdFrom: _filter.createdFrom,
+      createdTo: _filter.createdTo,
+      archived: archived ?? _filter.archived,
+    );
   }
 
   void _updateFilter(MistakeFilter filter) {

@@ -37,9 +37,10 @@ object FcmPushManager {
         val body = message.notification?.body ?: message.data["body"] ?: "学习任务已更新"
         val launch = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            message.data.forEach { (k, v) -> putExtra(k, v) }
         }
         val pendingIntent = PendingIntent.getActivity(
-            context, 0, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            context, message.messageId?.hashCode() ?: 0, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)

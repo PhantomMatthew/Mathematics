@@ -91,7 +91,11 @@ data class Mistake(
     @SerialName("kp_ids") val kpIds: List<Long> = emptyList(),
     @SerialName("created_at") val createdAt: String = "",
     @SerialName("updated_at") val updatedAt: String = "",
-)
+    /** 归档时间（RFC3339）；null = 未归档。上行用 `archived` 布尔，缺省 = 不改（SYNC_PROTOCOL §7.1）。 */
+    @SerialName("archived_at") val archivedAt: String? = null,
+) {
+    val isArchived: Boolean get() = !archivedAt.isNullOrBlank()
+}
 
 // ========== tags（user_data 域一等实体，mistake-svc）==========
 

@@ -1,3 +1,5 @@
+import 'package:math_mistakes/core/models/json_utils.dart';
+
 const int maxTagsPerUser = 50;
 const int maxTagsPerMistake = 10;
 const int maxTagNameLength = 20;
@@ -72,19 +74,44 @@ class BatchItemResult {
     this.changed = false,
     this.code = '',
     this.message = '',
+    this.syncSeq,
   });
+
+  factory BatchItemResult.fromJson(JsonObject json) {
+    return BatchItemResult(
+      id: jsonString(json, 'id'),
+      status: jsonString(json, 'status', BatchStatus.error),
+      changed: jsonBool(json, 'changed'),
+      code: jsonString(json, 'code'),
+      message: jsonString(json, 'message'),
+      syncSeq: tryJsonInt(json['sync_seq']),
+    );
+  }
 
   final String id;
   final String status;
   final bool changed;
   final String code;
   final String message;
+  final int? syncSeq;
 
   bool get succeeded => status == BatchStatus.ok;
 }
 
 class BatchOutcome {
   const BatchOutcome(this.results);
+
+  /// Parses POST /mistakes/batch; a partial success is still a 200.
+  factory BatchOutcome.fromJson(JsonObject json) {
+    return BatchOutcome(
+      List.unmodifiable(
+        jsonList(
+          json,
+          'results',
+        ).map((value) => BatchItemResult.fromJson(asJsonObject(value))),
+      ),
+    );
+  }
 
   final List<BatchItemResult> results;
 

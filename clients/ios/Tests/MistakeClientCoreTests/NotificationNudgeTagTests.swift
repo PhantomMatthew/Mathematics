@@ -184,8 +184,11 @@ struct NotificationNudgeTagTests {
         let archived = try #require(try await store.fetchMistake(id: m1.id))
         #expect(archived.isArchived)
         let pending = try await store.pendingMutations(for: .userData, limit: 50)
-        let archiveMutation = try #require(pending.last { $0.entityID == m1.id })
-        if case .object(let obj) = try #require(archiveMutation.payload) { #expect(obj["archived"] == .bool(true)) }
+        let archiveMutation = try #require(pending.first { m in
+            if case .object(let obj) = m.payload, m.entityID == m1.id { return obj["archived"] == .bool(true) }
+            return false
+        })
+        #expect(archiveMutation.op == .update)
 
         _ = try await store.applyLocalBatch(ids: [m2.id], action: .removeTag(tag.id))
         #expect(try await store.fetchMistakes(tagID: tag.id).count == 1)
@@ -197,8 +200,8 @@ struct NotificationNudgeTagTests {
         let del = try await store.applyLocalBatch(ids: [m2.id], action: .delete)
         #expect(del.succeeded == 1)
         #expect(try await store.fetchMistake(id: m2.id) == nil)
-        let tombstone = try await store.pendingMutations(for: .userData, limit: 50).last { $0.entityID == m2.id }
-        #expect(tombstone?.op == .delete)
+        let tombstone = try await store.pendingMutations(for: .userData, limit: 50).first { $0.entityID == m2.id && $0.op == .delete }
+        #expect(tombstone != nil)
 
         await #expect(throws: TagRules.Violation.batchTooLarge) {
             try await store.applyLocalBatch(ids: (0..<101).map { _ in UUID() }, action: .archive)

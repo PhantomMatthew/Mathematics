@@ -1007,6 +1007,9 @@ class AppRepository {
     final tags = await _store.fetchTags();
     final counts = <String, int>{};
     for (final mistake in await _store.fetchMistakes()) {
+      if (mistake.isArchived) {
+        continue;
+      }
       for (final id in mistake.tagIds) {
         counts[id] = (counts[id] ?? 0) + 1;
       }

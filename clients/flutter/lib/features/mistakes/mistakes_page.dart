@@ -186,6 +186,24 @@ class _MistakesPageState extends State<MistakesPage> {
             onSelectionChanged: (value) =>
                 _updateFilter(_next(archived: value.first)),
           ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              OutlinedButton.icon(
+                key: const ValueKey('createdRangeButton'),
+                onPressed: _pickRange,
+                icon: const Icon(Icons.date_range),
+                label: Text(_rangeLabel()),
+              ),
+              if (_filter.createdFrom != null || _filter.createdTo != null)
+                IconButton(
+                  key: const ValueKey('createdRangeClear'),
+                  tooltip: '清除创建时间',
+                  onPressed: () => _updateFilter(_next(clearRange: true)),
+                  icon: const Icon(Icons.close),
+                ),
+            ],
+          ),
           if (_tags.isNotEmpty) ...[
             const SizedBox(height: 8),
             SizedBox(
@@ -603,6 +621,38 @@ class _MistakesPageState extends State<MistakesPage> {
     }
   }
 
+  Future<void> _pickRange() async {
+    final now = DateTime.now();
+    final from = _filter.createdFrom;
+    final to = _filter.createdTo;
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(now.year + 1, 12, 31),
+      initialDateRange: from != null && to != null
+          ? DateTimeRange(
+              start: from,
+              end: to.subtract(const Duration(days: 1)),
+            )
+          : null,
+    );
+    if (picked != null && mounted) {
+      _updateFilter(_next(range: picked));
+    }
+  }
+
+  String _rangeLabel() {
+    final from = _filter.createdFrom;
+    final to = _filter.createdTo;
+    if (from == null || to == null) {
+      return '创建时间';
+    }
+    String day(DateTime value) =>
+        '${value.year}-${value.month.toString().padLeft(2, '0')}-'
+        '${value.day.toString().padLeft(2, '0')}';
+    return '${day(from)} ~ ${day(to.subtract(const Duration(days: 1)))}';
+  }
+
   // 0 / '' clear the subject, knowledge point or mastery condition.
   MistakeFilter _next({
     String? query,
@@ -611,6 +661,8 @@ class _MistakesPageState extends State<MistakesPage> {
     String? mastery,
     List<String>? tagIds,
     String? archived,
+    DateTimeRange? range,
+    bool clearRange = false,
   }) {
     final subject = subjectId ?? _filter.subjectId;
     final point = knowledgePointId ?? _filter.knowledgePointId;
@@ -622,8 +674,12 @@ class _MistakesPageState extends State<MistakesPage> {
       tagId: tagIds == null ? _filter.tagId : null,
       tagIds: tagIds ?? _filter.tagIds,
       mastery: level == null || level.isEmpty ? null : level,
-      createdFrom: _filter.createdFrom,
-      createdTo: _filter.createdTo,
+      createdFrom: clearRange ? null : range?.start ?? _filter.createdFrom,
+      createdTo: clearRange
+          ? null
+          : range == null
+          ? _filter.createdTo
+          : DateTime(range.end.year, range.end.month, range.end.day + 1),
       archived: archived ?? _filter.archived,
     );
   }

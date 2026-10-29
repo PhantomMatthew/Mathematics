@@ -84,7 +84,7 @@ class _TagManagementPageState extends State<TagManagementPage> {
           child: ListTile(
             title: Text(tag.name),
             subtitle: Text(
-              '${tag.mistakeCount ?? 0} 道错题 · 排序 ${tag.sortOrder}',
+              '${tag.mistakeCount ?? 0} 道错题（不含已归档） · 排序 ${tag.sortOrder}',
               key: ValueKey('tagCount_${tag.id}'),
             ),
             trailing: tag.isSystem

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:math_mistakes/core/models/catalog.dart';
 import 'package:math_mistakes/core/models/org.dart';
 import 'package:math_mistakes/features/classes/async_section.dart';
+import 'package:math_mistakes/features/classes/due_picker.dart';
 import 'package:math_mistakes/features/classes/edit_assignment_reminders_dialog.dart';
 import 'package:math_mistakes/features/classes/reminder_offsets_editor.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
@@ -189,17 +190,9 @@ class _CreateAssignmentDialogState extends State<CreateAssignmentDialog> {
   }
 
   Future<void> _pickDue() async {
-    final now = DateTime.now();
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _dueAt ?? now.add(const Duration(days: 7)),
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 365)),
-    );
-    if (date != null && mounted) {
-      setState(
-        () => _dueAt = DateTime(date.year, date.month, date.day, 23, 59),
-      );
+    final picked = await pickDueDateTime(context, initial: _dueAt);
+    if (picked != null && mounted) {
+      setState(() => _dueAt = picked);
     }
   }
 

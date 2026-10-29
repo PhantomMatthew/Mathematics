@@ -11,6 +11,8 @@ final class MistakeListViewModel: ObservableObject {
     @Published private(set) var deadLetters: [DeadMutation] = []
     @Published private(set) var selectedTagIDs: [UUID] = []
     @Published var archivedMode: ArchivedMode = .exclude
+    @Published var createdFromDay: Date?
+    @Published var createdToDay: Date?
     @Published var isSelecting = false
     @Published var selectedIDs: Set<UUID> = []
     @Published var batchNotice: String?
@@ -40,9 +42,11 @@ final class MistakeListViewModel: ObservableObject {
     }
 
     var filter: MistakeFilter {
-        MistakeFilter(query: searchText, subjectID: selectedSubjectID,
+        let range = CreatedRange.bounds(fromDay: createdFromDay, toDay: createdToDay)
+        return MistakeFilter(query: searchText, subjectID: selectedSubjectID,
                       knowledgePointID: selectedKnowledgePointID,
-                      mastery: selectedMastery, tagIDs: selectedTagIDs, archived: archivedMode)
+                      mastery: selectedMastery, tagIDs: selectedTagIDs, archived: archivedMode,
+                      createdFrom: range.from, createdTo: range.to)
     }
 
     var filtered: [Mistake] {
@@ -241,6 +245,7 @@ private struct MistakeListContent: View {
     var selection: Binding<UUID?>? = nil
     @State private var showDeadLetters = false
     @State private var showTagManagement = false
+    @State private var showDateRange = false
     @State private var showCreate = false
     @State private var showBatchTag: BatchTagMode?
     @State private var confirmDelete = false
@@ -305,6 +310,12 @@ private struct MistakeListContent: View {
                 }
             }
             ToolbarItem(placement: .primaryAction) {
+                Button { showDateRange = true } label: {
+                    Label(vm.createdFromDay == nil && vm.createdToDay == nil ? "日期" : "日期（已筛选）",
+                          systemImage: "calendar")
+                }
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Button { showCreate = true } label: { Label("新建", systemImage: "plus") }
             }
             // 标签管理入口（自由标签：新建/重命名/删除，§7）
@@ -331,6 +342,9 @@ private struct MistakeListContent: View {
             MistakeCreateView(subjects: vm.subjects, knowledgePoints: vm.knowledgePoints, tags: vm.tags) {
                 try await vm.create(subjectID: $0, content: $1, difficulty: $2, kpIDs: $3, tagIDs: $4)
             }
+        }
+        .sheet(isPresented: $showDateRange) {
+            CreatedRangeSheet(from: $vm.createdFromDay, to: $vm.createdToDay)
         }
         .sheet(isPresented: $showTagManagement) {
             // 关闭后重载：标签可能已增删改，列表筛选 chips 同步刷新
@@ -443,6 +457,40 @@ private struct MistakeListContent: View {
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)
+    }
+}
+
+private struct CreatedRangeSheet: View {
+    @Binding var from: Date?
+    @Binding var to: Date?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                dayRow("起始日期", day: $from)
+                dayRow("结束日期（含）", day: $to)
+                if let message = CreatedRange.validationMessage(fromDay: from, toDay: to) {
+                    Text(message).foregroundStyle(.red)
+                }
+                Button("清除") { from = nil; to = nil }
+                    .disabled(from == nil && to == nil)
+            }
+            .navigationTitle("创建时间范围")
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } } }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func dayRow(_ title: String, day: Binding<Date?>) -> some View {
+        Section {
+            Toggle(title, isOn: Binding(get: { day.wrappedValue != nil },
+                                        set: { day.wrappedValue = $0 ? Date() : nil }))
+            if let value = day.wrappedValue {
+                DatePicker(title, selection: Binding(get: { value }, set: { day.wrappedValue = $0 }),
+                           displayedComponents: .date)
+            }
+        }
     }
 }
 

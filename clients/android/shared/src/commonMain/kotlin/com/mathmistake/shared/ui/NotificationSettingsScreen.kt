@@ -20,6 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mathmistake.shared.deviceTimeZoneId
 
@@ -62,17 +64,22 @@ internal fun NotificationSettingsScreen(state: AppState) {
         )
         PrefSwitch("开启免打扰", quietEnabled) { quietEnabled = it }
         if (quietEnabled) {
+            var pickStart by remember(key) { mutableStateOf(false) }
+            var pickEnd by remember(key) { mutableStateOf(false) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = start, onValueChange = { start = it.trim() }, singleLine = true,
-                    label = { Text("开始 HH:MM") }, modifier = Modifier.weight(1f),
-                    isError = start.isNotEmpty() && !isValidHHMM(start),
-                )
-                OutlinedTextField(
-                    value = end, onValueChange = { end = it.trim() }, singleLine = true,
-                    label = { Text("结束 HH:MM") }, modifier = Modifier.weight(1f),
-                    isError = end.isNotEmpty() && !isValidHHMM(end),
-                )
+                OutlinedButton(
+                    onClick = { pickStart = true },
+                    modifier = Modifier.weight(1f).semantics { contentDescription = "免打扰开始时间 $start，点击选择" },
+                ) { Text("开始 $start") }
+                OutlinedButton(
+                    onClick = { pickEnd = true },
+                    modifier = Modifier.weight(1f).semantics { contentDescription = "免打扰结束时间 $end，点击选择" },
+                ) { Text("结束 $end") }
+            }
+            if (pickStart) TimePickDialog("选择免打扰开始时间", start, { pickStart = false }) { start = it; pickStart = false }
+            if (pickEnd) TimePickDialog("选择免打扰结束时间", end, { pickEnd = false }) { end = it; pickEnd = false }
+            if (!isValidHHMM(start) || !isValidHHMM(end) || start == end) {
+                Text("开始与结束时间必须有效且不相同。", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             if (isOvernight(start, end)) {
                 Text("该时段跨午夜：从当天 $start 持续到次日 $end。", style = MaterialTheme.typography.bodySmall)

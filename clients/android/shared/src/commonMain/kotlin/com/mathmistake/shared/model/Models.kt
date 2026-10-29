@@ -111,6 +111,8 @@ data class Tag(
     val name: String = "",
     val type: String = "CUSTOM", // 服务端表默认 CAUSE；上行空串时服务端兜底 CUSTOM，本地新建统一 CUSTOM
     @SerialName("sort_order") val sortOrder: Int = 0,
+    /** 仅 GET /tags 返回；口径由服务端定，UI 展示以本地未归档计数为准。 */
+    @SerialName("mistake_count") val mistakeCount: Int? = null,
     @SerialName("created_at") val createdAt: String = "",
     @SerialName("updated_at") val updatedAt: String = "",
 ) {

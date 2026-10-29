@@ -12,3 +12,6 @@ expect fun currentEpochSec(): Long
 
 /** 设备时区 IANA ID（如 Asia/Shanghai），免打扰时区默认值。 */
 expect fun deviceTimeZoneId(): String
+
+/** 设备时区在给定时刻的 UTC 偏移（秒，含夏令时）。 */
+expect fun deviceUtcOffsetSec(epochSec: Long): Int

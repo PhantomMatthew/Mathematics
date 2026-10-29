@@ -28,6 +28,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -254,7 +256,9 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
     var subjectFilter by remember { mutableStateOf<Int?>(null) }
     var kpFilter by remember { mutableStateOf<Long?>(null) }
     var masteryFilter by remember { mutableStateOf<String?>(null) }
-
+    var createdFrom by remember { mutableStateOf<String?>(null) }
+    var createdTo by remember { mutableStateOf<String?>(null) }
+    var pickingRange by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         state.refreshSubjects()
         state.refreshKnowledgeForest()
@@ -273,6 +277,8 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
         mastery = masteryFilter,
         tagIds = tagFilter,
         archived = archiveMode,
+        createdFrom = createdFrom,
+        createdTo = createdTo,
         kpNames = kpNames,
     )
     val filtered = remember(mistakes, filter) { filterMistakes(mistakes, filter) }
@@ -317,6 +323,13 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
                 listOf("UNMASTERED" to "未掌握", "REVIEWING" to "复习中", "MASTERED" to "已掌握"),
                 onSelect = { masteryFilter = it },
             )
+            OutlinedButton(
+                onClick = { pickingRange = true },
+                modifier = Modifier.semantics { contentDescription = "按创建时间筛选，当前 ${createdRangeLabel(createdFrom, createdTo)}" },
+            ) { Text(createdRangeLabel(createdFrom, createdTo)) }
+            if (createdFrom != null || createdTo != null) {
+                TextButton(onClick = { createdFrom = null; createdTo = null }) { Text("清除时间") }
+            }
             for ((mode, label) in listOf(
                 ArchiveMode.EXCLUDE to "未归档",
                 ArchiveMode.ONLY to "仅已归档",
@@ -330,6 +343,7 @@ private fun MistakeListScreen(state: AppState, wide: Boolean) {
             }
         }
         val deadTotal = deadMutations.values.sum()
+        if (pickingRange) DateRangePickDialog(onDismiss = { pickingRange = false }) { f, t -> createdFrom = f; createdTo = t; pickingRange = false }
         if (deadTotal > 0) {
             Text(
                 "有 $deadTotal 条本地变更同步失败（已隔离为死信，不影响其他数据；可切换页面刷新重试同步）",
@@ -916,7 +930,7 @@ private fun TagManagerDialog(state: AppState, tags: List<Tag>, mistakes: List<Mi
                             ) { Text("确定") }
                         } else {
                             Text(
-                                t.name + (if (t.isSystem) "（系统预置·只读）" else "") + "  ${counts[t.id] ?: 0} 题",
+                                t.name + (if (t.isSystem) "（系统预置·只读）" else "") + "  ${counts[t.id] ?: 0} 题（仅未归档）",
                                 Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium,
                             )

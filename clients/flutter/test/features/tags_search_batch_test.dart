@@ -84,6 +84,74 @@ Future<List<String>> _ids(AppWidgetHarness harness, MistakeFilter f) async {
 }
 
 void main() {
+  test('标签错题数只统计未归档错题', () async {
+    final harness = await _seed([
+      _mistake('a', 'a', tagIds: ['tag-1']),
+      _mistake('b', 'b', tagIds: ['tag-1'], archivedAt: DateTime.utc(2025)),
+    ]);
+    final tags = await harness.repository.fetchTags();
+    expect(tags.firstWhere((tag) => tag.id == 'tag-1').mistakeCount, 1);
+    await harness.repository.batchMistakes(['b'], BatchAction.unarchive);
+    final after = await harness.repository.fetchTags();
+    expect(after.firstWhere((tag) => tag.id == 'tag-1').mistakeCount, 2);
+  });
+
+  testWidgets('错题列表创建时间范围筛选可清除并与归档组合', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(500, 1100);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final now = DateTime.now();
+    final mid = DateTime(now.year, now.month, 15, 12);
+    final harness = await _seed([
+      _mistake('a', '题目甲', createdAt: mid),
+      _mistake('b', '题目乙', createdAt: DateTime(2021, 1, 5)),
+    ]);
+    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('错题').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('mistakeCard_b')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('createdRangeButton')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('14').first);
+    await tester.pump();
+    await tester.tap(find.text('16').first);
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('mistakeCard_a')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mistakeCard_b')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('createdRangeClear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('mistakeCard_b')), findsOneWidget);
+    expect(find.byKey(const ValueKey('mistakeCard_a')), findsOneWidget);
+  });
+
+  testWidgets('练习手动选题默认隐藏归档错题，开关后可见', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(500, 1100);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final harness = await _seed([
+      _mistake('a', '题目甲'),
+      _mistake('b', '题目乙', archivedAt: DateTime.utc(2025, 3, 1)),
+    ]);
+    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('练习'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('createPracticeButton')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('practiceMistake_a')), findsOneWidget);
+    expect(find.byKey(const ValueKey('practiceMistake_b')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('showArchivedSwitch')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('practiceMistake_b')), findsOneWidget);
+  });
+
   test('归档错题不进入复习队列与知识点统计，取消归档后按原计划恢复，仍可提交复习', () async {
     final harness = await _seed([
       _mistake('a', 'a', kpIds: [11]),
@@ -370,7 +438,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('自定义标签 2/50'), findsOneWidget);
     expect(find.byKey(const ValueKey('tagCount_tag-1')), findsOneWidget);
-    expect(find.text('1 道错题 · 排序 2'), findsOneWidget);
+    expect(find.text('0 道错题（不含已归档） · 排序 2'), findsOneWidget);
   });
 
   testWidgets('死信页展示新错误码的友好说明', (tester) async {

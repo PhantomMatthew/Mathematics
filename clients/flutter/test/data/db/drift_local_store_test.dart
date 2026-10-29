@@ -571,6 +571,52 @@ void main() {
     expect(dead.single.failureMessage, '迁移后写入失败原因');
   });
 
+  test('v2 到 v3 迁移保留死信与数据，新建 pending_uploads，旧错题默认未归档', () async {
+    final directory = await Directory.systemTemp.createTemp('drift-v2-');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/legacy-v2.db');
+    final payloadText = jsonEncode(_mistakePayload('legacy'));
+    final statements = _v1Statements(payloadText)
+      ..removeLast()
+      ..addAll([
+        'ALTER TABLE mutations ADD COLUMN failure_code TEXT',
+        'ALTER TABLE mutations ADD COLUMN failure_message TEXT',
+        "UPDATE mutations SET status = 'FAILED', failure_code = 'OLD_CODE', "
+            "failure_message = '旧失败'",
+        'PRAGMA user_version = 2',
+      ]);
+    final database = AppDatabase(
+      NativeDatabase(
+        file,
+        setup: (sqlite) {
+          for (final statement in statements) {
+            sqlite.execute(statement);
+          }
+        },
+      ),
+    );
+    addTearDown(() => database.close());
+    final store = DriftLocalStore(
+      database,
+      clock: () => DateTime.utc(2026, 1, 2),
+    );
+
+    final mistake = (await store.fetchMistakes()).single;
+    expect(mistake.id, 'legacy');
+    expect(mistake.isArchived, isFalse);
+    expect(await store.cursor(SyncScopes.userData), 41);
+    final dead = await store.fetchDeadMutations();
+    expect(dead.single.failureCode, 'OLD_CODE');
+    expect(dead.single.failureMessage, '旧失败');
+    final version = await database
+        .customSelect('PRAGMA user_version')
+        .getSingle();
+    expect(version.read<int>('user_version'), 3);
+    expect(await store.fetchPendingUploads(), isEmpty);
+    await store.savePendingUpload(_pendingUpload('after-v2'));
+    expect((await store.fetchPendingUploads()).single.id, 'after-v2');
+  });
+
   for (final memory in [false, true]) {
     test(
       '${memory ? 'memory' : 'SQLite'} pending uploads round-trip and reset',

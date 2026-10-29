@@ -258,18 +258,26 @@ class _NotificationPreferencesPageState
                       Row(
                         children: [
                           Expanded(
-                            child: OutlinedButton(
-                              key: const ValueKey('quietStartButton'),
-                              onPressed: () => _pick(true),
-                              child: Text('开始 $_start'),
+                            child: Semantics(
+                              label: '免打扰开始时间 $_start，点按修改',
+                              excludeSemantics: true,
+                              child: OutlinedButton(
+                                key: const ValueKey('quietStartButton'),
+                                onPressed: () => _pick(true),
+                                child: Text('开始 $_start'),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: OutlinedButton(
-                              key: const ValueKey('quietEndButton'),
-                              onPressed: () => _pick(false),
-                              child: Text('结束 $_end'),
+                            child: Semantics(
+                              label: '免打扰结束时间 $_end，点按修改',
+                              excludeSemantics: true,
+                              child: OutlinedButton(
+                                key: const ValueKey('quietEndButton'),
+                                onPressed: () => _pick(false),
+                                child: Text('结束 $_end'),
+                              ),
                             ),
                           ),
                         ],

@@ -83,6 +83,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
+    expect(find.text('选择截止时间'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('截止：'), findsOneWidget);
     expect(find.byKey(const ValueKey('reminderChip_24')), findsOneWidget);
 
     await tester.enterText(

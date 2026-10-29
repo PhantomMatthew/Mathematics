@@ -1072,7 +1072,7 @@ class AppState(
         kpId: Long?,
         perMistakeText: String,
         timeLimitMinText: String,
-        dueHours: Int? = null,
+        dueEpochSec: Long? = null,
         reminderOffsets: List<Int>? = null,
     ) {
         val c = _managedClass.value ?: return
@@ -1081,7 +1081,8 @@ class AppState(
         val per = perMistakeText.trim().toIntOrNull()?.takeIf { it in 1..5 } ?: run { _error.value = "每道错题出题数应为 1-5"; return }
         val limit = parseOptionalPositive(timeLimitMinText) ?: run { _error.value = "限时需为正整数（分钟）"; return }
         // 无截止不带偏移（服务端 400）；有截止且未填偏移时省略字段，沿用服务端默认 [24]
-        val dueAt = dueHours?.let { UtcTime.formatEpochSec(currentEpochSec() + it * 3600L) }
+        if (dueEpochSec != null) validateDueEpoch(dueEpochSec, currentEpochSec())?.let { _error.value = it; return }
+        val dueAt = dueEpochSec?.let { UtcTime.formatEpochSec(it) }
         val offsets = if (dueAt == null) null else reminderOffsets
         run("布置作业失败") {
             val created = repo.createAssignment(
@@ -1181,9 +1182,10 @@ class AppState(
     }
 
     /** 编辑截止与提醒：dueChanged=false 时不发 due_at；clearDue 显式清除。 */
-    fun updateAssignmentSchedule(id: String, dueHours: Int?, clearDue: Boolean, offsets: List<Int>?) =
+    fun updateAssignmentSchedule(id: String, dueEpochSec: Long?, clearDue: Boolean, offsets: List<Int>?) =
         run("保存截止与提醒失败") {
-            val dueAt = dueHours?.let { UtcTime.formatEpochSec(currentEpochSec() + it * 3600L) }
+            if (dueEpochSec != null) validateDueEpoch(dueEpochSec, currentEpochSec())?.let { throw IllegalArgumentException(it) }
+            val dueAt = dueEpochSec?.let { UtcTime.formatEpochSec(it) }
             val updated = repo.patchAssignment(id, dueAt, clearDue, offsets)
             _assignmentDetail.value = updated
             _managedClass.value?.let { _classAssignments.value = repo.classAssignments(it.id) }

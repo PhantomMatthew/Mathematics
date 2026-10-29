@@ -209,6 +209,13 @@ class Mistake {
   }
 }
 
+class MistakePage {
+  const MistakePage({required this.items, this.nextCursor = ''});
+
+  final List<Mistake> items;
+  final String nextCursor;
+}
+
 class Tag {
   Tag({
     required this.id,

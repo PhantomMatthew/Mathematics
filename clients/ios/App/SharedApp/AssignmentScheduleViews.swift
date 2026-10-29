@@ -47,7 +47,7 @@ struct EditAssignmentScheduleView: View {
         Form {
             Section("截止时间") {
                 Toggle("设置截止时间", isOn: $hasDue)
-                if hasDue { DatePicker("截止", selection: $dueAt, in: Date()...) }
+                if hasDue { DatePicker("截止", selection: $dueAt, in: Date()..., displayedComponents: [.date, .hourAndMinute]) }
             }
             Section("提醒") {
                 ReminderOffsetsEditor(offsets: $offsets).disabled(!hasDue)
@@ -70,6 +70,10 @@ struct EditAssignmentScheduleView: View {
     private func save() async {
         isBusy = true
         defer { isBusy = false }
+        if let message = AssignmentDue.validate(hasDue ? dueAt : nil) {
+            errorMessage = message
+            return
+        }
         let body = UpdateAssignmentRequest(
             due: hasDue ? .set(dueAt) : .clear,
             reminderOffsetsHours: hasDue ? ReminderOffsets.normalized(offsets) : nil)

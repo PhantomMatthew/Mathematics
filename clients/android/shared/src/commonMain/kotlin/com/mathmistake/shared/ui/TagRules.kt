@@ -51,9 +51,9 @@ fun requireTagCountPerMistake(tagIds: Collection<String>) {
     }
 }
 
-/** 标签使用计数（仅统计未删除错题；归档错题也算在内）。 */
-fun tagMistakeCounts(mistakes: List<Mistake>): Map<String, Int> =
-    mistakes.flatMap { it.tagIds.distinct() }.groupingBy { it }.eachCount()
+/** 标签使用计数（仅统计未删除错题）；默认不含归档错题，与后端“不含归档的统计”口径一致（契约未明示 mistake_count 是否含归档，本地以未归档为准）。 */
+fun tagMistakeCounts(mistakes: List<Mistake>, includeArchived: Boolean = false): Map<String, Int> =
+    mistakes.filter { includeArchived || !it.isArchived }.flatMap { it.tagIds.distinct() }.groupingBy { it }.eachCount()
 
 private val TAG_ERROR_MESSAGES = mapOf(
     "TAG_NAME_INVALID" to "标签名无效：需 1-${TagLimits.NAME_MAX} 个字符，且不含控制/不可见字符",

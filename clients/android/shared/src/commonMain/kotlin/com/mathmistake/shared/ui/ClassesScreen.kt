@@ -28,6 +28,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.mathmistake.shared.currentEpochSec
+import com.mathmistake.shared.deviceUtcOffsetSec
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.mathmistake.shared.model.Assignment
@@ -315,7 +319,7 @@ private fun AssignmentSection(state: AppState, assignments: List<Assignment>, de
     var kpMenu by remember { mutableStateOf(false) }
     var per by remember { mutableStateOf("2") }
     var limit by remember { mutableStateOf("") }
-    var dueText by remember { mutableStateOf("") }
+    var dueAt by remember { mutableStateOf<Long?>(null) }
     var offsetsText by remember { mutableStateOf("") }
     val options = remember(forest) { flattenKnowledgePoints(forest).filter { it.level >= 3 || it.level == 0 } }
 
@@ -332,25 +336,32 @@ private fun AssignmentSection(state: AppState, assignments: List<Assignment>, de
         OutlinedTextField(value = per, onValueChange = { per = it }, label = { Text("每道错题出题数 1-5") }, singleLine = true, modifier = Modifier.weight(1f))
         OutlinedTextField(value = limit, onValueChange = { limit = it }, label = { Text("限时分钟（可选）") }, singleLine = true, modifier = Modifier.weight(1f))
     }
-    val dueParsed = parseDueHours(dueText)
-    val hasDue = dueParsed.ok && dueParsed.value != null
+    val dueEpoch = dueAt
+    val dueError = dueEpoch?.let { validateDueEpoch(it, currentEpochSec()) }
+    val hasDue = dueEpoch != null
     // 无截止时偏移被禁用（服务端会 400）；开启截止后默认 24 小时
     LaunchedEffect(hasDue) { if (!hasDue) offsetsText = "" else if (offsetsText.isBlank()) offsetsText = "$DEFAULT_REMINDER_OFFSET_HOURS" }
     val offsetsParsed = parseReminderOffsets(offsetsText)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-            value = dueText, onValueChange = { dueText = it }, singleLine = true, modifier = Modifier.weight(1f),
-            label = { Text("几小时后截止（可选）") }, isError = !dueParsed.ok, supportingText = { dueParsed.error?.let { Text(it) } },
-        )
-        OutlinedTextField(
-            value = offsetsText, onValueChange = { offsetsText = it }, singleLine = true, modifier = Modifier.weight(1f),
-            enabled = hasDue, label = { Text("截止前提醒（小时，≤3 个，留空=不提醒）") },
-            isError = hasDue && !offsetsParsed.ok, supportingText = { if (hasDue) offsetsParsed.error?.let { Text(it) } },
-        )
+    var pickingDue by remember { mutableStateOf(false) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(
+            onClick = { pickingDue = true },
+            modifier = Modifier.weight(1f).semantics { contentDescription = "选择作业截止日期和时间" },
+        ) {
+            Text(dueEpoch?.let { "截止 " + formatLocalDateTime(it, deviceUtcOffsetSec(it)) } ?: "选择截止时间（可选）")
+        }
+        if (hasDue) TextButton(onClick = { dueAt = null }) { Text("清除") }
     }
+    dueError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+    if (pickingDue) DateTimePickDialog(onDismiss = { pickingDue = false }) { dueAt = it; pickingDue = false }
+    OutlinedTextField(
+        value = offsetsText, onValueChange = { offsetsText = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+        enabled = hasDue, label = { Text("截止前提醒（小时，≤3 个，留空=不提醒）") },
+        isError = hasDue && !offsetsParsed.ok, supportingText = { if (hasDue) offsetsParsed.error?.let { Text(it) } },
+    )
     Button(
-        onClick = { state.createAssignment(title, kpId, per, limit, dueParsed.value, offsetsParsed.value) },
-        enabled = !busy && title.isNotBlank() && kpId != null && dueParsed.ok && (!hasDue || offsetsParsed.ok),
+        onClick = { state.createAssignment(title, kpId, per, limit, dueEpoch, offsetsParsed.value) },
+        enabled = !busy && title.isNotBlank() && kpId != null && dueError == null && (!hasDue || offsetsParsed.ok),
     ) { Text("布置作业") }
 
     for (a in assignments) {
@@ -392,9 +403,9 @@ private fun AssignmentSection(state: AppState, assignments: List<Assignment>, de
                 OutlinedButton(onClick = { editing = true }, enabled = !busy) { Text("编辑截止与提醒") }
                 OutlinedButton(onClick = { confirmNudge = true }, enabled = !busy) { Text("一键催交") }
             }
-            if (editing) ScheduleEditDialog(a, onDismiss = { editing = false }) { dueHours, clearDue, offsets ->
+            if (editing) ScheduleEditDialog(a, onDismiss = { editing = false }) { dueEpoch, clearDue, offsets ->
                 editing = false
-                state.updateAssignmentSchedule(a.id, dueHours, clearDue, offsets)
+                state.updateAssignmentSchedule(a.id, dueEpoch, clearDue, offsets)
             }
             if (confirmNudge) {
                 AlertDialog(
@@ -418,19 +429,21 @@ private fun AssignmentSection(state: AppState, assignments: List<Assignment>, de
     }
 }
 
-/** 编辑截止与提醒：截止以“从现在起 N 小时后”输入（空白 = 清除/不设）；未改动截止时不重发 due_at。 */
+/** 编辑截止与提醒：日期+时间选择绝对时刻（须晚于当前，可清除）；未改动截止时不重发 due_at。 */
 @Composable
 private fun ScheduleEditDialog(
     a: Assignment,
     onDismiss: () -> Unit,
-    onSave: (dueHours: Int?, clearDue: Boolean, offsets: List<Int>?) -> Unit,
+    onSave: (dueEpochSec: Long?, clearDue: Boolean, offsets: List<Int>?) -> Unit,
 ) {
     val hadDue = a.dueAt != null
-    var dueText by remember(a.id) { mutableStateOf("") }
+    var newDue by remember(a.id) { mutableStateOf<Long?>(null) }
     var offsetsText by remember(a.id) { mutableStateOf(a.reminderOffsetsHours?.joinToString(",") ?: "") }
     var dueTouched by remember(a.id) { mutableStateOf(false) }
-    val dueParsed = parseDueHours(dueText)
-    val willHaveDue = if (dueTouched) dueParsed.ok && dueParsed.value != null else hadDue
+    var picking by remember(a.id) { mutableStateOf(false) }
+    val dueError = newDue?.let { validateDueEpoch(it, currentEpochSec()) }
+    val willHaveDue = if (dueTouched) newDue != null && dueError == null else hadDue
+    if (picking) DateTimePickDialog(onDismiss = { picking = false }) { newDue = it; dueTouched = true; picking = false }
     val offsetsParsed = parseReminderOffsets(offsetsText)
     val conflict = validateOffsetsWithDue(willHaveDue, offsetsParsed.value ?: emptyList())
     AlertDialog(
@@ -442,17 +455,23 @@ private fun ScheduleEditDialog(
                     (a.dueAt?.let { "当前截止：$it" } ?: "当前未设置截止") + "（新的截止必须在未来）",
                     style = MaterialTheme.typography.bodySmall,
                 )
-                OutlinedTextField(
-                    value = dueText,
-                    onValueChange = { dueText = it; dueTouched = true },
-                    label = { Text(if (hadDue) "改为几小时后截止（留空并修改=清除）" else "几小时后截止") },
-                    singleLine = true,
-                    isError = dueTouched && !dueParsed.ok,
-                    supportingText = { if (dueTouched) dueParsed.error?.let { Text(it) } },
-                )
-                if (hadDue && !dueTouched) {
-                    TextButton(onClick = { dueTouched = true }) { Text("清除截止") }
+                OutlinedButton(
+                    onClick = { picking = true },
+                    modifier = Modifier.semantics { contentDescription = "选择作业截止日期和时间" },
+                ) {
+                    val shown = newDue
+                    Text(
+                        when {
+                            dueTouched && shown == null -> "已清除截止"
+                            shown != null -> "新截止 " + formatLocalDateTime(shown, deviceUtcOffsetSec(shown))
+                            else -> "选择新的截止时间"
+                        },
+                    )
                 }
+                if (hadDue || newDue != null) {
+                    TextButton(onClick = { newDue = null; dueTouched = hadDue }) { Text(if (hadDue) "清除截止" else "撤销选择") }
+                }
+                dueError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 OutlinedTextField(
                     value = offsetsText,
                     onValueChange = { offsetsText = it },
@@ -466,10 +485,10 @@ private fun ScheduleEditDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = (!dueTouched || dueParsed.ok) && offsetsParsed.ok && conflict == null,
+                enabled = dueError == null && offsetsParsed.ok && conflict == null,
                 onClick = {
-                    val clear = dueTouched && dueParsed.value == null
-                    onSave(if (dueTouched) dueParsed.value else null, clear, offsetsParsed.value)
+                    val clear = dueTouched && newDue == null
+                    onSave(if (dueTouched) newDue else null, clear, offsetsParsed.value)
                 },
             ) { Text("保存") }
         },

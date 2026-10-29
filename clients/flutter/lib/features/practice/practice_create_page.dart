@@ -31,6 +31,7 @@ class _PracticeCreatePageState extends State<PracticeCreatePage> {
   List<KnowledgePoint> _knowledgePoints = const [];
   bool _loading = true;
   bool _creating = false;
+  bool _showArchived = false;
   Object? _error;
 
   @override
@@ -135,11 +136,28 @@ class _PracticeCreatePageState extends State<PracticeCreatePage> {
     if (_mistakes.isEmpty) {
       return const Text('暂无错题，请先录入错题');
     }
+    final visible = _mistakes
+        .where(
+          (item) =>
+              _showArchived ||
+              !item.mistake.isArchived ||
+              _mistakeIds.contains(item.mistake.id),
+        )
+        .toList(growable: false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        SwitchListTile(
+          key: const ValueKey('showArchivedSwitch'),
+          contentPadding: EdgeInsets.zero,
+          title: const Text('显示已归档'),
+          value: _showArchived,
+          onChanged: _creating
+              ? null
+              : (value) => setState(() => _showArchived = value),
+        ),
         Text('选择错题（已选 ${_mistakeIds.length}）'),
-        for (final item in _mistakes)
+        for (final item in visible)
           CheckboxListTile(
             key: ValueKey('practiceMistake_${item.mistake.id}'),
             value: _mistakeIds.contains(item.mistake.id),

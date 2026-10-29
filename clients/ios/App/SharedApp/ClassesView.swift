@@ -554,7 +554,7 @@ struct CreateAssignmentView: View {
             Section("截止与提醒") {
                 Toggle("设置截止时间", isOn: $hasDue)
                 if hasDue {
-                    DatePicker("截止", selection: $dueAt, in: Date()...)
+                    DatePicker("截止", selection: $dueAt, in: Date()..., displayedComponents: [.date, .hourAndMinute])
                 }
                 ReminderOffsetsEditor(offsets: $offsets).disabled(!hasDue)
                 if !hasDue {
@@ -585,6 +585,10 @@ struct CreateAssignmentView: View {
         let name = points.first { $0.id == kpID }?.name ?? ""
         let trimmed = title.trimmingCharacters(in: .whitespaces)
         let due: Date? = hasDue ? dueAt : nil
+        if let message = AssignmentDue.validate(due) {
+            errorMessage = message
+            return
+        }
         do {
             _ = try await env.org.createAssignment(
                 classID: classID,

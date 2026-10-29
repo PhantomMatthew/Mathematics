@@ -140,6 +140,7 @@ private fun CreateSetForm(state: AppState, mode: String, onDone: () -> Unit) {
     var pointMenu by remember(mode) { mutableStateOf(false) }
     var perMistake by remember(mode) { mutableIntStateOf(2) }
     var timeLimitText by remember(mode) { mutableStateOf("") }
+    var showArchived by remember(mode) { mutableStateOf(false) }
     val points = forest.flatMap { practiceKnowledgePoints(it.roots) }
     val sourceValid = when (mode) {
         PracticeSource.MANUAL -> selected.isNotEmpty()
@@ -161,14 +162,22 @@ private fun CreateSetForm(state: AppState, mode: String, onDone: () -> Unit) {
             if (mistakes.isEmpty()) {
                 Text("本地暂无错题可组卷", style = MaterialTheme.typography.bodySmall)
             } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Switch(checked = showArchived, onCheckedChange = { showArchived = it })
+                    Text("显示已归档", style = MaterialTheme.typography.bodySmall)
+                }
+                val candidates = manualPickCandidates(mistakes, showArchived, selected)
                 LazyColumn(Modifier.height(200.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    items(mistakes, key = { it.id }) { m ->
+                    items(candidates, key = { it.id }) { m ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
                                 checked = m.id in selected,
                                 onCheckedChange = { selected = if (it) selected + m.id else selected - m.id },
                             )
-                            Text(m.content.stemText.ifBlank { m.id }.take(40), style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                (if (m.isArchived) "[已归档] " else "") + m.content.stemText.ifBlank { m.id }.take(40),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                         }
                     }
                 }

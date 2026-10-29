@@ -5,6 +5,17 @@ import com.mathmistake.shared.currentEpochSec
 import com.mathmistake.shared.defaultBaseUrl
 import com.mathmistake.shared.model.ApiError
 import com.mathmistake.shared.model.Assignment
+import com.mathmistake.shared.model.ArchivedParam
+import com.mathmistake.shared.model.BatchAction
+import com.mathmistake.shared.model.CreateTagRequest
+import com.mathmistake.shared.model.DeleteTagResponse
+import com.mathmistake.shared.model.MistakeBatchRequest
+import com.mathmistake.shared.model.MistakeBatchResponse
+import com.mathmistake.shared.model.MistakePage
+import com.mathmistake.shared.model.Tag
+import com.mathmistake.shared.model.TagList
+import com.mathmistake.shared.model.UpdateTagRequest
+import com.mathmistake.shared.model.wire
 import com.mathmistake.shared.model.NotificationPreferences
 import com.mathmistake.shared.model.NotificationPreferencesRequest
 import com.mathmistake.shared.model.NudgeResult
@@ -381,7 +392,58 @@ class ApiClient(
 
     // ========== mistakes ==========
 
-    /** 浏览、题干/解析搜索与组合筛选均直读本地库（§9.3），无需调用在线检索。 */
+    /** 浏览、题干/解析搜索与组合筛选均直读本地库（§9.3）；以下 REST 方法仅供在线时直接调用，不替代同步路径。 */
+
+    /** GET /mistakes：q ≤50 字符、tag_ids ≤10（AND）、created_from/to（RFC3339，[from,to)）、archived。 */
+    suspend fun listMistakes(
+        q: String? = null,
+        tagIds: List<String> = emptyList(),
+        createdFrom: String? = null,
+        createdTo: String? = null,
+        archived: ArchivedParam? = null,
+        cursor: String? = null,
+        limit: Int? = null,
+    ): MistakePage = authed {
+        client.get("$baseUrl/mistakes") {
+            syncHeaders(it)
+            q?.let { v -> parameter("q", v) }
+            if (tagIds.isNotEmpty()) parameter("tag_ids", tagIds.joinToString(","))
+            createdFrom?.let { v -> parameter("created_from", v) }
+            createdTo?.let { v -> parameter("created_to", v) }
+            archived?.let { v -> parameter("archived", v.wire) }
+            cursor?.let { v -> parameter("cursor", v) }
+            limit?.let { v -> parameter("limit", v) }
+        }
+    }.requireOk()
+
+    suspend fun listTags(): TagList = authed { client.get("$baseUrl/tags") { syncHeaders(it) } }.requireOk()
+
+    /** 201；409 TAG_NAME_DUPLICATE / TAG_LIMIT_EXCEEDED、400 TAG_NAME_INVALID 以 [ApiHttpException] 抛出。 */
+    suspend fun createTag(request: CreateTagRequest): Tag =
+        authed { client.post("$baseUrl/tags") { syncHeaders(it); setBody(request) } }.requireOk()
+
+    /** 403 TAG_READONLY（系统预置）、404 TAG_NOT_FOUND。 */
+    suspend fun updateTag(id: String, request: UpdateTagRequest): Tag =
+        authed { client.patch("$baseUrl/tags/$id") { syncHeaders(it); setBody(request) } }.requireOk()
+
+    suspend fun deleteTag(id: String): DeleteTagResponse =
+        authed { client.delete("$baseUrl/tags/$id") { syncHeaders(it) } }.requireOk()
+
+    /** 幂等；409 TAG_LIMIT_PER_MISTAKE。返回最新错题。 */
+    suspend fun addMistakeTag(mistakeId: String, tagId: String): Mistake =
+        authed { client.put("$baseUrl/mistakes/$mistakeId/tags/$tagId") { syncHeaders(it) } }.requireOk()
+
+    suspend fun removeMistakeTag(mistakeId: String, tagId: String): Mistake =
+        authed { client.delete("$baseUrl/mistakes/$mistakeId/tags/$tagId") { syncHeaders(it) } }.requireOk()
+
+    /** ids 1..100（超出 413 BATCH_TOO_LARGE）；部分成功亦为 200，逐项见 results。 */
+    suspend fun batchMistakes(ids: List<String>, action: BatchAction, tagId: String? = null): MistakeBatchResponse =
+        authed(retries = NON_IDEMPOTENT_MAX_RETRIES) {
+            client.post("$baseUrl/mistakes/batch") {
+                syncHeaders(it)
+                setBody(MistakeBatchRequest(ids = ids, action = action.wire(), tagId = tagId))
+            }
+        }.requireOk()
 
     // ========== uploads / OCR 确认（录入链路，ARCHITECTURE.md §5）==========
 

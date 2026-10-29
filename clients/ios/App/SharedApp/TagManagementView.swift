@@ -18,6 +18,8 @@ final class TagManagementViewModel: ObservableObject {
     private let service: TagService
     private let mistakes: MistakeService?
     @Published private(set) var counts: [UUID: Int] = [:]
+    var hasLocalCounts: Bool { mistakes != nil && loadedCounts }
+    private var loadedCounts = false
 
     init(service: TagService, mistakes: MistakeService? = nil) {
         self.service = service
@@ -37,9 +39,8 @@ final class TagManagementViewModel: ObservableObject {
             do {
                 tags = try await service.list()
                 if let mistakes {
-                    var result: [UUID: Int] = [:]
-                    for id in try await mistakes.list().flatMap({ $0.tagIDs ?? [] }) { result[id, default: 0] += 1 }
-                    counts = result
+                    counts = TagCounts.unarchived(try await mistakes.list())
+                    loadedCounts = true
                 }
             } catch {
                 errorMessage = error.localizedDescription
@@ -140,13 +141,13 @@ private struct TagManagementContent: View {
                      : "已创建 \(vm.customCount)/\(TagRules.maxTagsPerUser) 个自定义标签；名称不区分大小写，不可重复")
             }
 
-            Section("全部标签") {
+            Section("全部标签（数字为未归档错题数）") {
                 ForEach(vm.tags) { tag in
                     HStack(spacing: 8) {
                         Text(tag.name)
-                        if let count = vm.counts[tag.id] ?? tag.mistakeCount {
+                        if let count = vm.counts[tag.id] ?? (vm.hasLocalCounts ? 0 : nil) {
                             Text("\(count)").font(.caption).foregroundStyle(.secondary)
-                                .accessibilityLabel("\(count) 道错题")
+                                .accessibilityLabel("\(count) 道未归档错题")
                         }
                         if tag.isSystem {
                             Text("系统")

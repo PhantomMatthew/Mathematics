@@ -44,7 +44,9 @@ struct NotificationSettingsView: View {
                 Toggle("免打扰", isOn: $quietEnabled)
                 if quietEnabled {
                     DatePicker("开始", selection: $start, displayedComponents: .hourAndMinute)
+                        .accessibilityLabel("免打扰开始时间")
                     DatePicker("结束", selection: $end, displayedComponents: .hourAndMinute)
+                        .accessibilityLabel(quietHours.crossesMidnight ? "免打扰结束时间，次日" : "免打扰结束时间")
                     TextField("时区（IANA，如 Asia/Shanghai）", text: $timezone)
                         .autocorrectionDisabled()
                     if quietHours.crossesMidnight {

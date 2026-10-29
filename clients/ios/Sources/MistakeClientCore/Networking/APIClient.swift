@@ -43,6 +43,8 @@ public final class APIClient: @unchecked Sendable {
         case quotaExceeded
         /// 404 资源不存在
         case notFound
+        /// 404 TAG_NOT_FOUND：标签不属于自己或已删除
+        case tagNotFound
         /// 409 状态冲突（如重复确认 OCR）
         case conflict(code: String?)
         /// 409 注销冷静期（code=ACCOUNT_COOLING）：message 含剩余天数，UI 直接展示原文。
@@ -690,7 +692,7 @@ public final class APIClient: @unchecked Sendable {
         case 400: return .badRequest(code: errorBody?.code, message: errorBody?.message)
         case 401: return .unauthorized(code: errorBody?.code)
         case 402: return .quotaExceeded
-        case 404: return .notFound
+        case 404: return errorBody?.code == "TAG_NOT_FOUND" ? .tagNotFound : .notFound
         case 409:
             // 注销冷静期是 409 的特例（openapi.yaml /auth/login）：单独成 case 供 UI 识别弹确认框
             if errorBody?.code == "ACCOUNT_COOLING" {

@@ -92,6 +92,91 @@ class ApiClientTest {
     }
 
     @Test
+    fun tagAndMistakeRestMethodsHitContractPaths() = runTest {
+        val seen = mutableListOf<String>()
+        val engine = MockEngine { req ->
+            seen += "${req.method.value} ${req.url.encodedPath}${req.url.encodedQuery.let { if (it.isEmpty()) "" else "?$it" }}"
+            when {
+                req.url.encodedPath == "/tags" && req.method == HttpMethod.Get ->
+                    jsonResp("""{"items":[{"id":"t1","name":"sys","user_id":null,"mistake_count":3}]}""")
+                req.url.encodedPath == "/tags" && req.method == HttpMethod.Post ->
+                    jsonResp("""{"id":"t2","name":"x","user_id":"u"}""", HttpStatusCode.Created)
+                req.url.encodedPath == "/tags/t2" && req.method == HttpMethod.Delete -> jsonResp("""{"detached_mistakes":4}""")
+                req.url.encodedPath == "/tags/t2" -> jsonResp("""{"id":"t2","name":"y","user_id":"u"}""")
+                req.url.encodedPath == "/mistakes" ->
+                    jsonResp("""{"items":[{"id":"m1","archived_at":"2026-01-01T00:00:00Z"}],"has_more":false}""")
+                else -> jsonResp("""{"id":"m1","tag_ids":["t2"]}""")
+            }
+        }
+        val api = ApiClient(baseUrl = "http://test", deviceId = "d1", engine = engine, sleeper = {})
+
+        val tags = api.listTags()
+        assertEquals(3, tags.items.single().mistakeCount)
+        assertTrue(tags.items.single().isSystem)
+        assertEquals("t2", api.createTag(com.mathmistake.shared.model.CreateTagRequest(name = "x")).id)
+        assertEquals("y", api.updateTag("t2", com.mathmistake.shared.model.UpdateTagRequest(name = "y")).name)
+        assertEquals(4, api.deleteTag("t2").detachedMistakes)
+        assertEquals(listOf("t2"), api.addMistakeTag("m1", "t2").tagIds)
+        api.removeMistakeTag("m1", "t2")
+        val page = api.listMistakes(
+            q = "a b", tagIds = listOf("t1", "t2"), createdFrom = "2026-01-01T00:00:00Z",
+            createdTo = "2026-02-01T00:00:00Z", archived = com.mathmistake.shared.model.ArchivedParam.INCLUDE,
+        )
+        assertTrue(page.items.single().isArchived)
+
+        assertEquals("GET /tags", seen[0])
+        assertEquals("POST /tags", seen[1])
+        assertEquals("PATCH /tags/t2", seen[2])
+        assertEquals("DELETE /tags/t2", seen[3])
+        assertEquals("PUT /mistakes/m1/tags/t2", seen[4])
+        assertEquals("DELETE /mistakes/m1/tags/t2", seen[5])
+        val q = seen[6]
+        assertTrue(q.startsWith("GET /mistakes?"))
+        assertTrue("archived=include" in q && "tag_ids=t1%2Ct2" in q && "q=a%20b" in q || "q=a+b" in q)
+        assertTrue("created_from=" in q && "created_to=" in q)
+    }
+
+    @Test
+    fun batchPartialSuccessParsesPerItemResults() = runTest {
+        var body = ""
+        val engine = MockEngine { req ->
+            body = (req.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+            jsonResp(
+                """{"succeeded":1,"failed":2,"results":[
+                  {"id":"a","status":"ok","changed":true,"sync_seq":9},
+                  {"id":"b","status":"not_found"},
+                  {"id":"c","status":"error","code":"TAG_LIMIT_PER_MISTAKE","message":"full"}]}""",
+            )
+        }
+        val api = ApiClient(baseUrl = "http://test", deviceId = "d1", engine = engine, sleeper = {})
+
+        val r = api.batchMistakes(listOf("a", "b", "c"), com.mathmistake.shared.model.BatchAction.ADD_TAG, "t1")
+
+        assertTrue(""""action":"add_tag"""" in body && """"tag_id":"t1"""" in body)
+        assertEquals(1, r.succeeded)
+        assertEquals(2, r.failed)
+        assertEquals(9L, r.results[0].syncSeq)
+        assertEquals("not_found", r.results[1].status)
+        assertEquals("TAG_LIMIT_PER_MISTAKE", r.results[2].code)
+    }
+
+    @Test
+    fun tagAndBatchErrorCodesSurfaceAsApiHttpException() = runTest {
+        val engine = MockEngine { req ->
+            if (req.url.encodedPath == "/mistakes/batch") jsonResp("""{"code":"BATCH_TOO_LARGE","message":"too many"}""", HttpStatusCode.PayloadTooLarge)
+            else jsonResp("""{"code":"TAG_NAME_DUPLICATE","message":"dup"}""", HttpStatusCode.Conflict)
+        }
+        val api = ApiClient(baseUrl = "http://test", deviceId = "d1", engine = engine, sleeper = {})
+
+        val dup = assertFailsWith<ApiHttpException> { api.createTag(com.mathmistake.shared.model.CreateTagRequest(name = "x")) }
+        assertEquals(409, dup.status)
+        assertEquals("TAG_NAME_DUPLICATE", dup.code)
+        val big = assertFailsWith<ApiHttpException> { api.batchMistakes(listOf("a"), com.mathmistake.shared.model.BatchAction.DELETE) }
+        assertEquals(413, big.status)
+        assertEquals("BATCH_TOO_LARGE", big.code)
+    }
+
+    @Test
     fun rateLimitedHonorsRetryAfter() = runTest {
         var calls = 0
         val engine = MockEngine {

@@ -1,5 +1,31 @@
 import Foundation
 
+/// 作业截止时间（绝对时间）校验：必须晚于当前；清除 = nil。
+public enum AssignmentDue {
+    public static let mustBeFutureMessage = "截止时间必须晚于当前时间"
+
+    public static func validate(_ due: Date?, now: Date = Date()) -> String? {
+        guard let due else { return nil }
+        return due > now ? nil : mustBeFutureMessage
+    }
+
+    /// 旧的「N 小时后」换算：返回绝对截止时间（N ≥ 1）
+    public static func date(hoursFromNow hours: Int, now: Date = Date()) -> Date? {
+        hours >= 1 ? now.addingTimeInterval(Double(hours) * 3_600) : nil
+    }
+}
+
+/// 标签旁的错题数：仅统计未归档、未删除的错题（后端 Tag.mistake_count 口径未约定，本地显示未归档数）。
+public enum TagCounts {
+    public static func unarchived(_ mistakes: [Mistake]) -> [UUID: Int] {
+        var counts: [UUID: Int] = [:]
+        for mistake in mistakes where !mistake.isArchived {
+            for tag in Set(mistake.tagIDs ?? []) { counts[tag, default: 0] += 1 }
+        }
+        return counts
+    }
+}
+
 /// 作业提醒偏移（截止前 N 小时推送 assignment.due_soon）校验与展示。
 public enum ReminderOffsets {
     public static let maxCount = 3

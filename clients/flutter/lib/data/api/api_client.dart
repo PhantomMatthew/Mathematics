@@ -19,6 +19,7 @@ import 'package:math_mistakes/core/models/sync.dart';
 import 'package:math_mistakes/core/sync/sync_api.dart';
 import 'package:math_mistakes/data/api/api_models.dart';
 import 'package:math_mistakes/data/api/catalog_etag_store_base.dart';
+import 'package:math_mistakes/data/repository/tag_rules.dart';
 import 'package:math_mistakes/data/auth/token_store_base.dart';
 
 typedef ApiSleeper = Future<void> Function(Duration delay);
@@ -829,6 +830,138 @@ class ApiClient implements SyncApi {
     return jsonInt(json, 'notified');
   }
 
+  /// GET /mistakes with server-side search/filter. [archived] is one of
+  /// exclude|only|include; list-valued and date filters follow the contract.
+  Future<MistakePage> listMistakes({
+    int? subjectId,
+    int? kpId,
+    List<String> tagIds = const <String>[],
+    String? mastery,
+    String? query,
+    DateTime? createdFrom,
+    DateTime? createdTo,
+    String archived = 'exclude',
+    String? cursor,
+    int? limit,
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'GET',
+      '/mistakes',
+      queryParameters: <String, dynamic>{
+        'subject_id': ?subjectId,
+        'kp_id': ?kpId,
+        if (tagIds.isNotEmpty) 'tag_ids': tagIds.join(','),
+        'mastery': ?mastery,
+        if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
+        if (createdFrom != null) 'created_from': formatRfc3339(createdFrom),
+        if (createdTo != null) 'created_to': formatRfc3339(createdTo),
+        if (archived != 'exclude') 'archived': archived,
+        'cursor': ?cursor,
+        'limit': ?limit,
+      },
+      cancelToken: cancelToken,
+    );
+    return MistakePage(
+      items: _items(json, Mistake.fromJson),
+      nextCursor: jsonString(json, 'next_cursor'),
+    );
+  }
+
+  Future<List<Tag>> listTags({CancelToken? cancelToken}) async {
+    final json = await _orgRequest('GET', '/tags', cancelToken: cancelToken);
+    return _items(json, Tag.fromJson);
+  }
+
+  Future<Tag> createTagRemote(
+    String name, {
+    int? sortOrder,
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'POST',
+      '/tags',
+      data: <String, dynamic>{'name': name, 'sort_order': ?sortOrder},
+      cancelToken: cancelToken,
+    );
+    return Tag.fromJson(json);
+  }
+
+  Future<Tag> updateTagRemote(
+    String tagId, {
+    String? name,
+    int? sortOrder,
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'PATCH',
+      '/tags/${Uri.encodeComponent(tagId)}',
+      data: <String, dynamic>{'name': ?name, 'sort_order': ?sortOrder},
+      cancelToken: cancelToken,
+    );
+    return Tag.fromJson(json);
+  }
+
+  /// DELETE /tags/{id}; returns `detached_mistakes`.
+  Future<int> deleteTagRemote(String tagId, {CancelToken? cancelToken}) async {
+    final json = await _orgRequest(
+      'DELETE',
+      '/tags/${Uri.encodeComponent(tagId)}',
+      cancelToken: cancelToken,
+    );
+    return jsonInt(json, 'detached_mistakes');
+  }
+
+  Future<Mistake> attachTag(
+    String mistakeId,
+    String tagId, {
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'PUT',
+      '/mistakes/${Uri.encodeComponent(mistakeId)}/tags/'
+          '${Uri.encodeComponent(tagId)}',
+      cancelToken: cancelToken,
+    );
+    return Mistake.fromJson(json);
+  }
+
+  Future<Mistake> detachTag(
+    String mistakeId,
+    String tagId, {
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'DELETE',
+      '/mistakes/${Uri.encodeComponent(mistakeId)}/tags/'
+          '${Uri.encodeComponent(tagId)}',
+      cancelToken: cancelToken,
+    );
+    return Mistake.fromJson(json);
+  }
+
+  /// POST /mistakes/batch. Partial success is a 200 with per-item results;
+  /// request-level failures (400/404/413) throw [ApiHttpException].
+  Future<BatchOutcome> batchMistakesRemote(
+    List<String> ids,
+    BatchAction action, {
+    String? tagId,
+    CancelToken? cancelToken,
+  }) async {
+    final json = await _orgRequest(
+      'POST',
+      '/mistakes/batch',
+      data: <String, dynamic>{
+        'ids': ids,
+        'action': action.wire,
+        'tag_id': ?tagId,
+      },
+      cancelToken: cancelToken,
+    );
+    return BatchOutcome.fromJson(json);
+  }
+
+  /// GET /notifications/preferences
   Future<NotificationPreferences> getNotificationPreferences({
     CancelToken? cancelToken,
   }) async {

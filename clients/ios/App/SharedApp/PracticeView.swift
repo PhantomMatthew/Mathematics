@@ -625,6 +625,7 @@ private struct CreatePracticeSheet: View {
     @State private var isTimed = false
     @State private var minutes = 30
     @State private var localMistakes: [Mistake] = []
+    @State private var showArchived = false
     @State private var localForest: [SubjectTree] = []
     @State private var selectedIDs: Set<UUID> = []
     @State private var selectedKpID: Int64?
@@ -667,12 +668,13 @@ private struct CreatePracticeSheet: View {
 
                 if source == .manual {
                     Section("选择错题（\(selectedIDs.count) 道）") {
+                        Toggle("显示已归档", isOn: $showArchived)
                         if localMistakes.isEmpty {
                             Text("本地错题库为空，先去「录入」拍错题")
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
-                        ForEach(localMistakes) { mistake in
+                        ForEach(localMistakes.filter { showArchived || !$0.isArchived || selectedIDs.contains($0.id) }) { mistake in
                             Button {
                                 toggle(mistake.id)
                             } label: {

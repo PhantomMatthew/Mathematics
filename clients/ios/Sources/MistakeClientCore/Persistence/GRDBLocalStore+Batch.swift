@@ -10,28 +10,58 @@ public enum MistakeBatchAction: Hashable, Sendable {
     case delete
 }
 
-public struct MistakeBatchItemResult: Hashable, Sendable {
+public struct MistakeBatchItemResult: Hashable, Sendable, Decodable {
     public enum Status: String, Sendable { case ok, notFound = "not_found", error }
     public var id: UUID
     public var status: Status
     /// 是否真的改变了状态（幂等重复操作为 false）
     public var changed: Bool
     public var code: String?
+    public var message: String?
+    public var syncSeq: Int64?
 
-    public init(id: UUID, status: Status, changed: Bool, code: String?) {
+    public init(id: UUID, status: Status, changed: Bool, code: String?, message: String? = nil, syncSeq: Int64? = nil) {
         self.id = id
         self.status = status
         self.changed = changed
         self.code = code
+        self.message = message
+        self.syncSeq = syncSeq
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, status, changed, code, message
+        case syncSeq = "sync_seq"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let idText = try c.decode(String.self, forKey: .id)
+        guard let id = UUID(uuidString: idText) else {
+            throw DecodingError.dataCorruptedError(forKey: .id, in: c, debugDescription: "非法 UUID")
+        }
+        self.id = id
+        status = Status(rawValue: try c.decodeIfPresent(String.self, forKey: .status) ?? "") ?? .error
+        changed = try c.decodeIfPresent(Bool.self, forKey: .changed) ?? false
+        code = try c.decodeIfPresent(String.self, forKey: .code)
+        message = try c.decodeIfPresent(String.self, forKey: .message)
+        syncSeq = try c.decodeIfPresent(Int64.self, forKey: .syncSeq)
     }
 }
 
-public struct MistakeBatchResult: Hashable, Sendable {
+public struct MistakeBatchResult: Hashable, Sendable, Decodable {
     public var results: [MistakeBatchItemResult]
 
     public init(results: [MistakeBatchItemResult]) { self.results = results }
     public var succeeded: Int { results.filter { $0.status == .ok }.count }
     public var failed: Int { results.count - succeeded }
+
+    enum CodingKeys: String, CodingKey { case results }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        results = try c.decodeIfPresent([MistakeBatchItemResult].self, forKey: .results) ?? []
+    }
 
     /// 失败项的首个可展示文案（用于提示）
     public var firstFailureMessage: String? {
@@ -120,9 +150,6 @@ extension GRDBLocalStore {
 
     /// 每个标签被未删除错题引用的次数（离线时标签管理页的计数来源）
     public func tagMistakeCounts() async throws -> [UUID: Int] {
-        let mistakes = try await fetchMistakes()
-        var counts: [UUID: Int] = [:]
-        for tag in mistakes.flatMap({ $0.tagIDs ?? [] }) { counts[tag, default: 0] += 1 }
-        return counts
+        TagCounts.unarchived(try await fetchMistakes())
     }
 }

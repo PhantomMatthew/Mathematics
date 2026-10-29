@@ -2854,22 +2854,23 @@ func (x *AssignmentProgress) GetScored() int32 {
 }
 
 type Assignment struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	ClassId       string                 `protobuf:"bytes,2,opt,name=class_id,json=classId,proto3" json:"class_id,omitempty"`
-	Title         string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
-	KpId          int64                  `protobuf:"varint,4,opt,name=kp_id,json=kpId,proto3" json:"kp_id,omitempty"`
-	KpName        string                 `protobuf:"bytes,5,opt,name=kp_name,json=kpName,proto3" json:"kp_name,omitempty"`
-	PerMistake    int32                  `protobuf:"varint,6,opt,name=per_mistake,json=perMistake,proto3" json:"per_mistake,omitempty"`
-	TimeLimitS    int32                  `protobuf:"varint,7,opt,name=time_limit_s,json=timeLimitS,proto3" json:"time_limit_s,omitempty"`
-	DueAt         *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=due_at,json=dueAt,proto3" json:"due_at,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	Progress      *AssignmentProgress    `protobuf:"bytes,10,opt,name=progress,proto3" json:"progress,omitempty"` // 教师/管理员视角
-	Students      []*AssignmentStudent   `protobuf:"bytes,11,rep,name=students,proto3" json:"students,omitempty"` // 教师视角：全员；学生视角：仅本人；列表接口不返回
-	ClassName     string                 `protobuf:"bytes,12,opt,name=class_name,json=className,proto3" json:"class_name,omitempty"`
-	Withdrawn     bool                   `protobuf:"varint,13,opt,name=withdrawn,proto3" json:"withdrawn,omitempty"` // 已撤回：不再产生提醒，学生列表不可见
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	Id                   string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	ClassId              string                 `protobuf:"bytes,2,opt,name=class_id,json=classId,proto3" json:"class_id,omitempty"`
+	Title                string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
+	KpId                 int64                  `protobuf:"varint,4,opt,name=kp_id,json=kpId,proto3" json:"kp_id,omitempty"`
+	KpName               string                 `protobuf:"bytes,5,opt,name=kp_name,json=kpName,proto3" json:"kp_name,omitempty"`
+	PerMistake           int32                  `protobuf:"varint,6,opt,name=per_mistake,json=perMistake,proto3" json:"per_mistake,omitempty"`
+	TimeLimitS           int32                  `protobuf:"varint,7,opt,name=time_limit_s,json=timeLimitS,proto3" json:"time_limit_s,omitempty"`
+	DueAt                *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=due_at,json=dueAt,proto3" json:"due_at,omitempty"`
+	CreatedAt            *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	Progress             *AssignmentProgress    `protobuf:"bytes,10,opt,name=progress,proto3" json:"progress,omitempty"` // 教师/管理员视角
+	Students             []*AssignmentStudent   `protobuf:"bytes,11,rep,name=students,proto3" json:"students,omitempty"` // 教师视角：全员；学生视角：仅本人；列表接口不返回
+	ClassName            string                 `protobuf:"bytes,12,opt,name=class_name,json=className,proto3" json:"class_name,omitempty"`
+	Withdrawn            bool                   `protobuf:"varint,13,opt,name=withdrawn,proto3" json:"withdrawn,omitempty"`                                                            // 已撤回：不再产生提醒，学生列表不可见
+	ReminderOffsetsHours []int32                `protobuf:"varint,14,rep,packed,name=reminder_offsets_hours,json=reminderOffsetsHours,proto3" json:"reminder_offsets_hours,omitempty"` // 教师视角：截止前提醒偏移（小时，降序）；空 = 不提醒
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *Assignment) Reset() {
@@ -2993,17 +2994,26 @@ func (x *Assignment) GetWithdrawn() bool {
 	return false
 }
 
+func (x *Assignment) GetReminderOffsetsHours() []int32 {
+	if x != nil {
+		return x.ReminderOffsetsHours
+	}
+	return nil
+}
+
 type CreateAssignmentRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ClassId       string                 `protobuf:"bytes,1,opt,name=class_id,json=classId,proto3" json:"class_id,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	KpId          int64                  `protobuf:"varint,3,opt,name=kp_id,json=kpId,proto3" json:"kp_id,omitempty"`
-	PerMistake    int32                  `protobuf:"varint,4,opt,name=per_mistake,json=perMistake,proto3" json:"per_mistake,omitempty"`   // 1~5，缺省 2
-	TimeLimitS    int32                  `protobuf:"varint,5,opt,name=time_limit_s,json=timeLimitS,proto3" json:"time_limit_s,omitempty"` // 0 = 不限
-	DueAt         *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=due_at,json=dueAt,proto3" json:"due_at,omitempty"`
-	StudentIds    []string               `protobuf:"bytes,7,rep,name=student_ids,json=studentIds,proto3" json:"student_ids,omitempty"` // 空 = 全班学生
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	ClassId              string                 `protobuf:"bytes,1,opt,name=class_id,json=classId,proto3" json:"class_id,omitempty"`
+	Title                string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	KpId                 int64                  `protobuf:"varint,3,opt,name=kp_id,json=kpId,proto3" json:"kp_id,omitempty"`
+	PerMistake           int32                  `protobuf:"varint,4,opt,name=per_mistake,json=perMistake,proto3" json:"per_mistake,omitempty"`   // 1~5，缺省 2
+	TimeLimitS           int32                  `protobuf:"varint,5,opt,name=time_limit_s,json=timeLimitS,proto3" json:"time_limit_s,omitempty"` // 0 = 不限
+	DueAt                *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=due_at,json=dueAt,proto3" json:"due_at,omitempty"`
+	StudentIds           []string               `protobuf:"bytes,7,rep,name=student_ids,json=studentIds,proto3" json:"student_ids,omitempty"`                                         // 空 = 全班学生
+	ReminderOffsetsHours []int32                `protobuf:"varint,8,rep,packed,name=reminder_offsets_hours,json=reminderOffsetsHours,proto3" json:"reminder_offsets_hours,omitempty"` // 每项 1~168、最多 3 个；set_reminder_offsets=false 时缺省 [24]
+	SetReminderOffsets   bool                   `protobuf:"varint,9,opt,name=set_reminder_offsets,json=setReminderOffsets,proto3" json:"set_reminder_offsets,omitempty"`              // gateway 在请求体带 reminder_offsets_hours 键时置 true（区分「缺省」与「空数组 = 不提醒」）
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *CreateAssignmentRequest) Reset() {
@@ -3085,6 +3095,184 @@ func (x *CreateAssignmentRequest) GetStudentIds() []string {
 	return nil
 }
 
+func (x *CreateAssignmentRequest) GetReminderOffsetsHours() []int32 {
+	if x != nil {
+		return x.ReminderOffsetsHours
+	}
+	return nil
+}
+
+func (x *CreateAssignmentRequest) GetSetReminderOffsets() bool {
+	if x != nil {
+		return x.SetReminderOffsets
+	}
+	return false
+}
+
+type UpdateAssignmentRequest struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	AssignmentId         string                 `protobuf:"bytes,1,opt,name=assignment_id,json=assignmentId,proto3" json:"assignment_id,omitempty"`
+	SetDueAt             bool                   `protobuf:"varint,2,opt,name=set_due_at,json=setDueAt,proto3" json:"set_due_at,omitempty"` // true 时用 due_at 覆盖（due_at 为空 = 清除截止时间）
+	DueAt                *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=due_at,json=dueAt,proto3" json:"due_at,omitempty"`
+	SetReminderOffsets   bool                   `protobuf:"varint,4,opt,name=set_reminder_offsets,json=setReminderOffsets,proto3" json:"set_reminder_offsets,omitempty"` // true 时用 reminder_offsets_hours 覆盖（空 = 不提醒）
+	ReminderOffsetsHours []int32                `protobuf:"varint,5,rep,packed,name=reminder_offsets_hours,json=reminderOffsetsHours,proto3" json:"reminder_offsets_hours,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *UpdateAssignmentRequest) Reset() {
+	*x = UpdateAssignmentRequest{}
+	mi := &file_org_v1_org_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateAssignmentRequest) ProtoMessage() {}
+
+func (x *UpdateAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_org_v1_org_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*UpdateAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_org_v1_org_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *UpdateAssignmentRequest) GetAssignmentId() string {
+	if x != nil {
+		return x.AssignmentId
+	}
+	return ""
+}
+
+func (x *UpdateAssignmentRequest) GetSetDueAt() bool {
+	if x != nil {
+		return x.SetDueAt
+	}
+	return false
+}
+
+func (x *UpdateAssignmentRequest) GetDueAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DueAt
+	}
+	return nil
+}
+
+func (x *UpdateAssignmentRequest) GetSetReminderOffsets() bool {
+	if x != nil {
+		return x.SetReminderOffsets
+	}
+	return false
+}
+
+func (x *UpdateAssignmentRequest) GetReminderOffsetsHours() []int32 {
+	if x != nil {
+		return x.ReminderOffsetsHours
+	}
+	return nil
+}
+
+type NudgeAssignmentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AssignmentId  string                 `protobuf:"bytes,1,opt,name=assignment_id,json=assignmentId,proto3" json:"assignment_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NudgeAssignmentRequest) Reset() {
+	*x = NudgeAssignmentRequest{}
+	mi := &file_org_v1_org_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NudgeAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NudgeAssignmentRequest) ProtoMessage() {}
+
+func (x *NudgeAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_org_v1_org_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NudgeAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*NudgeAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_org_v1_org_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *NudgeAssignmentRequest) GetAssignmentId() string {
+	if x != nil {
+		return x.AssignmentId
+	}
+	return ""
+}
+
+type NudgeAssignmentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Notified      int32                  `protobuf:"varint,1,opt,name=notified,proto3" json:"notified,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NudgeAssignmentResponse) Reset() {
+	*x = NudgeAssignmentResponse{}
+	mi := &file_org_v1_org_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NudgeAssignmentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NudgeAssignmentResponse) ProtoMessage() {}
+
+func (x *NudgeAssignmentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_org_v1_org_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NudgeAssignmentResponse.ProtoReflect.Descriptor instead.
+func (*NudgeAssignmentResponse) Descriptor() ([]byte, []int) {
+	return file_org_v1_org_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *NudgeAssignmentResponse) GetNotified() int32 {
+	if x != nil {
+		return x.Notified
+	}
+	return 0
+}
+
 type ListAssignmentsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ClassId       string                 `protobuf:"bytes,1,opt,name=class_id,json=classId,proto3" json:"class_id,omitempty"`
@@ -3094,7 +3282,7 @@ type ListAssignmentsRequest struct {
 
 func (x *ListAssignmentsRequest) Reset() {
 	*x = ListAssignmentsRequest{}
-	mi := &file_org_v1_org_proto_msgTypes[45]
+	mi := &file_org_v1_org_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3106,7 +3294,7 @@ func (x *ListAssignmentsRequest) String() string {
 func (*ListAssignmentsRequest) ProtoMessage() {}
 
 func (x *ListAssignmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_org_v1_org_proto_msgTypes[45]
+	mi := &file_org_v1_org_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3119,7 +3307,7 @@ func (x *ListAssignmentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAssignmentsRequest.ProtoReflect.Descriptor instead.
 func (*ListAssignmentsRequest) Descriptor() ([]byte, []int) {
-	return file_org_v1_org_proto_rawDescGZIP(), []int{45}
+	return file_org_v1_org_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *ListAssignmentsRequest) GetClassId() string {
@@ -3138,7 +3326,7 @@ type ListAssignmentsResponse struct {
 
 func (x *ListAssignmentsResponse) Reset() {
 	*x = ListAssignmentsResponse{}
-	mi := &file_org_v1_org_proto_msgTypes[46]
+	mi := &file_org_v1_org_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3150,7 +3338,7 @@ func (x *ListAssignmentsResponse) String() string {
 func (*ListAssignmentsResponse) ProtoMessage() {}
 
 func (x *ListAssignmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_org_v1_org_proto_msgTypes[46]
+	mi := &file_org_v1_org_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3163,7 +3351,7 @@ func (x *ListAssignmentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAssignmentsResponse.ProtoReflect.Descriptor instead.
 func (*ListAssignmentsResponse) Descriptor() ([]byte, []int) {
-	return file_org_v1_org_proto_rawDescGZIP(), []int{46}
+	return file_org_v1_org_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *ListAssignmentsResponse) GetItems() []*Assignment {
@@ -3182,7 +3370,7 @@ type GetAssignmentRequest struct {
 
 func (x *GetAssignmentRequest) Reset() {
 	*x = GetAssignmentRequest{}
-	mi := &file_org_v1_org_proto_msgTypes[47]
+	mi := &file_org_v1_org_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3194,7 +3382,7 @@ func (x *GetAssignmentRequest) String() string {
 func (*GetAssignmentRequest) ProtoMessage() {}
 
 func (x *GetAssignmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_org_v1_org_proto_msgTypes[47]
+	mi := &file_org_v1_org_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3207,7 +3395,7 @@ func (x *GetAssignmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAssignmentRequest.ProtoReflect.Descriptor instead.
 func (*GetAssignmentRequest) Descriptor() ([]byte, []int) {
-	return file_org_v1_org_proto_rawDescGZIP(), []int{47}
+	return file_org_v1_org_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *GetAssignmentRequest) GetAssignmentId() string {
@@ -3226,7 +3414,7 @@ type RedispatchAssignmentRequest struct {
 
 func (x *RedispatchAssignmentRequest) Reset() {
 	*x = RedispatchAssignmentRequest{}
-	mi := &file_org_v1_org_proto_msgTypes[48]
+	mi := &file_org_v1_org_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3238,7 +3426,7 @@ func (x *RedispatchAssignmentRequest) String() string {
 func (*RedispatchAssignmentRequest) ProtoMessage() {}
 
 func (x *RedispatchAssignmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_org_v1_org_proto_msgTypes[48]
+	mi := &file_org_v1_org_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3251,7 +3439,7 @@ func (x *RedispatchAssignmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedispatchAssignmentRequest.ProtoReflect.Descriptor instead.
 func (*RedispatchAssignmentRequest) Descriptor() ([]byte, []int) {
-	return file_org_v1_org_proto_rawDescGZIP(), []int{48}
+	return file_org_v1_org_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *RedispatchAssignmentRequest) GetAssignmentId() string {
@@ -3270,7 +3458,7 @@ type WithdrawAssignmentRequest struct {
 
 func (x *WithdrawAssignmentRequest) Reset() {
 	*x = WithdrawAssignmentRequest{}
-	mi := &file_org_v1_org_proto_msgTypes[49]
+	mi := &file_org_v1_org_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3282,7 +3470,7 @@ func (x *WithdrawAssignmentRequest) String() string {
 func (*WithdrawAssignmentRequest) ProtoMessage() {}
 
 func (x *WithdrawAssignmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_org_v1_org_proto_msgTypes[49]
+	mi := &file_org_v1_org_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3295,7 +3483,7 @@ func (x *WithdrawAssignmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WithdrawAssignmentRequest.ProtoReflect.Descriptor instead.
 func (*WithdrawAssignmentRequest) Descriptor() ([]byte, []int) {
-	return file_org_v1_org_proto_rawDescGZIP(), []int{49}
+	return file_org_v1_org_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *WithdrawAssignmentRequest) GetAssignmentId() string {
@@ -3313,7 +3501,7 @@ type ListMyAssignmentsRequest struct {
 
 func (x *ListMyAssignmentsRequest) Reset() {
 	*x = ListMyAssignmentsRequest{}
-	mi := &file_org_v1_org_proto_msgTypes[50]
+	mi := &file_org_v1_org_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3325,7 +3513,7 @@ func (x *ListMyAssignmentsRequest) String() string {
 func (*ListMyAssignmentsRequest) ProtoMessage() {}
 
 func (x *ListMyAssignmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_org_v1_org_proto_msgTypes[50]
+	mi := &file_org_v1_org_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3338,7 +3526,7 @@ func (x *ListMyAssignmentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyAssignmentsRequest.ProtoReflect.Descriptor instead.
 func (*ListMyAssignmentsRequest) Descriptor() ([]byte, []int) {
-	return file_org_v1_org_proto_rawDescGZIP(), []int{50}
+	return file_org_v1_org_proto_rawDescGZIP(), []int{53}
 }
 
 type ListMyAssignmentsResponse struct {
@@ -3350,7 +3538,7 @@ type ListMyAssignmentsResponse struct {
 
 func (x *ListMyAssignmentsResponse) Reset() {
 	*x = ListMyAssignmentsResponse{}
-	mi := &file_org_v1_org_proto_msgTypes[51]
+	mi := &file_org_v1_org_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3362,7 +3550,7 @@ func (x *ListMyAssignmentsResponse) String() string {
 func (*ListMyAssignmentsResponse) ProtoMessage() {}
 
 func (x *ListMyAssignmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_org_v1_org_proto_msgTypes[51]
+	mi := &file_org_v1_org_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3375,7 +3563,7 @@ func (x *ListMyAssignmentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMyAssignmentsResponse.ProtoReflect.Descriptor instead.
 func (*ListMyAssignmentsResponse) Descriptor() ([]byte, []int) {
-	return file_org_v1_org_proto_rawDescGZIP(), []int{51}
+	return file_org_v1_org_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *ListMyAssignmentsResponse) GetItems() []*Assignment {
@@ -3395,7 +3583,7 @@ type PurgeUserMembershipsRequest struct {
 
 func (x *PurgeUserMembershipsRequest) Reset() {
 	*x = PurgeUserMembershipsRequest{}
-	mi := &file_org_v1_org_proto_msgTypes[52]
+	mi := &file_org_v1_org_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3407,7 +3595,7 @@ func (x *PurgeUserMembershipsRequest) String() string {
 func (*PurgeUserMembershipsRequest) ProtoMessage() {}
 
 func (x *PurgeUserMembershipsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_org_v1_org_proto_msgTypes[52]
+	mi := &file_org_v1_org_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3420,7 +3608,7 @@ func (x *PurgeUserMembershipsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PurgeUserMembershipsRequest.ProtoReflect.Descriptor instead.
 func (*PurgeUserMembershipsRequest) Descriptor() ([]byte, []int) {
-	return file_org_v1_org_proto_rawDescGZIP(), []int{52}
+	return file_org_v1_org_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *PurgeUserMembershipsRequest) GetUserId() string {
@@ -3440,7 +3628,7 @@ type PurgeUserMembershipsResponse struct {
 
 func (x *PurgeUserMembershipsResponse) Reset() {
 	*x = PurgeUserMembershipsResponse{}
-	mi := &file_org_v1_org_proto_msgTypes[53]
+	mi := &file_org_v1_org_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3452,7 +3640,7 @@ func (x *PurgeUserMembershipsResponse) String() string {
 func (*PurgeUserMembershipsResponse) ProtoMessage() {}
 
 func (x *PurgeUserMembershipsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_org_v1_org_proto_msgTypes[53]
+	mi := &file_org_v1_org_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3465,7 +3653,7 @@ func (x *PurgeUserMembershipsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PurgeUserMembershipsResponse.ProtoReflect.Descriptor instead.
 func (*PurgeUserMembershipsResponse) Descriptor() ([]byte, []int) {
-	return file_org_v1_org_proto_rawDescGZIP(), []int{53}
+	return file_org_v1_org_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *PurgeUserMembershipsResponse) GetClassMemberships() int32 {
@@ -3715,7 +3903,7 @@ const file_org_v1_org_proto_rawDesc = "" +
 	"inProgress\x12\x1a\n" +
 	"\bfinished\x18\x05 \x01(\x05R\bfinished\x12\x1b\n" +
 	"\tavg_score\x18\x06 \x01(\x01R\bavgScore\x12\x16\n" +
-	"\x06scored\x18\a \x01(\x05R\x06scored\"\xd8\x03\n" +
+	"\x06scored\x18\a \x01(\x05R\x06scored\"\x8e\x04\n" +
 	"\n" +
 	"Assignment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
@@ -3735,7 +3923,8 @@ const file_org_v1_org_proto_rawDesc = "" +
 	"\bstudents\x18\v \x03(\v2\x19.org.v1.AssignmentStudentR\bstudents\x12\x1d\n" +
 	"\n" +
 	"class_name\x18\f \x01(\tR\tclassName\x12\x1c\n" +
-	"\twithdrawn\x18\r \x01(\bR\twithdrawn\"\xf6\x01\n" +
+	"\twithdrawn\x18\r \x01(\bR\twithdrawn\x124\n" +
+	"\x16reminder_offsets_hours\x18\x0e \x03(\x05R\x14reminderOffsetsHours\"\xde\x02\n" +
 	"\x17CreateAssignmentRequest\x12\x19\n" +
 	"\bclass_id\x18\x01 \x01(\tR\aclassId\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x13\n" +
@@ -3746,7 +3935,20 @@ const file_org_v1_org_proto_rawDesc = "" +
 	"timeLimitS\x121\n" +
 	"\x06due_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x05dueAt\x12\x1f\n" +
 	"\vstudent_ids\x18\a \x03(\tR\n" +
-	"studentIds\"3\n" +
+	"studentIds\x124\n" +
+	"\x16reminder_offsets_hours\x18\b \x03(\x05R\x14reminderOffsetsHours\x120\n" +
+	"\x14set_reminder_offsets\x18\t \x01(\bR\x12setReminderOffsets\"\xf7\x01\n" +
+	"\x17UpdateAssignmentRequest\x12#\n" +
+	"\rassignment_id\x18\x01 \x01(\tR\fassignmentId\x12\x1c\n" +
+	"\n" +
+	"set_due_at\x18\x02 \x01(\bR\bsetDueAt\x121\n" +
+	"\x06due_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x05dueAt\x120\n" +
+	"\x14set_reminder_offsets\x18\x04 \x01(\bR\x12setReminderOffsets\x124\n" +
+	"\x16reminder_offsets_hours\x18\x05 \x03(\x05R\x14reminderOffsetsHours\"=\n" +
+	"\x16NudgeAssignmentRequest\x12#\n" +
+	"\rassignment_id\x18\x01 \x01(\tR\fassignmentId\"5\n" +
+	"\x17NudgeAssignmentResponse\x12\x1a\n" +
+	"\bnotified\x18\x01 \x01(\x05R\bnotified\"3\n" +
 	"\x16ListAssignmentsRequest\x12\x19\n" +
 	"\bclass_id\x18\x01 \x01(\tR\aclassId\"C\n" +
 	"\x17ListAssignmentsResponse\x12(\n" +
@@ -3764,7 +3966,7 @@ const file_org_v1_org_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"t\n" +
 	"\x1cPurgeUserMembershipsResponse\x12+\n" +
 	"\x11class_memberships\x18\x01 \x01(\x05R\x10classMemberships\x12'\n" +
-	"\x0forg_memberships\x18\x02 \x01(\x05R\x0eorgMemberships2\x97\x11\n" +
+	"\x0forg_memberships\x18\x02 \x01(\x05R\x0eorgMemberships2\xb4\x12\n" +
 	"\n" +
 	"OrgService\x122\n" +
 	"\tCreateOrg\x12\x18.org.v1.CreateOrgRequest\x1a\v.org.v1.Org\x12C\n" +
@@ -3797,7 +3999,9 @@ const file_org_v1_org_proto_rawDesc = "" +
 	"\x0fListAssignments\x12\x1e.org.v1.ListAssignmentsRequest\x1a\x1f.org.v1.ListAssignmentsResponse\x12A\n" +
 	"\rGetAssignment\x12\x1c.org.v1.GetAssignmentRequest\x1a\x12.org.v1.Assignment\x12O\n" +
 	"\x14RedispatchAssignment\x12#.org.v1.RedispatchAssignmentRequest\x1a\x12.org.v1.Assignment\x12K\n" +
-	"\x12WithdrawAssignment\x12!.org.v1.WithdrawAssignmentRequest\x1a\x12.org.v1.Assignment\x12X\n" +
+	"\x12WithdrawAssignment\x12!.org.v1.WithdrawAssignmentRequest\x1a\x12.org.v1.Assignment\x12G\n" +
+	"\x10UpdateAssignment\x12\x1f.org.v1.UpdateAssignmentRequest\x1a\x12.org.v1.Assignment\x12R\n" +
+	"\x0fNudgeAssignment\x12\x1e.org.v1.NudgeAssignmentRequest\x1a\x1f.org.v1.NudgeAssignmentResponse\x12X\n" +
 	"\x11ListMyAssignments\x12 .org.v1.ListMyAssignmentsRequest\x1a!.org.v1.ListMyAssignmentsResponse\x12a\n" +
 	"\x14PurgeUserMemberships\x12#.org.v1.PurgeUserMembershipsRequest\x1a$.org.v1.PurgeUserMembershipsResponseB8Z6github.com/phantommatthew/mathematics/gen/org/v1;orgv1b\x06proto3"
 
@@ -3813,7 +4017,7 @@ func file_org_v1_org_proto_rawDescGZIP() []byte {
 	return file_org_v1_org_proto_rawDescData
 }
 
-var file_org_v1_org_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
+var file_org_v1_org_proto_msgTypes = make([]protoimpl.MessageInfo, 57)
 var file_org_v1_org_proto_goTypes = []any{
 	(*Empty)(nil),                        // 0: org.v1.Empty
 	(*Org)(nil),                          // 1: org.v1.Org
@@ -3860,111 +4064,119 @@ var file_org_v1_org_proto_goTypes = []any{
 	(*AssignmentProgress)(nil),           // 42: org.v1.AssignmentProgress
 	(*Assignment)(nil),                   // 43: org.v1.Assignment
 	(*CreateAssignmentRequest)(nil),      // 44: org.v1.CreateAssignmentRequest
-	(*ListAssignmentsRequest)(nil),       // 45: org.v1.ListAssignmentsRequest
-	(*ListAssignmentsResponse)(nil),      // 46: org.v1.ListAssignmentsResponse
-	(*GetAssignmentRequest)(nil),         // 47: org.v1.GetAssignmentRequest
-	(*RedispatchAssignmentRequest)(nil),  // 48: org.v1.RedispatchAssignmentRequest
-	(*WithdrawAssignmentRequest)(nil),    // 49: org.v1.WithdrawAssignmentRequest
-	(*ListMyAssignmentsRequest)(nil),     // 50: org.v1.ListMyAssignmentsRequest
-	(*ListMyAssignmentsResponse)(nil),    // 51: org.v1.ListMyAssignmentsResponse
-	(*PurgeUserMembershipsRequest)(nil),  // 52: org.v1.PurgeUserMembershipsRequest
-	(*PurgeUserMembershipsResponse)(nil), // 53: org.v1.PurgeUserMembershipsResponse
-	(*timestamppb.Timestamp)(nil),        // 54: google.protobuf.Timestamp
+	(*UpdateAssignmentRequest)(nil),      // 45: org.v1.UpdateAssignmentRequest
+	(*NudgeAssignmentRequest)(nil),       // 46: org.v1.NudgeAssignmentRequest
+	(*NudgeAssignmentResponse)(nil),      // 47: org.v1.NudgeAssignmentResponse
+	(*ListAssignmentsRequest)(nil),       // 48: org.v1.ListAssignmentsRequest
+	(*ListAssignmentsResponse)(nil),      // 49: org.v1.ListAssignmentsResponse
+	(*GetAssignmentRequest)(nil),         // 50: org.v1.GetAssignmentRequest
+	(*RedispatchAssignmentRequest)(nil),  // 51: org.v1.RedispatchAssignmentRequest
+	(*WithdrawAssignmentRequest)(nil),    // 52: org.v1.WithdrawAssignmentRequest
+	(*ListMyAssignmentsRequest)(nil),     // 53: org.v1.ListMyAssignmentsRequest
+	(*ListMyAssignmentsResponse)(nil),    // 54: org.v1.ListMyAssignmentsResponse
+	(*PurgeUserMembershipsRequest)(nil),  // 55: org.v1.PurgeUserMembershipsRequest
+	(*PurgeUserMembershipsResponse)(nil), // 56: org.v1.PurgeUserMembershipsResponse
+	(*timestamppb.Timestamp)(nil),        // 57: google.protobuf.Timestamp
 }
 var file_org_v1_org_proto_depIdxs = []int32{
-	54, // 0: org.v1.Org.created_at:type_name -> google.protobuf.Timestamp
+	57, // 0: org.v1.Org.created_at:type_name -> google.protobuf.Timestamp
 	1,  // 1: org.v1.ListMyOrgsResponse.items:type_name -> org.v1.Org
-	54, // 2: org.v1.OrgMember.joined_at:type_name -> google.protobuf.Timestamp
+	57, // 2: org.v1.OrgMember.joined_at:type_name -> google.protobuf.Timestamp
 	7,  // 3: org.v1.ListOrgMembersResponse.items:type_name -> org.v1.OrgMember
-	54, // 4: org.v1.Class.created_at:type_name -> google.protobuf.Timestamp
-	54, // 5: org.v1.Class.my_stats_consent_at:type_name -> google.protobuf.Timestamp
+	57, // 4: org.v1.Class.created_at:type_name -> google.protobuf.Timestamp
+	57, // 5: org.v1.Class.my_stats_consent_at:type_name -> google.protobuf.Timestamp
 	12, // 6: org.v1.ListClassesResponse.items:type_name -> org.v1.Class
-	54, // 7: org.v1.ClassMember.joined_at:type_name -> google.protobuf.Timestamp
-	54, // 8: org.v1.ClassMember.stats_consent_at:type_name -> google.protobuf.Timestamp
+	57, // 7: org.v1.ClassMember.joined_at:type_name -> google.protobuf.Timestamp
+	57, // 8: org.v1.ClassMember.stats_consent_at:type_name -> google.protobuf.Timestamp
 	20, // 9: org.v1.ListClassMembersResponse.items:type_name -> org.v1.ClassMember
-	54, // 10: org.v1.Invite.expires_at:type_name -> google.protobuf.Timestamp
-	54, // 11: org.v1.Invite.revoked_at:type_name -> google.protobuf.Timestamp
-	54, // 12: org.v1.Invite.created_at:type_name -> google.protobuf.Timestamp
+	57, // 10: org.v1.Invite.expires_at:type_name -> google.protobuf.Timestamp
+	57, // 11: org.v1.Invite.revoked_at:type_name -> google.protobuf.Timestamp
+	57, // 12: org.v1.Invite.created_at:type_name -> google.protobuf.Timestamp
 	26, // 13: org.v1.ListInvitesResponse.items:type_name -> org.v1.Invite
 	36, // 14: org.v1.ClassStats.weak_kps:type_name -> org.v1.ClassKpWeakness
-	54, // 15: org.v1.ClassStats.snapshot_at:type_name -> google.protobuf.Timestamp
-	54, // 16: org.v1.MemberMistake.created_at:type_name -> google.protobuf.Timestamp
+	57, // 15: org.v1.ClassStats.snapshot_at:type_name -> google.protobuf.Timestamp
+	57, // 16: org.v1.MemberMistake.created_at:type_name -> google.protobuf.Timestamp
 	39, // 17: org.v1.ListMemberMistakesResponse.items:type_name -> org.v1.MemberMistake
-	54, // 18: org.v1.AssignmentStudent.finished_at:type_name -> google.protobuf.Timestamp
-	54, // 19: org.v1.Assignment.due_at:type_name -> google.protobuf.Timestamp
-	54, // 20: org.v1.Assignment.created_at:type_name -> google.protobuf.Timestamp
+	57, // 18: org.v1.AssignmentStudent.finished_at:type_name -> google.protobuf.Timestamp
+	57, // 19: org.v1.Assignment.due_at:type_name -> google.protobuf.Timestamp
+	57, // 20: org.v1.Assignment.created_at:type_name -> google.protobuf.Timestamp
 	42, // 21: org.v1.Assignment.progress:type_name -> org.v1.AssignmentProgress
 	41, // 22: org.v1.Assignment.students:type_name -> org.v1.AssignmentStudent
-	54, // 23: org.v1.CreateAssignmentRequest.due_at:type_name -> google.protobuf.Timestamp
-	43, // 24: org.v1.ListAssignmentsResponse.items:type_name -> org.v1.Assignment
-	43, // 25: org.v1.ListMyAssignmentsResponse.items:type_name -> org.v1.Assignment
-	2,  // 26: org.v1.OrgService.CreateOrg:input_type -> org.v1.CreateOrgRequest
-	3,  // 27: org.v1.OrgService.ListMyOrgs:input_type -> org.v1.ListMyOrgsRequest
-	5,  // 28: org.v1.OrgService.GetOrg:input_type -> org.v1.GetOrgRequest
-	6,  // 29: org.v1.OrgService.UpdateOrg:input_type -> org.v1.UpdateOrgRequest
-	8,  // 30: org.v1.OrgService.ListOrgMembers:input_type -> org.v1.ListOrgMembersRequest
-	10, // 31: org.v1.OrgService.UpdateOrgMemberRole:input_type -> org.v1.UpdateOrgMemberRoleRequest
-	11, // 32: org.v1.OrgService.RemoveOrgMember:input_type -> org.v1.RemoveOrgMemberRequest
-	13, // 33: org.v1.OrgService.CreateClass:input_type -> org.v1.CreateClassRequest
-	14, // 34: org.v1.OrgService.ListOrgClasses:input_type -> org.v1.ListOrgClassesRequest
-	15, // 35: org.v1.OrgService.ListMyClasses:input_type -> org.v1.ListMyClassesRequest
-	17, // 36: org.v1.OrgService.GetClass:input_type -> org.v1.GetClassRequest
-	18, // 37: org.v1.OrgService.UpdateClass:input_type -> org.v1.UpdateClassRequest
-	19, // 38: org.v1.OrgService.ArchiveClass:input_type -> org.v1.ArchiveClassRequest
-	21, // 39: org.v1.OrgService.ListClassMembers:input_type -> org.v1.ListClassMembersRequest
-	23, // 40: org.v1.OrgService.RemoveClassMember:input_type -> org.v1.RemoveClassMemberRequest
-	24, // 41: org.v1.OrgService.LeaveClass:input_type -> org.v1.LeaveClassRequest
-	25, // 42: org.v1.OrgService.SetMyDetailConsent:input_type -> org.v1.SetMyDetailConsentRequest
-	27, // 43: org.v1.OrgService.CreateInvite:input_type -> org.v1.CreateInviteRequest
-	28, // 44: org.v1.OrgService.ListInvites:input_type -> org.v1.ListInvitesRequest
-	30, // 45: org.v1.OrgService.RevokeInvite:input_type -> org.v1.RevokeInviteRequest
-	31, // 46: org.v1.OrgService.PreviewInvite:input_type -> org.v1.PreviewInviteRequest
-	33, // 47: org.v1.OrgService.JoinByInvite:input_type -> org.v1.JoinByInviteRequest
-	35, // 48: org.v1.OrgService.GetClassStats:input_type -> org.v1.GetClassStatsRequest
-	38, // 49: org.v1.OrgService.ListMemberMistakes:input_type -> org.v1.ListMemberMistakesRequest
-	44, // 50: org.v1.OrgService.CreateAssignment:input_type -> org.v1.CreateAssignmentRequest
-	45, // 51: org.v1.OrgService.ListAssignments:input_type -> org.v1.ListAssignmentsRequest
-	47, // 52: org.v1.OrgService.GetAssignment:input_type -> org.v1.GetAssignmentRequest
-	48, // 53: org.v1.OrgService.RedispatchAssignment:input_type -> org.v1.RedispatchAssignmentRequest
-	49, // 54: org.v1.OrgService.WithdrawAssignment:input_type -> org.v1.WithdrawAssignmentRequest
-	50, // 55: org.v1.OrgService.ListMyAssignments:input_type -> org.v1.ListMyAssignmentsRequest
-	52, // 56: org.v1.OrgService.PurgeUserMemberships:input_type -> org.v1.PurgeUserMembershipsRequest
-	1,  // 57: org.v1.OrgService.CreateOrg:output_type -> org.v1.Org
-	4,  // 58: org.v1.OrgService.ListMyOrgs:output_type -> org.v1.ListMyOrgsResponse
-	1,  // 59: org.v1.OrgService.GetOrg:output_type -> org.v1.Org
-	1,  // 60: org.v1.OrgService.UpdateOrg:output_type -> org.v1.Org
-	9,  // 61: org.v1.OrgService.ListOrgMembers:output_type -> org.v1.ListOrgMembersResponse
-	7,  // 62: org.v1.OrgService.UpdateOrgMemberRole:output_type -> org.v1.OrgMember
-	0,  // 63: org.v1.OrgService.RemoveOrgMember:output_type -> org.v1.Empty
-	12, // 64: org.v1.OrgService.CreateClass:output_type -> org.v1.Class
-	16, // 65: org.v1.OrgService.ListOrgClasses:output_type -> org.v1.ListClassesResponse
-	16, // 66: org.v1.OrgService.ListMyClasses:output_type -> org.v1.ListClassesResponse
-	12, // 67: org.v1.OrgService.GetClass:output_type -> org.v1.Class
-	12, // 68: org.v1.OrgService.UpdateClass:output_type -> org.v1.Class
-	12, // 69: org.v1.OrgService.ArchiveClass:output_type -> org.v1.Class
-	22, // 70: org.v1.OrgService.ListClassMembers:output_type -> org.v1.ListClassMembersResponse
-	0,  // 71: org.v1.OrgService.RemoveClassMember:output_type -> org.v1.Empty
-	0,  // 72: org.v1.OrgService.LeaveClass:output_type -> org.v1.Empty
-	20, // 73: org.v1.OrgService.SetMyDetailConsent:output_type -> org.v1.ClassMember
-	26, // 74: org.v1.OrgService.CreateInvite:output_type -> org.v1.Invite
-	29, // 75: org.v1.OrgService.ListInvites:output_type -> org.v1.ListInvitesResponse
-	26, // 76: org.v1.OrgService.RevokeInvite:output_type -> org.v1.Invite
-	32, // 77: org.v1.OrgService.PreviewInvite:output_type -> org.v1.InvitePreview
-	34, // 78: org.v1.OrgService.JoinByInvite:output_type -> org.v1.JoinByInviteResponse
-	37, // 79: org.v1.OrgService.GetClassStats:output_type -> org.v1.ClassStats
-	40, // 80: org.v1.OrgService.ListMemberMistakes:output_type -> org.v1.ListMemberMistakesResponse
-	43, // 81: org.v1.OrgService.CreateAssignment:output_type -> org.v1.Assignment
-	46, // 82: org.v1.OrgService.ListAssignments:output_type -> org.v1.ListAssignmentsResponse
-	43, // 83: org.v1.OrgService.GetAssignment:output_type -> org.v1.Assignment
-	43, // 84: org.v1.OrgService.RedispatchAssignment:output_type -> org.v1.Assignment
-	43, // 85: org.v1.OrgService.WithdrawAssignment:output_type -> org.v1.Assignment
-	51, // 86: org.v1.OrgService.ListMyAssignments:output_type -> org.v1.ListMyAssignmentsResponse
-	53, // 87: org.v1.OrgService.PurgeUserMemberships:output_type -> org.v1.PurgeUserMembershipsResponse
-	57, // [57:88] is the sub-list for method output_type
-	26, // [26:57] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	57, // 23: org.v1.CreateAssignmentRequest.due_at:type_name -> google.protobuf.Timestamp
+	57, // 24: org.v1.UpdateAssignmentRequest.due_at:type_name -> google.protobuf.Timestamp
+	43, // 25: org.v1.ListAssignmentsResponse.items:type_name -> org.v1.Assignment
+	43, // 26: org.v1.ListMyAssignmentsResponse.items:type_name -> org.v1.Assignment
+	2,  // 27: org.v1.OrgService.CreateOrg:input_type -> org.v1.CreateOrgRequest
+	3,  // 28: org.v1.OrgService.ListMyOrgs:input_type -> org.v1.ListMyOrgsRequest
+	5,  // 29: org.v1.OrgService.GetOrg:input_type -> org.v1.GetOrgRequest
+	6,  // 30: org.v1.OrgService.UpdateOrg:input_type -> org.v1.UpdateOrgRequest
+	8,  // 31: org.v1.OrgService.ListOrgMembers:input_type -> org.v1.ListOrgMembersRequest
+	10, // 32: org.v1.OrgService.UpdateOrgMemberRole:input_type -> org.v1.UpdateOrgMemberRoleRequest
+	11, // 33: org.v1.OrgService.RemoveOrgMember:input_type -> org.v1.RemoveOrgMemberRequest
+	13, // 34: org.v1.OrgService.CreateClass:input_type -> org.v1.CreateClassRequest
+	14, // 35: org.v1.OrgService.ListOrgClasses:input_type -> org.v1.ListOrgClassesRequest
+	15, // 36: org.v1.OrgService.ListMyClasses:input_type -> org.v1.ListMyClassesRequest
+	17, // 37: org.v1.OrgService.GetClass:input_type -> org.v1.GetClassRequest
+	18, // 38: org.v1.OrgService.UpdateClass:input_type -> org.v1.UpdateClassRequest
+	19, // 39: org.v1.OrgService.ArchiveClass:input_type -> org.v1.ArchiveClassRequest
+	21, // 40: org.v1.OrgService.ListClassMembers:input_type -> org.v1.ListClassMembersRequest
+	23, // 41: org.v1.OrgService.RemoveClassMember:input_type -> org.v1.RemoveClassMemberRequest
+	24, // 42: org.v1.OrgService.LeaveClass:input_type -> org.v1.LeaveClassRequest
+	25, // 43: org.v1.OrgService.SetMyDetailConsent:input_type -> org.v1.SetMyDetailConsentRequest
+	27, // 44: org.v1.OrgService.CreateInvite:input_type -> org.v1.CreateInviteRequest
+	28, // 45: org.v1.OrgService.ListInvites:input_type -> org.v1.ListInvitesRequest
+	30, // 46: org.v1.OrgService.RevokeInvite:input_type -> org.v1.RevokeInviteRequest
+	31, // 47: org.v1.OrgService.PreviewInvite:input_type -> org.v1.PreviewInviteRequest
+	33, // 48: org.v1.OrgService.JoinByInvite:input_type -> org.v1.JoinByInviteRequest
+	35, // 49: org.v1.OrgService.GetClassStats:input_type -> org.v1.GetClassStatsRequest
+	38, // 50: org.v1.OrgService.ListMemberMistakes:input_type -> org.v1.ListMemberMistakesRequest
+	44, // 51: org.v1.OrgService.CreateAssignment:input_type -> org.v1.CreateAssignmentRequest
+	48, // 52: org.v1.OrgService.ListAssignments:input_type -> org.v1.ListAssignmentsRequest
+	50, // 53: org.v1.OrgService.GetAssignment:input_type -> org.v1.GetAssignmentRequest
+	51, // 54: org.v1.OrgService.RedispatchAssignment:input_type -> org.v1.RedispatchAssignmentRequest
+	52, // 55: org.v1.OrgService.WithdrawAssignment:input_type -> org.v1.WithdrawAssignmentRequest
+	45, // 56: org.v1.OrgService.UpdateAssignment:input_type -> org.v1.UpdateAssignmentRequest
+	46, // 57: org.v1.OrgService.NudgeAssignment:input_type -> org.v1.NudgeAssignmentRequest
+	53, // 58: org.v1.OrgService.ListMyAssignments:input_type -> org.v1.ListMyAssignmentsRequest
+	55, // 59: org.v1.OrgService.PurgeUserMemberships:input_type -> org.v1.PurgeUserMembershipsRequest
+	1,  // 60: org.v1.OrgService.CreateOrg:output_type -> org.v1.Org
+	4,  // 61: org.v1.OrgService.ListMyOrgs:output_type -> org.v1.ListMyOrgsResponse
+	1,  // 62: org.v1.OrgService.GetOrg:output_type -> org.v1.Org
+	1,  // 63: org.v1.OrgService.UpdateOrg:output_type -> org.v1.Org
+	9,  // 64: org.v1.OrgService.ListOrgMembers:output_type -> org.v1.ListOrgMembersResponse
+	7,  // 65: org.v1.OrgService.UpdateOrgMemberRole:output_type -> org.v1.OrgMember
+	0,  // 66: org.v1.OrgService.RemoveOrgMember:output_type -> org.v1.Empty
+	12, // 67: org.v1.OrgService.CreateClass:output_type -> org.v1.Class
+	16, // 68: org.v1.OrgService.ListOrgClasses:output_type -> org.v1.ListClassesResponse
+	16, // 69: org.v1.OrgService.ListMyClasses:output_type -> org.v1.ListClassesResponse
+	12, // 70: org.v1.OrgService.GetClass:output_type -> org.v1.Class
+	12, // 71: org.v1.OrgService.UpdateClass:output_type -> org.v1.Class
+	12, // 72: org.v1.OrgService.ArchiveClass:output_type -> org.v1.Class
+	22, // 73: org.v1.OrgService.ListClassMembers:output_type -> org.v1.ListClassMembersResponse
+	0,  // 74: org.v1.OrgService.RemoveClassMember:output_type -> org.v1.Empty
+	0,  // 75: org.v1.OrgService.LeaveClass:output_type -> org.v1.Empty
+	20, // 76: org.v1.OrgService.SetMyDetailConsent:output_type -> org.v1.ClassMember
+	26, // 77: org.v1.OrgService.CreateInvite:output_type -> org.v1.Invite
+	29, // 78: org.v1.OrgService.ListInvites:output_type -> org.v1.ListInvitesResponse
+	26, // 79: org.v1.OrgService.RevokeInvite:output_type -> org.v1.Invite
+	32, // 80: org.v1.OrgService.PreviewInvite:output_type -> org.v1.InvitePreview
+	34, // 81: org.v1.OrgService.JoinByInvite:output_type -> org.v1.JoinByInviteResponse
+	37, // 82: org.v1.OrgService.GetClassStats:output_type -> org.v1.ClassStats
+	40, // 83: org.v1.OrgService.ListMemberMistakes:output_type -> org.v1.ListMemberMistakesResponse
+	43, // 84: org.v1.OrgService.CreateAssignment:output_type -> org.v1.Assignment
+	49, // 85: org.v1.OrgService.ListAssignments:output_type -> org.v1.ListAssignmentsResponse
+	43, // 86: org.v1.OrgService.GetAssignment:output_type -> org.v1.Assignment
+	43, // 87: org.v1.OrgService.RedispatchAssignment:output_type -> org.v1.Assignment
+	43, // 88: org.v1.OrgService.WithdrawAssignment:output_type -> org.v1.Assignment
+	43, // 89: org.v1.OrgService.UpdateAssignment:output_type -> org.v1.Assignment
+	47, // 90: org.v1.OrgService.NudgeAssignment:output_type -> org.v1.NudgeAssignmentResponse
+	54, // 91: org.v1.OrgService.ListMyAssignments:output_type -> org.v1.ListMyAssignmentsResponse
+	56, // 92: org.v1.OrgService.PurgeUserMemberships:output_type -> org.v1.PurgeUserMembershipsResponse
+	60, // [60:93] is the sub-list for method output_type
+	27, // [27:60] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_org_v1_org_proto_init() }
@@ -3979,7 +4191,7 @@ func file_org_v1_org_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_org_v1_org_proto_rawDesc), len(file_org_v1_org_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   54,
+			NumMessages:   57,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

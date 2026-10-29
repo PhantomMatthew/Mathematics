@@ -30,6 +30,14 @@ func TestAssignmentPushContract(t *testing.T) {
 	if _, _, d, ok := assignmentPush(eventbus.TopicAssignmentDueSoon, n); !ok || d["type"] != "assignment.due_soon" {
 		t.Fatalf("due_soon: %v %v", ok, d)
 	}
+	n.OffsetHours = 72
+	if _, body, _, _ := assignmentPush(eventbus.TopicAssignmentDueSoon, n); !strings.Contains(body, "72 小时") {
+		t.Fatalf("due_soon offset body: %q", body)
+	}
+	_, _, d, ok := assignmentPush(eventbus.TopicAssignmentNudge, n)
+	if !ok || d["type"] != "assignment.nudge" || d["route"] != "/practice/sets/"+set || d["assignment_id"] != aid || d["class_id"] != cid {
+		t.Fatalf("nudge: %v %v", ok, d)
+	}
 
 	n.Finished, n.Total = 3, 10
 	title, body, data, ok = assignmentPush(eventbus.TopicAssignmentDueSummary, n)

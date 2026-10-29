@@ -96,9 +96,31 @@ func (q *Queries) BumpInviteUse(ctx context.Context, id uuid.UUID) error {
 	return err
 }
 
+const claimAssignmentNudge = `-- name: ClaimAssignmentNudge :one
+INSERT INTO assignment_nudges (assignment_id, last_nudged_at) VALUES ($1, now())
+ON CONFLICT (assignment_id) DO UPDATE
+SET last_nudged_at = now(), nudge_count = assignment_nudges.nudge_count + 1
+WHERE assignment_nudges.last_nudged_at <= now() - make_interval(secs => $2::float8)
+RETURNING nudge_count
+`
+
+type ClaimAssignmentNudgeParams struct {
+	AssignmentID uuid.UUID `json:"assignment_id"`
+	CooldownS    float64   `json:"cooldown_s"`
+}
+
+// 原子限流：距上次催交不足 cooldown_s 秒时不更新、不返回行（pgx.ErrNoRows）；并发时后到者在行锁上等待后重新判断。
+// 返回本次催交序号（参与 outbox 事件 ID）。
+func (q *Queries) ClaimAssignmentNudge(ctx context.Context, arg ClaimAssignmentNudgeParams) (int32, error) {
+	row := q.db.QueryRow(ctx, claimAssignmentNudge, arg.AssignmentID, arg.CooldownS)
+	var nudge_count int32
+	err := row.Scan(&nudge_count)
+	return nudge_count, err
+}
+
 const claimAssignmentReminder = `-- name: ClaimAssignmentReminder :execrows
 
-INSERT INTO assignment_reminders (assignment_id, user_id, kind) VALUES ($1, $2, $3)
+INSERT INTO assignment_reminders (assignment_id, user_id, kind, offset_hours) VALUES ($1, $2, $3, $4)
 ON CONFLICT DO NOTHING
 `
 
@@ -106,12 +128,19 @@ type ClaimAssignmentReminderParams struct {
 	AssignmentID uuid.UUID `json:"assignment_id"`
 	UserID       uuid.UUID `json:"user_id"`
 	Kind         string    `json:"kind"`
+	OffsetHours  int32     `json:"offset_hours"`
 }
 
 // ===================== 作业提醒 =====================
 // 与 outbox 事件同事务调用：返回 1 = 本次抢到发送权，0 = 已发过（幂等）。
+// offset_hours 仅 DUE_SOON 使用（每个偏移各占一行），其它 kind 传 0。
 func (q *Queries) ClaimAssignmentReminder(ctx context.Context, arg ClaimAssignmentReminderParams) (int64, error) {
-	result, err := q.db.Exec(ctx, claimAssignmentReminder, arg.AssignmentID, arg.UserID, arg.Kind)
+	result, err := q.db.Exec(ctx, claimAssignmentReminder,
+		arg.AssignmentID,
+		arg.UserID,
+		arg.Kind,
+		arg.OffsetHours,
+	)
 	if err != nil {
 		return 0, err
 	}
@@ -177,6 +206,21 @@ func (q *Queries) CountOtherActiveAdmins(ctx context.Context, arg CountOtherActi
 	var column_1 int32
 	err := row.Scan(&column_1)
 	return column_1, err
+}
+
+const deleteAssignmentReminder = `-- name: DeleteAssignmentReminder :exec
+DELETE FROM assignment_reminders WHERE assignment_id = $1 AND user_id = $2 AND kind = $3
+`
+
+type DeleteAssignmentReminderParams struct {
+	AssignmentID uuid.UUID `json:"assignment_id"`
+	UserID       uuid.UUID `json:"user_id"`
+	Kind         string    `json:"kind"`
+}
+
+func (q *Queries) DeleteAssignmentReminder(ctx context.Context, arg DeleteAssignmentReminderParams) error {
+	_, err := q.db.Exec(ctx, deleteAssignmentReminder, arg.AssignmentID, arg.UserID, arg.Kind)
+	return err
 }
 
 const deleteClassDeparturesByUser = `-- name: DeleteClassDeparturesByUser :exec
@@ -332,6 +376,7 @@ func (q *Queries) GetAssignedPushTarget(ctx context.Context, arg GetAssignedPush
 
 const getAssignmentCtx = `-- name: GetAssignmentCtx :one
 SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_at, a.created_at, a.withdrawn_at,
+       a.reminder_offsets_hours, a.reminders_set_at, a.created_by,
        kp.name AS kp_name, c.name AS class_name
 FROM assignments a
 JOIN classes c ON c.id = a.class_id
@@ -340,17 +385,20 @@ WHERE a.id = $1
 `
 
 type GetAssignmentCtxRow struct {
-	ID          uuid.UUID          `json:"id"`
-	ClassID     uuid.UUID          `json:"class_id"`
-	Title       string             `json:"title"`
-	KpID        int64              `json:"kp_id"`
-	PerMistake  int16              `json:"per_mistake"`
-	TimeLimitS  pgtype.Int4        `json:"time_limit_s"`
-	DueAt       pgtype.Timestamptz `json:"due_at"`
-	CreatedAt   time.Time          `json:"created_at"`
-	WithdrawnAt pgtype.Timestamptz `json:"withdrawn_at"`
-	KpName      string             `json:"kp_name"`
-	ClassName   string             `json:"class_name"`
+	ID                   uuid.UUID          `json:"id"`
+	ClassID              uuid.UUID          `json:"class_id"`
+	Title                string             `json:"title"`
+	KpID                 int64              `json:"kp_id"`
+	PerMistake           int16              `json:"per_mistake"`
+	TimeLimitS           pgtype.Int4        `json:"time_limit_s"`
+	DueAt                pgtype.Timestamptz `json:"due_at"`
+	CreatedAt            time.Time          `json:"created_at"`
+	WithdrawnAt          pgtype.Timestamptz `json:"withdrawn_at"`
+	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
+	RemindersSetAt       time.Time          `json:"reminders_set_at"`
+	CreatedBy            uuid.UUID          `json:"created_by"`
+	KpName               string             `json:"kp_name"`
+	ClassName            string             `json:"class_name"`
 }
 
 func (q *Queries) GetAssignmentCtx(ctx context.Context, id uuid.UUID) (GetAssignmentCtxRow, error) {
@@ -366,6 +414,9 @@ func (q *Queries) GetAssignmentCtx(ctx context.Context, id uuid.UUID) (GetAssign
 		&i.DueAt,
 		&i.CreatedAt,
 		&i.WithdrawnAt,
+		&i.ReminderOffsetsHours,
+		&i.RemindersSetAt,
+		&i.CreatedBy,
 		&i.KpName,
 		&i.ClassName,
 	)
@@ -647,7 +698,7 @@ func (q *Queries) GetClassStatsSnapshot(ctx context.Context, arg GetClassStatsSn
 }
 
 const getDueSoonTarget = `-- name: GetDueSoonTarget :one
-SELECT a.id AS assignment_id, a.class_id, a.title, a.due_at, c.name AS class_name, s.practice_set_id
+SELECT a.id AS assignment_id, a.class_id, a.title, a.due_at, a.reminder_offsets_hours, c.name AS class_name, s.practice_set_id
 FROM assignments a
 JOIN classes c ON c.id = a.class_id AND c.archived_at IS NULL
 JOIN orgs o ON o.id = c.org_id AND o.deleted_at IS NULL AND o.archived_at IS NULL
@@ -665,12 +716,13 @@ type GetDueSoonTargetParams struct {
 }
 
 type GetDueSoonTargetRow struct {
-	AssignmentID  uuid.UUID          `json:"assignment_id"`
-	ClassID       uuid.UUID          `json:"class_id"`
-	Title         string             `json:"title"`
-	DueAt         pgtype.Timestamptz `json:"due_at"`
-	ClassName     string             `json:"class_name"`
-	PracticeSetID pgtype.UUID        `json:"practice_set_id"`
+	AssignmentID         uuid.UUID          `json:"assignment_id"`
+	ClassID              uuid.UUID          `json:"class_id"`
+	Title                string             `json:"title"`
+	DueAt                pgtype.Timestamptz `json:"due_at"`
+	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
+	ClassName            string             `json:"class_name"`
+	PracticeSetID        pgtype.UUID        `json:"practice_set_id"`
 }
 
 // 「即将截止」推送资格 = 新作业资格 + 有截止时间且未过 + 练习集未完成（FINISHED）也未失败（FAILED）。
@@ -682,6 +734,7 @@ func (q *Queries) GetDueSoonTarget(ctx context.Context, arg GetDueSoonTargetPara
 		&i.ClassID,
 		&i.Title,
 		&i.DueAt,
+		&i.ReminderOffsetsHours,
 		&i.ClassName,
 		&i.PracticeSetID,
 	)
@@ -865,6 +918,24 @@ func (q *Queries) GetMyAssignmentStudent(ctx context.Context, arg GetMyAssignmen
 	return i, err
 }
 
+const getNudgeRetryAfter = `-- name: GetNudgeRetryAfter :one
+SELECT greatest(1, ceil(extract(epoch FROM (last_nudged_at + make_interval(secs => $1::float8) - now()))))::int AS retry_after_s
+FROM assignment_nudges WHERE assignment_id = $2
+`
+
+type GetNudgeRetryAfterParams struct {
+	CooldownS    float64   `json:"cooldown_s"`
+	AssignmentID uuid.UUID `json:"assignment_id"`
+}
+
+// 距可再次催交还需的秒数（至少 1）。
+func (q *Queries) GetNudgeRetryAfter(ctx context.Context, arg GetNudgeRetryAfterParams) (int32, error) {
+	row := q.db.QueryRow(ctx, getNudgeRetryAfter, arg.CooldownS, arg.AssignmentID)
+	var retry_after_s int32
+	err := row.Scan(&retry_after_s)
+	return retry_after_s, err
+}
+
 const getOrgForUser = `-- name: GetOrgForUser :one
 SELECT o.id, o.name, o.org_type, o.created_at, (o.archived_at IS NOT NULL)::boolean AS archived, m.role AS my_role
 FROM orgs o JOIN org_members m ON m.org_id = o.id AND m.user_id = $2 AND m.suspended_at IS NULL
@@ -927,19 +998,20 @@ func (q *Queries) GetUserDeletedAt(ctx context.Context, id uuid.UUID) (pgtype.Ti
 }
 
 const insertAssignment = `-- name: InsertAssignment :one
-INSERT INTO assignments (class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by, created_at, tenant_id, withdrawn_at
+INSERT INTO assignments (class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by, reminder_offsets_hours)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::smallint[]) RETURNING id, class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by, created_at, tenant_id, withdrawn_at, reminder_offsets_hours, reminders_set_at
 `
 
 type InsertAssignmentParams struct {
-	ClassID    uuid.UUID          `json:"class_id"`
-	OrgID      uuid.UUID          `json:"org_id"`
-	Title      string             `json:"title"`
-	KpID       int64              `json:"kp_id"`
-	PerMistake int16              `json:"per_mistake"`
-	TimeLimitS pgtype.Int4        `json:"time_limit_s"`
-	DueAt      pgtype.Timestamptz `json:"due_at"`
-	CreatedBy  uuid.UUID          `json:"created_by"`
+	ClassID              uuid.UUID          `json:"class_id"`
+	OrgID                uuid.UUID          `json:"org_id"`
+	Title                string             `json:"title"`
+	KpID                 int64              `json:"kp_id"`
+	PerMistake           int16              `json:"per_mistake"`
+	TimeLimitS           pgtype.Int4        `json:"time_limit_s"`
+	DueAt                pgtype.Timestamptz `json:"due_at"`
+	CreatedBy            uuid.UUID          `json:"created_by"`
+	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
 }
 
 func (q *Queries) InsertAssignment(ctx context.Context, arg InsertAssignmentParams) (Assignment, error) {
@@ -952,6 +1024,7 @@ func (q *Queries) InsertAssignment(ctx context.Context, arg InsertAssignmentPara
 		arg.TimeLimitS,
 		arg.DueAt,
 		arg.CreatedBy,
+		arg.ReminderOffsetsHours,
 	)
 	var i Assignment
 	err := row.Scan(
@@ -967,6 +1040,8 @@ func (q *Queries) InsertAssignment(ctx context.Context, arg InsertAssignmentPara
 		&i.CreatedAt,
 		&i.TenantID,
 		&i.WithdrawnAt,
+		&i.ReminderOffsetsHours,
+		&i.RemindersSetAt,
 	)
 	return i, err
 }
@@ -1156,6 +1231,32 @@ func (q *Queries) ListActiveAdminOrgsOfUser(ctx context.Context, userID uuid.UUI
 	return items, nil
 }
 
+const listAssignedStudentIDs = `-- name: ListAssignedStudentIDs :many
+SELECT s.user_id::uuid AS user_id FROM assignment_students s
+WHERE s.assignment_id = $1 AND s.user_id IS NOT NULL AND s.suspended_at IS NULL AND s.status = 'ASSIGNED'
+`
+
+// 已成功派发、仍在册的学生（改期后重新排提醒用；资格仍以触发时复核为准）。
+func (q *Queries) ListAssignedStudentIDs(ctx context.Context, assignmentID uuid.UUID) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, listAssignedStudentIDs, assignmentID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []uuid.UUID
+	for rows.Next() {
+		var user_id uuid.UUID
+		if err := rows.Scan(&user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, user_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listAssignmentStudents = `-- name: ListAssignmentStudents :many
 SELECT s.user_id, coalesce(u.nickname, '')::text AS nickname,
        s.status, coalesce(s.fail_code, '')::text AS fail_code,
@@ -1214,6 +1315,7 @@ func (q *Queries) ListAssignmentStudents(ctx context.Context, assignmentID uuid.
 
 const listAssignmentsByClass = `-- name: ListAssignmentsByClass :many
 SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_at, a.created_at, a.withdrawn_at,
+       a.reminder_offsets_hours,
        kp.name AS kp_name, c.name AS class_name,
        count(s.id)::int AS total,
        (count(s.id) FILTER (WHERE s.status = 'ASSIGNED'))::int AS assigned,
@@ -1233,24 +1335,25 @@ ORDER BY a.created_at DESC
 `
 
 type ListAssignmentsByClassRow struct {
-	ID          uuid.UUID          `json:"id"`
-	ClassID     uuid.UUID          `json:"class_id"`
-	Title       string             `json:"title"`
-	KpID        int64              `json:"kp_id"`
-	PerMistake  int16              `json:"per_mistake"`
-	TimeLimitS  pgtype.Int4        `json:"time_limit_s"`
-	DueAt       pgtype.Timestamptz `json:"due_at"`
-	CreatedAt   time.Time          `json:"created_at"`
-	WithdrawnAt pgtype.Timestamptz `json:"withdrawn_at"`
-	KpName      string             `json:"kp_name"`
-	ClassName   string             `json:"class_name"`
-	Total       int32              `json:"total"`
-	Assigned    int32              `json:"assigned"`
-	Failed      int32              `json:"failed"`
-	InProgress  int32              `json:"in_progress"`
-	Finished    int32              `json:"finished"`
-	Scored      int32              `json:"scored"`
-	AvgScore    float64            `json:"avg_score"`
+	ID                   uuid.UUID          `json:"id"`
+	ClassID              uuid.UUID          `json:"class_id"`
+	Title                string             `json:"title"`
+	KpID                 int64              `json:"kp_id"`
+	PerMistake           int16              `json:"per_mistake"`
+	TimeLimitS           pgtype.Int4        `json:"time_limit_s"`
+	DueAt                pgtype.Timestamptz `json:"due_at"`
+	CreatedAt            time.Time          `json:"created_at"`
+	WithdrawnAt          pgtype.Timestamptz `json:"withdrawn_at"`
+	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
+	KpName               string             `json:"kp_name"`
+	ClassName            string             `json:"class_name"`
+	Total                int32              `json:"total"`
+	Assigned             int32              `json:"assigned"`
+	Failed               int32              `json:"failed"`
+	InProgress           int32              `json:"in_progress"`
+	Finished             int32              `json:"finished"`
+	Scored               int32              `json:"scored"`
+	AvgScore             float64            `json:"avg_score"`
 }
 
 func (q *Queries) ListAssignmentsByClass(ctx context.Context, classID uuid.UUID) ([]ListAssignmentsByClassRow, error) {
@@ -1272,6 +1375,7 @@ func (q *Queries) ListAssignmentsByClass(ctx context.Context, classID uuid.UUID)
 			&i.DueAt,
 			&i.CreatedAt,
 			&i.WithdrawnAt,
+			&i.ReminderOffsetsHours,
 			&i.KpName,
 			&i.ClassName,
 			&i.Total,
@@ -1629,25 +1733,28 @@ func (q *Queries) ListDispatchTargets(ctx context.Context, arg ListDispatchTarge
 }
 
 const listDueSoonCandidates = `-- name: ListDueSoonCandidates :many
-SELECT s.assignment_id, s.user_id::uuid AS user_id
+SELECT s.assignment_id, s.user_id::uuid AS user_id, o.h::int AS offset_hours
 FROM assignments a
 JOIN assignment_students s ON s.assignment_id = a.id AND s.user_id IS NOT NULL AND s.suspended_at IS NULL AND s.status = 'ASSIGNED'
+CROSS JOIN LATERAL unnest(a.reminder_offsets_hours) AS o(h)
 WHERE a.withdrawn_at IS NULL AND a.due_at IS NOT NULL
-  AND a.due_at > now() AND a.due_at <= now() + interval '24 hours'
-  AND s.created_at < a.due_at - interval '24 hours'
+  AND a.due_at > now() AND a.due_at - make_interval(hours => o.h::int) <= now()
+  AND greatest(s.created_at, a.reminders_set_at) < a.due_at - make_interval(hours => o.h::int)
   AND NOT EXISTS (SELECT 1 FROM assignment_reminders r
-                  WHERE r.assignment_id = a.id AND r.user_id = s.user_id AND r.kind = 'DUE_SOON')
-ORDER BY a.due_at
+                  WHERE r.assignment_id = a.id AND r.user_id = s.user_id AND r.kind = 'DUE_SOON' AND r.offset_hours = o.h::int)
+ORDER BY a.due_at, o.h DESC
 LIMIT 500
 `
 
 type ListDueSoonCandidatesRow struct {
 	AssignmentID uuid.UUID `json:"assignment_id"`
 	UserID       uuid.UUID `json:"user_id"`
+	OffsetHours  int32     `json:"offset_hours"`
 }
 
-// 兜底扫描（Redis 队列消息丢失 / 未配置 Redis）：进入 24h 窗口、尚未提醒、且提醒时间点晚于派发时间的学生。
-// 资格以 GetDueSoonTarget 复核为准，这里只做粗筛。
+// 兜底扫描（Redis 队列消息丢失 / 未配置 Redis）：每个已到点（due-偏移 <= now < due）、尚未提醒的 (学生, 偏移)，
+// 且该偏移时间点晚于「学生派发 / 计划生效」时间（之前就已错过的偏移不补发）。
+// 资格以 GetDueSoonTarget 复核为准，这里只做粗筛；同一学生多个偏移同时到点时由 processDueSoon 只推最近的一个。
 func (q *Queries) ListDueSoonCandidates(ctx context.Context) ([]ListDueSoonCandidatesRow, error) {
 	rows, err := q.db.Query(ctx, listDueSoonCandidates)
 	if err != nil {
@@ -1657,7 +1764,7 @@ func (q *Queries) ListDueSoonCandidates(ctx context.Context) ([]ListDueSoonCandi
 	var items []ListDueSoonCandidatesRow
 	for rows.Next() {
 		var i ListDueSoonCandidatesRow
-		if err := rows.Scan(&i.AssignmentID, &i.UserID); err != nil {
+		if err := rows.Scan(&i.AssignmentID, &i.UserID, &i.OffsetHours); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -1942,6 +2049,46 @@ func (q *Queries) ListNoAdminOrgsOfAdmin(ctx context.Context, userID uuid.UUID) 
 			return nil, err
 		}
 		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listNudgeTargets = `-- name: ListNudgeTargets :many
+SELECT s.user_id::uuid AS user_id, s.practice_set_id::uuid AS practice_set_id
+FROM assignments a
+JOIN classes c ON c.id = a.class_id AND c.archived_at IS NULL
+JOIN orgs o ON o.id = c.org_id AND o.deleted_at IS NULL AND o.archived_at IS NULL
+JOIN assignment_students s ON s.assignment_id = a.id AND s.user_id IS NOT NULL AND s.suspended_at IS NULL
+     AND s.status = 'ASSIGNED' AND s.practice_set_id IS NOT NULL
+JOIN class_members cm ON cm.class_id = a.class_id AND cm.user_id = s.user_id AND cm.role = 'STUDENT' AND cm.suspended_at IS NULL
+JOIN users u ON u.id = s.user_id AND u.deleted_at IS NULL
+JOIN practice_sets ps ON ps.id = s.practice_set_id AND ps.status::text NOT IN ('FINISHED', 'FAILED')
+WHERE a.id = $1 AND a.withdrawn_at IS NULL
+ORDER BY s.created_at
+`
+
+type ListNudgeTargetsRow struct {
+	UserID        uuid.UUID `json:"user_id"`
+	PracticeSetID uuid.UUID `json:"practice_set_id"`
+}
+
+// 催交对象 = 仍在册、已成功派发、练习集未完成（非 FINISHED / FAILED）的学生；撤回作业无对象。
+func (q *Queries) ListNudgeTargets(ctx context.Context, id uuid.UUID) ([]ListNudgeTargetsRow, error) {
+	rows, err := q.db.Query(ctx, listNudgeTargets, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListNudgeTargetsRow
+	for rows.Next() {
+		var i ListNudgeTargetsRow
+		if err := rows.Scan(&i.UserID, &i.PracticeSetID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -2361,6 +2508,27 @@ WHERE user_id = $1 AND suspended_at IS NOT NULL
 // 挂起时若已晋升继任者，restore_role 记录回归角色（TEACHER）。
 func (q *Queries) UnsuspendOrgMembersByUser(ctx context.Context, userID uuid.UUID) (int64, error) {
 	result, err := q.db.Exec(ctx, unsuspendOrgMembersByUser, userID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const updateAssignmentSchedule = `-- name: UpdateAssignmentSchedule :execrows
+UPDATE assignments SET due_at = $1, reminder_offsets_hours = $2::smallint[],
+       reminders_set_at = now()
+WHERE id = $3 AND withdrawn_at IS NULL
+`
+
+type UpdateAssignmentScheduleParams struct {
+	DueAt                pgtype.Timestamptz `json:"due_at"`
+	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
+	ID                   uuid.UUID          `json:"id"`
+}
+
+// PATCH：改截止时间与提醒偏移，并把提醒计划生效时刻重置为 now()；已撤回的作业不改（返回 0 行）。
+func (q *Queries) UpdateAssignmentSchedule(ctx context.Context, arg UpdateAssignmentScheduleParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateAssignmentSchedule, arg.DueAt, arg.ReminderOffsetsHours, arg.ID)
 	if err != nil {
 		return 0, err
 	}

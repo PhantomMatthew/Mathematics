@@ -235,8 +235,8 @@ Pull 同样不得覆盖仍有 PENDING/FAILED mutation 的本地实体或复活�
 
 | 实体 | 客户端可写 | op 集合 | 冲突规则 | 备注 |
 |---|---|---|---|---|
-| mistake | ✅ 全量 | create/update/delete | LWW | delete 为软删 |
-| tag | ✅ 自定义部分 | create/update/delete | LWW | delete 为软删；系统预置标签只下行、拒写 |
+| mistake | ✅ 全量 | create/update/delete | LWW | delete 为软删；下行含 `archived_at`，上行可选 `archived`（见 §7.1） |
+| tag | ✅ 自定义部分 | create/update/delete | LWW | delete 为软删并摘除错题关联（见 §7.1）；系统预置标签只下行、拒写 |
 | mistake_kps | ✅ | upsert/delete | 集合合并 | confirmed 字段随 upsert |
 | review_plans | ❌ 只读 | （仅下行） | 服务端权威 | 客户端不 push |
 | review_logs | ✅ 追加 | create | 无冲突 | append-only |
@@ -248,6 +248,16 @@ Pull 同样不得覆盖仍有 PENDING/FAILED mutation 的本地实体或复活�
 `practice_attempts.grading_comment` 不进入 sync 下行 payload（包括已完结套卷），以免判分中的简评提前泄露答案。判分简评只通过已完结套卷的 `GetResult` / REST 成绩单可选纯文本字段 `grading_comment` 获取，旧客户端和旧记录保持兼容。
 
 > 注意：**「创建练习套卷」「请求生成变式题」不是同步行为**，是即时 REST 调用（需要网络，返回 task_id），结果经 sync 下行到本地。离线时这些入口置灰。
+
+### 7.1 标签、归档与批量操作（迁移 000031，向后兼容）
+
+无新增 entity_type；标签仍是 `tag` 实体，错题↔标签关系仍随 `mistake.tag_ids` 传递。新增内容全部为「只增」：
+
+- **标签规则（服务端强制，sync 与 REST 同一套）**：每用户 ≤50 个自有标签；名称去首尾空白后 1..20 个字符，不含控制/零宽/双向控制字符；同一用户内大小写不敏感唯一；每条错题 ≤10 个不同标签。违反时条目级 `status=error`，`code` 见 §12（`TAG_NAME_INVALID`、`TAG_NAME_DUPLICATE`、`TAG_LIMIT_EXCEEDED`、`TAG_LIMIT_PER_MISTAKE`），客户端按死信处理；旧客户端不识别这些 code 时视为通用 `error`。客户端应在本地做同样校验以避免死信。已存在的、改名前就不合规的旧标签，只要名称不变仍可更新。
+- **标签 create 复活**：对自己已软删的标签 id 再次 `create`，视作复活（而非主键冲突）。
+- **标签 delete 级联**：服务端软删标签的同时软删其全部 `mistake_tags`，并推进受影响错题的 `sync_seq`。其他设备会先后收到 `tag` 的 delete 与对应 `mistake` 的 upsert（新的 `tag_ids` 不含该标签），无需客户端自行摘除；客户端本地仍可乐观摘除，LWW 下结果一致。
+- **归档**：`mistakes.archived_at`。下行 payload（protojson）新增 `archived_at`（RFC3339，缺省/null = 未归档）；上行 payload 可选 `archived`（bool）。**缺省表示不改变**，因此旧客户端的全量 push 不会取消他人/其他设备已设的归档。归档只影响服务端 `GET /mistakes` 默认过滤与客户端展示，不改变其它同步语义。
+- **批量操作（REST `POST /mistakes/batch`）** 不是同步行为，但其效果经 sync 下行：`delete` = 既有软删（下行为 delete 墓碑）；`add_tag/remove_tag/archive/unarchive` 推进错题 `sync_seq`，下行为 mistake upsert。批量结果里的 `sync_seq` 可用于客户端推进本地判断，但游标仍以 pull 的 `next_cursor` 为准。
 
 ## 8. 首次同步与重建
 
@@ -341,6 +351,7 @@ PENDING → push 返回 error → FAILED（UI 角标提示，支持手动重试/
 | 400 | `MALFORMED_BATCH` | 报文结构非法 | 上报日志，不重试 |
 | 401 | `TOKEN_EXPIRED` | 令牌失效 | 刷新 token 后重试 |
 | 409 | （push 内条目级）`VALIDATION_FAILED` | 字段校验失败 | 标 FAILED 进死信 |
+| 409 | （push 内条目级）`TAG_NAME_INVALID` / `TAG_NAME_DUPLICATE` / `TAG_LIMIT_EXCEEDED` / `TAG_LIMIT_PER_MISTAKE` | 标签名非法 / 同名 / 用户标签超 50 / 单题标签超 10（§7.1） | 标 FAILED 进死信，提示用户修改 |
 | 410 | `CURSOR_EXPIRED` | 游标过期 | 全量重建（§8.2） |
 | 413 | `BATCH_TOO_LARGE` | 超 200 条 | 分批重发 |
 | 429 | `RATE_LIMITED` | 限流 | 按 Retry-After 退避 |

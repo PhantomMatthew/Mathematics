@@ -295,8 +295,8 @@ LIMIT $3;
 SELECT name FROM knowledge_points WHERE id = $1;
 
 -- name: InsertAssignment :one
-INSERT INTO assignments (class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by)
-VALUES (sqlc.arg(class_id), sqlc.arg(org_id), sqlc.arg(title), sqlc.arg(kp_id), sqlc.arg(per_mistake), sqlc.narg(time_limit_s), sqlc.narg(due_at), sqlc.arg(created_by)) RETURNING *;
+INSERT INTO assignments (class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by, reminder_offsets_hours)
+VALUES (sqlc.arg(class_id), sqlc.arg(org_id), sqlc.arg(title), sqlc.arg(kp_id), sqlc.arg(per_mistake), sqlc.narg(time_limit_s), sqlc.narg(due_at), sqlc.arg(created_by), sqlc.arg(reminder_offsets_hours)::smallint[]) RETURNING *;
 
 -- name: ListClassStudentIDs :many
 SELECT cm.user_id FROM class_members cm JOIN users u ON u.id = cm.user_id AND u.deleted_at IS NULL
@@ -319,6 +319,7 @@ SET practice_set_id = EXCLUDED.practice_set_id, status = EXCLUDED.status,
 
 -- name: GetAssignmentCtx :one
 SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_at, a.created_at, a.withdrawn_at,
+       a.reminder_offsets_hours, a.reminders_set_at, a.created_by,
        kp.name AS kp_name, c.name AS class_name
 FROM assignments a
 JOIN classes c ON c.id = a.class_id
@@ -327,6 +328,7 @@ WHERE a.id = $1;
 
 -- name: ListAssignmentsByClass :many
 SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_at, a.created_at, a.withdrawn_at,
+       a.reminder_offsets_hours,
        kp.name AS kp_name, c.name AS class_name,
        count(s.id)::int AS total,
        (count(s.id) FILTER (WHERE s.status = 'ASSIGNED'))::int AS assigned,
@@ -398,8 +400,23 @@ UPDATE assignments SET withdrawn_at = coalesce(withdrawn_at, now()) WHERE id = $
 
 -- name: ClaimAssignmentReminder :execrows
 -- 与 outbox 事件同事务调用：返回 1 = 本次抢到发送权，0 = 已发过（幂等）。
-INSERT INTO assignment_reminders (assignment_id, user_id, kind) VALUES ($1, $2, $3)
+-- offset_hours 仅 DUE_SOON 使用（每个偏移各占一行），其它 kind 传 0。
+INSERT INTO assignment_reminders (assignment_id, user_id, kind, offset_hours) VALUES ($1, $2, $3, $4)
 ON CONFLICT DO NOTHING;
+
+-- name: UpdateAssignmentSchedule :execrows
+-- PATCH：改截止时间与提醒偏移，并把提醒计划生效时刻重置为 now()；已撤回的作业不改（返回 0 行）。
+UPDATE assignments SET due_at = sqlc.narg(due_at), reminder_offsets_hours = sqlc.arg(reminder_offsets_hours)::smallint[],
+       reminders_set_at = now()
+WHERE id = sqlc.arg(id) AND withdrawn_at IS NULL;
+
+-- name: DeleteAssignmentReminder :exec
+DELETE FROM assignment_reminders WHERE assignment_id = $1 AND user_id = $2 AND kind = $3;
+
+-- name: ListAssignedStudentIDs :many
+-- 已成功派发、仍在册的学生（改期后重新排提醒用；资格仍以触发时复核为准）。
+SELECT s.user_id::uuid AS user_id FROM assignment_students s
+WHERE s.assignment_id = $1 AND s.user_id IS NOT NULL AND s.suspended_at IS NULL AND s.status = 'ASSIGNED';
 
 -- name: GetAssignedPushTarget :one
 -- 「新作业」推送资格：作业未撤回、班级/组织未归档、学生仍在册且未挂起、派发成功。
@@ -415,7 +432,7 @@ WHERE a.id = sqlc.arg(assignment_id) AND a.withdrawn_at IS NULL;
 
 -- name: GetDueSoonTarget :one
 -- 「即将截止」推送资格 = 新作业资格 + 有截止时间且未过 + 练习集未完成（FINISHED）也未失败（FAILED）。
-SELECT a.id AS assignment_id, a.class_id, a.title, a.due_at, c.name AS class_name, s.practice_set_id
+SELECT a.id AS assignment_id, a.class_id, a.title, a.due_at, a.reminder_offsets_hours, c.name AS class_name, s.practice_set_id
 FROM assignments a
 JOIN classes c ON c.id = a.class_id AND c.archived_at IS NULL
 JOIN orgs o ON o.id = c.org_id AND o.deleted_at IS NULL AND o.archived_at IS NULL
@@ -427,18 +444,48 @@ JOIN practice_sets ps ON ps.id = s.practice_set_id AND ps.status::text NOT IN ('
 WHERE a.id = sqlc.arg(assignment_id) AND a.withdrawn_at IS NULL AND a.due_at IS NOT NULL AND a.due_at > now();
 
 -- name: ListDueSoonCandidates :many
--- 兜底扫描（Redis 队列消息丢失 / 未配置 Redis）：进入 24h 窗口、尚未提醒、且提醒时间点晚于派发时间的学生。
--- 资格以 GetDueSoonTarget 复核为准，这里只做粗筛。
-SELECT s.assignment_id, s.user_id::uuid AS user_id
+-- 兜底扫描（Redis 队列消息丢失 / 未配置 Redis）：每个已到点（due-偏移 <= now < due）、尚未提醒的 (学生, 偏移)，
+-- 且该偏移时间点晚于「学生派发 / 计划生效」时间（之前就已错过的偏移不补发）。
+-- 资格以 GetDueSoonTarget 复核为准，这里只做粗筛；同一学生多个偏移同时到点时由 processDueSoon 只推最近的一个。
+SELECT s.assignment_id, s.user_id::uuid AS user_id, o.h::int AS offset_hours
 FROM assignments a
 JOIN assignment_students s ON s.assignment_id = a.id AND s.user_id IS NOT NULL AND s.suspended_at IS NULL AND s.status = 'ASSIGNED'
+CROSS JOIN LATERAL unnest(a.reminder_offsets_hours) AS o(h)
 WHERE a.withdrawn_at IS NULL AND a.due_at IS NOT NULL
-  AND a.due_at > now() AND a.due_at <= now() + interval '24 hours'
-  AND s.created_at < a.due_at - interval '24 hours'
+  AND a.due_at > now() AND a.due_at - make_interval(hours => o.h::int) <= now()
+  AND greatest(s.created_at, a.reminders_set_at) < a.due_at - make_interval(hours => o.h::int)
   AND NOT EXISTS (SELECT 1 FROM assignment_reminders r
-                  WHERE r.assignment_id = a.id AND r.user_id = s.user_id AND r.kind = 'DUE_SOON')
-ORDER BY a.due_at
+                  WHERE r.assignment_id = a.id AND r.user_id = s.user_id AND r.kind = 'DUE_SOON' AND r.offset_hours = o.h::int)
+ORDER BY a.due_at, o.h DESC
 LIMIT 500;
+
+-- name: ListNudgeTargets :many
+-- 催交对象 = 仍在册、已成功派发、练习集未完成（非 FINISHED / FAILED）的学生；撤回作业无对象。
+SELECT s.user_id::uuid AS user_id, s.practice_set_id::uuid AS practice_set_id
+FROM assignments a
+JOIN classes c ON c.id = a.class_id AND c.archived_at IS NULL
+JOIN orgs o ON o.id = c.org_id AND o.deleted_at IS NULL AND o.archived_at IS NULL
+JOIN assignment_students s ON s.assignment_id = a.id AND s.user_id IS NOT NULL AND s.suspended_at IS NULL
+     AND s.status = 'ASSIGNED' AND s.practice_set_id IS NOT NULL
+JOIN class_members cm ON cm.class_id = a.class_id AND cm.user_id = s.user_id AND cm.role = 'STUDENT' AND cm.suspended_at IS NULL
+JOIN users u ON u.id = s.user_id AND u.deleted_at IS NULL
+JOIN practice_sets ps ON ps.id = s.practice_set_id AND ps.status::text NOT IN ('FINISHED', 'FAILED')
+WHERE a.id = $1 AND a.withdrawn_at IS NULL
+ORDER BY s.created_at;
+
+-- name: ClaimAssignmentNudge :one
+-- 原子限流：距上次催交不足 cooldown_s 秒时不更新、不返回行（pgx.ErrNoRows）；并发时后到者在行锁上等待后重新判断。
+-- 返回本次催交序号（参与 outbox 事件 ID）。
+INSERT INTO assignment_nudges (assignment_id, last_nudged_at) VALUES (sqlc.arg(assignment_id), now())
+ON CONFLICT (assignment_id) DO UPDATE
+SET last_nudged_at = now(), nudge_count = assignment_nudges.nudge_count + 1
+WHERE assignment_nudges.last_nudged_at <= now() - make_interval(secs => sqlc.arg(cooldown_s)::float8)
+RETURNING nudge_count;
+
+-- name: GetNudgeRetryAfter :one
+-- 距可再次催交还需的秒数（至少 1）。
+SELECT greatest(1, ceil(extract(epoch FROM (last_nudged_at + make_interval(secs => sqlc.arg(cooldown_s)::float8) - now()))))::int AS retry_after_s
+FROM assignment_nudges WHERE assignment_id = sqlc.arg(assignment_id);
 
 -- name: GetDueSummaryTarget :one
 -- 教师汇总资格：作业未撤回、已过截止、班级/组织未归档、布置教师仍在组织内且未挂起。

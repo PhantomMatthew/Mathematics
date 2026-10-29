@@ -20,7 +20,7 @@ SET content = (content || $3::jsonb) ||
     ocr_status = 'DONE', ocr_result_applied = true
 WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
   AND NOT ocr_result_applied AND NOT ocr_confirmed
-RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed
+RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
 `
 
 type ApplyRecognizedContentParams struct {
@@ -50,6 +50,7 @@ func (q *Queries) ApplyRecognizedContent(ctx context.Context, arg ApplyRecognize
 		&i.MasteryChangedAt,
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
@@ -57,7 +58,7 @@ func (q *Queries) ApplyRecognizedContent(ctx context.Context, arg ApplyRecognize
 const confirmMistakeOcr = `-- name: ConfirmMistakeOcr :one
 UPDATE mistakes SET content = $3, ocr_status = 'DONE', ocr_confirmed = true
 WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
-RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed
+RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
 `
 
 type ConfirmMistakeOcrParams struct {
@@ -88,6 +89,7 @@ func (q *Queries) ConfirmMistakeOcr(ctx context.Context, arg ConfirmMistakeOcrPa
 		&i.MasteryChangedAt,
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
@@ -109,6 +111,39 @@ func (q *Queries) CountUsableTags(ctx context.Context, arg CountUsableTagsParams
 	var count int64
 	err := row.Scan(&count)
 	return count, err
+}
+
+const detachTagFromMistakes = `-- name: DetachTagFromMistakes :many
+UPDATE mistake_tags SET deleted_at = now()
+WHERE tag_id = $1 AND deleted_at IS NULL
+  AND mistake_id IN (SELECT m.id FROM mistakes m WHERE m.user_id = $2)
+RETURNING mistake_id
+`
+
+type DetachTagFromMistakesParams struct {
+	TagID  uuid.UUID `json:"tag_id"`
+	UserID uuid.UUID `json:"user_id"`
+}
+
+// 删除标签时摘除该用户错题上的所有关联，返回受影响错题 id（随后由 TouchMistakesByIDs 刷新版本）
+func (q *Queries) DetachTagFromMistakes(ctx context.Context, arg DetachTagFromMistakesParams) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, detachTagFromMistakes, arg.TagID, arg.UserID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []uuid.UUID
+	for rows.Next() {
+		var mistake_id uuid.UUID
+		if err := rows.Scan(&mistake_id); err != nil {
+			return nil, err
+		}
+		items = append(items, mistake_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const getKpStats = `-- name: GetKpStats :many
@@ -167,7 +202,7 @@ func (q *Queries) GetKpStats(ctx context.Context, arg GetKpStatsParams) ([]GetKp
 }
 
 const getMistake = `-- name: GetMistake :one
-SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed FROM mistakes
+SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at FROM mistakes
 WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
 `
 
@@ -196,12 +231,13 @@ func (q *Queries) GetMistake(ctx context.Context, arg GetMistakeParams) (Mistake
 		&i.MasteryChangedAt,
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
 
 const getMistakeForUpdate = `-- name: GetMistakeForUpdate :one
-SELECT id, user_id, updated_at, sync_seq, deleted_at FROM mistakes
+SELECT id, user_id, updated_at, sync_seq, deleted_at, archived_at FROM mistakes
 WHERE id = $1 AND user_id = $2
 FOR UPDATE
 `
@@ -212,11 +248,12 @@ type GetMistakeForUpdateParams struct {
 }
 
 type GetMistakeForUpdateRow struct {
-	ID        uuid.UUID          `json:"id"`
-	UserID    uuid.UUID          `json:"user_id"`
-	UpdatedAt time.Time          `json:"updated_at"`
-	SyncSeq   int64              `json:"sync_seq"`
-	DeletedAt pgtype.Timestamptz `json:"deleted_at"`
+	ID         uuid.UUID          `json:"id"`
+	UserID     uuid.UUID          `json:"user_id"`
+	UpdatedAt  time.Time          `json:"updated_at"`
+	SyncSeq    int64              `json:"sync_seq"`
+	DeletedAt  pgtype.Timestamptz `json:"deleted_at"`
+	ArchivedAt pgtype.Timestamptz `json:"archived_at"`
 }
 
 // push 裁决用：行锁防止并发 push 同一实体
@@ -229,6 +266,7 @@ func (q *Queries) GetMistakeForUpdate(ctx context.Context, arg GetMistakeForUpda
 		&i.UpdatedAt,
 		&i.SyncSeq,
 		&i.DeletedAt,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
@@ -236,7 +274,7 @@ func (q *Queries) GetMistakeForUpdate(ctx context.Context, arg GetMistakeForUpda
 const insertMistake = `-- name: InsertMistake :one
 INSERT INTO mistakes (id, user_id, subject_id, content, source, difficulty, ocr_confirmed)
 VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed
+RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
 `
 
 type InsertMistakeParams struct {
@@ -277,6 +315,7 @@ func (q *Queries) InsertMistake(ctx context.Context, arg InsertMistakeParams) (M
 		&i.MasteryChangedAt,
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
@@ -285,7 +324,7 @@ const insertMistakeIdempotent = `-- name: InsertMistakeIdempotent :one
 INSERT INTO mistakes (id, user_id, subject_id, content, source, difficulty, ocr_confirmed)
 VALUES ($1, $2, $3, $4, $5, $6, true)
 ON CONFLICT (id) DO NOTHING
-RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed
+RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
 `
 
 type InsertMistakeIdempotentParams struct {
@@ -325,6 +364,7 @@ func (q *Queries) InsertMistakeIdempotent(ctx context.Context, arg InsertMistake
 		&i.MasteryChangedAt,
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
+		&i.ArchivedAt,
 	)
 	return i, err
 }
@@ -463,7 +503,7 @@ func (q *Queries) ListMistakeTagsByIDs(ctx context.Context, dollar_1 []uuid.UUID
 }
 
 const listMistakesBySubject = `-- name: ListMistakesBySubject :many
-SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed FROM mistakes
+SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at FROM mistakes
 WHERE user_id = $1 AND subject_id = $2 AND deleted_at IS NULL
 ORDER BY created_at DESC
 LIMIT $3 OFFSET $4
@@ -507,6 +547,7 @@ func (q *Queries) ListMistakesBySubject(ctx context.Context, arg ListMistakesByS
 			&i.MasteryChangedAt,
 			&i.OcrResultApplied,
 			&i.OcrConfirmed,
+			&i.ArchivedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -519,51 +560,76 @@ func (q *Queries) ListMistakesBySubject(ctx context.Context, arg ListMistakesByS
 }
 
 const listMistakesFiltered = `-- name: ListMistakesFiltered :many
-SELECT DISTINCT m.id, m.user_id, m.subject_id, m.content, m.mastery, m.ocr_status, m.source, m.difficulty, m.search_vector, m.created_at, m.updated_at, m.deleted_at, m.sync_seq, m.mastery_changed_at, m.ocr_result_applied, m.ocr_confirmed FROM mistakes m
-LEFT JOIN mistake_kps mk ON mk.mistake_id = m.id AND mk.deleted_at IS NULL
-LEFT JOIN mistake_tags mt ON mt.mistake_id = m.id AND mt.deleted_at IS NULL
-LEFT JOIN tags tg ON tg.id = mt.tag_id AND tg.deleted_at IS NULL
+SELECT m.id, m.user_id, m.subject_id, m.content, m.mastery, m.ocr_status, m.source, m.difficulty, m.search_vector, m.created_at, m.updated_at, m.deleted_at, m.sync_seq, m.mastery_changed_at, m.ocr_result_applied, m.ocr_confirmed, m.archived_at FROM mistakes m
 WHERE m.user_id = $1
   AND m.deleted_at IS NULL
   AND ($2::smallint = 0 OR m.subject_id = $2)
-  AND ($3::bigint = 0 OR mk.kp_id = $3)
-  AND ($4::uuid = '00000000-0000-0000-0000-000000000000'::uuid OR tg.id = $4)
+  AND ($3::bigint = 0 OR EXISTS (
+        SELECT 1 FROM mistake_kps mk
+        WHERE mk.mistake_id = m.id AND mk.kp_id = $3 AND mk.deleted_at IS NULL))
+  AND (cardinality($4::uuid[]) = 0 OR (
+        SELECT count(DISTINCT mt.tag_id) FROM mistake_tags mt
+        JOIN tags tg ON tg.id = mt.tag_id AND tg.deleted_at IS NULL
+        WHERE mt.mistake_id = m.id AND mt.deleted_at IS NULL AND mt.tag_id = ANY($4::uuid[])
+      ) = cardinality($4::uuid[]))
   AND ($5::text = '' OR m.mastery::text = $5)
-  AND ($6::text = '' OR m.content->>'stem_text' ILIKE '%' || $6 || '%' ESCAPE '\'
-                       OR m.content->>'analysis' ILIKE '%' || $6 || '%' ESCAPE '\')
-  AND (m.created_at, m.id) < ($7::timestamptz, $8::uuid)
+  AND ($6::text = ''
+       OR m.content->>'stem_text'  ILIKE '%' || $6 || '%' ESCAPE '\'
+       OR m.content->>'stem_latex' ILIKE '%' || $6 || '%' ESCAPE '\'
+       OR m.content->>'analysis'   ILIKE '%' || $6 || '%' ESCAPE '\'
+       OR m.content->>'my_answer'  ILIKE '%' || $6 || '%' ESCAPE '\'
+       OR EXISTS (
+            SELECT 1 FROM mistake_kps mk
+            JOIN knowledge_points kp ON kp.id = mk.kp_id
+            WHERE mk.mistake_id = m.id AND mk.deleted_at IS NULL
+              AND kp.name ILIKE '%' || $6 || '%' ESCAPE '\'))
+  AND ($7::timestamptz IS NULL OR m.created_at >= $7)
+  AND ($8::timestamptz IS NULL OR m.created_at < $8)
+  AND ($9::text = 'include'
+       OR ($9 = 'only' AND m.archived_at IS NOT NULL)
+       OR ($9 = 'exclude' AND m.archived_at IS NULL))
+  AND (m.created_at, m.id) < ($10::timestamptz, $11::uuid)
 ORDER BY m.created_at DESC, m.id DESC
-LIMIT $9
+LIMIT $12
 `
 
 type ListMistakesFilteredParams struct {
-	UserID  uuid.UUID `json:"user_id"`
-	Column2 int16     `json:"column_2"`
-	Column3 int64     `json:"column_3"`
-	Column4 uuid.UUID `json:"column_4"`
-	Column5 string    `json:"column_5"`
-	Column6 string    `json:"column_6"`
-	Column7 time.Time `json:"column_7"`
-	Column8 uuid.UUID `json:"column_8"`
-	Limit   int32     `json:"limit"`
+	OwnerID     uuid.UUID          `json:"owner_id"`
+	SubjectID   int16              `json:"subject_id"`
+	KpID        int64              `json:"kp_id"`
+	TagIds      []uuid.UUID        `json:"tag_ids"`
+	Mastery     string             `json:"mastery"`
+	Q           string             `json:"q"`
+	CreatedFrom pgtype.Timestamptz `json:"created_from"`
+	CreatedTo   pgtype.Timestamptz `json:"created_to"`
+	Archived    string             `json:"archived"`
+	CursorTime  time.Time          `json:"cursor_time"`
+	CursorID    uuid.UUID          `json:"cursor_id"`
+	PageLimit   int32              `json:"page_limit"`
 }
 
-// 统一过滤查询：subject/kp/tag/mastery/全文检索 + keyset 分页（(created_at,id) 游标）
-// $2 subject_id=0 不过滤；$3 kp_id=0 不过滤；$4 tag_id 零值 UUID 不过滤；$5 mastery 空不过滤；
-// $6 q 空串不过滤（调用方必须先转义 %/_/\，配合 ESCAPE '\' 防通配符注入）；$7/$8 keyset 游标（首页传 '+infinity'/空 UUID）
-// 检索说明：simple 分词对中文整句不断词，检索用 pg_trgm 三元组子串匹配（中文友好）；
-// zhparser 分词环境上线后可叠加 tsvector 排序（ARCHITECTURE.md §6.1）
+// 统一过滤查询 + keyset 分页（(created_at,id) 游标；首页传 9999-12-31 / uuid.Max）。
+// subject_id=0、kp_id=0、tag_ids 空数组、mastery/q 空串、created_* NULL 均表示不过滤；
+// tag_ids 为 AND 语义（调用方先去重，cardinality = 不同标签数）；
+// archived：exclude（默认）/ only / include。
+// q 由调用方先转义 %/_/\，配合 ESCAPE '\' 防通配符注入，并限长 50 字符。
+// 检索说明：simple 分词对中文整句不断词，故用 pg_trgm 三元组 + ILIKE 子串匹配（中文友好）；
+// 各 content 表达式已建 GIN trgm 索引；知识点名走 mistake_kps→knowledge_points 子查询
+// （知识点表仅千级行，idx_kp_name_trgm 兜底）。EXISTS/OR 组合下优先走 (user_id, created_at) 索引顺扫并过滤。
 func (q *Queries) ListMistakesFiltered(ctx context.Context, arg ListMistakesFilteredParams) ([]Mistake, error) {
 	rows, err := q.db.Query(ctx, listMistakesFiltered,
-		arg.UserID,
-		arg.Column2,
-		arg.Column3,
-		arg.Column4,
-		arg.Column5,
-		arg.Column6,
-		arg.Column7,
-		arg.Column8,
-		arg.Limit,
+		arg.OwnerID,
+		arg.SubjectID,
+		arg.KpID,
+		arg.TagIds,
+		arg.Mastery,
+		arg.Q,
+		arg.CreatedFrom,
+		arg.CreatedTo,
+		arg.Archived,
+		arg.CursorTime,
+		arg.CursorID,
+		arg.PageLimit,
 	)
 	if err != nil {
 		return nil, err
@@ -589,6 +655,7 @@ func (q *Queries) ListMistakesFiltered(ctx context.Context, arg ListMistakesFilt
 			&i.MasteryChangedAt,
 			&i.OcrResultApplied,
 			&i.OcrConfirmed,
+			&i.ArchivedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -619,8 +686,8 @@ func (q *Queries) MinMistakeSyncSeq(ctx context.Context, userID uuid.UUID) (int6
 }
 
 const pullMistakeChanges = `-- name: PullMistakeChanges :many
-SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed FROM (
-    SELECT DISTINCT ON (id) id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed
+SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at FROM (
+    SELECT DISTINCT ON (id) id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
     FROM mistakes
     WHERE user_id = $1 AND sync_seq > $2
     ORDER BY id, sync_seq DESC
@@ -663,6 +730,7 @@ func (q *Queries) PullMistakeChanges(ctx context.Context, arg PullMistakeChanges
 			&i.MasteryChangedAt,
 			&i.OcrResultApplied,
 			&i.OcrConfirmed,
+			&i.ArchivedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -725,11 +793,11 @@ func (q *Queries) ReplaceMistakeTags(ctx context.Context, arg ReplaceMistakeTags
 }
 
 const searchMistakes = `-- name: SearchMistakes :many
-SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, q, ts_rank(search_vector, q) AS rank
+SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, q, ts_rank(search_vector, q) AS rank
 FROM mistakes, to_tsquery('simple', $3) q
-WHERE user_id = $1
-  AND subject_id = $2
-  AND deleted_at IS NULL
+WHERE mistakes.user_id = $1
+  AND mistakes.subject_id = $2
+  AND mistakes.deleted_at IS NULL
   AND search_vector @@ q
 ORDER BY rank DESC
 LIMIT $4
@@ -759,6 +827,7 @@ type SearchMistakesRow struct {
 	MasteryChangedAt pgtype.Timestamptz `json:"mastery_changed_at"`
 	OcrResultApplied bool               `json:"ocr_result_applied"`
 	OcrConfirmed     bool               `json:"ocr_confirmed"`
+	ArchivedAt       pgtype.Timestamptz `json:"archived_at"`
 	Q                interface{}        `json:"q"`
 	Rank             float32            `json:"rank"`
 }
@@ -795,6 +864,7 @@ func (q *Queries) SearchMistakes(ctx context.Context, arg SearchMistakesParams) 
 			&i.MasteryChangedAt,
 			&i.OcrResultApplied,
 			&i.OcrConfirmed,
+			&i.ArchivedAt,
 			&i.Q,
 			&i.Rank,
 		); err != nil {
@@ -806,6 +876,33 @@ func (q *Queries) SearchMistakes(ctx context.Context, arg SearchMistakesParams) 
 		return nil, err
 	}
 	return items, nil
+}
+
+const setMistakeArchived = `-- name: SetMistakeArchived :one
+UPDATE mistakes
+SET archived_at = CASE WHEN $1::boolean THEN now() ELSE NULL END
+WHERE id = $2 AND user_id = $3 AND deleted_at IS NULL
+  AND (archived_at IS NOT NULL) <> $1::boolean
+RETURNING id, sync_seq
+`
+
+type SetMistakeArchivedParams struct {
+	Archived  bool      `json:"archived"`
+	MistakeID uuid.UUID `json:"mistake_id"`
+	OwnerID   uuid.UUID `json:"owner_id"`
+}
+
+type SetMistakeArchivedRow struct {
+	ID      uuid.UUID `json:"id"`
+	SyncSeq int64     `json:"sync_seq"`
+}
+
+// 归档/取消归档：仅在状态确实变化时写（触发器刷新 updated_at/sync_seq），无变化返回 no rows = 幂等空操作
+func (q *Queries) SetMistakeArchived(ctx context.Context, arg SetMistakeArchivedParams) (SetMistakeArchivedRow, error) {
+	row := q.db.QueryRow(ctx, setMistakeArchived, arg.Archived, arg.MistakeID, arg.OwnerID)
+	var i SetMistakeArchivedRow
+	err := row.Scan(&i.ID, &i.SyncSeq)
+	return i, err
 }
 
 const softDeleteMistake = `-- name: SoftDeleteMistake :one
@@ -831,13 +928,74 @@ func (q *Queries) SoftDeleteMistake(ctx context.Context, arg SoftDeleteMistakePa
 	return i, err
 }
 
+const softDeleteMistakeTag = `-- name: SoftDeleteMistakeTag :execrows
+UPDATE mistake_tags SET deleted_at = now()
+WHERE mistake_id = $1 AND tag_id = $2 AND deleted_at IS NULL
+`
+
+type SoftDeleteMistakeTagParams struct {
+	MistakeID uuid.UUID `json:"mistake_id"`
+	TagID     uuid.UUID `json:"tag_id"`
+}
+
+func (q *Queries) SoftDeleteMistakeTag(ctx context.Context, arg SoftDeleteMistakeTagParams) (int64, error) {
+	result, err := q.db.Exec(ctx, softDeleteMistakeTag, arg.MistakeID, arg.TagID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const touchMistake = `-- name: TouchMistake :one
+UPDATE mistakes SET updated_at = now()
+WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
+RETURNING id, sync_seq
+`
+
+type TouchMistakeParams struct {
+	ID     uuid.UUID `json:"id"`
+	UserID uuid.UUID `json:"user_id"`
+}
+
+type TouchMistakeRow struct {
+	ID      uuid.UUID `json:"id"`
+	SyncSeq int64     `json:"sync_seq"`
+}
+
+// 标签关联变化后刷新错题版本（updated_at/sync_seq 由触发器维护），使其他设备经下行拿到新的 tag_ids
+func (q *Queries) TouchMistake(ctx context.Context, arg TouchMistakeParams) (TouchMistakeRow, error) {
+	row := q.db.QueryRow(ctx, touchMistake, arg.ID, arg.UserID)
+	var i TouchMistakeRow
+	err := row.Scan(&i.ID, &i.SyncSeq)
+	return i, err
+}
+
+const touchMistakesByIDs = `-- name: TouchMistakesByIDs :execrows
+UPDATE mistakes SET updated_at = now()
+WHERE id = ANY($1::uuid[]) AND user_id = $2 AND deleted_at IS NULL
+`
+
+type TouchMistakesByIDsParams struct {
+	Column1 []uuid.UUID `json:"column_1"`
+	UserID  uuid.UUID   `json:"user_id"`
+}
+
+// 刷新（未软删）错题版本，使其他设备经下行拿到新的 tag_ids
+func (q *Queries) TouchMistakesByIDs(ctx context.Context, arg TouchMistakesByIDsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, touchMistakesByIDs, arg.Column1, arg.UserID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const updateMistakeByPush = `-- name: UpdateMistakeByPush :one
 UPDATE mistakes
 SET subject_id = $3, content = $4, source = $5, difficulty = $6, deleted_at = NULL,
     ocr_confirmed = ocr_confirmed OR content IS DISTINCT FROM $4::jsonb,
     ocr_status = CASE WHEN content IS DISTINCT FROM $4::jsonb THEN 'DONE'::ocr_status ELSE ocr_status END
 WHERE id = $1 AND user_id = $2
-RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed
+RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
 `
 
 type UpdateMistakeByPushParams struct {
@@ -880,6 +1038,23 @@ func (q *Queries) UpdateMistakeByPush(ctx context.Context, arg UpdateMistakeByPu
 		&i.MasteryChangedAt,
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
+		&i.ArchivedAt,
 	)
 	return i, err
+}
+
+const upsertMistakeTag = `-- name: UpsertMistakeTag :exec
+INSERT INTO mistake_tags (mistake_id, tag_id)
+VALUES ($1, $2)
+ON CONFLICT (mistake_id, tag_id) DO UPDATE SET deleted_at = NULL
+`
+
+type UpsertMistakeTagParams struct {
+	MistakeID uuid.UUID `json:"mistake_id"`
+	TagID     uuid.UUID `json:"tag_id"`
+}
+
+func (q *Queries) UpsertMistakeTag(ctx context.Context, arg UpsertMistakeTagParams) error {
+	_, err := q.db.Exec(ctx, upsertMistakeTag, arg.MistakeID, arg.TagID)
+	return err
 }

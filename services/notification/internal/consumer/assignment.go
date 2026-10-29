@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/phantommatthew/mathematics/pkg/eventbus"
+	"github.com/phantommatthew/mathematics/services/notification/internal/policy"
 )
 
 // 作业提醒事件（org-svc 产生）→ 推送。org-svc 已完成资格判断（成员状态/归档/撤回/完成与否），
@@ -34,18 +35,26 @@ func assignmentPush(topic string, n eventbus.AssignmentNotice) (title, body stri
 		data["due_at"] = n.DueAt.UTC().Format(time.RFC3339)
 	}
 	switch topic {
-	case eventbus.TopicAssignmentAssigned, eventbus.TopicAssignmentDueSoon:
+	case eventbus.TopicAssignmentAssigned, eventbus.TopicAssignmentDueSoon, eventbus.TopicAssignmentNudge:
 		if _, err := uuid.Parse(n.PracticeSetID); err != nil {
 			return "", "", nil, false
 		}
 		data["practice_set_id"] = n.PracticeSetID
 		data["route"] = "/practice/sets/" + n.PracticeSetID
-		if topic == eventbus.TopicAssignmentAssigned {
+		switch topic {
+		case eventbus.TopicAssignmentAssigned:
 			title = "新作业：" + n.Title
 			body = "老师在「" + n.ClassName + "」布置了新作业，点击开始练习"
-		} else {
+		case eventbus.TopicAssignmentNudge:
+			title = "老师提醒你完成作业：" + n.Title
+			body = "「" + n.ClassName + "」的作业还没有完成，点击继续练习"
+		default:
+			hours := n.OffsetHours
+			if hours <= 0 {
+				hours = 24 // 旧版事件无偏移字段
+			}
 			title = "作业即将截止：" + n.Title
-			body = "距截止不足 24 小时，你还没有完成，点击继续练习"
+			body = fmt.Sprintf("距截止不足 %d 小时，你还没有完成，点击继续练习", hours)
 		}
 	case eventbus.TopicAssignmentDueSummary:
 		if n.Total <= 0 || n.Finished < 0 || n.Finished > n.Total {
@@ -78,7 +87,7 @@ func (c *Consumer) handleAssignment(ctx context.Context, e eventbus.Event) error
 	if !n.ExpiresAt.IsZero() && !nowFn().Before(n.ExpiresAt) {
 		return nil // 已不适用（积压 / 重投）：丢弃，不推送
 	}
-	return c.deliver(ctx, e, uid, title, body, data)
+	return c.deliver(ctx, e, uid, policy.CategoryOf(e.Type), n.ExpiresAt, title, body, data)
 }
 
 // HandleAssignmentAssigned 新作业 → 被布置的学生。
@@ -93,5 +102,10 @@ func (c *Consumer) HandleAssignmentDueSoon(ctx context.Context, e eventbus.Event
 
 // HandleAssignmentDueSummary 截止后完成情况汇总（仅聚合计数）→ 布置教师。
 func (c *Consumer) HandleAssignmentDueSummary(ctx context.Context, e eventbus.Event) error {
+	return c.handleAssignment(ctx, e)
+}
+
+// HandleAssignmentNudge 教师一键催交 → 未完成的学生（assignment 类别，受用户偏好 / 免打扰约束）。
+func (c *Consumer) HandleAssignmentNudge(ctx context.Context, e eventbus.Event) error {
 	return c.handleAssignment(ctx, e)
 }

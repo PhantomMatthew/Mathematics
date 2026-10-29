@@ -103,6 +103,17 @@ func TestWriteRPCErrorBusinessCodesPassthrough(t *testing.T) {
 	}
 }
 
+// 催交限流：429 + retry_after_s 字段 + Retry-After 头，消息里的内部标记被剥离。
+func TestWriteRPCErrorNudgeTooSoon(t *testing.T) {
+	rec, body := callWriteRPCError(t, status.Error(codes.ResourceExhausted, "NUDGE_TOO_SOON: 催交过于频繁 retry_after_s=120"))
+	if rec.Code != 429 || body.Code != "NUDGE_TOO_SOON" || body.RetryAfterS == nil || *body.RetryAfterS != 120 {
+		t.Fatalf("nudge: %d %+v", rec.Code, body)
+	}
+	if rec.Header().Get("Retry-After") != "120" || strings.Contains(body.Message, "retry_after_s") {
+		t.Fatalf("header/message: %q %q", rec.Header().Get("Retry-After"), body.Message)
+	}
+}
+
 // 退班冷却：409 + retry_after_s 字段 + Retry-After 头，消息里的内部标记被剥离。
 func TestWriteRPCErrorRejoinCooldown(t *testing.T) {
 	rec, body := callWriteRPCError(t, status.Error(codes.AlreadyExists, "REJOIN_COOLDOWN: 退班后需等待冷却期 retry_after_s=3600"))

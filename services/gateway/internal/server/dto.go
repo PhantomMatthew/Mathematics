@@ -100,6 +100,26 @@ type restMistake struct {
 	KpIDs      []int64         `json:"kp_ids,omitempty"`
 	CreatedAt  string          `json:"created_at,omitempty"`
 	UpdatedAt  string          `json:"updated_at,omitempty"`
+	ArchivedAt string          `json:"archived_at,omitempty"` // 未归档时缺省
+}
+
+// restTag 对齐 openapi Tag；mistake_count 恒输出（0 也有意义）。
+type restTag struct {
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Type         string `json:"type"`
+	SortOrder    int32  `json:"sort_order"`
+	System       bool   `json:"system"`
+	MistakeCount int32  `json:"mistake_count"`
+	CreatedAt    string `json:"created_at,omitempty"`
+	UpdatedAt    string `json:"updated_at,omitempty"`
+}
+
+func tagDTO(t *mistakev1.Tag) restTag {
+	return restTag{
+		ID: t.Id, Name: t.Name, Type: t.Type, SortOrder: t.SortOrder, System: t.System,
+		MistakeCount: t.MistakeCount, CreatedAt: rfc3339(t.CreatedAt), UpdatedAt: rfc3339(t.UpdatedAt),
+	}
 }
 
 func masteryString(m commonv1.MasteryStatus) string {
@@ -126,6 +146,7 @@ func mistakeDTO(m *mistakev1.Mistake) restMistake {
 		KpIDs:      m.KpIds,
 		CreatedAt:  rfc3339(m.CreatedAt),
 		UpdatedAt:  rfc3339(m.UpdatedAt),
+		ArchivedAt: rfc3339(m.ArchivedAt),
 	}
 }
 

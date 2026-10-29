@@ -57,8 +57,9 @@ func (s *OrgServer) dispatch(ctx context.Context, assignmentID uuid.UUID, kpID i
 	}
 	q := sqlcdb.New(s.pool)
 	var due pgtype.Timestamptz
+	var offsets []int16
 	if a, err := q.GetAssignmentCtx(ctx, assignmentID); err == nil {
-		due = a.DueAt
+		due, offsets = a.DueAt, a.ReminderOffsetsHours
 	}
 	var mu sync.Mutex
 	var firstErr error
@@ -100,7 +101,7 @@ func (s *OrgServer) dispatch(ctx context.Context, assignmentID uuid.UUID, kpID i
 					log.Printf("org reminders: assigned push %s/%s: %v", assignmentID, st, perr)
 				}
 				if due.Valid {
-					s.scheduleDueSoon(gctx, assignmentID, due.Time, st)
+					s.scheduleDueSoon(gctx, assignmentID, due.Time, offsets, st)
 				}
 			}
 		}()
@@ -193,9 +194,18 @@ func (s *OrgServer) CreateAssignment(ctx context.Context, req *orgv1.CreateAssig
 		v := req.TimeLimitS
 		tlp = &v
 	}
+	offsets := []int16{defaultOffsetHrs}
+	if req.SetReminderOffsets {
+		if offsets, err = normalizeOffsets(req.ReminderOffsetsHours); err != nil {
+			return nil, err
+		}
+		if len(offsets) > 0 && !due.Valid {
+			return nil, errBadRequest("设置 reminder_offsets_hours 需要同时提供 due_at")
+		}
+	}
 	a, err := q.InsertAssignment(ctx, sqlcdb.InsertAssignmentParams{
 		ClassID: row.ID, OrgID: row.OrgID, Title: title, KpID: req.KpId, PerMistake: int16(per),
-		TimeLimitS: tl, DueAt: due, CreatedBy: uid,
+		TimeLimitS: tl, DueAt: due, CreatedBy: uid, ReminderOffsetsHours: offsets,
 	})
 	if err != nil {
 		return nil, dbErr("insert assignment", err)
@@ -222,6 +232,7 @@ func (s *OrgServer) assignmentView(ctx context.Context, id uuid.UUID, teacher bo
 		CreatedAt: timestamppb.New(a.CreatedAt), ClassName: a.ClassName, Withdrawn: a.WithdrawnAt.Valid,
 	}
 	if teacher {
+		out.ReminderOffsetsHours = offsetsProto(a.ReminderOffsetsHours)
 		p, err := q.GetAssignmentProgress(ctx, id)
 		if err != nil {
 			return nil, errInternal("progress", err)
@@ -273,7 +284,8 @@ func (s *OrgServer) ListAssignments(ctx context.Context, req *orgv1.ListAssignme
 				Id: r.ID.String(), ClassId: r.ClassID.String(), Title: r.Title, KpId: r.KpID, KpName: r.KpName,
 				PerMistake: int32(r.PerMistake), TimeLimitS: timeLimitOf(r.TimeLimitS), DueAt: dueProto(r.DueAt),
 				CreatedAt: timestamppb.New(r.CreatedAt), ClassName: r.ClassName, Withdrawn: r.WithdrawnAt.Valid,
-				Progress: progressProto(r.Total, r.Assigned, r.Failed, r.InProgress, r.Finished, r.Scored, r.AvgScore),
+				Progress:             progressProto(r.Total, r.Assigned, r.Failed, r.InProgress, r.Finished, r.Scored, r.AvgScore),
+				ReminderOffsetsHours: offsetsProto(r.ReminderOffsetsHours),
 			})
 		}
 		return out, nil

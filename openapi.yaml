@@ -143,7 +143,42 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  # ========== users ==========
+  /notifications/preferences:
+    get:
+      tags: [notification]
+      summary: 当前用户通知偏好与免打扰（未保存过 = 默认全开、无免打扰）
+      responses:
+        '200':
+          description: 通知偏好
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationPreferences' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [notification]
+      summary: 整体替换通知偏好与免打扰
+      description: |
+        整体替换语义：`categories` 缺失的类别重置为默认（开）；`quiet_hours` 缺失或为 null = 取消免打扰。
+        校验失败 400，`code` 为：
+        `INVALID_NOTIFICATION_CATEGORY`（类别不在 review/assignment/system 白名单）、
+        `INVALID_CATEGORY_VALUE`（类别值非布尔）、
+        `INVALID_QUIET_TIME`（start/end 非 HH:MM，00:00–23:59）、
+        `INVALID_TIMEZONE`（非 IANA 时区）、
+        `INVALID_QUIET_HOURS`（start/end/timezone 不齐全，或 start 与 end 相同）、
+        其余 JSON 结构错误为 `BAD_REQUEST`。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NotificationPreferencesInput' }
+      responses:
+        '200':
+          description: 保存后的通知偏好
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationPreferences' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /users/me:
     get:
       tags: [users]
@@ -261,9 +296,13 @@ paths:
       parameters:
         - { name: subject_id, in: query, schema: { type: integer } }
         - { name: kp_id, in: query, schema: { type: integer, format: int64 } }
-        - { name: tag_id, in: query, schema: { type: string, format: uuid } }
+        - { name: tag_id, in: query, schema: { type: string, format: uuid }, description: 兼容旧参数，等价于 tag_ids 只传一个 }
+        - { name: tag_ids, in: query, style: form, explode: false, schema: { type: array, maxItems: 10, items: { type: string, format: uuid } }, description: 标签过滤，AND 语义（须同时具备全部标签）；逗号分隔或重复参数均可；含他人/已删标签时无结果 }
         - { name: mastery, in: query, schema: { type: string, enum: [UNMASTERED, REVIEWING, MASTERED] } }
-        - { name: q, in: query, schema: { type: string }, description: 全文检索（tsvector） }
+        - { name: q, in: query, schema: { type: string, maxLength: 50 }, description: 模糊搜索（pg_trgm + ILIKE，大小写不敏感，中文可用），覆盖题干 OCR 文本/LaTeX、解析与我的答案（笔记）、关联知识点名称；%、_、\ 按字面匹配；首尾空白被忽略，>50 字符或含控制字符 400 VALIDATION_FAILED }
+        - { name: created_from, in: query, schema: { type: string, format: date-time }, description: 创建时间下界（含），RFC3339 }
+        - { name: created_to, in: query, schema: { type: string, format: date-time }, description: 创建时间上界（不含），RFC3339 }
+        - { name: archived, in: query, schema: { type: string, enum: [exclude, only, include], default: exclude }, description: 归档过滤，默认不含已归档 }
         - { name: cursor, in: query, schema: { type: string } }
         - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 100 } }
       responses:
@@ -277,6 +316,160 @@ paths:
                   - type: object
                     properties:
                       items: { type: array, items: { $ref: '#/components/schemas/Mistake' } }
+
+  /mistakes/batch:
+    post:
+      tags: [mistakes]
+      summary: 批量操作错题（逐项结果，部分成功）
+      description: |
+        每项独立事务，只能操作自己的错题（他人/不存在 → not_found，不泄露存在性）；整体幂等（重复 add_tag/archive/delete 返回 ok + changed=false）。
+        ids 去重且 1..100。delete 为软删（同 sync delete，客户端经 pull 收到墓碑）；add_tag/remove_tag/archive/unarchive 会推进错题 sync_seq，其他设备经 pull 收到 upsert。
+        请求级错误：400 VALIDATION_FAILED（空 ids/非法 action/add_tag·remove_tag 缺少或非法 tag_id）、404 TAG_NOT_FOUND（add_tag 的标签不属于自己或已删）、413 BATCH_TOO_LARGE。
+        条目级 error.code：TAG_LIMIT_PER_MISTAKE（该题已有 10 个标签）、VALIDATION_FAILED（单个 id 非 UUID）、INTERNAL。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids, action]
+              properties:
+                ids:    { type: array, minItems: 1, maxItems: 100, items: { type: string, format: uuid } }
+                action: { type: string, enum: [add_tag, remove_tag, archive, unarchive, delete] }
+                tag_id: { type: string, format: uuid, description: add_tag / remove_tag 必填；remove_tag 可指向已删标签 }
+      responses:
+        '200':
+          description: 逐项结果
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  succeeded: { type: integer }
+                  failed:    { type: integer }
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:       { type: string }
+                        status:   { type: string, enum: [ok, not_found, error] }
+                        changed:  { type: boolean, description: false = 幂等空操作 }
+                        code:     { type: string }
+                        message:  { type: string }
+                        sync_seq: { type: integer, format: int64 }
+        '400': { description: 请求非法, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413': { description: ids 超过 100（BATCH_TOO_LARGE）, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /mistakes/{id}/tags/{tag_id}:
+    put:
+      tags: [mistakes]
+      summary: 给错题打标签（幂等）
+      description: 复用批量实现。错题不存在/他人 → 404 NOT_FOUND；标签不可用 → 404 TAG_NOT_FOUND；已有 10 个标签 → 409 TAG_LIMIT_PER_MISTAKE。
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: tag_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: 最新错题
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mistake' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: TAG_LIMIT_PER_MISTAKE, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    delete:
+      tags: [mistakes]
+      summary: 去掉错题上的标签（幂等）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: tag_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: 最新错题
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mistake' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /tags:
+    get:
+      tags: [mistakes]
+      summary: 标签列表（自有 + 系统预置，含使用计数）
+      responses:
+        '200':
+          description: 标签
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Tag' } }
+    post:
+      tags: [mistakes]
+      summary: 创建自定义标签
+      description: |
+        每用户最多 50 个；名称去首尾空白后 1..20 字符、不含控制/零宽字符、同一用户内大小写不敏感唯一。
+        错误：400 TAG_NAME_INVALID、409 TAG_NAME_DUPLICATE、409 TAG_LIMIT_EXCEEDED。传入已存在的自有 id 为幂等（返回原标签）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                id:         { type: string, format: uuid, description: 可选，客户端生成 }
+                name:       { type: string, minLength: 1, maxLength: 20 }
+                sort_order: { type: integer }
+      responses:
+        '201':
+          description: 已创建
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tag' }
+        '400': { description: TAG_NAME_INVALID, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: TAG_NAME_DUPLICATE / TAG_LIMIT_EXCEEDED, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  /tags/{id}:
+    patch:
+      tags: [mistakes]
+      summary: 重命名 / 调整排序（仅自有标签）
+      description: 错误：400 TAG_NAME_INVALID、403 TAG_READONLY（系统预置）、404 TAG_NOT_FOUND、409 TAG_NAME_DUPLICATE。
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:       { type: string, minLength: 1, maxLength: 20 }
+                sort_order: { type: integer }
+      responses:
+        '200':
+          description: 更新后的标签
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tag' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [mistakes]
+      summary: 删除标签（软删并从错题摘除，幂等）
+      description: 受影响错题的 sync_seq 同步推进，其他设备经 pull 收到不含该标签的错题 upsert 及标签墓碑。
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: 已删除
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detached_mistakes: { type: integer }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /mistakes/{id}:
     get:
@@ -1074,6 +1267,7 @@ paths:
                 per_mistake: { type: integer, minimum: 1, maximum: 5, default: 2 }
                 time_limit_s: { type: integer }
                 due_at: { type: string, format: date-time }
+                reminder_offsets_hours: { type: array, maxItems: 3, items: { type: integer, minimum: 1, maximum: 168 }, default: [24], description: "在 due_at 前多少小时推送 assignment.due_soon（每学生×偏移一次）；缺省 [24]，[] = 不提醒；未给 due_at 时设置本字段返回 400" }
                 student_ids: { type: array, items: { type: string, format: uuid }, description: 缺省 = 全班学生 }
       responses:
         '200': { description: 作业（含 students 数组：status/score/fail_code，如 NO_SOURCE_MISTAKES）, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
@@ -1089,6 +1283,31 @@ paths:
       parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
       responses:
         '200': { description: 作业, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+    patch:
+      tags: [org]
+      summary: 修改作业截止时间/提醒偏移（教师）；修改后重新安排提醒，已发出的偏移不重复推送；已撤回 409 ASSIGNMENT_WITHDRAWN
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                due_at: { type: string, format: date-time, nullable: true, description: 须为未来时间；null = 清除截止时间 }
+                reminder_offsets_hours: { type: array, maxItems: 3, items: { type: integer, minimum: 1, maximum: 168 } }
+      responses:
+        '200': { description: 作业（含 reminder_offsets_hours）, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        '409': { description: ASSIGNMENT_WITHDRAWN }
+  /assignments/{id}/nudge:
+    post:
+      tags: [org]
+      summary: 一键催交（作业所属班级教师）：向未完成学生推送 assignment.nudge，只返回数量；同一作业 6 小时内最多 1 次
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: '{notified:n}（无未完成学生时为 0，且不消耗限流）', content: { application/json: { schema: { type: object, properties: { notified: { type: integer } } } } } }
+        '409': { description: 作业已撤回（ASSIGNMENT_WITHDRAWN）或已过期超过 7 天（ASSIGNMENT_EXPIRED）/ 班级已归档 }
+        '429': { description: 'NUDGE_TOO_SOON，响应含 retry_after_s 字段与 Retry-After 头' }
   /assignments/{id}/redispatch:
     post:
       tags: [org]
@@ -1176,6 +1395,40 @@ components:
         request_id: { type: string, description: 排查用，贯穿 OTel trace_id }
         retry_after_s: { type: integer, format: int64, description: 仅 409 REJOIN_COOLDOWN：距可重新入班的剩余秒数（同时设 Retry-After 头） }
 
+    NotificationQuietHours:
+      type: object
+      required: [start, end, timezone]
+      description: 免打扰时段（用户本地时间）；start > end 表示跨午夜（如 22:00-07:00）；start 不能等于 end
+      properties:
+        start:    { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', example: '22:00' }
+        end:      { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$', example: '07:00' }
+        timezone: { type: string, description: IANA 时区名, example: Asia/Shanghai }
+
+    NotificationPreferencesInput:
+      type: object
+      properties:
+        categories:
+          type: object
+          description: 类别开关，key 仅限 review / assignment / system；缺失的类别按开启处理
+          additionalProperties: { type: boolean }
+          example: { review: true, assignment: true, system: false }
+        quiet_hours:
+          nullable: true
+          allOf: [{ $ref: '#/components/schemas/NotificationQuietHours' }]
+
+    NotificationPreferences:
+      type: object
+      required: [categories, quiet_hours]
+      properties:
+        categories:
+          type: object
+          description: 一定包含全部类别 review / assignment / system
+          additionalProperties: { type: boolean }
+        quiet_hours:
+          nullable: true
+          allOf: [{ $ref: '#/components/schemas/NotificationQuietHours' }]
+        updated_at: { type: string, format: date-time, nullable: true, description: 从未保存过（默认值）时为 null }
+
     CursorPage:
       type: object
       properties:
@@ -1235,6 +1488,19 @@ components:
         kp_ids:     { type: array, items: { type: integer, format: int64 } }
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+        archived_at: { type: string, format: date-time, description: 非空表示已归档；列表默认不返回已归档 }
+
+    Tag:
+      type: object
+      properties:
+        id:            { type: string, format: uuid }
+        name:          { type: string }
+        type:          { type: string, description: 自定义标签为 CUSTOM；系统预置为 CAUSE 等类别 }
+        sort_order:    { type: integer }
+        system:        { type: boolean, description: 系统预置，只读 }
+        mistake_count: { type: integer }
+        created_at:    { type: string, format: date-time }
+        updated_at:    { type: string, format: date-time }
 
     ReviewPlan:
       type: object

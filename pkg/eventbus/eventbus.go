@@ -37,6 +37,7 @@ const (
 	TopicAssignmentAssigned   = "assignment.assigned"    // 新作业（派发成功）→ 学生
 	TopicAssignmentDueSoon    = "assignment.due_soon"    // 截止前约 24h 且未完成 → 学生
 	TopicAssignmentDueSummary = "assignment.due_summary" // 截止后完成情况汇总 → 布置作业的教师
+	TopicAssignmentNudge      = "assignment.nudge"       // 教师一键催交 → 未完成的学生
 )
 
 // AllTopics 全部业务主题，供启动期预建（EnsureTopics）。
@@ -45,7 +46,7 @@ func AllTopics() []string {
 		TopicMistakeCreated, TopicMistakeRecognized, TopicMistakeConfirmed,
 		TopicReviewCompleted, TopicPracticeGraded, TopicGenerationCompleted,
 		TopicGenerationRequested, TopicGradingRequested, TopicUserDeleted, TopicUserRestored,
-		TopicAssignmentAssigned, TopicAssignmentDueSoon, TopicAssignmentDueSummary,
+		TopicAssignmentAssigned, TopicAssignmentDueSoon, TopicAssignmentDueSummary, TopicAssignmentNudge,
 	}
 }
 

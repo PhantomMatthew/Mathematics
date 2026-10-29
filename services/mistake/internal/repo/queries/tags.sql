@@ -40,6 +40,33 @@ UPDATE tags SET deleted_at = now()
 WHERE id = $1 AND user_id = $2
 RETURNING id, sync_seq;
 
+-- name: LockUserTags :exec
+-- 串行化同一用户的标签写（数量上限 / 重名校验需要「读后写」原子性），事务级咨询锁随事务释放
+SELECT pg_advisory_xact_lock(hashtextextended('mistake-tags:' || $1::text, 0));
+
+-- name: CountLiveUserTags :one
+SELECT count(*)::int FROM tags WHERE user_id = $1 AND deleted_at IS NULL;
+
+-- name: FindLiveTagByName :one
+-- 名称大小写不敏感查重（仅与该用户自己的未删标签比较），排除自身
+SELECT id FROM tags
+WHERE user_id = $1 AND deleted_at IS NULL AND lower(name) = lower($2) AND id <> $3
+LIMIT 1;
+
+-- name: ListTagsWithCount :many
+SELECT t.id, t.user_id, t.name, t.type, t.sort_order, t.created_at, t.updated_at, t.sync_seq,
+       (SELECT count(*) FROM mistake_tags mt
+          JOIN mistakes m ON m.id = mt.mistake_id AND m.user_id = $1 AND m.deleted_at IS NULL
+         WHERE mt.tag_id = t.id AND mt.deleted_at IS NULL)::int AS mistake_count
+FROM tags t
+WHERE (t.user_id = $1 OR t.user_id IS NULL) AND t.deleted_at IS NULL
+ORDER BY (t.user_id IS NULL) DESC, t.sort_order, t.created_at, t.id;
+
+-- name: GetUsableTag :one
+-- 自有或系统预置、未软删
+SELECT * FROM tags
+WHERE id = $1 AND deleted_at IS NULL AND (user_id = $2 OR user_id IS NULL);
+
 -- name: GetProcessedMutation :one
 -- push 幂等（SYNC_PROTOCOL.md §4.3）
 SELECT mutation_id, result FROM processed_mutations

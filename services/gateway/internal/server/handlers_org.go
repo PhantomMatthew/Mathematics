@@ -329,12 +329,13 @@ func (s *Server) handleListMemberMistakes(w http.ResponseWriter, r *http.Request
 
 func (s *Server) handleCreateAssignment(w http.ResponseWriter, r *http.Request) {
 	var b struct {
-		Title      string   `json:"title"`
-		KpID       int64    `json:"kp_id"`
-		PerMistake int32    `json:"per_mistake"`
-		TimeLimitS int32    `json:"time_limit_s"`
-		DueAt      string   `json:"due_at"`
-		StudentIDs []string `json:"student_ids"`
+		Title                string   `json:"title"`
+		KpID                 int64    `json:"kp_id"`
+		PerMistake           int32    `json:"per_mistake"`
+		TimeLimitS           int32    `json:"time_limit_s"`
+		DueAt                string   `json:"due_at"`
+		StudentIDs           []string `json:"student_ids"`
+		ReminderOffsetsHours *[]int32 `json:"reminder_offsets_hours"`
 	}
 	if !decodeJSON(w, r, &b) {
 		return
@@ -342,6 +343,9 @@ func (s *Server) handleCreateAssignment(w http.ResponseWriter, r *http.Request) 
 	req := &orgv1.CreateAssignmentRequest{
 		ClassId: r.PathValue("id"), Title: b.Title, KpId: b.KpID, PerMistake: b.PerMistake,
 		TimeLimitS: b.TimeLimitS, StudentIds: b.StudentIDs,
+	}
+	if b.ReminderOffsetsHours != nil {
+		req.SetReminderOffsets, req.ReminderOffsetsHours = true, *b.ReminderOffsetsHours
 	}
 	if b.DueAt != "" {
 		t, err := time.Parse(time.RFC3339, b.DueAt)
@@ -353,6 +357,46 @@ func (s *Server) handleCreateAssignment(w http.ResponseWriter, r *http.Request) 
 	}
 	s.orgDo(w, r, http.StatusCreated, func(ctx context.Context, c orgv1.OrgServiceClient) (proto.Message, error) {
 		return c.CreateAssignment(ctx, req)
+	})
+}
+
+// handleUpdateAssignment PATCH /assignments/{id}：due_at（RFC3339，null = 清除）与 reminder_offsets_hours
+// 只改请求体里出现的键；用 RawMessage 区分「缺省」与「null / 空数组」。
+func (s *Server) handleUpdateAssignment(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		DueAt                json.RawMessage `json:"due_at"`
+		ReminderOffsetsHours *[]int32        `json:"reminder_offsets_hours"`
+	}
+	if !decodeJSON(w, r, &b) {
+		return
+	}
+	req := &orgv1.UpdateAssignmentRequest{AssignmentId: r.PathValue("id")}
+	if len(b.DueAt) > 0 {
+		req.SetDueAt = true
+		if string(bytes.TrimSpace(b.DueAt)) != "null" {
+			var raw string
+			t, err := time.Time{}, json.Unmarshal(b.DueAt, &raw)
+			if err == nil {
+				t, err = time.Parse(time.RFC3339, raw)
+			}
+			if err != nil {
+				writeError(w, r, http.StatusBadRequest, "BAD_REQUEST", "due_at 必须是 RFC3339 时间或 null")
+				return
+			}
+			req.DueAt = timestamppb.New(t)
+		}
+	}
+	if b.ReminderOffsetsHours != nil {
+		req.SetReminderOffsets, req.ReminderOffsetsHours = true, *b.ReminderOffsetsHours
+	}
+	s.orgDo(w, r, http.StatusOK, func(ctx context.Context, c orgv1.OrgServiceClient) (proto.Message, error) {
+		return c.UpdateAssignment(ctx, req)
+	})
+}
+
+func (s *Server) handleNudgeAssignment(w http.ResponseWriter, r *http.Request) {
+	s.orgDo(w, r, http.StatusOK, func(ctx context.Context, c orgv1.OrgServiceClient) (proto.Message, error) {
+		return c.NudgeAssignment(ctx, &orgv1.NudgeAssignmentRequest{AssignmentId: r.PathValue("id")})
 	})
 }
 

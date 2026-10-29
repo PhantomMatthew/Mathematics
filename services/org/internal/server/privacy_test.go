@@ -5,6 +5,21 @@ import (
 	"time"
 )
 
+func TestNormalizeOffsets(t *testing.T) {
+	got, err := normalizeOffsets([]int32{1, 48, 24, 24})
+	if err != nil || len(got) != 3 || got[0] != 48 || got[1] != 24 || got[2] != 1 {
+		t.Fatalf("normalize: %v %v", got, err)
+	}
+	if got, err := normalizeOffsets(nil); err != nil || len(got) != 0 {
+		t.Fatalf("empty: %v %v", got, err)
+	}
+	for _, bad := range [][]int32{{0}, {169}, {-3}, {1, 2, 3, 4}} {
+		if _, err := normalizeOffsets(bad); err == nil {
+			t.Errorf("normalizeOffsets(%v) should fail", bad)
+		}
+	}
+}
+
 func TestRoundCount(t *testing.T) {
 	cases := []struct{ n, step, want int }{
 		{0, 5, 0}, {1, 5, 0}, {2, 5, 0}, {3, 5, 5}, {7, 5, 5}, {8, 5, 10}, {12, 5, 10}, {13, 5, 15},

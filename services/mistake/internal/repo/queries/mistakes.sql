@@ -4,7 +4,7 @@ WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL;
 
 -- name: GetMistakeForUpdate :one
 -- push 裁决用：行锁防止并发 push 同一实体
-SELECT id, user_id, updated_at, sync_seq, deleted_at FROM mistakes
+SELECT id, user_id, updated_at, sync_seq, deleted_at, archived_at FROM mistakes
 WHERE id = $1 AND user_id = $2
 FOR UPDATE;
 
@@ -15,34 +15,88 @@ ORDER BY created_at DESC
 LIMIT $3 OFFSET $4;
 
 -- name: ListMistakesFiltered :many
--- 统一过滤查询：subject/kp/tag/mastery/全文检索 + keyset 分页（(created_at,id) 游标）
--- $2 subject_id=0 不过滤；$3 kp_id=0 不过滤；$4 tag_id 零值 UUID 不过滤；$5 mastery 空不过滤；
--- $6 q 空串不过滤（调用方必须先转义 %/_/\，配合 ESCAPE '\' 防通配符注入）；$7/$8 keyset 游标（首页传 '+infinity'/空 UUID）
--- 检索说明：simple 分词对中文整句不断词，检索用 pg_trgm 三元组子串匹配（中文友好）；
--- zhparser 分词环境上线后可叠加 tsvector 排序（ARCHITECTURE.md §6.1）
-SELECT DISTINCT m.* FROM mistakes m
-LEFT JOIN mistake_kps mk ON mk.mistake_id = m.id AND mk.deleted_at IS NULL
-LEFT JOIN mistake_tags mt ON mt.mistake_id = m.id AND mt.deleted_at IS NULL
-LEFT JOIN tags tg ON tg.id = mt.tag_id AND tg.deleted_at IS NULL
-WHERE m.user_id = $1
+-- 统一过滤查询 + keyset 分页（(created_at,id) 游标；首页传 9999-12-31 / uuid.Max）。
+-- subject_id=0、kp_id=0、tag_ids 空数组、mastery/q 空串、created_* NULL 均表示不过滤；
+-- tag_ids 为 AND 语义（调用方先去重，cardinality = 不同标签数）；
+-- archived：exclude（默认）/ only / include。
+-- q 由调用方先转义 %/_/\，配合 ESCAPE '\' 防通配符注入，并限长 50 字符。
+-- 检索说明：simple 分词对中文整句不断词，故用 pg_trgm 三元组 + ILIKE 子串匹配（中文友好）；
+-- 各 content 表达式已建 GIN trgm 索引；知识点名走 mistake_kps→knowledge_points 子查询
+-- （知识点表仅千级行，idx_kp_name_trgm 兜底）。EXISTS/OR 组合下优先走 (user_id, created_at) 索引顺扫并过滤。
+SELECT m.* FROM mistakes m
+WHERE m.user_id = sqlc.arg(owner_id)
   AND m.deleted_at IS NULL
-  AND ($2::smallint = 0 OR m.subject_id = $2)
-  AND ($3::bigint = 0 OR mk.kp_id = $3)
-  AND ($4::uuid = '00000000-0000-0000-0000-000000000000'::uuid OR tg.id = $4)
-  AND ($5::text = '' OR m.mastery::text = $5)
-  AND ($6::text = '' OR m.content->>'stem_text' ILIKE '%' || $6 || '%' ESCAPE '\'
-                       OR m.content->>'analysis' ILIKE '%' || $6 || '%' ESCAPE '\')
-  AND (m.created_at, m.id) < ($7::timestamptz, $8::uuid)
+  AND (sqlc.arg(subject_id)::smallint = 0 OR m.subject_id = sqlc.arg(subject_id))
+  AND (sqlc.arg(kp_id)::bigint = 0 OR EXISTS (
+        SELECT 1 FROM mistake_kps mk
+        WHERE mk.mistake_id = m.id AND mk.kp_id = sqlc.arg(kp_id) AND mk.deleted_at IS NULL))
+  AND (cardinality(sqlc.arg(tag_ids)::uuid[]) = 0 OR (
+        SELECT count(DISTINCT mt.tag_id) FROM mistake_tags mt
+        JOIN tags tg ON tg.id = mt.tag_id AND tg.deleted_at IS NULL
+        WHERE mt.mistake_id = m.id AND mt.deleted_at IS NULL AND mt.tag_id = ANY(sqlc.arg(tag_ids)::uuid[])
+      ) = cardinality(sqlc.arg(tag_ids)::uuid[]))
+  AND (sqlc.arg(mastery)::text = '' OR m.mastery::text = sqlc.arg(mastery))
+  AND (sqlc.arg(q)::text = ''
+       OR m.content->>'stem_text'  ILIKE '%' || sqlc.arg(q) || '%' ESCAPE '\'
+       OR m.content->>'stem_latex' ILIKE '%' || sqlc.arg(q) || '%' ESCAPE '\'
+       OR m.content->>'analysis'   ILIKE '%' || sqlc.arg(q) || '%' ESCAPE '\'
+       OR m.content->>'my_answer'  ILIKE '%' || sqlc.arg(q) || '%' ESCAPE '\'
+       OR EXISTS (
+            SELECT 1 FROM mistake_kps mk
+            JOIN knowledge_points kp ON kp.id = mk.kp_id
+            WHERE mk.mistake_id = m.id AND mk.deleted_at IS NULL
+              AND kp.name ILIKE '%' || sqlc.arg(q) || '%' ESCAPE '\'))
+  AND (sqlc.narg(created_from)::timestamptz IS NULL OR m.created_at >= sqlc.narg(created_from))
+  AND (sqlc.narg(created_to)::timestamptz IS NULL OR m.created_at < sqlc.narg(created_to))
+  AND (sqlc.arg(archived)::text = 'include'
+       OR (sqlc.arg(archived) = 'only' AND m.archived_at IS NOT NULL)
+       OR (sqlc.arg(archived) = 'exclude' AND m.archived_at IS NULL))
+  AND (m.created_at, m.id) < (sqlc.arg(cursor_time)::timestamptz, sqlc.arg(cursor_id)::uuid)
 ORDER BY m.created_at DESC, m.id DESC
-LIMIT $9;
+LIMIT sqlc.arg(page_limit);
+
+-- name: SetMistakeArchived :one
+-- 归档/取消归档：仅在状态确实变化时写（触发器刷新 updated_at/sync_seq），无变化返回 no rows = 幂等空操作
+UPDATE mistakes
+SET archived_at = CASE WHEN sqlc.arg(archived)::boolean THEN now() ELSE NULL END
+WHERE id = sqlc.arg(mistake_id) AND user_id = sqlc.arg(owner_id) AND deleted_at IS NULL
+  AND (archived_at IS NOT NULL) <> sqlc.arg(archived)::boolean
+RETURNING id, sync_seq;
+
+-- name: TouchMistake :one
+-- 标签关联变化后刷新错题版本（updated_at/sync_seq 由触发器维护），使其他设备经下行拿到新的 tag_ids
+UPDATE mistakes SET updated_at = now()
+WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
+RETURNING id, sync_seq;
+
+-- name: UpsertMistakeTag :exec
+INSERT INTO mistake_tags (mistake_id, tag_id)
+VALUES ($1, $2)
+ON CONFLICT (mistake_id, tag_id) DO UPDATE SET deleted_at = NULL;
+
+-- name: SoftDeleteMistakeTag :execrows
+UPDATE mistake_tags SET deleted_at = now()
+WHERE mistake_id = $1 AND tag_id = $2 AND deleted_at IS NULL;
+
+-- name: DetachTagFromMistakes :many
+-- 删除标签时摘除该用户错题上的所有关联，返回受影响错题 id（随后由 TouchMistakesByIDs 刷新版本）
+UPDATE mistake_tags SET deleted_at = now()
+WHERE tag_id = $1 AND deleted_at IS NULL
+  AND mistake_id IN (SELECT m.id FROM mistakes m WHERE m.user_id = $2)
+RETURNING mistake_id;
+
+-- name: TouchMistakesByIDs :execrows
+-- 刷新（未软删）错题版本，使其他设备经下行拿到新的 tag_ids
+UPDATE mistakes SET updated_at = now()
+WHERE id = ANY($1::uuid[]) AND user_id = $2 AND deleted_at IS NULL;
 
 -- name: SearchMistakes :many
 -- 全文检索（tsvector，中文环境换 zhparser 配置）
 SELECT *, ts_rank(search_vector, q) AS rank
 FROM mistakes, to_tsquery('simple', $3) q
-WHERE user_id = $1
-  AND subject_id = $2
-  AND deleted_at IS NULL
+WHERE mistakes.user_id = $1
+  AND mistakes.subject_id = $2
+  AND mistakes.deleted_at IS NULL
   AND search_vector @@ q
 ORDER BY rank DESC
 LIMIT $4;

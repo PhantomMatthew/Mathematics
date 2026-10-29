@@ -62,6 +62,8 @@ type mistakePayload struct {
 	Difficulty *int16          `json:"difficulty"`
 	KpIDs      []int64         `json:"kp_ids"`
 	TagIDs     []uuid.UUID     `json:"tag_ids"`
+	// Archived 缺省（nil）= 不改动归档状态：旧客户端的全量 push 不会误取消归档
+	Archived *bool `json:"archived"`
 }
 
 type tagPayload struct {
@@ -230,6 +232,9 @@ func (s *MistakeServer) applyMistakeMutation(ctx context.Context, tx pgx.Tx, q *
 		if len(p.Content) == 0 {
 			return errResult(m, "VALIDATION_FAILED", "content required")
 		}
+		if distinctTagCount(p.TagIDs) > maxTagsPerMistake {
+			return errResult(m, errTooManyTags.Code, errTooManyTags.Msg)
+		}
 	}
 
 	var seq int64
@@ -311,6 +316,16 @@ func (s *MistakeServer) applyMistakeMutation(ctx context.Context, tx pgx.Tx, q *
 		if err := q.ReplaceMistakeTags(ctx, sqlcdb.ReplaceMistakeTagsParams{MistakeID: entityID, Column2: p.TagIDs}); err != nil {
 			return errResult(m, "INTERNAL", "replace tags: "+err.Error())
 		}
+		if p.Archived != nil {
+			// 仅状态变化时才写；同事务内再次刷新 sync_seq，返回给客户端的是最终序号
+			row, err := q.SetMistakeArchived(ctx, sqlcdb.SetMistakeArchivedParams{Archived: *p.Archived, MistakeID: entityID, OwnerID: uid})
+			if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+				return errResult(m, "INTERNAL", "set archived: "+err.Error())
+			}
+			if err == nil {
+				seq = row.SyncSeq
+			}
+		}
 	}
 	return &mistakev1.MutationResult{MutationId: m.MutationId, Status: "applied", EntityId: m.EntityId, SyncSeq: seq}
 }
@@ -326,6 +341,12 @@ func (s *MistakeServer) applyTagMutation(ctx context.Context, q *sqlcdb.Queries,
 	clientTime := m.ClientUpdatedAt.AsTime()
 	serverNow := time.Now()
 
+	// create/update 需要「计数/查重 → 写入」原子：先取用户级咨询锁，再取行锁（与 REST 路径同序，避免死锁）
+	if m.Op == "create" || m.Op == "update" {
+		if err := q.LockUserTags(ctx, uid.String()); err != nil {
+			return errResult(m, "INTERNAL", "lock user tags")
+		}
+	}
 	existing, err := q.GetTagForUpdate(ctx, sqlcdb.GetTagForUpdateParams{ID: entityID, UserID: pgUUID(uid)})
 	notFound := errors.Is(err, pgx.ErrNoRows)
 	if err != nil && !notFound {
@@ -375,11 +396,36 @@ func (s *MistakeServer) applyTagMutation(ctx context.Context, q *sqlcdb.Queries,
 		if p.Type == "" {
 			p.Type = "CUSTOM"
 		}
+		// 与 REST 同一套规则：名称合法 / 每用户上限 / 大小写不敏感去重。
+		// 存量非法旧名在「名称未变」的更新（如仅改排序）中放行，避免老数据无法再编辑。
+		alive := !notFound && !existing.DeletedAt.Valid
+		if !(m.Op == "update" && alive && existing.Name == p.Name) {
+			name, err := checkTagWrite(ctx, q, uid, entityID, p.Name, alive)
+			if err != nil {
+				var re *ruleError
+				if errors.As(err, &re) {
+					return errResult(m, re.Code, re.Msg)
+				}
+				return errResult(m, "INTERNAL", err.Error())
+			}
+			p.Name = name
+		}
 	}
 
 	var seq int64
 	switch m.Op {
 	case "create":
+		if !notFound && existing.DeletedAt.Valid {
+			// 撞既有 tombstone：裁决已判 Apply，转复活（同 mistakes），不报 PK 冲突
+			row, err := q.UpdateTagByPush(ctx, sqlcdb.UpdateTagByPushParams{
+				ID: entityID, UserID: pgUUID(uid), Name: p.Name, SortOrder: p.SortOrder,
+			})
+			if err != nil {
+				return errResult(m, "INTERNAL", "resurrect tag: "+err.Error())
+			}
+			seq = row.SyncSeq
+			break
+		}
 		row, err := q.InsertTag(ctx, sqlcdb.InsertTagParams{
 			ID: entityID, UserID: pgtype.UUID{Bytes: uid, Valid: true},
 			Name: p.Name, Type: p.Type, SortOrder: p.SortOrder,
@@ -397,11 +443,12 @@ func (s *MistakeServer) applyTagMutation(ctx context.Context, q *sqlcdb.Queries,
 		}
 		seq = row.SyncSeq
 	case "delete":
-		row, err := q.SoftDeleteTag(ctx, sqlcdb.SoftDeleteTagParams{ID: entityID, UserID: pgUUID(uid)})
+		// 删除 = 软删标签 + 从错题摘除关联（刷新受影响错题版本，其他设备下行可见）
+		delSeq, _, err := softDeleteTagAndDetach(ctx, q, uid, entityID)
 		if err != nil {
 			return errResult(m, "INTERNAL", "delete tag: "+err.Error())
 		}
-		seq = row.SyncSeq
+		seq = delSeq
 	default:
 		return errResult(m, "VALIDATION_FAILED", "unknown op: "+m.Op)
 	}
@@ -584,12 +631,28 @@ func (s *MistakeServer) ListMistakes(ctx context.Context, req *mistakev1.ListMis
 		cursorTime, cursorID = t, id
 	}
 
-	var tagID uuid.UUID // 零值 = 不过滤
-	if req.TagId != "" {
-		tagID, err = uuid.Parse(req.TagId)
-		if err != nil {
-			return nil, status.Error(codes.InvalidArgument, "invalid tag_id")
-		}
+	tagIDs, err := parseTagFilter(req.TagId, req.TagIds)
+	if err != nil {
+		return nil, err
+	}
+	q2, err := normalizeSearchQuery(req.Q)
+	if err != nil {
+		return nil, err
+	}
+	archived := req.Archived
+	switch archived {
+	case "":
+		archived = "exclude"
+	case "exclude", "only", "include":
+	default:
+		return nil, status.Error(codes.InvalidArgument, "VALIDATION_FAILED: archived 须为 exclude/only/include")
+	}
+	var createdFrom, createdTo pgtype.Timestamptz
+	if req.CreatedFrom != nil {
+		createdFrom = pgtype.Timestamptz{Time: req.CreatedFrom.AsTime(), Valid: true}
+	}
+	if req.CreatedTo != nil {
+		createdTo = pgtype.Timestamptz{Time: req.CreatedTo.AsTime(), Valid: true}
 	}
 	mastery := ""
 	if req.Mastery != commonv1.MasteryStatus_MASTERY_STATUS_UNSPECIFIED {
@@ -597,15 +660,18 @@ func (s *MistakeServer) ListMistakes(ctx context.Context, req *mistakev1.ListMis
 	}
 
 	rows, err := q.ListMistakesFiltered(ctx, sqlcdb.ListMistakesFilteredParams{
-		UserID:  uid,
-		Column2: int16(req.SubjectId),
-		Column3: req.KpId,
-		Column4: tagID,
-		Column5: mastery,
-		Column6: escapeILike(req.Q),
-		Column7: cursorTime,
-		Column8: cursorID,
-		Limit:   limit + 1,
+		OwnerID:     uid,
+		SubjectID:   int16(req.SubjectId),
+		KpID:        req.KpId,
+		TagIds:      tagIDs,
+		Mastery:     mastery,
+		Q:           escapeILike(q2),
+		CreatedFrom: createdFrom,
+		CreatedTo:   createdTo,
+		Archived:    archived,
+		CursorTime:  cursorTime,
+		CursorID:    cursorID,
+		PageLimit:   limit + 1,
 	})
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "list mistakes: %v", err)
@@ -1023,6 +1089,9 @@ func mistakeToProto(row sqlcdb.Mistake, kps []int64, tags []uuid.UUID) *mistakev
 	}
 	if row.Source.Valid {
 		m.Source = row.Source.String
+	}
+	if row.ArchivedAt.Valid {
+		m.ArchivedAt = timestamppb.New(row.ArchivedAt.Time)
 	}
 	if row.Difficulty.Valid {
 		m.Difficulty = int32(row.Difficulty.Int16)

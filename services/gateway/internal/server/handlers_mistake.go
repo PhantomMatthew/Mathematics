@@ -32,8 +32,17 @@ func (s *Server) handleListMistakes(w http.ResponseWriter, r *http.Request) {
 		SubjectId: subjectID,
 		KpId:      kpID,
 		TagId:     q.Get("tag_id"),
+		TagIds:    splitCSVParams(q["tag_ids"]),
 		Q:         q.Get("q"),
+		Archived:  q.Get("archived"),
 		Page:      &commonv1.PageRequest{Cursor: q.Get("cursor"), Limit: limit},
+	}
+	var ok2 bool
+	if req.CreatedFrom, ok2 = queryTime(w, r, "created_from"); !ok2 {
+		return
+	}
+	if req.CreatedTo, ok2 = queryTime(w, r, "created_to"); !ok2 {
+		return
 	}
 	// mastery 枚举字符串 → proto 枚举（UNKNOWN 值按 0 = 不筛选，宽松处理）
 	if m := q.Get("mastery"); m != "" {

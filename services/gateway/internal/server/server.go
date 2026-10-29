@@ -137,6 +137,8 @@ func (s *Server) routes() {
 	// notification
 	s.mux.HandleFunc("PUT /notifications/push-token", s.handleRegisterPushToken)
 	s.mux.HandleFunc("DELETE /notifications/push-token", s.handleUnregisterPushToken)
+	s.mux.HandleFunc("GET /notifications/preferences", s.handleGetNotificationPreferences)
+	s.mux.HandleFunc("PUT /notifications/preferences", s.handleUpdateNotificationPreferences)
 
 	// sync（网关按 scope 路由分发，SYNC_PROTOCOL.md §2）
 	s.mux.HandleFunc("POST /sync/push", s.handleSyncPush)
@@ -145,6 +147,13 @@ func (s *Server) routes() {
 	// mistakes
 	s.mux.HandleFunc("GET /mistakes", s.handleListMistakes)
 	s.mux.HandleFunc("GET /mistakes/{id}", s.handleGetMistake)
+	s.mux.HandleFunc("POST /mistakes/batch", s.handleBatchMistakes)
+	s.mux.HandleFunc("PUT /mistakes/{id}/tags/{tag_id}", s.handleMistakeTag("add_tag"))
+	s.mux.HandleFunc("DELETE /mistakes/{id}/tags/{tag_id}", s.handleMistakeTag("remove_tag"))
+	s.mux.HandleFunc("GET /tags", s.handleListTags)
+	s.mux.HandleFunc("POST /tags", s.handleCreateTag)
+	s.mux.HandleFunc("PATCH /tags/{id}", s.handleUpdateTag)
+	s.mux.HandleFunc("DELETE /tags/{id}", s.handleDeleteTag)
 	s.mux.HandleFunc("DELETE /mistakes/{id}", s.handleDeleteMistake)
 	s.mux.HandleFunc("POST /mistakes/{id}/confirm-ocr", s.handleConfirmOcr)
 
@@ -210,6 +219,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /classes/{id}/assignments", s.handleCreateAssignment)
 	s.mux.HandleFunc("GET /classes/{id}/assignments", s.handleListAssignments)
 	s.mux.HandleFunc("GET /assignments/{id}", s.handleGetAssignment)
+	s.mux.HandleFunc("PATCH /assignments/{id}", s.handleUpdateAssignment)
+	s.mux.HandleFunc("POST /assignments/{id}/nudge", s.handleNudgeAssignment)
 	s.mux.HandleFunc("POST /assignments/{id}/redispatch", s.handleRedispatchAssignment)
 	s.mux.HandleFunc("POST /assignments/{id}/withdraw", s.handleWithdrawAssignment)
 	s.mux.HandleFunc("GET /me/assignments", s.handleListMyAssignments)

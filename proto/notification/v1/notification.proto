@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package notification.v1;
 
+import "google/protobuf/timestamp.proto";
+
 option go_package = "github.com/phantommatthew/mathematics/gen/notification/v1;notificationv1";
 
 // notification-svc：推送令牌管理 + 推送发送（正常经 MQ 事件触发，RPC 为补偿通道）
@@ -11,6 +13,31 @@ service NotificationService {
 
   // 内部：其他服务的事件补偿通道（mistake.recognized / generation.completed）
   rpc SendPush(SendPushRequest) returns (SendPushResponse);
+
+  // 通知偏好与免打扰（当前用户）
+  rpc GetPreferences(GetPreferencesRequest) returns (NotificationPreferences);
+  // 整体替换；校验失败返回 InvalidArgument，message 以 "CODE: 描述" 带业务错误码
+  rpc UpdatePreferences(UpdatePreferencesRequest) returns (NotificationPreferences);
+}
+
+message GetPreferencesRequest {}
+
+// 免打扰时段：本地时间 HH:MM（24h），start > end 表示跨午夜；timezone 为 IANA 名。
+message QuietHours {
+  string start = 1;
+  string end = 2;
+  string timezone = 3;
+}
+
+message NotificationPreferences {
+  map<string, bool> categories = 1;  // review / assignment / system
+  QuietHours quiet_hours = 2;        // 未设置 = 无免打扰
+  google.protobuf.Timestamp updated_at = 3;  // 从未保存过（默认值）时为空
+}
+
+message UpdatePreferencesRequest {
+  map<string, bool> categories = 1;
+  QuietHours quiet_hours = 2;
 }
 
 message RegisterPushTokenRequest {

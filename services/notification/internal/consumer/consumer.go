@@ -10,11 +10,13 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/phantommatthew/mathematics/pkg/eventbus"
+	"github.com/phantommatthew/mathematics/services/notification/internal/policy"
 	"github.com/phantommatthew/mathematics/services/notification/internal/server"
 )
 
@@ -59,7 +61,7 @@ func (c *Consumer) HandleMistakeRecognized(ctx context.Context, e eventbus.Event
 	if _, err := uuid.Parse(p.MistakeID); err != nil {
 		return fmt.Errorf("%s id=%s: invalid mistake_id %q", e.Type, e.ID, p.MistakeID)
 	}
-	return c.deliver(ctx, e, uid,
+	return c.deliver(ctx, e, uid, policy.CategoryOf(e.Type), time.Time{},
 		"错题识别完成", "错题识别完成，快去确认",
 		map[string]string{"route": "/mistakes/" + p.MistakeID})
 }
@@ -77,7 +79,7 @@ func (c *Consumer) HandleGenerationCompleted(ctx context.Context, e eventbus.Eve
 	if _, err := uuid.Parse(p.SetID); err != nil {
 		return fmt.Errorf("%s id=%s: invalid set_id %q", e.Type, e.ID, p.SetID)
 	}
-	return c.deliver(ctx, e, uid,
+	return c.deliver(ctx, e, uid, policy.CategoryOf(e.Type), time.Time{},
 		"练习卷已备好", fmt.Sprintf("你的举一反三练习卷已备好，共 %d 题", p.TotalCount),
 		map[string]string{"route": "/practice/sets/" + p.SetID})
 }
@@ -90,7 +92,7 @@ func (c *Consumer) HandleGenerationCompleted(ctx context.Context, e eventbus.Eve
 // 崩溃，该事件的推送丢失（窗口极小，接受：推送仅作提醒，用户打开 App 仍可见内容）。
 // 部分设备失败照旧记日志接受（单台设备令牌失效不应阻塞事件，与 SendPush 补偿通道
 // 语义一致）。
-func (c *Consumer) deliver(ctx context.Context, e eventbus.Event, uid uuid.UUID, title, body string, data map[string]string) error {
+func (c *Consumer) deliver(ctx context.Context, e eventbus.Event, uid uuid.UUID, cat policy.Category, expiresAt time.Time, title, body string, data map[string]string) error {
 	eventID, err := uuid.Parse(e.ID)
 	if err != nil {
 		return fmt.Errorf("%s: invalid event_id %q", e.Type, e.ID)
@@ -111,8 +113,30 @@ func (c *Consumer) deliver(ctx context.Context, e eventbus.Event, uid uuid.UUID,
 		tx.Rollback(ctx)
 		return nil // 重复事件：已处理过，直接成功
 	}
+
+	// 偏好检查与去重标记同事务：丢弃 = 标记已处理（不重试）；延后 = 标记 + 延后记录原子落库
+	prefs, _, err := policy.Load(ctx, tx, uid)
+	if err != nil {
+		tx.Rollback(ctx)
+		return fmt.Errorf("load notification preferences: %w", err)
+	}
+	d := prefs.Decide(cat, nowFn(), expiresAt)
+	switch d.Action {
+	case policy.Drop:
+		log.Printf("notification dropped: event=%s type=%s user=%s category=%s reason=%s", e.ID, e.Type, uid, cat, d.Reason)
+	case policy.Defer:
+		if err := policy.Enqueue(ctx, tx, uid, cat, title, body, data, d.DeliverAt, expiresAt); err != nil {
+			tx.Rollback(ctx)
+			return fmt.Errorf("defer notification: %w", err)
+		}
+		log.Printf("notification deferred: event=%s type=%s user=%s category=%s until=%s reason=%s",
+			e.ID, e.Type, uid, cat, d.DeliverAt.UTC().Format(time.RFC3339), d.Reason)
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("commit: %w", err)
+	}
+	if d.Action != policy.Send {
+		return nil
 	}
 
 	// commit 成功后才推送（去重标记已落库；失败处理见函数注释的取舍说明）

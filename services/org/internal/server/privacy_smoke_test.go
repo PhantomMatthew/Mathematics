@@ -192,7 +192,7 @@ func TestAssignmentRemindersSmoke(t *testing.T) {
 	if n := events(eventbus.TopicAssignmentAssigned); n != 2 {
 		t.Fatalf("redispatch duplicated pushes: %d", n)
 	}
-	// 排了 2 条 due-soon（due-24h）+ 1 条汇总（due）
+	// 排了 2 条 due-soon（默认偏移 24h）+ 1 条汇总（due）
 	var soon, sum int
 	for _, p := range q.adds {
 		switch {
@@ -213,7 +213,7 @@ func TestAssignmentRemindersSmoke(t *testing.T) {
 	}
 
 	// 进入 24h 窗口：DB 扫描兜底；s2 已完成 → 不提醒；重复扫描幂等
-	e.exec(`UPDATE assignments SET due_at = now() + interval '12 hours' WHERE id = $1`, a.Id)
+	e.exec(`UPDATE assignments SET due_at = now() + interval '12 hours', reminders_set_at = now() - interval '3 days' WHERE id = $1`, a.Id)
 	e.exec(`UPDATE assignment_students SET created_at = now() - interval '3 days' WHERE assignment_id = $1`, a.Id)
 	e.exec(`UPDATE practice_sets SET status = 'FINISHED' WHERE id = (SELECT practice_set_id FROM assignment_students WHERE assignment_id = $1 AND user_id = $2)`, a.Id, s2)
 	e.srv.SweepRemindersOnce(e.ctx)
@@ -254,7 +254,7 @@ func TestAssignmentReminderSkipsSmoke(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e.exec(`UPDATE assignments SET due_at = now() + interval '12 hours' WHERE id = $1`, a.Id)
+	e.exec(`UPDATE assignments SET due_at = now() + interval '12 hours', reminders_set_at = now() - interval '3 days' WHERE id = $1`, a.Id)
 	e.exec(`UPDATE assignment_students SET created_at = now() - interval '3 days' WHERE assignment_id = $1`, a.Id)
 	e.exec(`UPDATE class_members SET suspended_at = now() WHERE class_id = $1 AND user_id = $2`, classID, s2)
 	if _, err := e.srv.LeaveClass(mustCtx(e, s3), &orgv1.LeaveClassRequest{ClassId: classID}); err != nil {

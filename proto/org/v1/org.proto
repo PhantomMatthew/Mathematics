@@ -49,6 +49,8 @@ service OrgService {
   rpc GetAssignment(GetAssignmentRequest) returns (Assignment);
   rpc RedispatchAssignment(RedispatchAssignmentRequest) returns (Assignment);
   rpc WithdrawAssignment(WithdrawAssignmentRequest) returns (Assignment);
+  rpc UpdateAssignment(UpdateAssignmentRequest) returns (Assignment);
+  rpc NudgeAssignment(NudgeAssignmentRequest) returns (NudgeAssignmentResponse);
   rpc ListMyAssignments(ListMyAssignmentsRequest) returns (ListMyAssignmentsResponse);
 
   // 内部：user-svc 注销账号后的成员关系清理/匿名化（user.deleted 事件的同步补偿通道，仅 internal 令牌）
@@ -308,6 +310,7 @@ message Assignment {
   repeated AssignmentStudent students = 11;  // 教师视角：全员；学生视角：仅本人；列表接口不返回
   string class_name = 12;
   bool withdrawn = 13;                       // 已撤回：不再产生提醒，学生列表不可见
+  repeated int32 reminder_offsets_hours = 14; // 教师视角：截止前提醒偏移（小时，降序）；空 = 不提醒
 }
 message CreateAssignmentRequest {
   string class_id = 1;
@@ -317,7 +320,18 @@ message CreateAssignmentRequest {
   int32 time_limit_s = 5;            // 0 = 不限
   google.protobuf.Timestamp due_at = 6;
   repeated string student_ids = 7;   // 空 = 全班学生
+  repeated int32 reminder_offsets_hours = 8;  // 每项 1~168、最多 3 个；set_reminder_offsets=false 时缺省 [24]
+  bool set_reminder_offsets = 9;     // gateway 在请求体带 reminder_offsets_hours 键时置 true（区分「缺省」与「空数组 = 不提醒」）
 }
+message UpdateAssignmentRequest {
+  string assignment_id = 1;
+  bool set_due_at = 2;               // true 时用 due_at 覆盖（due_at 为空 = 清除截止时间）
+  google.protobuf.Timestamp due_at = 3;
+  bool set_reminder_offsets = 4;     // true 时用 reminder_offsets_hours 覆盖（空 = 不提醒）
+  repeated int32 reminder_offsets_hours = 5;
+}
+message NudgeAssignmentRequest { string assignment_id = 1; }
+message NudgeAssignmentResponse { int32 notified = 1; }  // 仅数量，不含任何学生信息
 message ListAssignmentsRequest { string class_id = 1; }
 message ListAssignmentsResponse { repeated Assignment items = 1; }
 message GetAssignmentRequest { string assignment_id = 1; }

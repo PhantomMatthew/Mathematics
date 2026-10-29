@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"log"
+	"sort"
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
@@ -25,11 +27,16 @@ const (
 	kindDueSoon    = "DUE_SOON"
 	kindDueSummary = "DUE_SUMMARY"
 
-	dueSoonLead       = 24 * time.Hour
 	assignedTTL       = 24 * time.Hour
 	summaryTTL        = 24 * time.Hour
 	reminderRetryWait = time.Minute
 	reminderPollEvery = 15 * time.Second
+
+	maxReminderOffsets   = 3
+	maxReminderOffsetHrs = 168
+	defaultOffsetHrs     = 24
+	// dueSoonSkew 延迟队列以整秒为刻度，触发时允许的时钟偏差。
+	dueSoonSkew = 2 * time.Second
 )
 
 // ReminderQueue 延迟队列抽象：*delayqueue.Queue 满足；测试可注入 fake。
@@ -42,24 +49,59 @@ type reminderJob struct {
 	Kind         string `json:"k"`
 	AssignmentID string `json:"a"`
 	UserID       string `json:"u,omitempty"`
+	OffsetHours  int    `json:"o,omitempty"` // 仅 DUE_SOON；缺省（旧版消息）按 24 处理
 }
 
-func dueSoonMember(aid, uid uuid.UUID) string { return "due:" + aid.String() + ":" + uid.String() }
-func summaryMember(aid uuid.UUID) string      { return "sum:" + aid.String() }
+func dueSoonMember(aid, uid uuid.UUID, offset int) string {
+	return "due:" + aid.String() + ":" + uid.String() + ":" + strconv.Itoa(offset)
+}
+func summaryMember(aid uuid.UUID) string { return "sum:" + aid.String() }
 
-// scheduleDueSoon 在 due_at-24h 排一条提醒；已进入 24h 窗口则不排（由「新作业」推送与 DB 扫描覆盖）。
-func (s *OrgServer) scheduleDueSoon(ctx context.Context, aid uuid.UUID, due time.Time, users ...uuid.UUID) {
+// normalizeOffsets 校验并规范化提醒偏移：每项 1~168、最多 3 个；去重并降序（大偏移先触发）。空 = 不提醒。
+func normalizeOffsets(in []int32) ([]int16, error) {
+	out := make([]int16, 0, maxReminderOffsets)
+	seen := map[int32]bool{}
+	for _, h := range in {
+		if h < 1 || h > maxReminderOffsetHrs {
+			return nil, errBadRequest("reminder_offsets_hours 每项需为 1~168 的整数")
+		}
+		if !seen[h] {
+			seen[h] = true
+			out = append(out, int16(h))
+		}
+	}
+	if len(out) > maxReminderOffsets {
+		return nil, errBadRequest("reminder_offsets_hours 最多 3 个")
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i] > out[j] })
+	return out, nil
+}
+
+func offsetsProto(in []int16) []int32 {
+	out := make([]int32, len(in))
+	for i, h := range in {
+		out[i] = int32(h)
+	}
+	return out
+}
+
+// scheduleDueSoon 为每个 (学生, 偏移) 在 due_at-偏移 排一条提醒；该时间点已过去的偏移不排
+// （「新作业」推送与 DB 扫描覆盖进入窗口之后才派发的情形）。同 member 重复 Push 即重排。
+func (s *OrgServer) scheduleDueSoon(ctx context.Context, aid uuid.UUID, due time.Time, offsets []int16, users ...uuid.UUID) {
 	if s.reminders == nil {
 		return
 	}
-	at := due.Add(-dueSoonLead)
-	if !at.After(time.Now()) {
-		return
-	}
-	for _, u := range users {
-		raw, _ := json.Marshal(reminderJob{Kind: kindDueSoon, AssignmentID: aid.String(), UserID: u.String()})
-		if err := s.reminders.Push(ctx, dueSoonMember(aid, u), at, raw); err != nil {
-			log.Printf("org reminders: schedule due-soon %s/%s: %v", aid, u, err)
+	now := time.Now()
+	for _, off := range offsets {
+		at := due.Add(-time.Duration(off) * time.Hour)
+		if !at.After(now) {
+			continue
+		}
+		for _, u := range users {
+			raw, _ := json.Marshal(reminderJob{Kind: kindDueSoon, AssignmentID: aid.String(), UserID: u.String(), OffsetHours: int(off)})
+			if err := s.reminders.Push(ctx, dueSoonMember(aid, u, int(off)), at, raw); err != nil {
+				log.Printf("org reminders: schedule due-soon %s/%s/%dh: %v", aid, u, off, err)
+			}
 		}
 	}
 }
@@ -75,10 +117,11 @@ func (s *OrgServer) scheduleSummary(ctx context.Context, aid uuid.UUID, due time
 }
 
 // publishReminder 在同一事务内抢占提醒行并写 outbox；返回是否真正发出。
-func (s *OrgServer) publishReminder(ctx context.Context, tq *sqlcdb.Queries, tx pgx.Tx, kind, topic string, n eventbus.AssignmentNotice, publish bool) (bool, error) {
+// offset 仅 DUE_SOON 使用（其它 kind 传 0）；publish=false 时只占位不发（被更近的偏移取代 / 无人可汇总）。
+func (s *OrgServer) publishReminder(ctx context.Context, tq *sqlcdb.Queries, tx pgx.Tx, kind, topic string, offset int, n eventbus.AssignmentNotice, publish bool) (bool, error) {
 	aid, _ := uuid.Parse(n.AssignmentID)
 	uid, _ := uuid.Parse(n.UserID)
-	got, err := tq.ClaimAssignmentReminder(ctx, sqlcdb.ClaimAssignmentReminderParams{AssignmentID: aid, UserID: uid, Kind: kind})
+	got, err := tq.ClaimAssignmentReminder(ctx, sqlcdb.ClaimAssignmentReminderParams{AssignmentID: aid, UserID: uid, Kind: kind, OffsetHours: int32(offset)})
 	if err != nil {
 		return false, err
 	}
@@ -127,14 +170,19 @@ func (s *OrgServer) emitAssigned(ctx context.Context, aid, user uuid.UUID) error
 		n.DueAt = &d
 		n.ExpiresAt = minTime(n.ExpiresAt, d)
 	}
-	if _, err := s.publishReminder(ctx, tq, tx, kindAssigned, eventbus.TopicAssignmentAssigned, n, true); err != nil {
+	if _, err := s.publishReminder(ctx, tq, tx, kindAssigned, eventbus.TopicAssignmentAssigned, 0, n, true); err != nil {
 		return err
 	}
 	return tx.Commit(ctx)
 }
 
-// processDueSoon 复核资格后发「即将截止」。返回 error 表示需重试。
-func (s *OrgServer) processDueSoon(ctx context.Context, aid, user uuid.UUID) error {
+// processDueSoon 复核资格后发「截止前 offset 小时」提醒。返回 error 表示需重试。
+// 跳过（不占位、不发）：作业被改期/改偏移后该偏移不再适用或时间点未到的陈旧队列消息。
+// 占位不发：同一学生有更近的偏移已到点（积压 / 补偿时只推最近一条，避免连发多条）。
+func (s *OrgServer) processDueSoon(ctx context.Context, aid, user uuid.UUID, offset int) error {
+	if offset <= 0 {
+		offset = defaultOffsetHrs
+	}
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return err
@@ -149,11 +197,26 @@ func (s *OrgServer) processDueSoon(ctx context.Context, aid, user uuid.UUID) err
 		return err
 	}
 	d := t.DueAt.Time
+	now := time.Now()
+	configured := false
+	superseded := false
+	for _, h := range t.ReminderOffsetsHours {
+		switch {
+		case int(h) == offset:
+			configured = true
+		case int(h) < offset && !now.Add(dueSoonSkew).Before(d.Add(-time.Duration(h)*time.Hour)):
+			superseded = true
+		}
+	}
+	if !configured || now.Add(dueSoonSkew).Before(d.Add(-time.Duration(offset)*time.Hour)) {
+		return nil
+	}
 	n := eventbus.AssignmentNotice{
 		AssignmentID: aid.String(), ClassID: t.ClassID.String(), ClassName: t.ClassName, Title: t.Title,
 		UserID: user.String(), PracticeSetID: uuid.UUID(t.PracticeSetID.Bytes).String(), DueAt: &d, ExpiresAt: d,
+		OffsetHours: offset,
 	}
-	if _, err := s.publishReminder(ctx, tq, tx, kindDueSoon, eventbus.TopicAssignmentDueSoon, n, true); err != nil {
+	if _, err := s.publishReminder(ctx, tq, tx, kindDueSoon, eventbus.TopicAssignmentDueSoon, offset, n, !superseded); err != nil {
 		return err
 	}
 	return tx.Commit(ctx)
@@ -180,7 +243,7 @@ func (s *OrgServer) processDueSummary(ctx context.Context, aid uuid.UUID) error 
 		UserID: t.CreatedBy.String(), DueAt: &d, ExpiresAt: time.Now().Add(summaryTTL),
 		Finished: int(t.Finished), Total: int(t.Total),
 	}
-	if _, err := s.publishReminder(ctx, tq, tx, kindDueSummary, eventbus.TopicAssignmentDueSummary, n, t.Total > 0); err != nil {
+	if _, err := s.publishReminder(ctx, tq, tx, kindDueSummary, eventbus.TopicAssignmentDueSummary, 0, n, t.Total > 0); err != nil {
 		return err
 	}
 	return tx.Commit(ctx)
@@ -197,7 +260,7 @@ func (s *OrgServer) processJob(ctx context.Context, j reminderJob) error {
 		if err != nil {
 			return nil
 		}
-		return s.processDueSoon(ctx, aid, uid)
+		return s.processDueSoon(ctx, aid, uid, j.OffsetHours)
 	case kindDueSummary:
 		return s.processDueSummary(ctx, aid)
 	}
@@ -250,8 +313,8 @@ func (s *OrgServer) SweepRemindersOnce(ctx context.Context) {
 		log.Printf("org reminders sweep: due-soon candidates: %v", err)
 	}
 	for _, c := range soon {
-		if err := s.processDueSoon(ctx, c.AssignmentID, c.UserID); err != nil {
-			log.Printf("org reminders sweep: due-soon %s/%s: %v", c.AssignmentID, c.UserID, err)
+		if err := s.processDueSoon(ctx, c.AssignmentID, c.UserID, int(c.OffsetHours)); err != nil {
+			log.Printf("org reminders sweep: due-soon %s/%s/%dh: %v", c.AssignmentID, c.UserID, c.OffsetHours, err)
 		}
 	}
 	sums, err := q.ListDueSummaryCandidates(ctx)

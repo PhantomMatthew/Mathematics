@@ -14,6 +14,13 @@ service MistakeService {
   rpc ListMistakes(ListMistakesRequest) returns (ListMistakesResponse);
   rpc BatchGetMistakes(BatchGetMistakesRequest) returns (BatchGetMistakesResponse); // practice-svc 组卷用
 
+  // 标签 CRUD（在线入口；同一规则也在 SyncPush 的 tag 实体上强制）与批量操作
+  rpc ListTags(ListTagsRequest) returns (ListTagsResponse);
+  rpc CreateTag(CreateTagRequest) returns (Tag);
+  rpc UpdateTag(UpdateTagRequest) returns (Tag);
+  rpc DeleteTag(DeleteTagRequest) returns (DeleteTagResponse);
+  rpc BatchMistakeAction(BatchMistakeActionRequest) returns (BatchMistakeActionResponse);
+
   // OCR 确认（在线动作，确认后触发 review-svc 建计划）
   rpc ConfirmOcr(ConfirmOcrRequest) returns (Mistake);
 
@@ -78,6 +85,7 @@ message Mistake {
   google.protobuf.Timestamp created_at = 11;
   google.protobuf.Timestamp updated_at = 12;
   int64 sync_seq = 13;
+  google.protobuf.Timestamp archived_at = 14;  // 未归档时缺省
 }
 
 message GetMistakeRequest {
@@ -87,10 +95,71 @@ message GetMistakeRequest {
 message ListMistakesRequest {
   int32 subject_id = 1;
   int64 kp_id = 2;
-  string tag_id = 3;
+  string tag_id = 3;                     // 单标签过滤（旧字段；与 tag_ids 合并）
   common.v1.MasteryStatus mastery = 4;
-  string q = 5;                          // 全文检索
+  string q = 5;                          // 子串模糊搜索（≤50 字符，题干/解析/我的答案/知识点名）
   common.v1.PageRequest page = 6;
+  repeated string tag_ids = 7;           // 须同时具备全部标签（AND），≤10 个
+  google.protobuf.Timestamp created_from = 8;  // created_at >= created_from
+  google.protobuf.Timestamp created_to = 9;    // created_at <  created_to
+  string archived = 10;                  // ""/"exclude"（默认）/"only"/"include"
+}
+
+// ---- 标签 ----
+message Tag {
+  string id = 1;
+  string name = 2;
+  string type = 3;                       // CUSTOM（用户自定义）/ 系统预置类型
+  int32 sort_order = 4;
+  bool system = 5;                       // 系统预置标签，只读
+  int32 mistake_count = 6;               // 未软删错题中的使用数
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  int64 sync_seq = 9;
+}
+
+message ListTagsRequest {}
+message ListTagsResponse {
+  repeated Tag items = 1;
+}
+
+message CreateTagRequest {
+  string id = 1;                         // 可选，缺省服务端生成；调用方给定时作幂等键
+  string name = 2;
+  int32 sort_order = 3;
+}
+
+message UpdateTagRequest {
+  string id = 1;
+  optional string name = 2;              // 缺省 = 不改名
+  optional int32 sort_order = 3;         // 缺省 = 不改排序
+}
+
+message DeleteTagRequest {
+  string id = 1;
+}
+message DeleteTagResponse {
+  int32 detached_mistakes = 1;           // 被摘除该标签的错题数
+}
+
+// ---- 批量操作 ----
+message BatchMistakeActionRequest {
+  repeated string ids = 1;               // ≤ 100
+  string action = 2;                     // add_tag / remove_tag / archive / unarchive / delete
+  string tag_id = 3;                     // add_tag / remove_tag 必填
+}
+
+message BatchItemResult {
+  string id = 1;
+  string status = 2;                     // ok / not_found / error
+  bool changed = 3;                      // ok 且发生了变更（false = 幂等空操作）
+  string code = 4;                       // error 时的错误码
+  string message = 5;
+  int64 sync_seq = 6;
+}
+
+message BatchMistakeActionResponse {
+  repeated BatchItemResult results = 1;
 }
 
 message ListMistakesResponse {

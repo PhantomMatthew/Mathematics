@@ -19,15 +19,20 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MistakeService_GetMistake_FullMethodName       = "/mistake.v1.MistakeService/GetMistake"
-	MistakeService_ListMistakes_FullMethodName     = "/mistake.v1.MistakeService/ListMistakes"
-	MistakeService_BatchGetMistakes_FullMethodName = "/mistake.v1.MistakeService/BatchGetMistakes"
-	MistakeService_ConfirmOcr_FullMethodName       = "/mistake.v1.MistakeService/ConfirmOcr"
-	MistakeService_SyncPush_FullMethodName         = "/mistake.v1.MistakeService/SyncPush"
-	MistakeService_SyncPull_FullMethodName         = "/mistake.v1.MistakeService/SyncPull"
-	MistakeService_GetKpStats_FullMethodName       = "/mistake.v1.MistakeService/GetKpStats"
-	MistakeService_ApplyOcrResult_FullMethodName   = "/mistake.v1.MistakeService/ApplyOcrResult"
-	MistakeService_CreateMistake_FullMethodName    = "/mistake.v1.MistakeService/CreateMistake"
+	MistakeService_GetMistake_FullMethodName         = "/mistake.v1.MistakeService/GetMistake"
+	MistakeService_ListMistakes_FullMethodName       = "/mistake.v1.MistakeService/ListMistakes"
+	MistakeService_BatchGetMistakes_FullMethodName   = "/mistake.v1.MistakeService/BatchGetMistakes"
+	MistakeService_ListTags_FullMethodName           = "/mistake.v1.MistakeService/ListTags"
+	MistakeService_CreateTag_FullMethodName          = "/mistake.v1.MistakeService/CreateTag"
+	MistakeService_UpdateTag_FullMethodName          = "/mistake.v1.MistakeService/UpdateTag"
+	MistakeService_DeleteTag_FullMethodName          = "/mistake.v1.MistakeService/DeleteTag"
+	MistakeService_BatchMistakeAction_FullMethodName = "/mistake.v1.MistakeService/BatchMistakeAction"
+	MistakeService_ConfirmOcr_FullMethodName         = "/mistake.v1.MistakeService/ConfirmOcr"
+	MistakeService_SyncPush_FullMethodName           = "/mistake.v1.MistakeService/SyncPush"
+	MistakeService_SyncPull_FullMethodName           = "/mistake.v1.MistakeService/SyncPull"
+	MistakeService_GetKpStats_FullMethodName         = "/mistake.v1.MistakeService/GetKpStats"
+	MistakeService_ApplyOcrResult_FullMethodName     = "/mistake.v1.MistakeService/ApplyOcrResult"
+	MistakeService_CreateMistake_FullMethodName      = "/mistake.v1.MistakeService/CreateMistake"
 )
 
 // MistakeServiceClient is the client API for MistakeService service.
@@ -40,6 +45,12 @@ type MistakeServiceClient interface {
 	GetMistake(ctx context.Context, in *GetMistakeRequest, opts ...grpc.CallOption) (*Mistake, error)
 	ListMistakes(ctx context.Context, in *ListMistakesRequest, opts ...grpc.CallOption) (*ListMistakesResponse, error)
 	BatchGetMistakes(ctx context.Context, in *BatchGetMistakesRequest, opts ...grpc.CallOption) (*BatchGetMistakesResponse, error)
+	// 标签 CRUD（在线入口；同一规则也在 SyncPush 的 tag 实体上强制）与批量操作
+	ListTags(ctx context.Context, in *ListTagsRequest, opts ...grpc.CallOption) (*ListTagsResponse, error)
+	CreateTag(ctx context.Context, in *CreateTagRequest, opts ...grpc.CallOption) (*Tag, error)
+	UpdateTag(ctx context.Context, in *UpdateTagRequest, opts ...grpc.CallOption) (*Tag, error)
+	DeleteTag(ctx context.Context, in *DeleteTagRequest, opts ...grpc.CallOption) (*DeleteTagResponse, error)
+	BatchMistakeAction(ctx context.Context, in *BatchMistakeActionRequest, opts ...grpc.CallOption) (*BatchMistakeActionResponse, error)
 	// OCR 确认（在线动作，确认后触发 review-svc 建计划）
 	ConfirmOcr(ctx context.Context, in *ConfirmOcrRequest, opts ...grpc.CallOption) (*Mistake, error)
 	// 同步协议（SYNC_PROTOCOL.md v1.0，scope=user_data）
@@ -85,6 +96,56 @@ func (c *mistakeServiceClient) BatchGetMistakes(ctx context.Context, in *BatchGe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(BatchGetMistakesResponse)
 	err := c.cc.Invoke(ctx, MistakeService_BatchGetMistakes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mistakeServiceClient) ListTags(ctx context.Context, in *ListTagsRequest, opts ...grpc.CallOption) (*ListTagsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListTagsResponse)
+	err := c.cc.Invoke(ctx, MistakeService_ListTags_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mistakeServiceClient) CreateTag(ctx context.Context, in *CreateTagRequest, opts ...grpc.CallOption) (*Tag, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Tag)
+	err := c.cc.Invoke(ctx, MistakeService_CreateTag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mistakeServiceClient) UpdateTag(ctx context.Context, in *UpdateTagRequest, opts ...grpc.CallOption) (*Tag, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Tag)
+	err := c.cc.Invoke(ctx, MistakeService_UpdateTag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mistakeServiceClient) DeleteTag(ctx context.Context, in *DeleteTagRequest, opts ...grpc.CallOption) (*DeleteTagResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteTagResponse)
+	err := c.cc.Invoke(ctx, MistakeService_DeleteTag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mistakeServiceClient) BatchMistakeAction(ctx context.Context, in *BatchMistakeActionRequest, opts ...grpc.CallOption) (*BatchMistakeActionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchMistakeActionResponse)
+	err := c.cc.Invoke(ctx, MistakeService_BatchMistakeAction_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -161,6 +222,12 @@ type MistakeServiceServer interface {
 	GetMistake(context.Context, *GetMistakeRequest) (*Mistake, error)
 	ListMistakes(context.Context, *ListMistakesRequest) (*ListMistakesResponse, error)
 	BatchGetMistakes(context.Context, *BatchGetMistakesRequest) (*BatchGetMistakesResponse, error)
+	// 标签 CRUD（在线入口；同一规则也在 SyncPush 的 tag 实体上强制）与批量操作
+	ListTags(context.Context, *ListTagsRequest) (*ListTagsResponse, error)
+	CreateTag(context.Context, *CreateTagRequest) (*Tag, error)
+	UpdateTag(context.Context, *UpdateTagRequest) (*Tag, error)
+	DeleteTag(context.Context, *DeleteTagRequest) (*DeleteTagResponse, error)
+	BatchMistakeAction(context.Context, *BatchMistakeActionRequest) (*BatchMistakeActionResponse, error)
 	// OCR 确认（在线动作，确认后触发 review-svc 建计划）
 	ConfirmOcr(context.Context, *ConfirmOcrRequest) (*Mistake, error)
 	// 同步协议（SYNC_PROTOCOL.md v1.0，scope=user_data）
@@ -190,6 +257,21 @@ func (UnimplementedMistakeServiceServer) ListMistakes(context.Context, *ListMist
 }
 func (UnimplementedMistakeServiceServer) BatchGetMistakes(context.Context, *BatchGetMistakesRequest) (*BatchGetMistakesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method BatchGetMistakes not implemented")
+}
+func (UnimplementedMistakeServiceServer) ListTags(context.Context, *ListTagsRequest) (*ListTagsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListTags not implemented")
+}
+func (UnimplementedMistakeServiceServer) CreateTag(context.Context, *CreateTagRequest) (*Tag, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateTag not implemented")
+}
+func (UnimplementedMistakeServiceServer) UpdateTag(context.Context, *UpdateTagRequest) (*Tag, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateTag not implemented")
+}
+func (UnimplementedMistakeServiceServer) DeleteTag(context.Context, *DeleteTagRequest) (*DeleteTagResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteTag not implemented")
+}
+func (UnimplementedMistakeServiceServer) BatchMistakeAction(context.Context, *BatchMistakeActionRequest) (*BatchMistakeActionResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchMistakeAction not implemented")
 }
 func (UnimplementedMistakeServiceServer) ConfirmOcr(context.Context, *ConfirmOcrRequest) (*Mistake, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ConfirmOcr not implemented")
@@ -280,6 +362,96 @@ func _MistakeService_BatchGetMistakes_Handler(srv interface{}, ctx context.Conte
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(MistakeServiceServer).BatchGetMistakes(ctx, req.(*BatchGetMistakesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MistakeService_ListTags_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTagsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MistakeServiceServer).ListTags(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MistakeService_ListTags_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MistakeServiceServer).ListTags(ctx, req.(*ListTagsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MistakeService_CreateTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MistakeServiceServer).CreateTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MistakeService_CreateTag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MistakeServiceServer).CreateTag(ctx, req.(*CreateTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MistakeService_UpdateTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MistakeServiceServer).UpdateTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MistakeService_UpdateTag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MistakeServiceServer).UpdateTag(ctx, req.(*UpdateTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MistakeService_DeleteTag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteTagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MistakeServiceServer).DeleteTag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MistakeService_DeleteTag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MistakeServiceServer).DeleteTag(ctx, req.(*DeleteTagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MistakeService_BatchMistakeAction_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchMistakeActionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MistakeServiceServer).BatchMistakeAction(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MistakeService_BatchMistakeAction_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MistakeServiceServer).BatchMistakeAction(ctx, req.(*BatchMistakeActionRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -410,6 +582,26 @@ var MistakeService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "BatchGetMistakes",
 			Handler:    _MistakeService_BatchGetMistakes_Handler,
+		},
+		{
+			MethodName: "ListTags",
+			Handler:    _MistakeService_ListTags_Handler,
+		},
+		{
+			MethodName: "CreateTag",
+			Handler:    _MistakeService_CreateTag_Handler,
+		},
+		{
+			MethodName: "UpdateTag",
+			Handler:    _MistakeService_UpdateTag_Handler,
+		},
+		{
+			MethodName: "DeleteTag",
+			Handler:    _MistakeService_DeleteTag_Handler,
+		},
+		{
+			MethodName: "BatchMistakeAction",
+			Handler:    _MistakeService_BatchMistakeAction_Handler,
 		},
 		{
 			MethodName: "ConfirmOcr",

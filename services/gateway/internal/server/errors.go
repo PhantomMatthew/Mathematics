@@ -112,6 +112,12 @@ func writeRPCError(w http.ResponseWriter, r *http.Request, err error) {
 			// 402 = 配额超限（iOS APIError.quotaExceeded）
 			writeError(w, r, http.StatusPaymentRequired, code, msg)
 		default:
+			if m := retryAfterRe.FindStringSubmatch(msg); m != nil {
+				secs, _ := strconv.ParseInt(m[1], 10, 64)
+				w.Header().Set("Retry-After", m[1])
+				writeJSON(w, http.StatusTooManyRequests, errorBody{Code: code, Message: retryAfterRe.ReplaceAllString(msg, ""), RequestID: requestID(r), RetryAfterS: &secs})
+				return
+			}
 			writeError(w, r, http.StatusTooManyRequests, code, msg)
 		}
 	case codes.Unavailable:

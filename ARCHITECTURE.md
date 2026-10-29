@@ -259,9 +259,28 @@ export-svc → mistake-svc / practice-svc（组卷数据）
 | review.completed | review-svc | stats-svc | 统计聚合数据源 |
 | generation.completed | practice-svc | notification-svc | 「练习卷已备好」推送 |
 | assignment.assigned | org-svc | notification-svc | 「新作业」推送（学生；创建/重新派发成功后，每人一次） |
-| assignment.due_soon | org-svc | notification-svc | 截止前约 24h 仍未完成的学生提醒 |
+| assignment.due_soon | org-svc | notification-svc | 截止前按 `reminder_offsets_hours`（缺省 24h）仍未完成的学生提醒 |
+| assignment.nudge | org-svc | notification-svc | 教师「一键催交」给未完成学生的推送（`assignment` 类别） |
 | assignment.due_summary | org-svc | notification-svc | 截止后给布置教师的「X/Y 人已完成」汇总（仅聚合计数，每作业一次） |
 | practice.graded | practice-svc | review-svc, stats-svc | 判分回灌掌握度（§8.4） |
+
+### 5.2.1 通知偏好与免打扰（notification-svc，迁移 000029）
+
+- **数据**：`notification_preferences`（每用户一行，无记录 = 默认全开、无免打扰；类别列 `review/assignment/system_enabled`，免打扰 `quiet_start/quiet_end`（HH:MM 本地时间）+ `quiet_timezone`（IANA），`start > end` 表示跨午夜，`start = end` 非法）与 `notification_deferred`（免打扰延后队列）。
+- **接口**（gateway REST）：`GET/PUT /notifications/preferences`，PUT 为整体替换（缺失类别重置为开、缺失/`null` 的 `quiet_hours` = 取消免打扰）；严格校验，400 错误码 `INVALID_NOTIFICATION_CATEGORY` / `INVALID_CATEGORY_VALUE` / `INVALID_QUIET_TIME` / `INVALID_TIMEZONE` / `INVALID_QUIET_HOURS`，详见 openapi.yaml。
+- **类别映射**：复习提醒（延迟队列 worker）→ `review`；`assignment.assigned/due_soon/due_summary` → `assignment`；`mistake.recognized`、`generation.completed` 及任何未知类型（含 SendPush 补偿通道未带 `data.type`）→ `system`。
+- **发送前决策**（`internal/policy`）：① 类别关闭 → 丢弃（日志记原因，不重试，事件仍记 `processed_events`）；② 处于免打扰：`system` 丢弃，`review`/`assignment` 延后到免打扰结束的本地时刻（取 now 之后最近一次 `quiet_end`，按 IANA 时区含夏令时）；若延后后时刻不早于事件 `expires_at`（作业事件携带；复习提醒无过期）则丢弃；③ 否则立即发送。
+- **幂等**：Kafka 事件的「去重标记 + 偏好决策 + 延后记录」在同一事务，重复事件不会重复入延后队列。延后推送由 `DeferredWorker` 轮询 PG 认领（`SKIP LOCKED`，认领即删，at-most-once；DB 故障时放回 1 分钟后重试），到点**重新套用偏好**（期间改了偏好则按新偏好丢弃/再延后）并再次检查 `expires_at`。
+- **环境变量**：`NOTIFICATION_DEFERRED_POLL_INTERVAL`（Go duration，默认 `30s`）。
+- **取舍**：偏好读取失败时事件返回错误由 Kafka 重投（不 fail-open 以免违反用户的关闭意愿）；教师的 `due_summary` 同属 `assignment` 类，随教师本人的偏好处理。
+
+### 5.2.2 错题搜索、标签与批量操作（mistake-svc，迁移 000031）
+
+- **标签**：`GET/POST /tags`、`PATCH/DELETE /tags/{id}`、`PUT/DELETE /mistakes/{id}/tags/{tag_id}`（经 gateway → mistake-svc gRPC）。规则：每用户 ≤50 个自有标签（系统预置不计）、名称 trim 后 1..20 字符、无控制/零宽字符、同用户内大小写不敏感唯一、每题 ≤10 标签。唯一性/上限不建唯一索引（历史数据可能已有重名，会使迁移失败），改由「每用户 `pg_advisory_xact_lock` + 事务内校验」串行保证，REST 与 sync push 走同一套 `checkTagWrite`；`lower(name)` 部分索引加速查重。删除标签＝软删 + 摘除 `mistake_tags` + 推进受影响错题 `sync_seq`（其他设备经 pull 收敛，见 SYNC_PROTOCOL §7.1）。
+- **搜索**（`GET /mistakes?q=`）：选用 **`pg_trgm` + `ILIKE '%q%' ESCAPE '\'`**，不用 tsvector/zhparser（中文分词扩展非托管库通用，且用户期望是子串匹配）。覆盖 `content->>'stem_text'`、`stem_latex`、`analysis`、`my_answer`（笔记）与关联知识点名称（SQL 内 EXISTS 读 `mistake_kps`/`knowledge_points`）。`q` trim 后 ≤50 字符、无控制字符，`% _ \` 先转义再拼接，且始终参数化。迁移内 `CREATE EXTENSION IF NOT EXISTS pg_trgm`（000001 已创建，幂等；需超级用户或受信扩展）并新增 GIN trgm 索引。取舍：trgm 对 <3 字符的词无法用索引（回退为按用户 + 时间索引扫描后过滤）；多列 OR + EXISTS 使规划器不走 BitmapOr，实际靠 `idx_mistakes_user_created` 先按用户缩小范围——对单用户数千～数万条错题足够；代价是写放大与索引体积（新增 4 个 trgm GIN 索引）。筛选还支持 `tag_ids`（AND 语义，≤10）、`subject_id`、`kp_id`、`mastery`、`created_from/created_to`（[from, to)）、`archived=exclude|only|include`，沿用 keyset 游标分页，只返回本人且未软删的错题。
+- **归档**：`mistakes.archived_at`，默认列表隐藏；经 sync 下行 `archived_at`、上行可选 `archived`。review/practice 等服务暂不感知归档。
+- **批量**（`POST /mistakes/batch`）：`ids` 1..100 去重，`action` ∈ add_tag/remove_tag/archive/unarchive/delete；每项独立事务、逐项 `ok|not_found|error` + `changed`（false＝幂等空操作），部分成功整体 200；他人/不存在的错题统一 `not_found`；delete 复用软删语义（sync 墓碑）。
+- **新增环境变量**：无（上限为代码常量：50/20/10/100/50）。
 
 ### 5.3 数据一致性
 
@@ -318,7 +337,7 @@ mistake-server/
 - **链路追踪**：OTel SDK 全服务埋点，trace_id 贯穿 gRPC 与 MQ 事件信封——异步链路也能完整还原
 - **指标**：每服务 RED（Rate/Error/Duration）+ 业务指标（OCR 成功率、生成验证通过率、LLM 成本/小时）进 Prometheus
 - **熔断限流**：gRPC 客户端侧熔断（llm-gateway 对下游 LLM 供应商的熔断规则见 §9.2）；入口限流在 APISIX
-- **本地开发**：`scripts/devstack.sh up|e2e|status|down` 一键全栈（复用 docker 中间件容器 mistake-pg:55432 / mistakes-dev-kafka:9092 / mistake-redis:56379，独立 mistakes_dev 库，迁移降级应用 + seedctl 灌种子 + 编译起全部服务 + gateway:9080）；`e2e` 子命令跑通「登录 → catalog 同步（ETag/304）→ STS 上传 → OCR mock → confirm-ocr → 同步下行 → 复习计划/评分 → 练习生成/判分（mock LLM）→ PDF 导出 → 知识树/统计」。compose 栈（deploy/compose）仍可用于隔离中间件
+- **本地开发**：`scripts/devstack.sh up|e2e|status|down` 一键全栈（复用 docker 中间件容器 mistake-pg:55432 / mistakes-dev-kafka:9092 / mistake-redis:56379，独立 mistakes_dev 库，迁移降级应用 + seedctl 灌种子 + 编译起全部服务 + gateway:9080）；`e2e` 子命令跑通「登录 → catalog 同步（ETag/304）→ STS 上传 → OCR mock → confirm-ocr → 同步下行 → 复习计划/评分 → 练习生成/判分（mock LLM）→ PDF 导出 → 知识树/统计」；随后跑扩展步骤 9-14（多教材/头像/班级作业催交/部分得分/通知偏好/标签搜索批量，`e2e-extra` 可单跑；为可测 devstack 放宽 `ORG_MIN_COHORT=1`、`ORG_STATS_MIN_TENURE_DAYS=0` 与网关认证档限流，仅限本地）。compose 栈（deploy/compose）仍可用于隔离中间件
 
 ---
 
@@ -710,6 +729,11 @@ Kubernetes 集群（初期托管 ACK）+ Helm 部署各服务，依赖组件 Pos
   处理时**复核**资格（作业未撤回、班级/组织未归档、成员在册未挂起、练习集未 FINISHED/FAILED、未过截止），不符则静默跳过；未配 Redis 或队列丢消息由每 10 分钟的 DB sweeper（`ListDueSoonCandidates`）兜底；
   ③ 截止后教师汇总：延迟到 `due_at`（同样 sweeper 兜底，只补 3 天内），收件人=布置教师（须仍是未挂起的 ORG_ADMIN/TEACHER），正文只含 `finished/total` 聚合计数，total=0 不发。
   幂等：`assignment_reminders(assignment_id,user_id,kind)` 抢占行与 outbox 同事务写入 + 确定性 `event_id`（UUIDv5(topic|assignment|recipient)）。事件带 `expires_at`，notification-svc 过期即丢弃（积压/重投不推过期提醒）。
+  **多偏移提醒与催交（迁移 000030）**：Assignment 增加 `reminder_offsets_hours`（教师视图可见；每项 1..168 整数、最多 3 个、缺省 `[24]`、`[]`=不提醒，须有 `due_at`）。每个偏移在 `due_at-偏移` 触发 `assignment.due_soon`，
+  去重键 `assignment_reminders(assignment_id,user_id,kind,offset_hours)`，事件 ID 含偏移，payload 带 `offset_hours`；触发时复核资格，偏移已不在配置/时间未到/已过去则跳过；多个偏移同时到期仅发最近的一个，其余静默占位。sweeper 只补「偏移时间已过、且晚于学生入班与提醒（重新）安排时间」的候选。
+  `PATCH /assignments/{id}`（教师）修改 `due_at`/`reminder_offsets_hours` 后重新安排，已发出的偏移不重发；撤回的作业 409 `ASSIGNMENT_WITHDRAWN`；`due_at` 变更会重置教师汇总占位。
+  `POST /assignments/{id}/nudge`（仅作业所属班级教师）向未完成学生各推一条 `assignment.nudge`（事件 ID 含 `nudge_seq`，notification-svc 按 `assignment` 类别处理），响应仅 `{notified:n}`，不含逐生信息；
+  同一作业冷却 `ORG_NUDGE_COOLDOWN_HOURS`（缺省 6）内最多 1 次，超出 `429 NUDGE_TOO_SOON` 含 `retry_after_s`（并带 `Retry-After` 头）；无未完成学生返回 0 且不占用额度；已撤回 / 已过期超 7 天 409。
   撤回：`POST /assignments/{id}/withdraw`（教师）置 `withdrawn_at`，此后不再提醒/汇总、不可重新派发（`409 ASSIGNMENT_WITHDRAWN`）、学生列表不再展示。
   **notification-svc 现状**：只有设备令牌（`push_tokens`），**没有**用户通知偏好/免打扰时段模型，故这些推送与既有推送一致按「用户所有已注册设备」投递，无设备则按既有语义处理；偏好/免打扰需另行设计。
   **推送 data 契约**（字符串键值，客户端据 `type`/`route` 跳转）：
@@ -718,6 +742,7 @@ Kubernetes 集群（初期托管 ACK）+ Helm 部署各服务，依赖组件 Pos
   |---|---|---|---|
   | `assignment.assigned` | 学生 | `/practice/sets/<practice_set_id>` | `assignment_id`、`class_id`、`practice_set_id`、`due_at`（RFC3339，可缺省） |
   | `assignment.due_soon` | 学生 | `/practice/sets/<practice_set_id>` | 同上 |
+  | `assignment.nudge` | 学生（未完成者） | `/practice/sets/<practice_set_id>` | 同 assigned（`due_at` 可缺省） |
   | `assignment.due_summary` | 布置教师 | `/classes/<class_id>/assignments/<assignment_id>` | `assignment_id`、`class_id`、`due_at`、`finished`、`total` |
 
   标题：新作业=`新作业：<title>`；即将截止=`作业即将截止：<title>`；汇总=`作业已截止：<title>`，正文=`X/Y 人已完成`。载荷只含收件人自己的作业/练习集信息，不含其他学生标识或成绩。

@@ -48,6 +48,8 @@ const (
 	OrgService_GetAssignment_FullMethodName        = "/org.v1.OrgService/GetAssignment"
 	OrgService_RedispatchAssignment_FullMethodName = "/org.v1.OrgService/RedispatchAssignment"
 	OrgService_WithdrawAssignment_FullMethodName   = "/org.v1.OrgService/WithdrawAssignment"
+	OrgService_UpdateAssignment_FullMethodName     = "/org.v1.OrgService/UpdateAssignment"
+	OrgService_NudgeAssignment_FullMethodName      = "/org.v1.OrgService/NudgeAssignment"
 	OrgService_ListMyAssignments_FullMethodName    = "/org.v1.OrgService/ListMyAssignments"
 	OrgService_PurgeUserMemberships_FullMethodName = "/org.v1.OrgService/PurgeUserMemberships"
 )
@@ -95,6 +97,8 @@ type OrgServiceClient interface {
 	GetAssignment(ctx context.Context, in *GetAssignmentRequest, opts ...grpc.CallOption) (*Assignment, error)
 	RedispatchAssignment(ctx context.Context, in *RedispatchAssignmentRequest, opts ...grpc.CallOption) (*Assignment, error)
 	WithdrawAssignment(ctx context.Context, in *WithdrawAssignmentRequest, opts ...grpc.CallOption) (*Assignment, error)
+	UpdateAssignment(ctx context.Context, in *UpdateAssignmentRequest, opts ...grpc.CallOption) (*Assignment, error)
+	NudgeAssignment(ctx context.Context, in *NudgeAssignmentRequest, opts ...grpc.CallOption) (*NudgeAssignmentResponse, error)
 	ListMyAssignments(ctx context.Context, in *ListMyAssignmentsRequest, opts ...grpc.CallOption) (*ListMyAssignmentsResponse, error)
 	// 内部：user-svc 注销账号后的成员关系清理/匿名化（user.deleted 事件的同步补偿通道，仅 internal 令牌）
 	PurgeUserMemberships(ctx context.Context, in *PurgeUserMembershipsRequest, opts ...grpc.CallOption) (*PurgeUserMembershipsResponse, error)
@@ -398,6 +402,26 @@ func (c *orgServiceClient) WithdrawAssignment(ctx context.Context, in *WithdrawA
 	return out, nil
 }
 
+func (c *orgServiceClient) UpdateAssignment(ctx context.Context, in *UpdateAssignmentRequest, opts ...grpc.CallOption) (*Assignment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Assignment)
+	err := c.cc.Invoke(ctx, OrgService_UpdateAssignment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *orgServiceClient) NudgeAssignment(ctx context.Context, in *NudgeAssignmentRequest, opts ...grpc.CallOption) (*NudgeAssignmentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(NudgeAssignmentResponse)
+	err := c.cc.Invoke(ctx, OrgService_NudgeAssignment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *orgServiceClient) ListMyAssignments(ctx context.Context, in *ListMyAssignmentsRequest, opts ...grpc.CallOption) (*ListMyAssignmentsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListMyAssignmentsResponse)
@@ -461,6 +485,8 @@ type OrgServiceServer interface {
 	GetAssignment(context.Context, *GetAssignmentRequest) (*Assignment, error)
 	RedispatchAssignment(context.Context, *RedispatchAssignmentRequest) (*Assignment, error)
 	WithdrawAssignment(context.Context, *WithdrawAssignmentRequest) (*Assignment, error)
+	UpdateAssignment(context.Context, *UpdateAssignmentRequest) (*Assignment, error)
+	NudgeAssignment(context.Context, *NudgeAssignmentRequest) (*NudgeAssignmentResponse, error)
 	ListMyAssignments(context.Context, *ListMyAssignmentsRequest) (*ListMyAssignmentsResponse, error)
 	// 内部：user-svc 注销账号后的成员关系清理/匿名化（user.deleted 事件的同步补偿通道，仅 internal 令牌）
 	PurgeUserMemberships(context.Context, *PurgeUserMembershipsRequest) (*PurgeUserMembershipsResponse, error)
@@ -560,6 +586,12 @@ func (UnimplementedOrgServiceServer) RedispatchAssignment(context.Context, *Redi
 }
 func (UnimplementedOrgServiceServer) WithdrawAssignment(context.Context, *WithdrawAssignmentRequest) (*Assignment, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method WithdrawAssignment not implemented")
+}
+func (UnimplementedOrgServiceServer) UpdateAssignment(context.Context, *UpdateAssignmentRequest) (*Assignment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateAssignment not implemented")
+}
+func (UnimplementedOrgServiceServer) NudgeAssignment(context.Context, *NudgeAssignmentRequest) (*NudgeAssignmentResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method NudgeAssignment not implemented")
 }
 func (UnimplementedOrgServiceServer) ListMyAssignments(context.Context, *ListMyAssignmentsRequest) (*ListMyAssignmentsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListMyAssignments not implemented")
@@ -1110,6 +1142,42 @@ func _OrgService_WithdrawAssignment_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrgService_UpdateAssignment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateAssignmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrgServiceServer).UpdateAssignment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrgService_UpdateAssignment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrgServiceServer).UpdateAssignment(ctx, req.(*UpdateAssignmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrgService_NudgeAssignment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NudgeAssignmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrgServiceServer).NudgeAssignment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrgService_NudgeAssignment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrgServiceServer).NudgeAssignment(ctx, req.(*NudgeAssignmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OrgService_ListMyAssignments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListMyAssignmentsRequest)
 	if err := dec(in); err != nil {
@@ -1268,6 +1336,14 @@ var OrgService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "WithdrawAssignment",
 			Handler:    _OrgService_WithdrawAssignment_Handler,
+		},
+		{
+			MethodName: "UpdateAssignment",
+			Handler:    _OrgService_UpdateAssignment_Handler,
+		},
+		{
+			MethodName: "NudgeAssignment",
+			Handler:    _OrgService_NudgeAssignment_Handler,
 		},
 		{
 			MethodName: "ListMyAssignments",

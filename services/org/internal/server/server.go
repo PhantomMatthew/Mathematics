@@ -58,6 +58,7 @@ type OrgServer struct {
 	roundStep      int
 	snapshotTTL    time.Duration
 	reminders      ReminderQueue // nil = 只靠 DB 扫描兜底（未配置 Redis）
+	nudgeCooldown  time.Duration
 }
 
 // Option 服务可调参数。
@@ -100,10 +101,24 @@ func WithStatsSnapshotTTL(d time.Duration) Option {
 // WithReminderQueue 作业提醒延迟队列（pkg/delayqueue）；不配置则仅靠周期 DB 扫描发提醒。
 func WithReminderQueue(q ReminderQueue) Option { return func(s *OrgServer) { s.reminders = q } }
 
+// DefaultNudgeCooldownHours 同一作业两次「一键催交」的最小间隔（ORG_NUDGE_COOLDOWN_HOURS 可调）。
+const DefaultNudgeCooldownHours = 6
+
+// WithNudgeCooldown 设置催交限流间隔（<=0 按缺省处理）。
+func WithNudgeCooldown(d time.Duration) Option {
+	return func(s *OrgServer) {
+		if d <= 0 {
+			d = DefaultNudgeCooldownHours * time.Hour
+		}
+		s.nudgeCooldown = d
+	}
+}
+
 // OptionsFromEnv ORG_MIN_COHORT（缺省 5）；冷静期读 ORG_USER_DELETE_COOLING_DAYS，
 // 其次 USER_DELETE_COOLING_DAYS（与 user-svc 共用同一取值），缺省 15。
 // 防差分：ORG_STATS_MIN_TENURE_DAYS（7）/ ORG_REJOIN_COOLDOWN_DAYS（7）/
-// ORG_STATS_ROUND_BELOW（30）/ ORG_STATS_ROUND_STEP（5）/ ORG_STATS_SNAPSHOT_TTL_HOURS（24）。
+// ORG_STATS_ROUND_BELOW（30）/ ORG_STATS_ROUND_STEP（5）/ ORG_STATS_SNAPSHOT_TTL_HOURS（24）；
+// 作业催交限流 ORG_NUDGE_COOLDOWN_HOURS（6）。
 func OptionsFromEnv() []Option {
 	opts := []Option{}
 	if v, err := strconv.Atoi(os.Getenv("ORG_MIN_COHORT")); err == nil {
@@ -126,6 +141,9 @@ func OptionsFromEnv() []Option {
 	if v, err := strconv.Atoi(os.Getenv("ORG_STATS_SNAPSHOT_TTL_HOURS")); err == nil && v > 0 {
 		opts = append(opts, WithStatsSnapshotTTL(time.Duration(v)*time.Hour))
 	}
+	if v, err := strconv.Atoi(os.Getenv("ORG_NUDGE_COOLDOWN_HOURS")); err == nil && v > 0 {
+		opts = append(opts, WithNudgeCooldown(time.Duration(v)*time.Hour))
+	}
 	for _, k := range []string{"ORG_USER_DELETE_COOLING_DAYS", "USER_DELETE_COOLING_DAYS"} {
 		if v, err := strconv.Atoi(os.Getenv(k)); err == nil && v >= 0 {
 			opts = append(opts, WithCoolingDays(v))
@@ -140,7 +158,7 @@ func NewOrgServer(pool *pgxpool.Pool, practice clients.Practice, mistakes client
 	s := &OrgServer{pool: pool, practice: practice, mistakes: mistakes, minCohort: DefaultMinCohort, coolingDays: DefaultCoolingDays,
 		minTenureDays: DefaultMinTenureDays, rejoinCooldown: DefaultRejoinCooldownDays,
 		roundBelow: DefaultStatsRoundBelow, roundStep: DefaultStatsRoundStep,
-		snapshotTTL: DefaultStatsSnapshotTTLHours * time.Hour}
+		snapshotTTL: DefaultStatsSnapshotTTLHours * time.Hour, nudgeCooldown: DefaultNudgeCooldownHours * time.Hour}
 	for _, o := range opts {
 		o(s)
 	}

@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/phantommatthew/mathematics/pkg/delayqueue"
+	"github.com/phantommatthew/mathematics/services/notification/internal/policy"
 	"github.com/phantommatthew/mathematics/services/notification/internal/server"
 )
 
@@ -53,7 +54,7 @@ func NewReminderWorker(pool *pgxpool.Pool, provider server.Provider, queue duePo
 		batch:    50,
 	}
 	w.deliver = func(ctx context.Context, uid uuid.UUID, title, body string, data map[string]string) (int32, int32, error) {
-		return server.DeliverPushToUser(ctx, pool, provider, uid, title, body, data)
+		return server.Dispatch(ctx, pool, provider, uid, policy.CategoryOf(policy.TypeReviewReminder), time.Time{}, title, body, data, nowFn())
 	}
 	for _, o := range opts {
 		o(w)

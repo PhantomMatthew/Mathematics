@@ -3,6 +3,7 @@ package server_test
 import (
 	"context"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 
@@ -20,6 +21,24 @@ type fakeNotificationSvc struct {
 	unregisterReq *notificationv1.UnregisterPushTokenRequest
 	lastMD        metadata.MD
 	unregisterErr error
+	prefsReq      *notificationv1.UpdatePreferencesRequest
+	prefsErr      error
+}
+
+func (f *fakeNotificationSvc) GetPreferences(ctx context.Context, _ *notificationv1.GetPreferencesRequest) (*notificationv1.NotificationPreferences, error) {
+	return &notificationv1.NotificationPreferences{
+		Categories: map[string]bool{"review": true, "assignment": true, "system": true},
+	}, nil
+}
+
+func (f *fakeNotificationSvc) UpdatePreferences(ctx context.Context, req *notificationv1.UpdatePreferencesRequest) (*notificationv1.NotificationPreferences, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.prefsReq = req
+	if f.prefsErr != nil {
+		return nil, f.prefsErr
+	}
+	return &notificationv1.NotificationPreferences{Categories: req.Categories, QuietHours: req.QuietHours}, nil
 }
 
 func (f *fakeNotificationSvc) RegisterPushToken(ctx context.Context, req *notificationv1.RegisterPushTokenRequest) (*notificationv1.RegisterPushTokenResponse, error) {
@@ -120,5 +139,53 @@ func TestUnregisterPushTokenAndNotFoundMapping(t *testing.T) {
 	rec = doReq(t, h, http.MethodDelete, "/notifications/push-token?device_id=&platform=unknown", nil, syncHeaders)
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("invalid query status = %d", rec.Code)
+	}
+}
+
+func TestNotificationPreferencesRoundTrip(t *testing.T) {
+	svc := &fakeNotificationSvc{}
+	h := newNotificationGateway(t, svc)
+
+	rec := doReq(t, h, http.MethodGet, "/notifications/preferences", nil, syncHeaders)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"quiet_hours":null`) {
+		t.Fatalf("get: %d %s", rec.Code, rec.Body.String())
+	}
+
+	rec = doReq(t, h, http.MethodPut, "/notifications/preferences",
+		[]byte(`{"categories":{"review":false},"quiet_hours":{"start":"22:00","end":"07:00","timezone":"Asia/Shanghai"}}`), syncHeaders)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("put: %d %s", rec.Code, rec.Body.String())
+	}
+	if svc.prefsReq.Categories["review"] || svc.prefsReq.QuietHours.GetTimezone() != "Asia/Shanghai" {
+		t.Fatalf("forwarded = %+v", svc.prefsReq)
+	}
+	if !strings.Contains(rec.Body.String(), `"timezone":"Asia/Shanghai"`) {
+		t.Fatalf("body = %s", rec.Body.String())
+	}
+}
+
+func TestNotificationPreferencesRejectsBadTypesAndMapsServiceCodes(t *testing.T) {
+	svc := &fakeNotificationSvc{}
+	h := newNotificationGateway(t, svc)
+	for body, code := range map[string]string{
+		`{"categories":{"review":"yes"}}`:                               "INVALID_CATEGORY_VALUE",
+		`{"quiet_hours":{"start":2200,"end":"07:00","timezone":"UTC"}}`: "INVALID_QUIET_TIME",
+		`{"quiet_hours":{"start":"22:00","end":"07:00","timezone":8}}`:  "INVALID_TIMEZONE",
+		`{"categories":[]}`: "BAD_REQUEST",
+	} {
+		rec := doReq(t, h, http.MethodPut, "/notifications/preferences", []byte(body), syncHeaders)
+		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), `"code":"`+code+`"`) {
+			t.Errorf("%s: %d %s", body, rec.Code, rec.Body.String())
+		}
+	}
+	if svc.prefsReq != nil {
+		t.Fatalf("invalid input reached RPC: %+v", svc.prefsReq)
+	}
+
+	svc.prefsErr = status.Error(codes.InvalidArgument, "INVALID_TIMEZONE: timezone \"X\" 不是合法 IANA 时区")
+	rec := doReq(t, h, http.MethodPut, "/notifications/preferences",
+		[]byte(`{"quiet_hours":{"start":"22:00","end":"07:00","timezone":"X"}}`), syncHeaders)
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), `"code":"INVALID_TIMEZONE"`) {
+		t.Fatalf("service error: %d %s", rec.Code, rec.Body.String())
 	}
 }

@@ -9,6 +9,7 @@ package notificationv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -21,6 +22,215 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type GetPreferencesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPreferencesRequest) Reset() {
+	*x = GetPreferencesRequest{}
+	mi := &file_notification_v1_notification_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPreferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPreferencesRequest) ProtoMessage() {}
+
+func (x *GetPreferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notification_v1_notification_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPreferencesRequest.ProtoReflect.Descriptor instead.
+func (*GetPreferencesRequest) Descriptor() ([]byte, []int) {
+	return file_notification_v1_notification_proto_rawDescGZIP(), []int{0}
+}
+
+// 免打扰时段：本地时间 HH:MM（24h），start > end 表示跨午夜；timezone 为 IANA 名。
+type QuietHours struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Start         string                 `protobuf:"bytes,1,opt,name=start,proto3" json:"start,omitempty"`
+	End           string                 `protobuf:"bytes,2,opt,name=end,proto3" json:"end,omitempty"`
+	Timezone      string                 `protobuf:"bytes,3,opt,name=timezone,proto3" json:"timezone,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuietHours) Reset() {
+	*x = QuietHours{}
+	mi := &file_notification_v1_notification_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuietHours) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuietHours) ProtoMessage() {}
+
+func (x *QuietHours) ProtoReflect() protoreflect.Message {
+	mi := &file_notification_v1_notification_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QuietHours.ProtoReflect.Descriptor instead.
+func (*QuietHours) Descriptor() ([]byte, []int) {
+	return file_notification_v1_notification_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *QuietHours) GetStart() string {
+	if x != nil {
+		return x.Start
+	}
+	return ""
+}
+
+func (x *QuietHours) GetEnd() string {
+	if x != nil {
+		return x.End
+	}
+	return ""
+}
+
+func (x *QuietHours) GetTimezone() string {
+	if x != nil {
+		return x.Timezone
+	}
+	return ""
+}
+
+type NotificationPreferences struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Categories    map[string]bool        `protobuf:"bytes,1,rep,name=categories,proto3" json:"categories,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // review / assignment / system
+	QuietHours    *QuietHours            `protobuf:"bytes,2,opt,name=quiet_hours,json=quietHours,proto3" json:"quiet_hours,omitempty"`                                                          // 未设置 = 无免打扰
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`                                                             // 从未保存过（默认值）时为空
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotificationPreferences) Reset() {
+	*x = NotificationPreferences{}
+	mi := &file_notification_v1_notification_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotificationPreferences) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotificationPreferences) ProtoMessage() {}
+
+func (x *NotificationPreferences) ProtoReflect() protoreflect.Message {
+	mi := &file_notification_v1_notification_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotificationPreferences.ProtoReflect.Descriptor instead.
+func (*NotificationPreferences) Descriptor() ([]byte, []int) {
+	return file_notification_v1_notification_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *NotificationPreferences) GetCategories() map[string]bool {
+	if x != nil {
+		return x.Categories
+	}
+	return nil
+}
+
+func (x *NotificationPreferences) GetQuietHours() *QuietHours {
+	if x != nil {
+		return x.QuietHours
+	}
+	return nil
+}
+
+func (x *NotificationPreferences) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type UpdatePreferencesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Categories    map[string]bool        `protobuf:"bytes,1,rep,name=categories,proto3" json:"categories,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	QuietHours    *QuietHours            `protobuf:"bytes,2,opt,name=quiet_hours,json=quietHours,proto3" json:"quiet_hours,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePreferencesRequest) Reset() {
+	*x = UpdatePreferencesRequest{}
+	mi := &file_notification_v1_notification_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePreferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePreferencesRequest) ProtoMessage() {}
+
+func (x *UpdatePreferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notification_v1_notification_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePreferencesRequest.ProtoReflect.Descriptor instead.
+func (*UpdatePreferencesRequest) Descriptor() ([]byte, []int) {
+	return file_notification_v1_notification_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *UpdatePreferencesRequest) GetCategories() map[string]bool {
+	if x != nil {
+		return x.Categories
+	}
+	return nil
+}
+
+func (x *UpdatePreferencesRequest) GetQuietHours() *QuietHours {
+	if x != nil {
+		return x.QuietHours
+	}
+	return nil
+}
+
 type RegisterPushTokenRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	DeviceId      string                 `protobuf:"bytes,1,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
@@ -32,7 +242,7 @@ type RegisterPushTokenRequest struct {
 
 func (x *RegisterPushTokenRequest) Reset() {
 	*x = RegisterPushTokenRequest{}
-	mi := &file_notification_v1_notification_proto_msgTypes[0]
+	mi := &file_notification_v1_notification_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -44,7 +254,7 @@ func (x *RegisterPushTokenRequest) String() string {
 func (*RegisterPushTokenRequest) ProtoMessage() {}
 
 func (x *RegisterPushTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_notification_v1_notification_proto_msgTypes[0]
+	mi := &file_notification_v1_notification_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -57,7 +267,7 @@ func (x *RegisterPushTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterPushTokenRequest.ProtoReflect.Descriptor instead.
 func (*RegisterPushTokenRequest) Descriptor() ([]byte, []int) {
-	return file_notification_v1_notification_proto_rawDescGZIP(), []int{0}
+	return file_notification_v1_notification_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *RegisterPushTokenRequest) GetDeviceId() string {
@@ -89,7 +299,7 @@ type RegisterPushTokenResponse struct {
 
 func (x *RegisterPushTokenResponse) Reset() {
 	*x = RegisterPushTokenResponse{}
-	mi := &file_notification_v1_notification_proto_msgTypes[1]
+	mi := &file_notification_v1_notification_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -101,7 +311,7 @@ func (x *RegisterPushTokenResponse) String() string {
 func (*RegisterPushTokenResponse) ProtoMessage() {}
 
 func (x *RegisterPushTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_notification_v1_notification_proto_msgTypes[1]
+	mi := &file_notification_v1_notification_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -114,7 +324,7 @@ func (x *RegisterPushTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterPushTokenResponse.ProtoReflect.Descriptor instead.
 func (*RegisterPushTokenResponse) Descriptor() ([]byte, []int) {
-	return file_notification_v1_notification_proto_rawDescGZIP(), []int{1}
+	return file_notification_v1_notification_proto_rawDescGZIP(), []int{5}
 }
 
 type UnregisterPushTokenRequest struct {
@@ -127,7 +337,7 @@ type UnregisterPushTokenRequest struct {
 
 func (x *UnregisterPushTokenRequest) Reset() {
 	*x = UnregisterPushTokenRequest{}
-	mi := &file_notification_v1_notification_proto_msgTypes[2]
+	mi := &file_notification_v1_notification_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -139,7 +349,7 @@ func (x *UnregisterPushTokenRequest) String() string {
 func (*UnregisterPushTokenRequest) ProtoMessage() {}
 
 func (x *UnregisterPushTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_notification_v1_notification_proto_msgTypes[2]
+	mi := &file_notification_v1_notification_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -152,7 +362,7 @@ func (x *UnregisterPushTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnregisterPushTokenRequest.ProtoReflect.Descriptor instead.
 func (*UnregisterPushTokenRequest) Descriptor() ([]byte, []int) {
-	return file_notification_v1_notification_proto_rawDescGZIP(), []int{2}
+	return file_notification_v1_notification_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *UnregisterPushTokenRequest) GetDeviceId() string {
@@ -177,7 +387,7 @@ type UnregisterPushTokenResponse struct {
 
 func (x *UnregisterPushTokenResponse) Reset() {
 	*x = UnregisterPushTokenResponse{}
-	mi := &file_notification_v1_notification_proto_msgTypes[3]
+	mi := &file_notification_v1_notification_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -189,7 +399,7 @@ func (x *UnregisterPushTokenResponse) String() string {
 func (*UnregisterPushTokenResponse) ProtoMessage() {}
 
 func (x *UnregisterPushTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_notification_v1_notification_proto_msgTypes[3]
+	mi := &file_notification_v1_notification_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -202,7 +412,7 @@ func (x *UnregisterPushTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnregisterPushTokenResponse.ProtoReflect.Descriptor instead.
 func (*UnregisterPushTokenResponse) Descriptor() ([]byte, []int) {
-	return file_notification_v1_notification_proto_rawDescGZIP(), []int{3}
+	return file_notification_v1_notification_proto_rawDescGZIP(), []int{7}
 }
 
 type SendPushRequest struct {
@@ -217,7 +427,7 @@ type SendPushRequest struct {
 
 func (x *SendPushRequest) Reset() {
 	*x = SendPushRequest{}
-	mi := &file_notification_v1_notification_proto_msgTypes[4]
+	mi := &file_notification_v1_notification_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -229,7 +439,7 @@ func (x *SendPushRequest) String() string {
 func (*SendPushRequest) ProtoMessage() {}
 
 func (x *SendPushRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_notification_v1_notification_proto_msgTypes[4]
+	mi := &file_notification_v1_notification_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -242,7 +452,7 @@ func (x *SendPushRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendPushRequest.ProtoReflect.Descriptor instead.
 func (*SendPushRequest) Descriptor() ([]byte, []int) {
-	return file_notification_v1_notification_proto_rawDescGZIP(), []int{4}
+	return file_notification_v1_notification_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SendPushRequest) GetUserId() string {
@@ -283,7 +493,7 @@ type SendPushResponse struct {
 
 func (x *SendPushResponse) Reset() {
 	*x = SendPushResponse{}
-	mi := &file_notification_v1_notification_proto_msgTypes[5]
+	mi := &file_notification_v1_notification_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -295,7 +505,7 @@ func (x *SendPushResponse) String() string {
 func (*SendPushResponse) ProtoMessage() {}
 
 func (x *SendPushResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_notification_v1_notification_proto_msgTypes[5]
+	mi := &file_notification_v1_notification_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -308,7 +518,7 @@ func (x *SendPushResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendPushResponse.ProtoReflect.Descriptor instead.
 func (*SendPushResponse) Descriptor() ([]byte, []int) {
-	return file_notification_v1_notification_proto_rawDescGZIP(), []int{5}
+	return file_notification_v1_notification_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SendPushResponse) GetDelivered() int32 {
@@ -329,7 +539,33 @@ var File_notification_v1_notification_proto protoreflect.FileDescriptor
 
 const file_notification_v1_notification_proto_rawDesc = "" +
 	"\n" +
-	"\"notification/v1/notification.proto\x12\x0fnotification.v1\"i\n" +
+	"\"notification/v1/notification.proto\x12\x0fnotification.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x17\n" +
+	"\x15GetPreferencesRequest\"P\n" +
+	"\n" +
+	"QuietHours\x12\x14\n" +
+	"\x05start\x18\x01 \x01(\tR\x05start\x12\x10\n" +
+	"\x03end\x18\x02 \x01(\tR\x03end\x12\x1a\n" +
+	"\btimezone\x18\x03 \x01(\tR\btimezone\"\xab\x02\n" +
+	"\x17NotificationPreferences\x12X\n" +
+	"\n" +
+	"categories\x18\x01 \x03(\v28.notification.v1.NotificationPreferences.CategoriesEntryR\n" +
+	"categories\x12<\n" +
+	"\vquiet_hours\x18\x02 \x01(\v2\x1b.notification.v1.QuietHoursR\n" +
+	"quietHours\x129\n" +
+	"\n" +
+	"updated_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x1a=\n" +
+	"\x0fCategoriesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\bR\x05value:\x028\x01\"\xf2\x01\n" +
+	"\x18UpdatePreferencesRequest\x12Y\n" +
+	"\n" +
+	"categories\x18\x01 \x03(\v29.notification.v1.UpdatePreferencesRequest.CategoriesEntryR\n" +
+	"categories\x12<\n" +
+	"\vquiet_hours\x18\x02 \x01(\v2\x1b.notification.v1.QuietHoursR\n" +
+	"quietHours\x1a=\n" +
+	"\x0fCategoriesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\bR\x05value:\x028\x01\"i\n" +
 	"\x18RegisterPushTokenRequest\x12\x1b\n" +
 	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12\x1a\n" +
 	"\bplatform\x18\x02 \x01(\tR\bplatform\x12\x14\n" +
@@ -349,11 +585,13 @@ const file_notification_v1_notification_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"H\n" +
 	"\x10SendPushResponse\x12\x1c\n" +
 	"\tdelivered\x18\x01 \x01(\x05R\tdelivered\x12\x16\n" +
-	"\x06failed\x18\x02 \x01(\x05R\x06failed2\xc4\x02\n" +
+	"\x06failed\x18\x02 \x01(\x05R\x06failed2\x92\x04\n" +
 	"\x13NotificationService\x12j\n" +
 	"\x11RegisterPushToken\x12).notification.v1.RegisterPushTokenRequest\x1a*.notification.v1.RegisterPushTokenResponse\x12p\n" +
 	"\x13UnregisterPushToken\x12+.notification.v1.UnregisterPushTokenRequest\x1a,.notification.v1.UnregisterPushTokenResponse\x12O\n" +
-	"\bSendPush\x12 .notification.v1.SendPushRequest\x1a!.notification.v1.SendPushResponseBJZHgithub.com/phantommatthew/mathematics/gen/notification/v1;notificationv1b\x06proto3"
+	"\bSendPush\x12 .notification.v1.SendPushRequest\x1a!.notification.v1.SendPushResponse\x12b\n" +
+	"\x0eGetPreferences\x12&.notification.v1.GetPreferencesRequest\x1a(.notification.v1.NotificationPreferences\x12h\n" +
+	"\x11UpdatePreferences\x12).notification.v1.UpdatePreferencesRequest\x1a(.notification.v1.NotificationPreferencesBJZHgithub.com/phantommatthew/mathematics/gen/notification/v1;notificationv1b\x06proto3"
 
 var (
 	file_notification_v1_notification_proto_rawDescOnce sync.Once
@@ -367,29 +605,45 @@ func file_notification_v1_notification_proto_rawDescGZIP() []byte {
 	return file_notification_v1_notification_proto_rawDescData
 }
 
-var file_notification_v1_notification_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_notification_v1_notification_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_notification_v1_notification_proto_goTypes = []any{
-	(*RegisterPushTokenRequest)(nil),    // 0: notification.v1.RegisterPushTokenRequest
-	(*RegisterPushTokenResponse)(nil),   // 1: notification.v1.RegisterPushTokenResponse
-	(*UnregisterPushTokenRequest)(nil),  // 2: notification.v1.UnregisterPushTokenRequest
-	(*UnregisterPushTokenResponse)(nil), // 3: notification.v1.UnregisterPushTokenResponse
-	(*SendPushRequest)(nil),             // 4: notification.v1.SendPushRequest
-	(*SendPushResponse)(nil),            // 5: notification.v1.SendPushResponse
-	nil,                                 // 6: notification.v1.SendPushRequest.DataEntry
+	(*GetPreferencesRequest)(nil),       // 0: notification.v1.GetPreferencesRequest
+	(*QuietHours)(nil),                  // 1: notification.v1.QuietHours
+	(*NotificationPreferences)(nil),     // 2: notification.v1.NotificationPreferences
+	(*UpdatePreferencesRequest)(nil),    // 3: notification.v1.UpdatePreferencesRequest
+	(*RegisterPushTokenRequest)(nil),    // 4: notification.v1.RegisterPushTokenRequest
+	(*RegisterPushTokenResponse)(nil),   // 5: notification.v1.RegisterPushTokenResponse
+	(*UnregisterPushTokenRequest)(nil),  // 6: notification.v1.UnregisterPushTokenRequest
+	(*UnregisterPushTokenResponse)(nil), // 7: notification.v1.UnregisterPushTokenResponse
+	(*SendPushRequest)(nil),             // 8: notification.v1.SendPushRequest
+	(*SendPushResponse)(nil),            // 9: notification.v1.SendPushResponse
+	nil,                                 // 10: notification.v1.NotificationPreferences.CategoriesEntry
+	nil,                                 // 11: notification.v1.UpdatePreferencesRequest.CategoriesEntry
+	nil,                                 // 12: notification.v1.SendPushRequest.DataEntry
+	(*timestamppb.Timestamp)(nil),       // 13: google.protobuf.Timestamp
 }
 var file_notification_v1_notification_proto_depIdxs = []int32{
-	6, // 0: notification.v1.SendPushRequest.data:type_name -> notification.v1.SendPushRequest.DataEntry
-	0, // 1: notification.v1.NotificationService.RegisterPushToken:input_type -> notification.v1.RegisterPushTokenRequest
-	2, // 2: notification.v1.NotificationService.UnregisterPushToken:input_type -> notification.v1.UnregisterPushTokenRequest
-	4, // 3: notification.v1.NotificationService.SendPush:input_type -> notification.v1.SendPushRequest
-	1, // 4: notification.v1.NotificationService.RegisterPushToken:output_type -> notification.v1.RegisterPushTokenResponse
-	3, // 5: notification.v1.NotificationService.UnregisterPushToken:output_type -> notification.v1.UnregisterPushTokenResponse
-	5, // 6: notification.v1.NotificationService.SendPush:output_type -> notification.v1.SendPushResponse
-	4, // [4:7] is the sub-list for method output_type
-	1, // [1:4] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	10, // 0: notification.v1.NotificationPreferences.categories:type_name -> notification.v1.NotificationPreferences.CategoriesEntry
+	1,  // 1: notification.v1.NotificationPreferences.quiet_hours:type_name -> notification.v1.QuietHours
+	13, // 2: notification.v1.NotificationPreferences.updated_at:type_name -> google.protobuf.Timestamp
+	11, // 3: notification.v1.UpdatePreferencesRequest.categories:type_name -> notification.v1.UpdatePreferencesRequest.CategoriesEntry
+	1,  // 4: notification.v1.UpdatePreferencesRequest.quiet_hours:type_name -> notification.v1.QuietHours
+	12, // 5: notification.v1.SendPushRequest.data:type_name -> notification.v1.SendPushRequest.DataEntry
+	4,  // 6: notification.v1.NotificationService.RegisterPushToken:input_type -> notification.v1.RegisterPushTokenRequest
+	6,  // 7: notification.v1.NotificationService.UnregisterPushToken:input_type -> notification.v1.UnregisterPushTokenRequest
+	8,  // 8: notification.v1.NotificationService.SendPush:input_type -> notification.v1.SendPushRequest
+	0,  // 9: notification.v1.NotificationService.GetPreferences:input_type -> notification.v1.GetPreferencesRequest
+	3,  // 10: notification.v1.NotificationService.UpdatePreferences:input_type -> notification.v1.UpdatePreferencesRequest
+	5,  // 11: notification.v1.NotificationService.RegisterPushToken:output_type -> notification.v1.RegisterPushTokenResponse
+	7,  // 12: notification.v1.NotificationService.UnregisterPushToken:output_type -> notification.v1.UnregisterPushTokenResponse
+	9,  // 13: notification.v1.NotificationService.SendPush:output_type -> notification.v1.SendPushResponse
+	2,  // 14: notification.v1.NotificationService.GetPreferences:output_type -> notification.v1.NotificationPreferences
+	2,  // 15: notification.v1.NotificationService.UpdatePreferences:output_type -> notification.v1.NotificationPreferences
+	11, // [11:16] is the sub-list for method output_type
+	6,  // [6:11] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_notification_v1_notification_proto_init() }
@@ -403,7 +657,7 @@ func file_notification_v1_notification_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_notification_v1_notification_proto_rawDesc), len(file_notification_v1_notification_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

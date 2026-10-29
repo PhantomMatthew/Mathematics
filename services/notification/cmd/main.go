@@ -71,6 +71,7 @@ func main() {
 		{eventbus.TopicAssignmentAssigned, nc.HandleAssignmentAssigned},
 		{eventbus.TopicAssignmentDueSoon, nc.HandleAssignmentDueSoon},
 		{eventbus.TopicAssignmentDueSummary, nc.HandleAssignmentDueSummary},
+		{eventbus.TopicAssignmentNudge, nc.HandleAssignmentNudge},
 	} {
 		go func() {
 			if err := eventConsumer.Subscribe(subCtx, sub.topic, sub.handler); err != nil && subCtx.Err() == nil {
@@ -78,6 +79,17 @@ func main() {
 			}
 		}()
 	}
+
+	// 免打扰延后推送 worker（PG 持久化，不依赖 Redis）；轮询间隔 NOTIFICATION_DEFERRED_POLL_INTERVAL（默认 30s）。
+	deferredInterval := 30 * time.Second
+	if v := os.Getenv("NOTIFICATION_DEFERRED_POLL_INTERVAL"); v != "" {
+		d, err := time.ParseDuration(v)
+		if err != nil || d <= 0 {
+			log.Fatalf("NOTIFICATION_DEFERRED_POLL_INTERVAL=%q 非法（需正的 Go duration，如 30s）", v)
+		}
+		deferredInterval = d
+	}
+	go consumer.NewDeferredWorker(pool, provider, deferredInterval).Run(subCtx)
 
 	// 复习提醒延迟队列 worker：每 2s 轮询 PopDue，到期推送（REDIS_ADDR 未配置则不启动）。
 	if redisAddr := os.Getenv("REDIS_ADDR"); redisAddr != "" {

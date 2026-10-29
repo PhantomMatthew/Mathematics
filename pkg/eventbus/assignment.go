@@ -1,12 +1,13 @@
 package eventbus
 
 import (
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
 )
 
-// AssignmentNotice 作业提醒事件载荷（assignment.assigned / assignment.due_soon / assignment.due_summary）。
+// AssignmentNotice 作业提醒事件载荷（assignment.assigned / due_soon / due_summary / nudge）。
 // 一条事件只服务一个收件人（UserID）；学生类事件只含该学生自己的作业/练习集信息，
 // 教师汇总事件只含聚合计数（Finished/Total），不含任何其他学生的标识或成绩。
 type AssignmentNotice struct {
@@ -22,6 +23,10 @@ type AssignmentNotice struct {
 	// 仅 assignment.due_summary：已完成 / 总人数（总人数 = 在册且未被匿名化/挂起的被布置学生）。
 	Finished int `json:"finished,omitempty"`
 	Total    int `json:"total,omitempty"`
+	// 仅 assignment.due_soon：本次提醒对应「截止前 N 小时」偏移（用于文案与事件去重，每个偏移一条事件）。
+	OffsetHours int `json:"offset_hours,omitempty"`
+	// 仅 assignment.nudge：该作业第几次催交（用于事件去重，不同次催交各自一条事件）。
+	NudgeSeq int `json:"nudge_seq,omitempty"`
 }
 
 // assignmentEventNS 作业提醒事件 ID 命名空间（UUIDv5）。
@@ -40,6 +45,18 @@ func NewAssignmentEvent(topic string, n AssignmentNotice) (Event, error) {
 	if err != nil {
 		return Event{}, err
 	}
-	e.ID = AssignmentEventID(topic, n.AssignmentID, n.UserID)
+	e.ID = AssignmentEventID(topic, n.AssignmentID, n.UserID+assignmentEventSuffix(n))
 	return e, nil
+}
+
+// assignmentEventSuffix 同一 (作业, 收件人) 允许多条事件时的区分后缀：due_soon 按偏移、nudge 按催交序号。
+// 无偏移 / 序号（assigned、due_summary，以及旧版 due_soon）后缀为空，event_id 与历史一致。
+func assignmentEventSuffix(n AssignmentNotice) string {
+	switch {
+	case n.OffsetHours > 0:
+		return "|o" + strconv.Itoa(n.OffsetHours)
+	case n.NudgeSeq > 0:
+		return "|n" + strconv.Itoa(n.NudgeSeq)
+	}
+	return ""
 }

@@ -7,10 +7,42 @@ package sqlcdb
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
+
+const countLiveUserTags = `-- name: CountLiveUserTags :one
+SELECT count(*)::int FROM tags WHERE user_id = $1 AND deleted_at IS NULL
+`
+
+func (q *Queries) CountLiveUserTags(ctx context.Context, userID pgtype.UUID) (int32, error) {
+	row := q.db.QueryRow(ctx, countLiveUserTags, userID)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const findLiveTagByName = `-- name: FindLiveTagByName :one
+SELECT id FROM tags
+WHERE user_id = $1 AND deleted_at IS NULL AND lower(name) = lower($2) AND id <> $3
+LIMIT 1
+`
+
+type FindLiveTagByNameParams struct {
+	UserID pgtype.UUID `json:"user_id"`
+	Lower  string      `json:"lower"`
+	ID     uuid.UUID   `json:"id"`
+}
+
+// 名称大小写不敏感查重（仅与该用户自己的未删标签比较），排除自身
+func (q *Queries) FindLiveTagByName(ctx context.Context, arg FindLiveTagByNameParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, findLiveTagByName, arg.UserID, arg.Lower, arg.ID)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
+}
 
 const getProcessedMutation = `-- name: GetProcessedMutation :one
 SELECT mutation_id, result FROM processed_mutations
@@ -44,6 +76,34 @@ type GetTagForUpdateParams struct {
 // push 裁决用：行锁防并发；deleted_at 参与 LWW（tombstone 复活判定，同 mistakes）
 func (q *Queries) GetTagForUpdate(ctx context.Context, arg GetTagForUpdateParams) (Tag, error) {
 	row := q.db.QueryRow(ctx, getTagForUpdate, arg.ID, arg.UserID)
+	var i Tag
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Name,
+		&i.Type,
+		&i.SortOrder,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.SyncSeq,
+		&i.DeletedAt,
+	)
+	return i, err
+}
+
+const getUsableTag = `-- name: GetUsableTag :one
+SELECT id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at FROM tags
+WHERE id = $1 AND deleted_at IS NULL AND (user_id = $2 OR user_id IS NULL)
+`
+
+type GetUsableTagParams struct {
+	ID     uuid.UUID   `json:"id"`
+	UserID pgtype.UUID `json:"user_id"`
+}
+
+// 自有或系统预置、未软删
+func (q *Queries) GetUsableTag(ctx context.Context, arg GetUsableTagParams) (Tag, error) {
+	row := q.db.QueryRow(ctx, getUsableTag, arg.ID, arg.UserID)
 	var i Tag
 	err := row.Scan(
 		&i.ID,
@@ -124,6 +184,68 @@ func (q *Queries) IsSystemTag(ctx context.Context, id uuid.UUID) (bool, error) {
 	var is_system bool
 	err := row.Scan(&is_system)
 	return is_system, err
+}
+
+const listTagsWithCount = `-- name: ListTagsWithCount :many
+SELECT t.id, t.user_id, t.name, t.type, t.sort_order, t.created_at, t.updated_at, t.sync_seq,
+       (SELECT count(*) FROM mistake_tags mt
+          JOIN mistakes m ON m.id = mt.mistake_id AND m.user_id = $1 AND m.deleted_at IS NULL
+         WHERE mt.tag_id = t.id AND mt.deleted_at IS NULL)::int AS mistake_count
+FROM tags t
+WHERE (t.user_id = $1 OR t.user_id IS NULL) AND t.deleted_at IS NULL
+ORDER BY (t.user_id IS NULL) DESC, t.sort_order, t.created_at, t.id
+`
+
+type ListTagsWithCountRow struct {
+	ID           uuid.UUID   `json:"id"`
+	UserID       pgtype.UUID `json:"user_id"`
+	Name         string      `json:"name"`
+	Type         string      `json:"type"`
+	SortOrder    int32       `json:"sort_order"`
+	CreatedAt    time.Time   `json:"created_at"`
+	UpdatedAt    time.Time   `json:"updated_at"`
+	SyncSeq      int64       `json:"sync_seq"`
+	MistakeCount int32       `json:"mistake_count"`
+}
+
+func (q *Queries) ListTagsWithCount(ctx context.Context, userID uuid.UUID) ([]ListTagsWithCountRow, error) {
+	rows, err := q.db.Query(ctx, listTagsWithCount, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListTagsWithCountRow
+	for rows.Next() {
+		var i ListTagsWithCountRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.Name,
+			&i.Type,
+			&i.SortOrder,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.SyncSeq,
+			&i.MistakeCount,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const lockUserTags = `-- name: LockUserTags :exec
+SELECT pg_advisory_xact_lock(hashtextextended('mistake-tags:' || $1::text, 0))
+`
+
+// 串行化同一用户的标签写（数量上限 / 重名校验需要「读后写」原子性），事务级咨询锁随事务释放
+func (q *Queries) LockUserTags(ctx context.Context, dollar_1 string) error {
+	_, err := q.db.Exec(ctx, lockUserTags, dollar_1)
+	return err
 }
 
 const pullTagChanges = `-- name: PullTagChanges :many

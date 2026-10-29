@@ -1,0 +1,3 @@
+-- v1 → v2：review_plans 增加 next_review_at 的物化 epoch 秒列（due 过滤下推 SQL）。
+-- 存量行默认 0（不参与到期），由 SqlDelightLocalStore 初始化时从 payload 解析回填。
+ALTER TABLE review_plans ADD COLUMN next_review_at_epoch INTEGER NOT NULL DEFAULT 0;

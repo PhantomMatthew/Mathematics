@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  release/main 基线：全域禁明文（cleartext 白名单仅存在于 debug 变体
+  src/debug/res/xml/network_security_config.xml，放行模拟器回环）。
+  baseUrl 注入机制不变（Platform.android.kt 硬编码 dev 地址），本配置只在 manifest 层收紧。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

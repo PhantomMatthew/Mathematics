@@ -1,0 +1,137 @@
+package com.mathmistake.android
+
+import android.Manifest
+import android.content.ContentResolver
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.mathmistake.shared.ui.App
+import com.mathmistake.shared.ui.AppState
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 100)
+        }
+        val state = (application as MistakeApplication).graph.appState
+        setContent {
+            MistakeApp(state)
+        }
+    }
+}
+
+@Composable
+private fun MistakeApp(state: AppState) {
+    val context = LocalContext.current
+    val composeScope = rememberCoroutineScope()
+    val token by state.token.collectAsState()
+    LaunchedEffect(token?.accessToken) {
+        if (token != null) {
+            FcmPushManager.refreshRegistration(context, (context.applicationContext as MistakeApplication).graph)
+        }
+    }
+    // 相册选图（Photo Picker，免存储权限）；拿到字节后走 STS 直传录入链路（ARCHITECTURE.md §5）
+    val pickLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult // 用户取消
+        val resolver = context.contentResolver
+        // 读字节/采样压缩为阻塞 IO：移 Dispatchers.IO，回调线程（主线程）不解码大图
+        composeScope.launch {
+            val prepared = withContext(Dispatchers.IO) { readAndConstrainImage(resolver, uri) }
+            if (prepared == null) {
+                state.showPlatformError("图片读取失败，请换一张重试")
+                return@launch
+            }
+            val (bytes, ext) = prepared
+            state.onCaptureImage(bytes, ext)
+            // 端侧 ML Kit 中文识别预览：录入等待期的本地即时反馈，结果仅进 UI 状态（服务端 OCR 为权威）
+            OcrPreview.recognize(bytes) { preview -> state.setOcrPreview(preview) }
+        }
+    }
+    App(state, onCapture = {
+        pickLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }, onOpenUrl = { url ->
+        // 导出 download_url 为预签名 GET（免 Bearer）：交系统浏览器打开
+        runCatching {
+            context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        }
+    })
+}
+
+/** 录入图片大小上限（15MB）；超限走采样解码 + JPEG 重压缩降级，仍失败返回 null。 */
+private const val MAX_IMAGE_BYTES = 15L * 1024 * 1024
+
+/** 降级重压缩的目标最长边（像素）。 */
+private const val DOWNSCALE_MAX_DIM = 1600
+
+/**
+ * 读取选图字节（IO 线程）：未超限按原字节 + MIME 推断扩展名返回；
+ * 超限时采样解码重压缩为 JPEG（ext=jpg）降级，解码失败返回 null 交由上层提示。
+ */
+private fun readAndConstrainImage(resolver: ContentResolver, uri: Uri): Pair<ByteArray, String>? {
+    val ext = when (resolver.getType(uri)) {
+        "image/png" -> "png"
+        "image/heic", "image/heif" -> "heic"
+        "image/webp" -> "webp"
+        else -> "jpg" // image/jpeg 及未知类型按 jpg 处理（openapi.yaml file_ext 枚举）
+    }
+    val raw = resolver.openInputStream(uri)?.use { readCapped(it, MAX_IMAGE_BYTES) }
+    if (raw != null) return raw to ext
+    // 超限（或流读取中断）：采样解码 + JPEG 重压缩降级
+    val compressed = downscaleToJpeg(resolver, uri) ?: return null
+    return compressed to "jpg"
+}
+
+/**  capped 读取：超过 cap 返回 null（避免 OOM 读入整张大图）。 */
+private fun readCapped(input: InputStream, cap: Long): ByteArray? {
+    val out = ByteArrayOutputStream()
+    val buf = ByteArray(64 * 1024)
+    var total = 0L
+    while (true) {
+        val n = input.read(buf)
+        if (n < 0) break
+        total += n
+        if (total > cap) return null
+        out.write(buf, 0, n)
+    }
+    return out.toByteArray()
+}
+
+/** 超限降级：两遍 decodeStream（首遍仅读尺寸），按最长边 1600px 采样后 JPEG quality 85 重压缩。 */
+private fun downscaleToJpeg(resolver: ContentResolver, uri: Uri): ByteArray? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) > DOWNSCALE_MAX_DIM) sample *= 2
+    val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+    val bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) } ?: return null
+    val out = ByteArrayOutputStream()
+    return try {
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
+        out.toByteArray()
+    } finally {
+        bitmap.recycle()
+    }
+}

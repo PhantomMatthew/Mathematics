@@ -1,0 +1,72 @@
+-- review_data 域（review-svc）：review_plans（服务端权威，仅下行）/ review_logs（上行 append-only）（协议 §6.1/§7）
+
+CREATE TABLE review_plans (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT '',
+    -- next_review_at 的 epoch 秒物化列（upsert 时由 Kotlin 侧解析 ISO 写入）：
+    -- due 过滤/排序下推 SQL 用；0 = 未知/空（不参与到期），升级存量由 store 初始化时回填
+    next_review_at_epoch INTEGER NOT NULL DEFAULT 0
+);
+
+reviewPlansUpsert:
+INSERT OR REPLACE INTO review_plans(id, payload, next_review_at_epoch, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :nextReviewAtEpoch, :syncSeq, :syncStatus, :localUpdatedAt);
+
+reviewPlansById:
+SELECT * FROM review_plans WHERE id = :id;
+
+reviewPlansDelete:
+DELETE FROM review_plans WHERE id = :id;
+
+reviewPlansMarkSynced:
+UPDATE review_plans SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+reviewPlansMarkFailed:
+UPDATE review_plans SET sync_status = 'FAILED' WHERE id = :id;
+
+reviewPlansClear:
+DELETE FROM review_plans;
+
+-- Repository 读路径：due 过滤/排序下推 SQL（物化 epoch 列，整数比较替代 ISO 字符串字典序）；
+-- mistake 反查仍在 Kotlin 侧（payload 为全量 JSON，不引入 json1 方言依赖）
+reviewPlansDue:
+SELECT payload FROM review_plans
+WHERE next_review_at_epoch > 0 AND next_review_at_epoch <= :nowEpochSec
+ORDER BY next_review_at_epoch ASC;
+
+-- schema v1→v2 升级回填：epoch 列为 0 的存量行（payload 内 ISO 时间由 Kotlin 解析后逐行回写）
+reviewPlansWithoutEpoch:
+SELECT id, payload FROM review_plans WHERE next_review_at_epoch = 0;
+
+reviewPlansSetEpoch:
+UPDATE review_plans SET next_review_at_epoch = :epoch WHERE id = :id;
+
+CREATE TABLE review_logs (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+reviewLogsUpsert:
+INSERT OR REPLACE INTO review_logs(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+reviewLogsById:
+SELECT * FROM review_logs WHERE id = :id;
+
+reviewLogsDelete:
+DELETE FROM review_logs WHERE id = :id;
+
+reviewLogsMarkSynced:
+UPDATE review_logs SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+reviewLogsMarkFailed:
+UPDATE review_logs SET sync_status = 'FAILED' WHERE id = :id;
+
+reviewLogsClear:
+DELETE FROM review_logs;

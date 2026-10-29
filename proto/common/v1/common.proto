@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package common.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/common/v1;commonv1";
+
+// 统一错误（贯穿 OTel trace_id）
+message Error {
+  string code = 1;
+  string message = 2;
+  string request_id = 3;
+}
+
+// 游标分页
+message PageRequest {
+  string cursor = 1;
+  int32 limit = 2;
+}
+
+message PageResponse {
+  string next_cursor = 1;
+  bool has_more = 2;
+}
+
+// 错题内容（与 mistakes.content / generated_problems.content JSONB 同构）
+message ProblemContent {
+  string stem_text = 1;
+  string stem_latex = 2;
+  repeated string images = 3;
+  repeated Option options = 4;
+  string answer = 5;
+  string my_answer = 6;
+  string analysis = 7;
+  repeated string note_images = 8;
+}
+
+message Option {
+  string key = 1;
+  string text = 2;
+}
+
+enum MasteryStatus {
+  MASTERY_STATUS_UNSPECIFIED = 0;
+  UNMASTERED = 1;
+  REVIEWING = 2;
+  MASTERED = 3;
+}
+
+enum ReviewGrade {
+  REVIEW_GRADE_UNSPECIFIED = 0;
+  FORGOT = 1;
+  FUZZY = 2;
+  REMEMBERED = 3;
+}

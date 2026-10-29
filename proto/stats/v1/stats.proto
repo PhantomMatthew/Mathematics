@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package stats.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/stats/v1;statsv1";
+
+
+// stats-svc：统计报表（数据源：mv_kp_weakness 物化视图 + 事件聚合）
+service StatsService {
+  rpc GetOverview(GetOverviewRequest) returns (Overview);
+  rpc GetWeakness(GetWeaknessRequest) returns (GetWeaknessResponse);
+  rpc GetTrend(GetTrendRequest) returns (GetTrendResponse);
+}
+
+message Overview {
+  int32 total_mistakes = 1;
+  int32 mastered_count = 2;
+  double mastery_rate = 3;
+  int32 streak_days = 4;
+  int32 week_new_count = 5;
+  int32 week_review_count = 6;
+}
+
+message GetOverviewRequest {}
+
+message GetWeaknessRequest {
+  int32 subject_id = 1;
+  int32 top = 2;                     // 默认 8，上限 20
+}
+
+message WeaknessItem {
+  int64 kp_id = 1;
+  string kp_name = 2;
+  int32 mistake_count = 3;
+  int32 unmastered_count = 4;
+  int64 total_lapses = 5;
+  double weakness_score = 6;         // unmastered*2 + lapses 加权，降序输出
+}
+
+message GetWeaknessResponse {
+  repeated WeaknessItem items = 1;
+}
+
+message GetTrendRequest {
+  string range = 1;                  // week / month / quarter
+  int32 subject_id = 2;              // 0 = 全部
+}
+
+message TrendPoint {
+  string date = 1;                   // YYYY-MM-DD
+  int32 new_mistakes = 2;
+  int32 reviewed = 3;
+  int32 mastered = 4;
+}
+
+message GetTrendResponse {
+  repeated TrendPoint points = 1;
+}

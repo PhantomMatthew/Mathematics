@@ -1,0 +1,11 @@
+package com.mathmistake.shared
+
+/**
+ * 开发网关（openapi.yaml servers）端口 9080。
+ * Android 模拟器访问宿主机必须走 10.0.2.2，桌面端直接用 localhost。
+ * 生产环境地址后续走构建变体（BuildConfig / 打包参数）注入。
+ */
+expect val defaultBaseUrl: String
+
+/** 当前 Unix 秒（UTC），各平台实现。 */
+expect fun currentEpochSec(): Long

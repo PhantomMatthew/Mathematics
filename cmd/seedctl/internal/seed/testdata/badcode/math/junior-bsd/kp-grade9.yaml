@@ -1,0 +1,4 @@
+subject: math
+curriculum: junior-bsd
+points:
+  - { code: math.junior.9, name: 缺版本段的编码, level: 1, sort_order: 10 }

@@ -1,0 +1,580 @@
+# AI 草稿：待语文教师审核（ai-draft-pending-teacher-review）
+subject: chinese
+curriculum: junior-rjb
+points:
+  - code: chinese.junior.9
+    name: 九年级
+    level: 1
+    sort_order: 10
+  - code: chinese.junior.9.10
+    name: 字音字形与词语
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 10
+  - code: chinese.junior.9.10.10
+    name: "字音字形综合（九年级）"
+    level: 3
+    parent: chinese.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "综合考查字音、字形、多音字、形近字，包含中考常见高频易错字。"
+    detail:
+      examples:
+        - "“莅临”读lì，不是“位”"
+  - code: chinese.junior.9.10.20
+    name: "词语运用综合"
+    level: 3
+    parent: chinese.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "在语段中辨析并运用成语、近义词、关联词，兼顾搭配、色彩与逻辑。"
+    detail:
+      examples:
+        - "语段选词填空"
+    aliases: ["词语运用"]
+  - code: chinese.junior.9.10.30
+    name: "语段综合运用"
+    level: 3
+    parent: chinese.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "综合训练语段衔接、仿写、压缩、扩展、转述，保持语意准确连贯。"
+    detail:
+      examples:
+        - "压缩语段字数"
+    aliases: ["语言运用"]
+  - code: chinese.junior.9.20
+    name: 标点符号
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 20
+  - code: chinese.junior.9.20.10
+    name: "标点符号综合运用"
+    level: 3
+    parent: chinese.junior.9.20
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "在语段中综合判断标点正误并修改，把握引号、省略号、冒号及句末标点的位置规范。"
+    detail:
+      examples:
+        - "引文末标点放引号内"
+  - code: chinese.junior.9.30
+    name: 病句与句式
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 30
+  - code: chinese.junior.9.30.10
+    name: "病句修改综合"
+    level: 3
+    parent: chinese.junior.9.30
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "综合辨析并修改中考常见病句，找到病因并使用增、删、调、换等方法修改。"
+    detail:
+      examples:
+        - "“预防”与“避免”不能与否定叠加"
+  - code: chinese.junior.9.30.20
+    name: "句式与句子成分综合"
+    level: 3
+    parent: chinese.junior.9.30
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "在复杂句中准确划分成分，辨别长句、紧缩句、省略句和多义句，并进行修改。"
+    detail:
+      examples:
+        - "区分歧义句"
+  - code: chinese.junior.9.30.30
+    name: "仿写与句式创新"
+    level: 3
+    parent: chinese.junior.9.30
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "仿写句子时保持句式、修辞、内容一致，并能创新表达。"
+    detail:
+      examples:
+        - "仿“如果……就……”"
+  - code: chinese.junior.9.40
+    name: 修辞手法
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 40
+  - code: chinese.junior.9.40.10
+    name: "修辞手法综合赏析"
+    level: 3
+    parent: chinese.junior.9.40
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "综合运用修辞知识分析中考语段，答出手法、内容、效果，并与表现手法区分。"
+    detail:
+      examples:
+        - "“通感”需区分"
+  - code: chinese.junior.9.40.20
+    name: "通感与双关"
+    level: 3
+    parent: chinese.junior.9.40
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "通感借助感官转换形容事物，双关借谐音或多义表达双重意思，作用在含蓄生动。"
+    detail:
+      examples:
+        - "“东边日出西边雨，道是无晴却有晴”"
+  - code: chinese.junior.9.40.30
+    name: "修辞与表达效果区分"
+    level: 3
+    parent: chinese.junior.9.40
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "分清修辞手法与表达方式、表现手法，避免概念混淆，并书写规范赏析语。"
+    detail:
+      examples:
+        - "象征属表现手法"
+  - code: chinese.junior.9.50
+    name: 文学常识与名著导读
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 50
+  - code: chinese.junior.9.50.10
+    name: "九年级课文作家作品常识"
+    level: 3
+    parent: chinese.junior.9.50
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "积累九年级课文作者与作品，如郭沫若、艾青、契诃夫、莫泊桑、鲁迅等。"
+    detail:
+      examples:
+        - "艾青《我爱这土地》"
+    aliases: ["作家作品"]
+  - code: chinese.junior.9.50.20
+    name: "文学常识与文化常识综合"
+    level: 3
+    parent: chinese.junior.9.50
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "掌握四大名著、诗歌流派、古代官职、科举、避讳、称谓、纪年等文化常识。"
+    detail:
+      examples:
+        - "“及冠”指二十岁"
+    aliases: ["文化常识"]
+  - code: chinese.junior.9.50.30
+    name: "《水浒传》"
+    level: 3
+    parent: chinese.junior.9.50
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "施耐庵的章回体英雄传奇小说，写梁山好汉聚义反抗的过程，情节多采用“逼上梁山”模式。"
+    detail:
+      examples:
+        - "林冲被逼上梁山"
+    aliases: ["水浒传"]
+  - code: chinese.junior.9.50.40
+    name: "《儒林外史》"
+    level: 3
+    parent: chinese.junior.9.50
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "吴敬梓的讽刺小说，揭露科举制度弊端和士人丑态，人物如范进、严监生。"
+    detail:
+      examples:
+        - "范进中举"
+    aliases: ["儒林外史"]
+  - code: chinese.junior.9.50.50
+    name: "《简·爱》"
+    level: 3
+    parent: chinese.junior.9.50
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "夏洛蒂·勃朗特的小说，写孤女简·爱追求独立平等和爱情的经历，歌颂自尊自强。"
+    detail:
+      examples:
+        - "简·爱与罗切斯特"
+    aliases: ["简爱"]
+  - code: chinese.junior.9.50.60
+    name: "《艾青诗选》"
+    level: 3
+    parent: chinese.junior.9.50
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "艾青诗集，常以土地、太阳、火把为意象，抒发对祖国的深情与对光明的追求。"
+    detail:
+      examples:
+        - "《我爱这土地》"
+    aliases: ["艾青诗选"]
+  - code: chinese.junior.9.50.70
+    name: "名著阅读与考题方法"
+    level: 3
+    parent: chinese.junior.9.50
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "掌握名著填空、情节简答、人物评价、读后感悟的考题特点与答题方法，做到依据文本。"
+    detail:
+      examples:
+        - "梳理情节概括人物"
+  - code: chinese.junior.9.60
+    name: 文言文
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 60
+  - code: chinese.junior.9.60.10
+    name: "文言实词综合（九年级）"
+    level: 3
+    parent: chinese.junior.9.60
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "积累九年级文言实词、一词多义、古今异义、通假字，并会在语境中推断词义。"
+    detail:
+      examples:
+        - "“鄙”“逮”“素”"
+  - code: chinese.junior.9.60.20
+    name: "文言虚词综合"
+    level: 3
+    parent: chinese.junior.9.60
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "综合辨析“之、其、以、而、于、乃、为、则、焉”等常见虚词用法。"
+    detail:
+      examples:
+        - "“为”的多个义项"
+  - code: chinese.junior.9.60.30
+    name: "文言句式综合"
+    level: 3
+    parent: chinese.junior.9.60
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "在文段中识别并翻译倒装、被动、判断、省略句，以及固定结构。"
+    detail:
+      examples:
+        - "“何……之有”"
+  - code: chinese.junior.9.60.40
+    name: "文言文翻译综合"
+    level: 3
+    parent: chinese.junior.9.60
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "在较长文段中翻译关键句，注意重点字词、特殊句式与语气，做到信、达、雅。"
+    detail:
+      examples:
+        - "“信”达“雅”三要求"
+    aliases: ["文言翻译"]
+  - code: chinese.junior.9.60.50
+    name: "文言文断句综合"
+    level: 3
+    parent: chinese.junior.9.60
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "在无标点文段中综合断句，并识别人名、官职、地名、时间等专有名词。"
+    detail:
+      examples:
+        - "“曰”“乃”“于”提示断句"
+  - code: chinese.junior.9.60.60
+    name: "《孟子》三章与《曹刿论战》"
+    level: 3
+    parent: chinese.junior.9.60
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "理解“生于忧患，死于安乐”“得道多助”等思想，及《曹刿论战》的战略观。"
+    detail:
+      examples:
+        - "“天时不如地利”"
+    aliases: ["孟子", "左传"]
+  - code: chinese.junior.9.60.70
+    name: "《邹忌讽齐王纳谏》《唐雎不辱使命》"
+    level: 3
+    parent: chinese.junior.9.60
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "战国策篇目，学习劝谏技巧、对比衬托和人物形象刻画。"
+    detail:
+      examples:
+        - "邹忌以家事喻国事"
+  - code: chinese.junior.9.60.80
+    name: "《岳阳楼记》到《出师表》"
+    level: 3
+    parent: chinese.junior.9.60
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "理解政治抱负类文言文，把握忠诚与忧国情怀，积累名句。"
+    detail:
+      examples:
+        - "“先帝创业未半”"
+  - code: chinese.junior.9.60.90
+    name: "文言文内容理解与概括"
+    level: 3
+    parent: chinese.junior.9.60
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "把握文言选段主旨，概括人物事迹，辨别选项中的偷换与张冠李戴。"
+    detail:
+      examples:
+        - "“张冠李戴”选项辨析"
+  - code: chinese.junior.9.60.100
+    name: "文言文对比阅读"
+    level: 3
+    parent: chinese.junior.9.60
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "比较两则文言文在内容、观点和写法上的异同，并整合信息。"
+    detail:
+      examples:
+        - "甲乙两文论“勤学”"
+  - code: chinese.junior.9.70
+    name: 古诗词鉴赏
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 70
+  - code: chinese.junior.9.70.10
+    name: "古诗词赏析综合（九年级）"
+    level: 3
+    parent: chinese.junior.9.70
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "综合分析诗词意象、意境、表现手法、语言特色与情感，包含炼字与比较阅读。"
+    detail:
+      examples:
+        - "《水调歌头》"
+    aliases: ["诗歌鉴赏"]
+  - code: chinese.junior.9.70.20
+    name: "诗歌表现手法与结构"
+    level: 3
+    parent: chinese.junior.9.70
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "辨析起承转合、虚实相生、动静结合、以乐景写哀情、用典等，并理解结构作用。"
+    detail:
+      examples:
+        - "“以乐景写哀情”"
+  - code: chinese.junior.9.70.30
+    name: "诗歌比较阅读"
+    level: 3
+    parent: chinese.junior.9.70
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "比较两首诗在主题、手法、风格、情感上的异同，并作规范论述。"
+    detail:
+      examples:
+        - "李白与杜甫送别诗对比"
+  - code: chinese.junior.9.70.40
+    name: "九年级重点古诗词"
+    level: 3
+    parent: chinese.junior.9.70
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "理解《水调歌头》《破阵子》《南乡子》《水龙吟》《太平洋》等词的背景与内容。"
+    detail:
+      examples:
+        - "“但愿人长久，千里共婵娟”"
+  - code: chinese.junior.9.80
+    name: 现代文阅读
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 80
+  - code: chinese.junior.9.80.10
+    name: "小说阅读综合"
+    level: 3
+    parent: chinese.junior.9.80
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "综合分析人物、情节、环境、主题，把握小说叙述视角、讽刺、象征等手法与效果。"
+    detail:
+      examples:
+        - "《孤独之旅》"
+    aliases: ["小说"]
+  - code: chinese.junior.9.80.20
+    name: "散文阅读综合"
+    level: 3
+    parent: chinese.junior.9.80
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "把握散文线索、情感、结构、语言，赏析托物言志、象征、借景抒情等手法。"
+    detail:
+      examples:
+        - "“象征”手法"
+  - code: chinese.junior.9.80.30
+    name: "议论文阅读综合"
+    level: 3
+    parent: chinese.junior.9.80
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "分析论点、论据、论证方法、论证结构及语言特点，并评价论据是否有力。"
+    detail:
+      examples:
+        - "驳论文“驳论点、驳论据”"
+    aliases: ["议论文"]
+  - code: chinese.junior.9.80.40
+    name: "说明文阅读综合"
+    level: 3
+    parent: chinese.junior.9.80
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "综合分析说明顺序、说明方法、说明语言及文章结构，并回答作用类题目。"
+    detail:
+      examples:
+        - "“作用”答题模式"
+  - code: chinese.junior.9.80.50
+    name: "诗歌（现代诗）阅读"
+    level: 3
+    parent: chinese.junior.9.80
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "欣赏现代诗的意象、节奏、感情，理解象征与比喻手法，并概括主旨。"
+    detail:
+      examples:
+        - "《乡愁》"
+    aliases: ["现代诗"]
+  - code: chinese.junior.9.80.60
+    name: "文章主旨与写作意图"
+    level: 3
+    parent: chinese.junior.9.80
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "归纳文章主旨、作者观点态度，并分析结构安排和写作意图。"
+    detail:
+      examples:
+        - "“作者借……表达……”"
+  - code: chinese.junior.9.80.70
+    name: "语言品味与探究题"
+    level: 3
+    parent: chinese.junior.9.80
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "评价词句运用效果，并结合文本提出自己的观点，做到有理有据。"
+    detail:
+      examples:
+        - "“你认为作者这样写好不好？”"
+  - code: chinese.junior.9.90
+    name: 非连续性文本与综合性学习
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 90
+  - code: chinese.junior.9.90.10
+    name: "非连续性文本综合阅读"
+    level: 3
+    parent: chinese.junior.9.90
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "综合运用图表、新闻、规则、评论等材料概括信息并回答问题，常含拟标题、推断结论。"
+    detail:
+      examples:
+        - "据数据推断趋势"
+  - code: chinese.junior.9.90.20
+    name: "非连续性文本探究与表达"
+    level: 3
+    parent: chinese.junior.9.90
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "在材料基础上提出观点、建议或方案，并作条理表达，如写评论、拟宣传语。"
+    detail:
+      examples:
+        - "拟标语"
+  - code: chinese.junior.9.90.30
+    name: "综合性学习：岁月如歌"
+    level: 3
+    parent: chinese.junior.9.90
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "围绕青春、成长、辩论与演讲组织活动，学会辩论发言与演讲稿写作。"
+    detail:
+      examples:
+        - "撰写辩论稿"
+  - code: chinese.junior.9.90.40
+    name: "综合性学习：走进传统文化与自主选题"
+    level: 3
+    parent: chinese.junior.9.90
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "围绕戏曲、对联、传统文化的专题收集资料、策划活动、形成成果。"
+    detail:
+      examples:
+        - "对联创作"
+  - code: chinese.junior.9.100
+    name: 写作
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 100
+  - code: chinese.junior.9.100.10
+    name: "中考作文审题立意"
+    level: 3
+    parent: chinese.junior.9.100
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "读准材料、话题与命题作文，限定范围，明确立意，避免跑题与偏题。"
+    detail:
+      examples:
+        - "扣“关键词”"
+    aliases: ["审题"]
+  - code: chinese.junior.9.100.20
+    name: "作文结构与升格"
+    level: 3
+    parent: chinese.junior.9.100
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "设计清晰的结构，如总分总、对比、层进，通过扩展细节、提升语言完成作文升格。"
+    detail:
+      examples:
+        - "“凤头猪肚豹尾”"
+    aliases: ["作文升格"]
+  - code: chinese.junior.9.100.30
+    name: "议论文写作进阶"
+    level: 3
+    parent: chinese.junior.9.100
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "论点明确，论据典型，论证方法丰富，分层论证，辩证思考，文章有深度。"
+    detail:
+      examples:
+        - "“辩证论证”"
+    aliases: ["议论文写作"]
+  - code: chinese.junior.9.100.40
+    name: "记叙文写作进阶"
+    level: 3
+    parent: chinese.junior.9.100
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "运用多种手法使叙事详略得当、描写传神、情感真挚，并有思想深度。"
+    detail:
+      examples:
+        - "“以小见大”"
+  - code: chinese.junior.9.100.50
+    name: "应用文与实用写作"
+    level: 3
+    parent: chinese.junior.9.100
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "掌握演讲稿、倡议书、推荐语、观后感与调查报告的结构和语言，针对读者撰写。"
+    detail:
+      examples:
+        - "演讲稿的“称呼”"
+  - code: chinese.junior.9.100.60
+    name: "素材积累与运用"
+    level: 3
+    parent: chinese.junior.9.100
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "按主题积累人物、事例、时事、名言，掌握素材的概括、转化、组合运用。"
+    detail:
+      examples:
+        - "“屠呦呦”可用于“坚持”主题"
+  - code: chinese.junior.9.110
+    name: 默写
+    level: 2
+    parent: chinese.junior.9
+    sort_order: 110
+  - code: chinese.junior.9.110.10
+    name: "九年级古诗文默写"
+    level: 3
+    parent: chinese.junior.9.110
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "默写九年级必背篇目，注意易错字与情境默写、理解性默写的信息提取。"
+    detail:
+      examples:
+        - "“三顾频烦天下计”"
+  - code: chinese.junior.9.110.20
+    name: "古诗文默写易错字与策略"
+    level: 3
+    parent: chinese.junior.9.110
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "归纳高频错字，运用关键词法、情境法理解性记忆，避免添字漏字。"
+    detail:
+      examples:
+        - "“蒹葭苍苍”"

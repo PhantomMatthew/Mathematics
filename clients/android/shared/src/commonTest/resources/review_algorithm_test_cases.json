@@ -1,0 +1,150 @@
+{
+  "spec_version": "1.0",
+  "description": "复习算法（SM-2 简化版）跨端一致性测试用例。Swift / Kotlin / Go 三套实现必须全部通过。对应 ARCHITECTURE.md §8。任何规则变更先改本文件并 bump spec_version。",
+
+  "constants": {
+    "initial_interval_days": 1.0,
+    "initial_ease_factor": 2.5,
+    "remembered_factor": "ease_factor（当前值，本版本 ease 恒定不自动调整）",
+    "fuzzy_factor": 1.2,
+    "fuzzy_cap_days": 7.0,
+    "forgot_interval_days": 1.0,
+    "mastered_threshold_consecutive_remembered": 3,
+    "rounding": "interval_days 保留 1 位小数，HALF_UP（如 6.25 → 6.3）"
+  },
+
+  "state_fields": {
+    "interval_days": "REAL，当前间隔",
+    "ease_factor": "REAL，当前为恒定 2.5",
+    "review_count": "INT，累计复习次数（任何 grade 都 +1）",
+    "lapse_count": "INT，累计遗忘次数（仅 FORGOT +1）",
+    "consecutive_remembered": "INT，连续 REMEMBERED 次数（FUZZY/FORGOT 归零）",
+    "mastery": "UNMASTERED | REVIEWING | MASTERED"
+  },
+
+  "rules": [
+    "REMEMBERED: interval = round(interval * ease, 1); consecutive_remembered += 1; review_count += 1",
+    "FUZZY: interval = min(round(interval * 1.2, 1), 7.0); consecutive_remembered = 0; review_count += 1",
+    "FORGOT: interval = 1.0; lapse_count += 1; consecutive_remembered = 0; review_count += 1",
+    "mastery 推进: consecutive_remembered >= 3 → MASTERED；0 < consecutive_remembered < 3 → REVIEWING",
+    "mastery 回退（FORGOT 阶梯式）: MASTERED → REVIEWING；REVIEWING → UNMASTERED；UNMASTERED → UNMASTERED",
+    "FUZZY 不改变 mastery",
+    "next_review_at = reviewed_at + interval_days（精确到秒，1 天 = 86400s，0.1 天 = 8640s）",
+    "首次录入：interval = 1.0, ease = 2.5, mastery = UNMASTERED, next_review_at = created_at + 1 day"
+  ],
+
+  "cases": [
+    {
+      "id": "R1-first-remembered",
+      "name": "首次复习即记住",
+      "input": {
+        "state": { "interval_days": 1.0, "ease_factor": 2.5, "review_count": 0, "lapse_count": 0, "consecutive_remembered": 0, "mastery": "UNMASTERED" },
+        "grade": "REMEMBERED",
+        "reviewed_at": "2026-10-09T08:00:00Z"
+      },
+      "expected": {
+        "state": { "interval_days": 2.5, "ease_factor": 2.5, "review_count": 1, "lapse_count": 0, "consecutive_remembered": 1, "mastery": "REVIEWING" },
+        "next_review_at": "2026-10-11T20:00:00Z"
+      }
+    },
+    {
+      "id": "R2-second-remembered-rounding",
+      "name": "连续第二次记住（验证 6.25 → 6.3 的 HALF_UP 舍入）",
+      "input": {
+        "state": { "interval_days": 2.5, "ease_factor": 2.5, "review_count": 1, "lapse_count": 0, "consecutive_remembered": 1, "mastery": "REVIEWING" },
+        "grade": "REMEMBERED",
+        "reviewed_at": "2026-10-11T20:00:00Z"
+      },
+      "expected": {
+        "state": { "interval_days": 6.3, "ease_factor": 2.5, "review_count": 2, "lapse_count": 0, "consecutive_remembered": 2, "mastery": "REVIEWING" },
+        "next_review_at": "2026-10-18T03:12:00Z"
+      }
+    },
+    {
+      "id": "R3-third-remembered-mastered",
+      "name": "连续第三次记住 → 升 MASTERED",
+      "input": {
+        "state": { "interval_days": 6.3, "ease_factor": 2.5, "review_count": 2, "lapse_count": 0, "consecutive_remembered": 2, "mastery": "REVIEWING" },
+        "grade": "REMEMBERED",
+        "reviewed_at": "2026-10-18T03:12:00Z"
+      },
+      "expected": {
+        "state": { "interval_days": 15.8, "ease_factor": 2.5, "review_count": 3, "lapse_count": 0, "consecutive_remembered": 3, "mastery": "MASTERED" },
+        "next_review_at": "2026-11-02T22:24:00Z"
+      }
+    },
+    {
+      "id": "F1-fuzzy-normal",
+      "name": "模糊：interval ×1.2，连续计数归零，mastery 不变",
+      "input": {
+        "state": { "interval_days": 5.0, "ease_factor": 2.5, "review_count": 4, "lapse_count": 0, "consecutive_remembered": 2, "mastery": "REVIEWING" },
+        "grade": "FUZZY",
+        "reviewed_at": "2026-10-09T08:00:00Z"
+      },
+      "expected": {
+        "state": { "interval_days": 6.0, "ease_factor": 2.5, "review_count": 5, "lapse_count": 0, "consecutive_remembered": 0, "mastery": "REVIEWING" },
+        "next_review_at": "2026-10-15T08:00:00Z"
+      }
+    },
+    {
+      "id": "F2-fuzzy-capped",
+      "name": "模糊：触及 7 天上限",
+      "input": {
+        "state": { "interval_days": 10.0, "ease_factor": 2.5, "review_count": 6, "lapse_count": 1, "consecutive_remembered": 1, "mastery": "REVIEWING" },
+        "grade": "FUZZY",
+        "reviewed_at": "2026-10-09T08:00:00Z"
+      },
+      "expected": {
+        "state": { "interval_days": 7.0, "ease_factor": 2.5, "review_count": 7, "lapse_count": 1, "consecutive_remembered": 0, "mastery": "REVIEWING" },
+        "next_review_at": "2026-10-16T08:00:00Z"
+      }
+    },
+    {
+      "id": "G1-forgot-from-mastered",
+      "name": "遗忘：MASTERED 阶梯回退到 REVIEWING，间隔重置",
+      "input": {
+        "state": { "interval_days": 15.8, "ease_factor": 2.5, "review_count": 3, "lapse_count": 0, "consecutive_remembered": 3, "mastery": "MASTERED" },
+        "grade": "FORGOT",
+        "reviewed_at": "2026-11-02T22:24:00Z"
+      },
+      "expected": {
+        "state": { "interval_days": 1.0, "ease_factor": 2.5, "review_count": 4, "lapse_count": 1, "consecutive_remembered": 0, "mastery": "REVIEWING" },
+        "next_review_at": "2026-11-03T22:24:00Z"
+      }
+    },
+    {
+      "id": "G2-forgot-from-reviewing",
+      "name": "遗忘：REVIEWING 回退到 UNMASTERED",
+      "input": {
+        "state": { "interval_days": 2.5, "ease_factor": 2.5, "review_count": 1, "lapse_count": 0, "consecutive_remembered": 1, "mastery": "REVIEWING" },
+        "grade": "FORGOT",
+        "reviewed_at": "2026-10-09T08:00:00Z"
+      },
+      "expected": {
+        "state": { "interval_days": 1.0, "ease_factor": 2.5, "review_count": 2, "lapse_count": 1, "consecutive_remembered": 0, "mastery": "UNMASTERED" },
+        "next_review_at": "2026-10-10T08:00:00Z"
+      }
+    },
+    {
+      "id": "S1-full-sequence",
+      "name": "长序列回放：R→R→R→FORGOT→R→FUZZY→R→R（实现须按序逐步应用并比对每一步状态）",
+      "steps": [
+        { "grade": "REMEMBERED", "expected_interval": 2.5, "expected_mastery": "REVIEWING", "expected_consecutive": 1 },
+        { "grade": "REMEMBERED", "expected_interval": 6.3, "expected_mastery": "REVIEWING", "expected_consecutive": 2 },
+        { "grade": "REMEMBERED", "expected_interval": 15.8, "expected_mastery": "MASTERED", "expected_consecutive": 3 },
+        { "grade": "FORGOT", "expected_interval": 1.0, "expected_mastery": "REVIEWING", "expected_consecutive": 0 },
+        { "grade": "REMEMBERED", "expected_interval": 2.5, "expected_mastery": "REVIEWING", "expected_consecutive": 1 },
+        { "grade": "FUZZY", "expected_interval": 3.0, "expected_mastery": "REVIEWING", "expected_consecutive": 0 },
+        { "grade": "REMEMBERED", "expected_interval": 7.5, "expected_mastery": "REVIEWING", "expected_consecutive": 1 },
+        { "grade": "REMEMBERED", "expected_interval": 18.8, "expected_mastery": "REVIEWING", "expected_consecutive": 2 }
+      ],
+      "initial_state": { "interval_days": 1.0, "ease_factor": 2.5, "review_count": 0, "lapse_count": 0, "consecutive_remembered": 0, "mastery": "UNMASTERED" },
+      "final_expected": { "interval_days": 18.8, "ease_factor": 2.5, "review_count": 8, "lapse_count": 1, "consecutive_remembered": 2, "mastery": "REVIEWING" }
+    }
+  ],
+
+  "out_of_scope": [
+    "变式题判分回灌（practice_attempts → plan 更新）走相同函数，输入映射为：is_correct=true → REMEMBERED，false → FORGOT；见 ARCHITECTURE.md §8.4",
+    "每日队列的新错题配额策略属于产品配置，不在本算法内"
+  ]
+}

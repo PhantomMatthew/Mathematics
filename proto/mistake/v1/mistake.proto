@@ -1,0 +1,165 @@
+syntax = "proto3";
+
+package mistake.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/mistake/v1;mistakev1";
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// mistake-svc：错题 CRUD 查询 + 同步（user_data 域）
+service MistakeService {
+  // 查询
+  rpc GetMistake(GetMistakeRequest) returns (Mistake);
+  rpc ListMistakes(ListMistakesRequest) returns (ListMistakesResponse);
+  rpc BatchGetMistakes(BatchGetMistakesRequest) returns (BatchGetMistakesResponse); // practice-svc 组卷用
+
+  // OCR 确认（在线动作，确认后触发 review-svc 建计划）
+  rpc ConfirmOcr(ConfirmOcrRequest) returns (Mistake);
+
+  // 同步协议（SYNC_PROTOCOL.md v1.0，scope=user_data）
+  rpc SyncPush(SyncPushRequest) returns (SyncPushResponse);
+  rpc SyncPull(SyncPullRequest) returns (SyncPullResponse);
+
+  // 内部：知识点维度的错题统计（knowledge-svc 染色/诊断数据源）
+  rpc GetKpStats(GetKpStatsRequest) returns (GetKpStatsResponse);
+
+  // 内部：OCR 结果回写（ocr-svc → mistake-svc；mistake.recognized 事件的补偿通道）
+  rpc ApplyOcrResult(ApplyOcrResultRequest) returns (Mistake);
+
+  // 内部：跨服务创建错题（practice-svc 答错转错题闭环，§9.4）
+  rpc CreateMistake(CreateMistakeRequest) returns (Mistake);
+}
+
+message CreateMistakeRequest {
+  string id = 1;                         // UUID，调用方生成（幂等键）
+  int32 subject_id = 2;
+  common.v1.ProblemContent content = 3;
+  string source = 4;
+  int32 difficulty = 5;
+  repeated int64 kp_ids = 6;
+  repeated string tag_ids = 7;
+}
+
+message ApplyOcrResultRequest {
+  string mistake_id = 1;
+  common.v1.ProblemContent recognized = 2;  // OCR + AI 知识点推荐结果
+  repeated int64 suggested_kp_ids = 3;      // 写入 mistake_kps.confirmed=false
+  string result_id = 4;                    // stable UUID shared by RPC and event delivery
+}
+
+message GetKpStatsRequest {
+  int32 subject_id = 1;                    // 0 = 全部学科
+  repeated int64 kp_ids = 2;               // 空 = 不限知识点
+}
+
+message KpStat {
+  int64 kp_id = 1;
+  int32 mistake_count = 2;
+  int32 unmastered_count = 3;
+  int64 total_lapses = 4;                  // 关联复习计划的累计遗忘次数
+}
+
+message GetKpStatsResponse {
+  repeated KpStat stats = 1;
+}
+
+message Mistake {
+  string id = 1;                       // UUID，客户端生成
+  string user_id = 2;
+  int32 subject_id = 3;
+  common.v1.ProblemContent content = 4;
+  common.v1.MasteryStatus mastery = 5;
+  string ocr_status = 6;               // NONE/RECOGNIZING/DONE/FAILED
+  string source = 7;
+  int32 difficulty = 8;
+  repeated string tag_ids = 9;
+  repeated int64 kp_ids = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  int64 sync_seq = 13;
+}
+
+message GetMistakeRequest {
+  string id = 1;
+}
+
+message ListMistakesRequest {
+  int32 subject_id = 1;
+  int64 kp_id = 2;
+  string tag_id = 3;
+  common.v1.MasteryStatus mastery = 4;
+  string q = 5;                          // 全文检索
+  common.v1.PageRequest page = 6;
+}
+
+message ListMistakesResponse {
+  repeated Mistake items = 1;
+  common.v1.PageResponse page = 2;
+}
+
+message BatchGetMistakesRequest {
+  repeated string ids = 1;
+}
+
+message BatchGetMistakesResponse {
+  repeated Mistake items = 1;
+}
+
+message ConfirmOcrRequest {
+  string id = 1;
+  common.v1.ProblemContent content = 2;  // 用户修正后内容
+  repeated int64 kp_ids = 3;
+  bool accepted = 4;                     // false = 放弃识别结果
+}
+
+// ---- 同步（协议细节以 SYNC_PROTOCOL.md 为准） ----
+message Mutation {
+  string mutation_id = 1;                // 幂等键
+  string entity_type = 2;                // mistake / tag / mistake_kp / mistake_tag
+  string entity_id = 3;
+  string op = 4;                         // create / update / delete
+  int64 base_seq = 5;
+  google.protobuf.Timestamp client_updated_at = 6;
+  bytes payload = 7;                     // JSON 编码的实体全量字段
+}
+
+message MutationResult {
+  string mutation_id = 1;
+  string status = 2;                     // applied / duplicate / conflict / error
+  string entity_id = 3;
+  int64 sync_seq = 4;
+  bytes server_version = 5;              // conflict 时返回
+  string code = 6;                       // error 时返回
+  string message = 7;
+}
+
+message SyncPushRequest {
+  repeated Mutation mutations = 1;       // ≤ 200
+}
+
+message SyncPushResponse {
+  repeated MutationResult results = 1;
+  google.protobuf.Timestamp server_time = 2;
+}
+
+message Change {
+  int64 sync_seq = 1;
+  string entity_type = 2;
+  string entity_id = 3;
+  string op = 4;                         // upsert / delete
+  google.protobuf.Timestamp updated_at = 5;
+  bytes payload = 6;
+}
+
+message SyncPullRequest {
+  int64 cursor = 1;
+  int32 limit = 2;                       // ≤ 500
+}
+
+message SyncPullResponse {
+  repeated Change changes = 1;
+  int64 next_cursor = 2;
+  bool has_more = 3;
+  google.protobuf.Timestamp server_time = 4;
+}

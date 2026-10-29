@@ -1,0 +1,728 @@
+# AI 起草，待英语教师审核（ai-draft-pending-teacher-review）
+subject: english
+curriculum: junior-rjb
+points:
+  - code: english.junior.7
+    name: "七年级"
+    level: 1
+    sort_order: 10
+  - code: english.junior.7.10
+    name: "语法基础"
+    level: 2
+    parent: english.junior.7
+    sort_order: 10
+  - code: english.junior.7.10.10
+    name: "be 动词的用法"
+    level: 3
+    parent: english.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "am / is / are 随主语变化，用于表示身份、状态与特征。"
+    detail:
+      examples:
+        - "I am a student. She is tall."
+  - code: english.junior.7.10.20
+    name: "一般现在时"
+    level: 3
+    parent: english.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "表示经常性、习惯性动作或客观事实，第三人称单数动词加 -s/-es。"
+    detail:
+      examples:
+        - "He plays football every day."
+  - code: english.junior.7.10.30
+    name: "现在进行时"
+    level: 3
+    parent: english.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "表示说话时正在进行的动作，结构为 be + 动词-ing。"
+    detail:
+      examples:
+        - "They are reading in the library now."
+  - code: english.junior.7.10.40
+    name: "一般过去时"
+    level: 3
+    parent: english.junior.7.10
+    grade_range: [7, 8]
+    sort_order: 40
+    summary: "表示过去发生的动作或状态，动词用过去式，规则变化加 -ed。"
+    detail:
+      examples:
+        - "I visited my grandma last Sunday."
+  - code: english.junior.7.10.50
+    name: "助动词 do/does 与实义动词否定疑问"
+    level: 3
+    parent: english.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "实义动词的一般现在时借助 do/does 构成否定句和疑问句，动词还原。"
+    detail:
+      examples:
+        - "Does she like music? She doesn't like it."
+  - code: english.junior.7.10.60
+    name: "动词变化规则：三单、-ing 与过去式"
+    level: 3
+    parent: english.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "掌握动词第三人称单数、现在分词、过去式的拼写规则及常见不规则动词。"
+    detail:
+      examples:
+        - "study-studies, run-running, go-went"
+  - code: english.junior.7.10.70
+    name: "一般将来时：be going to"
+    level: 3
+    parent: english.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "表示打算或根据迹象将要发生的事，结构为 be going to + 动词原形。"
+    detail:
+      examples:
+        - "I am going to visit Beijing next week."
+  - code: english.junior.7.10.80
+    name: "一般将来时：will"
+    level: 3
+    parent: english.junior.7.10
+    grade_range: [7, 8]
+    sort_order: 80
+    summary: "表示将来的动作、预测或临时决定，结构为 will + 动词原形。"
+    detail:
+      examples:
+        - "It will rain tomorrow."
+  - code: english.junior.7.10.90
+    name: "情态动词 can 的用法"
+    level: 3
+    parent: english.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "can 表示能力、许可或可能，后接动词原形，否定为 can't，疑问句 can 提前。"
+    detail:
+      examples:
+        - "Can you swim? Yes, I can."
+  - code: english.junior.7.10.100
+    name: "there be 句型"
+    level: 3
+    parent: english.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "表示某地存在某物，be 动词与就近的主语保持一致。"
+    detail:
+      examples:
+        - "There is a book and two pens on the desk."
+  - code: english.junior.7.20
+    name: "词汇与话题"
+    level: 2
+    parent: english.junior.7
+    sort_order: 20
+  - code: english.junior.7.20.10
+    name: "话题词汇：问候与自我介绍"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "掌握姓名、年龄、国籍、职业等自我介绍常用词汇与表达。"
+    detail:
+      examples:
+        - "My name is Li Ming. I'm from China."
+  - code: english.junior.7.20.20
+    name: "话题词汇：家庭与亲友"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "掌握 parents, grandparents, uncle, cousin 等家庭成员与亲友称谓。"
+    detail:
+      examples:
+        - "This is my uncle and these are my cousins."
+  - code: english.junior.7.20.30
+    name: "话题词汇：学校与学科"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "掌握学校场所、学科、文具及校园生活相关词汇。"
+    detail:
+      examples:
+        - "My favorite subject is science."
+  - code: english.junior.7.20.40
+    name: "话题词汇：日常作息与时间"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "掌握星期、月份、钟点及日常活动词汇。"
+    detail:
+      examples:
+        - "I get up at six thirty every morning."
+  - code: english.junior.7.20.50
+    name: "话题词汇：饮食与健康"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "掌握食物、饮料、三餐及口味相关词汇。"
+    detail:
+      examples:
+        - "I'd like some noodles and a glass of milk."
+  - code: english.junior.7.20.60
+    name: "话题词汇：衣着与颜色"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "掌握服装、颜色、尺码等词汇，用于购物与描述外貌。"
+    detail:
+      examples:
+        - "She is wearing a red sweater."
+  - code: english.junior.7.20.70
+    name: "话题词汇：动物与宠物"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "掌握常见动物名称及其特征描述词汇。"
+    detail:
+      examples:
+        - "Elephants are big and kind of lazy."
+  - code: english.junior.7.20.80
+    name: "话题词汇：天气与季节"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "掌握 sunny, rainy, windy 等天气词与四季词汇。"
+    detail:
+      examples:
+        - "It's cold and snowy in winter."
+  - code: english.junior.7.20.90
+    name: "话题词汇：爱好与运动"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "掌握体育、音乐、兴趣爱好类词汇及 like/enjoy 的搭配。"
+    detail:
+      examples:
+        - "He enjoys playing basketball after school."
+  - code: english.junior.7.20.100
+    name: "话题词汇：购物与价格"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "掌握购物场所、价格、数量词汇及 How much 表达。"
+    detail:
+      examples:
+        - "How much are these socks? They are five dollars."
+  - code: english.junior.7.20.110
+    name: "话题词汇：方位与交通"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 110
+    summary: "掌握城市场所、方位、交通方式词汇。"
+    detail:
+      examples:
+        - "The post office is next to the bank."
+  - code: english.junior.7.20.120
+    name: "构词法：常见前缀与后缀（初级）"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 120
+    summary: "了解 un-, -er, -ful, -ly 等词缀对词义和词性的影响。"
+    detail:
+      examples:
+        - "help-helpful, teach-teacher, happy-unhappy"
+  - code: english.junior.7.20.130
+    name: "构词法：合成词"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 8]
+    sort_order: 130
+    summary: "由两个单词组合而成的新词，可通过拆分推测词义。"
+    detail:
+      examples:
+        - "classroom, homework, football"
+  - code: english.junior.7.20.140
+    name: "词组搭配：常见动词短语"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 140
+    summary: "掌握 look at, listen to, get up 等基础动词短语。"
+    detail:
+      examples:
+        - "Listen to the teacher and look at the board."
+  - code: english.junior.7.20.150
+    name: "词组搭配：时间与地点短语"
+    level: 3
+    parent: english.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 150
+    summary: "掌握 in the morning, at night, on Monday 等固定介词短语。"
+    detail:
+      examples:
+        - "We have a class meeting on Friday afternoon."
+  - code: english.junior.7.30
+    name: "词法：名词代词冠词数词"
+    level: 2
+    parent: english.junior.7
+    sort_order: 30
+  - code: english.junior.7.30.10
+    name: "可数名词与不可数名词"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "可数名词有单复数，不可数名词无复数，借助量词计量。"
+    detail:
+      examples:
+        - "a bottle of water, two apples"
+  - code: english.junior.7.30.20
+    name: "名词复数的构成规则"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "规则变化加 -s/-es，以辅音+y 结尾变 -ies，另有不规则复数。"
+    detail:
+      examples:
+        - "boxes, babies, children, men"
+  - code: english.junior.7.30.30
+    name: "名词所有格"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "'s 表示有生命名词的所属，of 短语表示无生命名词的所属。"
+    detail:
+      examples:
+        - "Tom's bag; the door of the room"
+  - code: english.junior.7.30.40
+    name: "人称代词"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "分主格和宾格，主格作主语，宾格作宾语。"
+    detail:
+      examples:
+        - "She likes him, and he likes her."
+  - code: english.junior.7.30.50
+    name: "物主代词"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "形容词性物主代词修饰名词，名词性物主代词相当于“物主代词+名词”。"
+    detail:
+      examples:
+        - "This is my book. That one is yours."
+  - code: english.junior.7.30.60
+    name: "指示代词"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "this/these 指近处，that/those 指远处，电话中介绍自己用 this。"
+    detail:
+      examples:
+        - "These are my friends, and those are his."
+  - code: english.junior.7.30.70
+    name: "不定代词 some 与 any"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "some 多用于肯定句，any 多用于否定句和疑问句。"
+    detail:
+      examples:
+        - "I have some questions. Do you have any?"
+  - code: english.junior.7.30.80
+    name: "不定冠词 a / an"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "表示泛指的一个，元音音素开头的词前用 an。"
+    detail:
+      examples:
+        - "an hour, a university"
+  - code: english.junior.7.30.90
+    name: "定冠词 the"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "特指、上文已提及、独一无二的事物及乐器前用 the。"
+    detail:
+      examples:
+        - "play the piano; the sun"
+  - code: english.junior.7.30.100
+    name: "零冠词"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "球类运动、三餐、学科、语言名称等前通常不用冠词。"
+    detail:
+      examples:
+        - "play football, have breakfast"
+  - code: english.junior.7.30.110
+    name: "基数词"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 110
+    summary: "表示数量的数词，掌握 1-100 及 hundred/thousand 的用法。"
+    detail:
+      examples:
+        - "twenty-one, two hundred"
+  - code: english.junior.7.30.120
+    name: "序数词"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 120
+    summary: "表示顺序的数词，前面通常加 the，缩写如 1st。"
+    detail:
+      examples:
+        - "the first, the twelfth"
+  - code: english.junior.7.30.130
+    name: "形容词的基本用法"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 130
+    summary: "形容词作定语（名词前）和表语（系动词后）。"
+    detail:
+      examples:
+        - "a beautiful city; The city is beautiful."
+  - code: english.junior.7.30.140
+    name: "副词的基本用法"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 140
+    summary: "副词修饰动词、形容词或副词，包括频度副词 always, usually, often 等。"
+    detail:
+      examples:
+        - "He often gets up early."
+  - code: english.junior.7.30.150
+    name: "介词：表示时间 in/on/at"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 150
+    summary: "at 用于钟点，on 用于具体日期，in 用于月份季节年份与上下午。"
+    detail:
+      examples:
+        - "at 7:00, on May 1st, in summer"
+  - code: english.junior.7.30.160
+    name: "介词：表示地点与方位"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 160
+    summary: "in, on, under, behind, next to, between 等表示位置。"
+    detail:
+      examples:
+        - "The cat is under the table."
+  - code: english.junior.7.30.170
+    name: "基本连词 and / but / or / so / because"
+    level: 3
+    parent: english.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 170
+    summary: "并列连词 and, but, or, so 连接对等成分，because 引导原因。"
+    detail:
+      examples:
+        - "I was tired, so I went to bed early."
+  - code: english.junior.7.40
+    name: "句型与句子"
+    level: 2
+    parent: english.junior.7
+    sort_order: 40
+  - code: english.junior.7.40.10
+    name: "简单句与五种基本句型"
+    level: 3
+    parent: english.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "简单句只含一个主谓结构，常见 SV, SVO, SVC, SVOO, SVOC 五种。"
+    detail:
+      examples:
+        - "She gave me a book.（SVOO）"
+  - code: english.junior.7.40.20
+    name: "陈述句与否定句"
+    level: 3
+    parent: english.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "陈述句叙述事实，否定句借助 not 或 don't/doesn't 等构成。"
+    detail:
+      examples:
+        - "I don't have a brother."
+  - code: english.junior.7.40.30
+    name: "一般疑问句及回答"
+    level: 3
+    parent: english.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "用 be/助动词/情态动词提前构成，用 Yes/No 回答。"
+    detail:
+      examples:
+        - "Are you ready? Yes, I am."
+  - code: english.junior.7.40.40
+    name: "特殊疑问句（疑问词）"
+    level: 3
+    parent: english.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "以 what, where, who, when, why, how 等引导，针对具体信息提问。"
+    detail:
+      examples:
+        - "Where do you live?"
+  - code: english.junior.7.40.50
+    name: "祈使句"
+    level: 3
+    parent: english.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "表示命令、请求、建议，省略主语，动词原形开头，否定加 Don't。"
+    detail:
+      examples:
+        - "Open the door, please. Don't run."
+  - code: english.junior.7.40.60
+    name: "选择疑问句"
+    level: 3
+    parent: english.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "用 or 连接两个选项供选择，不能用 Yes/No 回答。"
+    detail:
+      examples:
+        - "Do you like tea or coffee?"
+  - code: english.junior.7.40.70
+    name: "Let's 与 What about 建议句型"
+    level: 3
+    parent: english.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "Let's / How about / What about / Why not 用于提出建议。"
+    detail:
+      examples:
+        - "Let's go to the park. / What about you?"
+  - code: english.junior.7.40.80
+    name: "What / How 提问：颜色、时间、价格与数量"
+    level: 3
+    parent: english.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "掌握 What time/color, How much/many/old/long 等疑问词组。"
+    detail:
+      examples:
+        - "How many students are there in your class?"
+  - code: english.junior.7.50
+    name: "交际用语"
+    level: 2
+    parent: english.junior.7
+    sort_order: 50
+  - code: english.junior.7.50.10
+    name: "交际：问候与告别"
+    level: 3
+    parent: english.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "掌握 Hello, How are you, Good morning, See you later 等问候与回应。"
+    detail:
+      examples:
+        - "— How are you? — Fine, thanks."
+  - code: english.junior.7.50.20
+    name: "交际：介绍与自我介绍"
+    level: 3
+    parent: english.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "介绍自己和他人的常用句型。"
+    detail:
+      examples:
+        - "Nice to meet you. This is my friend Tom."
+  - code: english.junior.7.50.30
+    name: "交际：感谢与道歉"
+    level: 3
+    parent: english.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "Thank you / Sorry 及其回应 You're welcome / That's OK。"
+    detail:
+      examples:
+        - "— Sorry I'm late. — That's OK."
+  - code: english.junior.7.50.40
+    name: "交际：询问时间与日期"
+    level: 3
+    parent: english.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "What time is it? What's the date today? 及其回答。"
+    detail:
+      examples:
+        - "It's half past eight."
+  - code: english.junior.7.50.50
+    name: "交际：购物情景"
+    level: 3
+    parent: english.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "May I help you? How much is it? I'll take it 等购物对话。"
+    detail:
+      examples:
+        - "— Can I help you? — I'd like a sweater."
+  - code: english.junior.7.50.60
+    name: "交际：问路与指路"
+    level: 3
+    parent: english.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "Excuse me, where is ...? 与 Go along / Turn left 指路表达。"
+    detail:
+      examples:
+        - "Turn right at the second crossing."
+  - code: english.junior.7.50.70
+    name: "交际：邀请与应答"
+    level: 3
+    parent: english.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "Would you like to ...? 邀请及 I'd love to / Sorry, I can't 应答。"
+    detail:
+      examples:
+        - "— Would you like to come? — I'd love to."
+  - code: english.junior.7.50.80
+    name: "交际：打电话"
+    level: 3
+    parent: english.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "Hello, this is ... speaking. May I speak to ...? 等电话用语。"
+    detail:
+      examples:
+        - "Hello, may I speak to Jim?"
+  - code: english.junior.7.60
+    name: "阅读理解"
+    level: 2
+    parent: english.junior.7
+    sort_order: 60
+  - code: english.junior.7.60.10
+    name: "阅读：快速浏览与查读"
+    level: 3
+    parent: english.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "先读题目再带着问题浏览文章，利用关键词快速定位信息。"
+    detail:
+      examples:
+        - "Scan the passage for the word 'Saturday'."
+  - code: english.junior.7.60.20
+    name: "阅读：细节理解题"
+    level: 3
+    parent: english.junior.7.60
+    grade_range: [7, 9]
+    sort_order: 20
+    summary: "依据原文中明确陈述的事实回答 who, what, when, where 类问题。"
+    detail:
+      examples:
+        - "Q: When does the club meet? A: On Friday."
+  - code: english.junior.7.60.30
+    name: "阅读：简单记叙文与日常对话"
+    level: 3
+    parent: english.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "把握时间、地点、人物和事件顺序，理解简短记叙性语篇。"
+    detail:
+      examples:
+        - "A passage about my weekend."
+  - code: english.junior.7.70
+    name: "书面表达"
+    level: 2
+    parent: english.junior.7
+    sort_order: 70
+  - code: english.junior.7.70.10
+    name: "写作基础：句子书写规范"
+    level: 3
+    parent: english.junior.7.70
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "句首字母大写、专有名词大写、正确使用标点，保证句子完整。"
+    detail:
+      examples:
+        - "my name is tom. → My name is Tom."
+  - code: english.junior.7.70.20
+    name: "写作：自我介绍与人物描述"
+    level: 3
+    parent: english.junior.7.70
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "按姓名年龄、外貌、爱好、家庭的顺序写短文。"
+    detail:
+      examples:
+        - "Hi, I'm Mary. I'm twelve years old."
+  - code: english.junior.7.70.30
+    name: "写作：基础连接词 and/but/so/because"
+    level: 3
+    parent: english.junior.7.70
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "用并列连词使句子连贯，表达并列、转折、因果。"
+    detail:
+      examples:
+        - "I like apples but my sister likes bananas."
+  - code: english.junior.7.70.40
+    name: "写作：日常生活与一天安排"
+    level: 3
+    parent: english.junior.7.70
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "运用一般现在时和时间状语按顺序描述日常活动。"
+    detail:
+      examples:
+        - "I get up at 6:30. Then I have breakfast."
+  - code: english.junior.7.70.50
+    name: "写作：便条与留言"
+    level: 3
+    parent: english.junior.7.70
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "便条格式简短，包含称呼、正文、署名，说明时间、地点、事由。"
+    detail:
+      examples:
+        - "Dear Tom, I will be out. Please call me. Jim"
+  - code: english.junior.7.80
+    name: "听力技巧"
+    level: 2
+    parent: english.junior.7
+    sort_order: 80
+  - code: english.junior.7.80.10
+    name: "听力策略：预读题干与图片"
+    level: 3
+    parent: english.junior.7.80
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "听前预读选项与图片，预测话题，圈出关键词。"
+    detail:
+      examples:
+        - "Underline the numbers in the options."
+  - code: english.junior.7.80.20
+    name: "听力策略：数字、时间与价格辨听"
+    level: 3
+    parent: english.junior.7.80
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "注意 13/30、15/50 等易混数字及时钟表达，边听边记。"
+    detail:
+      examples:
+        - "thirteen vs thirty"

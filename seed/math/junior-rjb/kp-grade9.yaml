@@ -1,0 +1,954 @@
+# AI 起草，待教师审核后方可用于生产环境
+subject: math
+curriculum: junior-rjb
+points:
+  - code: math.junior.9
+    name: 九年级
+    level: 1
+    sort_order: 30
+
+  - code: math.junior.9.2
+    name: 一元二次方程
+    level: 2
+    parent: math.junior.9
+    sort_order: 20
+
+  - code: math.junior.9.2.1
+    name: 一元二次方程
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "形如 ax²+bx+c=0（a≠0）的方程，是初中代数的核心工具。"
+    detail:
+      formulas:
+        - "x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}"
+        - "\\Delta = b^2 - 4ac"
+      examples:
+        - "解方程 x² - 5x + 6 = 0"
+    aliases: [一元二次方程式]
+
+  - code: math.junior.9.2.2
+    name: 一元二次方程的一般形式与根
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "整理成ax²+bx+c=0后，a叫二次项系数，b叫一次项系数，c叫常数项；使方程成立的未知数的值叫根。"
+    detail:
+      formulas:
+        - "ax^2+bx+c=0\\ (a\\neq0)"
+
+  - code: math.junior.9.2.3
+    name: 直接开平方法
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "形如x²=p（p≥0）或(x+m)²=n（n≥0）的方程，两边开平方求解。"
+    detail:
+      formulas:
+        - "x=\\pm\\sqrt{p}"
+
+  - code: math.junior.9.2.4
+    name: 配方法
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "把方程化为(x+m)²=n的形式再开平方求解：二次项系数化1，两边加一次项系数一半的平方。"
+    detail:
+      formulas:
+        - "x^2+px+\\left(\\frac{p}{2}\\right)^2=\\left(x+\\frac{p}{2}\\right)^2"
+
+  - code: math.junior.9.2.5
+    name: 公式法解一元二次方程
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "当b²−4ac≥0时，方程的根为 x=(−b±√(b²−4ac))/(2a)。"
+    detail:
+      formulas:
+        - "x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}"
+
+  - code: math.junior.9.2.6
+    name: 一元二次方程根的判别式
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "Δ=b²−4ac：Δ>0有两个不等实根，Δ=0有两个相等实根，Δ<0无实根。"
+    detail:
+      formulas:
+        - "\\Delta=b^2-4ac"
+
+  - code: math.junior.9.2.7
+    name: 因式分解法解一元二次方程
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "把方程化为两个一次因式的积等于0的形式，令每个因式为0求解。"
+    detail:
+      formulas:
+        - "(x-x_1)(x-x_2)=0"
+
+  - code: math.junior.9.2.8
+    name: 一元二次方程根与系数的关系
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "若x₁、x₂是ax²+bx+c=0的两根，则x₁+x₂=−b/a，x₁x₂=c/a。"
+    detail:
+      formulas:
+        - "x_1+x_2=-\\frac{b}{a}"
+        - "x_1x_2=\\frac{c}{a}"
+
+  - code: math.junior.9.2.9
+    name: 增长率与利润问题
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "用a(1+x)ⁿ=b处理平均增长（降低）率问题，并结合销量变化求利润。"
+    detail:
+      formulas:
+        - "a(1+x)^n=b"
+
+  - code: math.junior.9.2.10
+    name: 几何图形面积问题
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "用一元二次方程解决围栏、道路、裁剪等面积问题，并检验根是否合理。"
+
+  - code: math.junior.9.2.11
+    name: 可化为一元二次方程的方程
+    level: 3
+    parent: math.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "用换元或去分母、去根号把分式方程、高次方程化为一元二次方程并检验。"
+
+  - code: math.junior.9.3
+    name: 二次函数
+    level: 2
+    parent: math.junior.9
+    sort_order: 30
+
+  - code: math.junior.9.3.1
+    name: 二次函数的图象与性质
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "y=ax²+bx+c（a≠0）的图象是抛物线，开口方向、对称轴与顶点由系数决定。"
+    detail:
+      formulas:
+        - "x = -\\frac{b}{2a}"
+        - "y = a(x-h)^2 + k"
+      examples:
+        - "求 y=x²-2x-3 的顶点坐标"
+    aliases: [抛物线]
+
+  - code: math.junior.9.3.2
+    name: 二次函数的概念
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "形如y=ax²+bx+c（a≠0）的函数叫二次函数，自变量最高次数为2。"
+    detail:
+      formulas:
+        - "y=ax^2+bx+c\\ (a\\neq0)"
+
+  - code: math.junior.9.3.3
+    name: 二次函数 y=ax² 的图象与性质
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "图象是顶点在原点、关于y轴对称的抛物线；a>0开口向上，a<0开口向下，|a|越大开口越小。"
+    detail:
+      formulas:
+        - "y=ax^2"
+
+  - code: math.junior.9.3.4
+    name: 二次函数 y=a(x−h)²+k 的图象与性质
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "顶点(h,k)，对称轴x=h，由y=ax²平移得到；a决定开口方向及增减性、最值。"
+    detail:
+      formulas:
+        - "y=a(x-h)^2+k"
+
+  - code: math.junior.9.3.5
+    name: 二次函数图象的平移
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "抛物线平移时形状不变，遵循“左加右减、上加下减”，顶点随之移动。"
+    detail:
+      formulas:
+        - "y=a(x-h)^2+k"
+
+  - code: math.junior.9.3.6
+    name: 二次函数一般式化为顶点式
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "用配方法把y=ax²+bx+c化为y=a(x−h)²+k，得顶点坐标和对称轴。"
+    detail:
+      formulas:
+        - "\\left(-\\frac{b}{2a},\\frac{4ac-b^2}{4a}\\right)"
+
+  - code: math.junior.9.3.7
+    name: 二次函数解析式的求法
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "根据条件选择一般式、顶点式或交点式，用待定系数法求解析式。"
+    detail:
+      formulas:
+        - "y=a(x-x_1)(x-x_2)"
+
+  - code: math.junior.9.3.8
+    name: 二次函数与x轴的交点
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "抛物线与x轴交点的横坐标是ax²+bx+c=0的根，交点个数由Δ决定。"
+    detail:
+      formulas:
+        - "\\Delta=b^2-4ac"
+
+  - code: math.junior.9.3.9
+    name: 二次函数与一元二次方程、不等式
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "利用图象把一元二次方程的根、一元二次不等式的解集与抛物线与x轴的位置关系联系起来。"
+
+  - code: math.junior.9.3.10
+    name: 二次函数的最值与利润问题
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "利用顶点求最大（小）值，解决销售利润等最优化问题，注意自变量取值范围。"
+    detail:
+      formulas:
+        - "y_{\\max/\\min}=\\frac{4ac-b^2}{4a}"
+
+  - code: math.junior.9.3.11
+    name: 抛物线型实际问题
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "建立适当坐标系，用二次函数描述拱桥、喷泉、投篮等抛物线运动。"
+
+  - code: math.junior.9.3.12
+    name: a、b、c 的符号与图象的关系
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "由开口方向、对称轴位置、与y轴交点及特殊点函数值判断a、b、c、b²−4ac等符号。"
+
+  - code: math.junior.9.3.13
+    name: 二次函数的对称性与增减性
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "抛物线关于对称轴对称，对称轴两侧增减性相反，可比较函数值大小。"
+
+  - code: math.junior.9.3.14
+    name: 二次函数与几何图形综合
+    level: 3
+    parent: math.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "结合三角形面积、特殊四边形、动点等问题，综合运用二次函数与方程求解。"
+
+  - code: math.junior.9.4
+    name: 旋转
+    level: 2
+    parent: math.junior.9
+    sort_order: 40
+
+  - code: math.junior.9.4.1
+    name: 旋转及其性质
+    level: 3
+    parent: math.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "图形绕一个定点按某方向转动一个角度，对应点到旋转中心的距离相等，对应点与中心连线夹角等于旋转角，图形全等。"
+
+  - code: math.junior.9.4.2
+    name: 旋转作图
+    level: 3
+    parent: math.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "按旋转中心、方向、角度，作出关键点的对应点并顺次连接。"
+
+  - code: math.junior.9.4.3
+    name: 中心对称
+    level: 3
+    parent: math.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "把一个图形绕某点旋转180°能与另一图形重合，称这两个图形成中心对称；对称点连线经过对称中心且被平分。"
+
+  - code: math.junior.9.4.4
+    name: 中心对称图形
+    level: 3
+    parent: math.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "一个图形绕某点旋转180°后与自身重合，叫中心对称图形，如平行四边形、圆。"
+
+  - code: math.junior.9.4.5
+    name: 关于原点对称的点的坐标
+    level: 3
+    parent: math.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "点(x,y)关于原点的对称点坐标为(−x,−y)。"
+    detail:
+      formulas:
+        - "(x,y)\\to(-x,-y)"
+
+  - code: math.junior.9.4.6
+    name: 旋转中的全等构造（手拉手）
+    level: 3
+    parent: math.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "利用旋转构造全等三角形，转化线段与角，解决等腰（等边、正方形）背景中的共顶点问题。"
+
+  - code: math.junior.9.4.7
+    name: 旋转与坐标变换
+    level: 3
+    parent: math.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "在直角坐标系中作图形绕原点或某点旋转，并求对应点坐标。"
+
+  - code: math.junior.9.4.8
+    name: 图形变换综合
+    level: 3
+    parent: math.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "综合平移、轴对称、旋转三种全等变换，说明图形变换的过程与性质。"
+
+  - code: math.junior.9.5
+    name: 圆
+    level: 2
+    parent: math.junior.9
+    sort_order: 50
+
+  - code: math.junior.9.5.1
+    name: 圆的概念与基本元素
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "平面内到定点的距离等于定长的点的集合叫圆；弦、直径、弧、半圆、优弧、劣弧、等圆、同心圆。"
+
+  - code: math.junior.9.5.2
+    name: 弧、弦、圆心角及其关系
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "在同圆或等圆中，相等的圆心角所对的弧相等、弦相等、弦心距相等。"
+
+  - code: math.junior.9.5.3
+    name: 垂径定理
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "垂直于弦的直径平分弦且平分弦所对的两条弧。"
+
+  - code: math.junior.9.5.4
+    name: 垂径定理的应用
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "用半径、弦心距、半弦构成直角三角形，求弦长、半径等。"
+    detail:
+      formulas:
+        - "r^2=d^2+\\left(\\frac{a}{2}\\right)^2"
+
+  - code: math.junior.9.5.5
+    name: 圆周角定理
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "一条弧所对的圆周角等于它所对圆心角的一半。"
+    detail:
+      formulas:
+        - "\\angle C=\\frac{1}{2}\\angle AOB"
+
+  - code: math.junior.9.5.6
+    name: 圆周角定理的推论
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "同弧或等弧所对的圆周角相等；直径所对的圆周角是直角，90°的圆周角所对的弦是直径。"
+
+  - code: math.junior.9.5.7
+    name: 圆内接四边形
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "四个顶点都在圆上的四边形，对角互补，外角等于内对角。"
+    detail:
+      formulas:
+        - "\\angle A+\\angle C=180^\\circ"
+
+  - code: math.junior.9.5.8
+    name: 点与圆的位置关系
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "设圆半径为r，点到圆心距离为d：d<r点在圆内，d=r在圆上，d>r在圆外。"
+
+  - code: math.junior.9.5.9
+    name: 直线与圆的位置关系
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "圆心到直线的距离d与半径r比较：d<r相交，d=r相切，d>r相离。"
+
+  - code: math.junior.9.5.10
+    name: 切线的判定
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "经过半径的外端并且垂直于这条半径的直线是圆的切线。"
+
+  - code: math.junior.9.5.11
+    name: 切线的性质
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "圆的切线垂直于经过切点的半径。"
+
+  - code: math.junior.9.5.12
+    name: 切线长定理
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "过圆外一点作圆的两条切线，切线长相等，该点与圆心连线平分两条切线的夹角。"
+
+  - code: math.junior.9.5.13
+    name: 三角形的外接圆与内切圆
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "三角形外心是三边垂直平分线的交点，内心是三条角平分线的交点；直角三角形内切圆半径可由边长求得。"
+    detail:
+      formulas:
+        - "r=\\frac{a+b-c}{2}"
+
+  - code: math.junior.9.5.14
+    name: 正多边形与圆
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "把圆分成n等份顺次连接得正n边形；正多边形有外接圆和内切圆，有半径、边心距、中心角。"
+    detail:
+      formulas:
+        - "\\text{中心角}=\\frac{360^\\circ}{n}"
+
+  - code: math.junior.9.5.15
+    name: 弧长公式
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 150
+    summary: "半径为r的圆中，n°圆心角所对的弧长为nπr/180。"
+    detail:
+      formulas:
+        - "l=\\frac{n\\pi r}{180}"
+
+  - code: math.junior.9.5.16
+    name: 扇形面积
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 160
+    summary: "半径为r、圆心角为n°的扇形面积为nπr²/360，也等于lr/2。"
+    detail:
+      formulas:
+        - "S=\\frac{n\\pi r^2}{360}=\\frac{1}{2}lr"
+
+  - code: math.junior.9.5.17
+    name: 圆锥的侧面积与全面积
+    level: 3
+    parent: math.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 170
+    summary: "圆锥侧面展开是扇形，侧面积S=πrl（r为底面半径，l为母线长）。"
+    detail:
+      formulas:
+        - "S_{\\text{侧}}=\\pi rl"
+
+  - code: math.junior.9.6
+    name: 概率初步
+    level: 2
+    parent: math.junior.9
+    sort_order: 60
+
+  - code: math.junior.9.6.1
+    name: 随机事件
+    level: 3
+    parent: math.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "在一定条件下可能发生也可能不发生的事件叫随机事件，必然事件一定发生，不可能事件一定不发生。"
+
+  - code: math.junior.9.6.2
+    name: 概率的意义
+    level: 3
+    parent: math.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "概率是刻画随机事件发生可能性大小的数，取值范围0≤P≤1。"
+    detail:
+      formulas:
+        - "0\\le P(A)\\le1"
+
+  - code: math.junior.9.6.3
+    name: 古典概型求概率
+    level: 3
+    parent: math.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "若试验的所有结果有限且等可能，则事件A发生的概率 P(A)=m/n（m为A包含的结果数）。"
+    detail:
+      formulas:
+        - "P(A)=\\frac{m}{n}"
+
+  - code: math.junior.9.6.4
+    name: 用列表法求概率
+    level: 3
+    parent: math.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "涉及两个因素的等可能试验，用表格列出所有结果求概率。"
+
+  - code: math.junior.9.6.5
+    name: 用画树状图法求概率
+    level: 3
+    parent: math.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "涉及两步或三步的试验，用树状图列出所有等可能结果求概率。"
+
+  - code: math.junior.9.6.6
+    name: 利用频率估计概率
+    level: 3
+    parent: math.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "大量重复试验中，事件发生的频率稳定在某个常数附近，用该常数估计概率。"
+
+  - code: math.junior.9.6.7
+    name: 概率的应用与游戏公平性
+    level: 3
+    parent: math.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "利用概率判断游戏规则是否公平，并解决决策类问题。"
+
+  - code: math.junior.9.7
+    name: 反比例函数
+    level: 2
+    parent: math.junior.9
+    sort_order: 70
+
+  - code: math.junior.9.7.1
+    name: 反比例函数的概念
+    level: 3
+    parent: math.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "形如y=k/x（k为常数，k≠0）的函数叫反比例函数，也可写成xy=k。"
+    detail:
+      formulas:
+        - "y=\\frac{k}{x}\\ (k\\neq0)"
+
+  - code: math.junior.9.7.2
+    name: 反比例函数的图象
+    level: 3
+    parent: math.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "反比例函数的图象是双曲线，k>0时在一、三象限，k<0时在二、四象限。"
+
+  - code: math.junior.9.7.3
+    name: 反比例函数的性质
+    level: 3
+    parent: math.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "k>0时在每个象限内y随x增大而减小，k<0时增大；图象关于原点和直线y=±x对称。"
+
+  - code: math.junior.9.7.4
+    name: 求反比例函数解析式
+    level: 3
+    parent: math.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "设y=k/x，由图象上一点坐标代入求k。"
+
+  - code: math.junior.9.7.5
+    name: 反比例函数中k的几何意义
+    level: 3
+    parent: math.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "双曲线上一点向坐标轴作垂线，所得矩形面积为|k|，三角形面积为|k|/2。"
+    detail:
+      formulas:
+        - "S=|k|"
+        - "S_{\\triangle}=\\frac{|k|}{2}"
+
+  - code: math.junior.9.7.6
+    name: 反比例函数与一次函数综合
+    level: 3
+    parent: math.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "联立两函数解析式求交点，并比较函数值大小得到不等式的解集。"
+
+  - code: math.junior.9.7.7
+    name: 反比例函数的实际应用
+    level: 3
+    parent: math.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "建立反比例函数模型解决压强、电学、工程等实际问题。"
+
+  - code: math.junior.9.8
+    name: 相似
+    level: 2
+    parent: math.junior.9
+    sort_order: 80
+
+  - code: math.junior.9.8.1
+    name: 比例线段与比例的性质
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "四条线段a,b,c,d满足a/b=c/d叫成比例线段；比例的基本性质、合比、等比性质。"
+    detail:
+      formulas:
+        - "\\frac{a}{b}=\\frac{c}{d}\\Leftrightarrow ad=bc"
+
+  - code: math.junior.9.8.2
+    name: 平行线分线段成比例
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "三条平行线截两条直线，所得对应线段成比例；平行于三角形一边的直线截其他两边所得线段成比例。"
+    detail:
+      formulas:
+        - "\\frac{AD}{DB}=\\frac{AE}{EC}"
+
+  - code: math.junior.9.8.3
+    name: 相似多边形与相似比
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "对应角相等、对应边成比例的两个多边形叫相似多边形，对应边的比叫相似比。"
+
+  - code: math.junior.9.8.4
+    name: 相似三角形的概念
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "对应角相等、对应边成比例的两个三角形叫相似三角形，记作△ABC∽△A′B′C′。"
+    detail:
+      formulas:
+        - "\\triangle ABC\\sim\\triangle A'B'C'"
+
+  - code: math.junior.9.8.5
+    name: 相似三角形的判定（AA）
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "两角分别相等的两个三角形相似；平行于三角形一边的直线截得的三角形与原三角形相似。"
+
+  - code: math.junior.9.8.6
+    name: 相似三角形的判定（SAS）
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "两边成比例且夹角相等的两个三角形相似。"
+
+  - code: math.junior.9.8.7
+    name: 相似三角形的判定（SSS）
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "三边成比例的两个三角形相似。"
+
+  - code: math.junior.9.8.8
+    name: 直角三角形相似与射影定理
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "斜边上的高把直角三角形分成两个与原三角形相似的三角形，得射影定理。"
+    detail:
+      formulas:
+        - "CD^2=AD\\cdot DB"
+
+  - code: math.junior.9.8.9
+    name: 相似三角形的性质
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "对应角相等，对应边成比例；对应高、中线、角平分线的比及周长比等于相似比，面积比等于相似比的平方。"
+    detail:
+      formulas:
+        - "\\frac{S_1}{S_2}=k^2"
+
+  - code: math.junior.9.8.10
+    name: 常见相似模型
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "A字型、X字型、母子型、一线三等角型等基本相似模型的识别与应用。"
+
+  - code: math.junior.9.8.11
+    name: 位似
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "两个相似图形对应点连线相交于一点且对应边互相平行（或在同一直线上），叫位似图形。"
+
+  - code: math.junior.9.8.12
+    name: 位似图形的坐标变换
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "以原点为位似中心，位似比为k时，对应点坐标乘k或−k。"
+    detail:
+      formulas:
+        - "(x,y)\\to(kx,ky)"
+
+  - code: math.junior.9.8.13
+    name: 相似三角形的应用
+    level: 3
+    parent: math.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "利用影长、标杆等相似关系测量树高、河宽等不易直接测量的长度。"
+
+  - code: math.junior.9.9
+    name: 锐角三角函数
+    level: 2
+    parent: math.junior.9
+    sort_order: 90
+
+  - code: math.junior.9.9.1
+    name: 正弦
+    level: 3
+    parent: math.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "直角三角形中，锐角A的对边与斜边的比叫∠A的正弦，记作sinA。"
+    detail:
+      formulas:
+        - "\\sin A=\\frac{a}{c}"
+
+  - code: math.junior.9.9.2
+    name: 余弦
+    level: 3
+    parent: math.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "直角三角形中，锐角A的邻边与斜边的比叫∠A的余弦，记作cosA。"
+    detail:
+      formulas:
+        - "\\cos A=\\frac{b}{c}"
+
+  - code: math.junior.9.9.3
+    name: 正切
+    level: 3
+    parent: math.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "直角三角形中，锐角A的对边与邻边的比叫∠A的正切，记作tanA。"
+    detail:
+      formulas:
+        - "\\tan A=\\frac{a}{b}"
+
+  - code: math.junior.9.9.4
+    name: 特殊角的三角函数值
+    level: 3
+    parent: math.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "30°、45°、60°角的正弦、余弦、正切值需熟记。"
+    detail:
+      formulas:
+        - "\\sin30^\\circ=\\frac{1}{2},\\ \\sin45^\\circ=\\frac{\\sqrt{2}}{2},\\ \\sin60^\\circ=\\frac{\\sqrt{3}}{2}"
+
+  - code: math.junior.9.9.5
+    name: 三角函数的关系
+    level: 3
+    parent: math.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "互余两角：sinA=cos(90°−A)；同角关系：sin²A+cos²A=1，tanA=sinA/cosA。"
+    detail:
+      formulas:
+        - "\\sin^2A+\\cos^2A=1"
+        - "\\tan A=\\frac{\\sin A}{\\cos A}"
+
+  - code: math.junior.9.9.6
+    name: 解直角三角形
+    level: 3
+    parent: math.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "由已知的边和角求出所有未知的边和角，依据勾股定理、两锐角互余及三角函数。"
+
+  - code: math.junior.9.9.7
+    name: 仰角、俯角问题
+    level: 3
+    parent: math.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "在视线与水平线所成的角中，视线在上叫仰角，在下叫俯角，构造直角三角形测高。"
+
+  - code: math.junior.9.9.8
+    name: 方位角与航海问题
+    level: 3
+    parent: math.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "结合方位角构造直角三角形，求距离、航线等实际问题。"
+
+  - code: math.junior.9.9.9
+    name: 坡度与坡角
+    level: 3
+    parent: math.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "坡面的铅直高度h与水平宽度l的比叫坡度（坡比）i，i=tanα，α为坡角。"
+    detail:
+      formulas:
+        - "i=\\frac{h}{l}=\\tan\\alpha"
+
+  - code: math.junior.9.9.10
+    name: 解直角三角形的综合应用
+    level: 3
+    parent: math.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "通过作高把斜三角形化为直角三角形，综合解决测量、几何图形计算问题。"
+
+  - code: math.junior.9.10
+    name: 投影与视图
+    level: 2
+    parent: math.junior.9
+    sort_order: 100
+
+  - code: math.junior.9.10.1
+    name: 平行投影
+    level: 3
+    parent: math.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "由平行光线形成的投影叫平行投影，物体的影子与光线方向、物体位置有关。"
+
+  - code: math.junior.9.10.2
+    name: 中心投影
+    level: 3
+    parent: math.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "由同一点（点光源）发出的光线形成的投影叫中心投影，物体越靠近光源影子越大。"
+
+  - code: math.junior.9.10.3
+    name: 正投影
+    level: 3
+    parent: math.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "投影线垂直于投影面所得的平行投影叫正投影，是三视图的基础。"
+
+  - code: math.junior.9.10.4
+    name: 三视图
+    level: 3
+    parent: math.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "从正面、左面、上面观察物体得到主视图、左视图、俯视图，遵循长对正、高平齐、宽相等。"
+
+  - code: math.junior.9.10.5
+    name: 由三视图确定几何体
+    level: 3
+    parent: math.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "根据三视图还原几何体的形状，并计算其体积、个数等。"
+
+  - code: math.junior.9.10.6
+    name: 立体图形的展开图与表面积
+    level: 3
+    parent: math.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "结合三视图求直棱柱、圆柱、圆锥等几何体的表面积。"
+
+  - code: math.junior.9.10.7
+    name: 视点、视角与盲区
+    level: 3
+    parent: math.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "研究观察位置变化引起视线范围和盲区的变化。"

@@ -1,0 +1,355 @@
+# 同步协议规格（Sync Protocol Specification）
+
+> 版本：v1.0
+> 上位文档：`ARCHITECTURE.md` §7。本文档是四端客户端与 mistake-svc / review-svc 的实现基准，协议字段变更必须走版本兼容流程（§10）。
+
+## 目录
+
+1. [设计原则](#1-设计原则)
+2. [同步范围与实体分组](#2-同步范围与实体分组)
+3. [标识、序号与时间](#3-标识序号与时间)
+4. [上行：Push](#4-上行push)
+5. [下行：Pull](#5-下行pull)
+6. [冲突规则](#6-冲突规则)
+7. [各实体同步行为矩阵](#7-各实体同步行为矩阵)
+8. [首次同步与重建](#8-首次同步与重建)
+9. [客户端状态机](#9-客户端状态机)
+10. [版本兼容](#10-版本兼容)
+11. [安全与配额](#11-安全与配额)
+12. [错误码](#12-错误码)
+
+---
+
+## 1. 设计原则
+
+1. **本地数据库是唯一事实来源（SSOT）**：UI 永远读写本地，同步引擎后台对账
+2. **幂等**：任何报文重复投递不产生副作用
+3. **增量优先**：以服务端单调序号（sync_seq）为游标，不用客户端时钟做同步依据
+4. **逐条裁决**：一批变更中每条独立成功/失败/冲突，不整批回滚
+5. **最终一致**：无分布式事务；冲突以明确规则收敛（§6）
+
+## 2. 同步范围与实体分组
+
+实体分为 4 个**同步域（scope）**，每个域独立游标、独立 push/pull，可并行：
+
+| Scope | 实体 | 方向 | 属主服务 |
+|---|---|---|---|
+| `user_data` | mistakes、tags、mistake_kps、mistake_tags | 双向 | mistake-svc |
+| `review_data` | review_plans（下行为主）、review_logs（上行 append-only） | 双向 | review-svc |
+| `practice_data` | generated_problems、practice_sets、practice_items（服务端生成，下行）；practice_attempts（上行 append-only） | 双向 | practice-svc |
+| `catalog` | subjects、curricula、knowledge_points、knowledge_edges、kp_mappings | **仅下行** | knowledge-svc |
+
+客户端为每个 scope 持久化一个 cursor（本地表 `sync_state(scope TEXT PRIMARY KEY, cursor BIGINT, last_synced_at)`）。
+
+> 说明：同步入口统一挂在 API 网关 `/sync/*` 路径下，网关按 scope 路由到属主服务。客户端无需感知微服务拓扑。
+
+## 3. 标识、序号与时间
+
+### 3.1 实体 ID
+
+- 客户端可创建的实体（mistake、tag、review_log、practice_attempt）：**客户端生成 UUID v4**，服务端不重新分配
+- 服务端生成的实体（generated_problems、practice_sets…）：服务端 UUID，仅下行
+
+### 3.2 同步序号（sync_seq）——游标的唯一依据
+
+每个属主服务维护自己的变更序列：
+
+```sql
+-- mistake-svc 示例：每张可同步表带 sync_seq，由每服务一个 sequence 赋值
+ALTER TABLE mistakes ADD COLUMN sync_seq BIGINT NOT NULL DEFAULT guarded_sync_seq('mistake_sync_seq');
+CREATE INDEX idx_mistakes_sync_seq ON mistakes(user_id, sync_seq);
+```
+
+- 事务内每次 INSERT/UPDATE/DELETE（软删）都经 `guarded_sync_seq(...)` 刷新序号，同时持有该域的事务级共享 advisory lock。
+- **序号分配顺序不等于提交顺序**。Pull 先获取同一域的排他 advisory lock，等待已分配序号的写事务提交/回滚，再在 **READ COMMITTED** 事务内读完所有实体。锁等待结束后使用新的语句快照；不能以锁等待前的快照或单纯 `max(sync_seq)` 代替此屏障。写事务之间共享锁，不全局串行化。
+- 迁移 `000019_review_integrity` 必须先于依赖该屏障的服务部署；新增可同步表也必须使用同一分配器/触发器。
+- **禁止用 `updated_at` 做游标**：时钟回拨、同毫秒并发都会漏数据
+- 游标语义：`cursor = 已成功应用的最大 sync_seq`
+
+### 3.3 时间字段
+
+- `updated_at`：服务端写入时间（TIMESTAMPTZ），仅用于 LWW 裁决与展示，**不做游标**
+- 客户端本地维护 `local_updated_at`，仅在冲突裁决时需要与本机时间比较时使用（允许时钟误差，见 §6.3）
+
+## 4. 上行：Push
+
+### 4.1 请求
+
+```
+POST /sync/push
+Headers: Authorization, X-Protocol-Version: 1, X-Device-Id: <uuid>
+```
+
+```json
+{
+  "scope": "user_data",
+  "mutations": [
+    {
+      "mutation_id": "018f3c2a-…",          // 客户端生成，幂等键
+      "entity_type": "mistake",
+      "entity_id":   "7c9e6679-…",
+      "op":          "create",               // create | update | delete
+      "base_seq":    0,                      // 客户端已知的该实体最大 sync_seq；新实体为 0
+      "client_updated_at": "2026-10-09T08:30:00+08:00",
+      "payload":     { "subject_id": 1, "content": {…}, "source": "期中试卷" }
+    }
+  ]
+}
+```
+
+约束：
+- 单批 ≤ 200 条，超出客户端自行分批
+- 同一批内同一实体按时间顺序排列（客户端保证）
+- `payload` 为**全量实体字段**（非字段级 diff）——简化合并逻辑，代价是带宽，可接受
+
+### 4.2 响应（逐条裁决）
+
+```json
+{
+  "scope": "user_data",
+  "results": [
+    { "mutation_id": "018f3c2a-…", "status": "applied",
+      "entity_id": "7c9e6679-…", "sync_seq": 10231 },
+    { "mutation_id": "018f3c2b-…", "status": "conflict",
+      "entity_id": "…", "sync_seq": 10245,
+      "server_version": { /* 服务端当前完整实体 */ } },
+    { "mutation_id": "018f3c2c-…", "status": "error",
+      "code": "VALIDATION_FAILED", "message": "content.stem_text too long" }
+  ],
+  "server_time": "2026-10-09T08:30:01.123+08:00"
+}
+```
+
+| status | 含义 | 客户端动作 |
+|---|---|---|
+| `applied` | 已应用 | 删除本条 mutation，记录 sync_seq；没有后续本地 mutation 时才标记 SYNCED |
+| `duplicate` | mutation_id 首次结果为 applied（幂等命中） | 同 applied |
+| `conflict` | 与服务器版本冲突 | 按 §6 处理 |
+| `error` | 校验失败等 | 标记 FAILED，进入死信列表，不阻塞后续 |
+
+### 4.3 幂等实现（服务端）
+
+```sql
+CREATE TABLE processed_mutations (
+    mutation_id UUID PRIMARY KEY,
+    user_id     UUID NOT NULL,
+    applied_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    result      JSONB                       -- 首次处理结果，重复时原样返回
+);
+-- 定期清理：按 SYNC_RETENTION_DAYS（默认 90 天）清理，见 §8.2
+```
+
+重放首次为 `conflict` 的 mutation 必须仍返回原 `conflict` 与完整 `server_version`，不得改成 `duplicate`。错题冲突版本包含知识点和标签，标签冲突包含完整标签字段。
+
+## 5. 下行：Pull
+
+### 5.1 请求
+
+```
+GET /sync/pull?scope=user_data&cursor=10231&limit=500
+```
+
+### 5.2 响应
+
+```json
+{
+  "scope": "user_data",
+  "changes": [
+    {
+      "sync_seq": 10232,
+      "entity_type": "mistake",
+      "entity_id": "7c9e6679-…",
+      "op": "upsert",
+      "updated_at": "2026-10-09T08:31:00+08:00",
+      "payload": { /* 完整实体 */ }
+    },
+    {
+      "sync_seq": 10233,
+      "entity_type": "mistake",
+      "entity_id": "a1b2c3d4-…",
+      "op": "delete"
+    }
+  ],
+  "next_cursor": 10233,
+  "has_more": false,
+  "server_time": "2026-10-09T08:31:02+08:00"
+}
+```
+
+规则：
+- 服务端查询：`WHERE user_id = $1 AND sync_seq > $cursor ORDER BY sync_seq LIMIT $limit`（变更与 tombstone 已合入同一序列：软删除实体更新 sync_seq 后以 `op=delete` 出现在序列里，**不再需要客户端单独拉 tombstone 表**）
+- 同一实体在窗口内的多次变更**只下发最新一次**（查询去重：`DISTINCT ON (entity_id)` 取 max sync_seq）
+- `has_more=true` 时客户端立即用 `next_cursor` 续拉
+- 客户端**必须按 sync_seq 顺序应用**，全部成功后才提交 cursor 更新（单事务）
+
+### 5.3 catalog 域特例
+
+- 全局共享数据，游标是全局版本号而非用户序列：`GET /sync/pull?scope=catalog&version=12`
+- 响应带 `ETag`，配合客户端缓存；全量包也可走 CDN 下载（种子数据大版本更新时）
+- **增量 diff**（迁移 000014 起）：seedctl apply 把每次 catalog 变更同事务记入 `catalog_changes`
+  （按新版本号分组：version / entity_type / entity_id / op；一次 apply 的所有变更同号）。
+  `pull(version=N)` 的下发决策：
+  - `N >= 当前版本`：空变更（ETag/304 语义不变）
+  - `N = 0`（新设备）：全量快照
+  - `0 < N < 当前版本` 且日志**完整覆盖** `(N, 当前]`（区间内每个版本都有日志行）：
+    只下发 diff——`full_snapshot=false`，`payload={"changes":[{entity_type,entity_id,op,payload?}]}`，
+    语义与 user_data 域 changes 一致（upsert 带实体全量 JSON，与全量快照同形状；delete 无 payload）；
+    同一实体多次变更只下发**最终态**（同版本取 id 大者，跨版本取版本高者；upsert 按当前库状态
+    物化——已删除 / deprecated / 未审核的实体转为 delete，与全量快照可见性口径一致）
+  - 日志被**裁剪或断层**（含 000014 前的旧版本区间无日志）：回退全量快照（正确性兜底，客户端零改动）
+- **裁剪策略**：seedctl apply 提交后保留最近 50 个版本的日志（`SEEDCTL_CATALOG_LOG_KEEP_VERSIONS`
+  可调）；被裁剪区间的旧客户端 pull 时覆盖检测失败，自动走全量回退，无需特殊处理
+
+## 6. 冲突规则
+
+### 6.1 裁决总表
+
+| 实体类型 | 冲突场景 | 规则 |
+|---|---|---|
+| mistake / tag | 两端改同一实体 | **实体级 LWW**（比较 client_updated_at 与服务端 updated_at，取新者；服务端时间为权威，平局取服务端） |
+| review_plans | 复习参数冲突 | **服务端权威**（复习引擎是服务端语义，客户端不推送 plan 参数，只推送 review_logs） |
+| review_logs / practice_attempts | — | **append-only，永不冲突**（事件不可变） |
+| mistake_kps / mistake_tags | 关联增删 | **集合语义**：关联存在性 LWW 不适用，按「并集 + 显式删除事件」合并（删关联也是一条带 sync_seq 的删除事件） |
+
+### 6.2 LWW 判定细节
+
+- `client_updated_at` 必须有效；只有**超前服务端超过 5 分钟**才视为异常。旧时间可以是合法离线编辑，不因离线时长被拒绝。
+- 新实体允许旧时间创建；对已有实体，正数 `base_seq` 等于当前版本时接受变更，不再以离线时间与服务端写入时间比较。
+- 版本不一致时比较：`mutation.client_updated_at > 服务端.updated_at` → 应用；否则返回 `conflict` + `server_version`，平局取服务端。服务端 tombstone 仍按现有复活规则裁决。
+- 新实体或错题 tombstone 遇到异常未来时间返回逐条 `VALIDATION_FAILED`，不能尝试加载不存在的活动实体后返回 INTERNAL；已有标签可返回包含 deleted_at 的完整冲突版本。
+
+### 6.3 客户端冲突处理
+
+```
+收到 conflict：
+  1. 把本地被覆盖版本存入 local_snapshots（保留 7 天，用户可在「历史版本」找回）
+  2. 只移除该响应对应的 mutation_id，不得删除整个实体的 mutation 队列
+  3. 无后续本地变更时采用 server_version；否则保留后来编辑/删除的本地 overlay，并把其 mutation 基线更新为服务端版本
+```
+
+**字段级合并不做**（复杂度不值）；错题内容整体 LWW + 快照找回已覆盖真实场景。
+
+Pull 同样不得覆盖仍有 PENDING/FAILED mutation 的本地实体或复活本地 tombstone；较早请求的确认也不能把后来编辑标为 SYNCED。
+
+## 7. 各实体同步行为矩阵
+
+| 实体 | 客户端可写 | op 集合 | 冲突规则 | 备注 |
+|---|---|---|---|---|
+| mistake | ✅ 全量 | create/update/delete | LWW | delete 为软删 |
+| tag | ✅ 自定义部分 | create/update/delete | LWW | delete 为软删；系统预置标签只下行、拒写 |
+| mistake_kps | ✅ | upsert/delete | 集合合并 | confirmed 字段随 upsert |
+| review_plans | ❌ 只读 | （仅下行） | 服务端权威 | 客户端不 push |
+| review_logs | ✅ 追加 | create | 无冲突 | append-only |
+| generated_problems | ❌ | （仅下行） | — | status=FLAGGED 下行后客户端置灰 |
+| practice_sets / items | ❌ | （仅下行） | — | 创建动作走 REST 而非 sync |
+| practice_attempts | ✅ 追加 | create | 无冲突 | append-only |
+| catalog 三表 | ❌ | （仅下行） | — | 全局版本号 |
+
+`practice_attempts.grading_comment` 不进入 sync 下行 payload（包括已完结套卷），以免判分中的简评提前泄露答案。判分简评只通过已完结套卷的 `GetResult` / REST 成绩单可选纯文本字段 `grading_comment` 获取，旧客户端和旧记录保持兼容。
+
+> 注意：**「创建练习套卷」「请求生成变式题」不是同步行为**，是即时 REST 调用（需要网络，返回 task_id），结果经 sync 下行到本地。离线时这些入口置灰。
+
+## 8. 首次同步与重建
+
+### 8.1 首次登录 / 换设备
+
+```
+cursor = 0 → 循环 pull（每批 500）→ 全部落库 → 进入增量模式
+```
+catalog 域先行（知识体系是其他数据的展示前提），user_data / review_data / practice_data 可并行。
+
+### 8.2 游标失效（410）
+
+保留窗口为 **90 天**（环境变量 `SYNC_RETENTION_DAYS`，默认 90；`SYNC_CLEANUP_INTERVAL` 默认 6h；`SYNC_CLEANUP_ENABLED=false` 关闭）。过期判定只依据该域显式记录的清理边界 `sync_retention.min_cursor`，**不能使用当前行的最小 sync_seq**。非零客户端 cursor 早于边界时，pull 返回：
+
+清理任务（`pkg/syncretention`，各服务后台周期运行，多实例经 Postgres 咨询锁单实例执行）规则：
+
+1. **检查点**：任务在同步屏障独占锁下定期（≥1h）记录各域序列 head 到 `sync_retention_checkpoints`。
+2. **边界只取早于保留期的检查点**：边界 = 最新一个 `recorded_at ≤ now - 保留期` 的检查点的 head（单调不回退）。因此升级后头 90 天不会清理、不会推进边界。
+3. **排空即推进 cursor**：user_data 的 pull 在 `has_more=false` 时把 `next_cursor` 推进到屏障下的序列 head（≤ head 的行均已提交且已返回）。保留期内拉取过一次的客户端 cursor ≥ 边界，**不会误报 410**；只有保留期以上未同步的客户端才会过期。
+4. **先推进边界、再物理清理**：边界推进在屏障下提交后，才分批删除 `sync_seq ≤ 边界` 且 `deleted_at` 早于保留期的 tombstone，被删除的行始终在边界之内，中断重跑安全。
+5. **只删历史，不删数据**：`processed_mutations`（push 幂等，三个域都清理，按 `applied_at`）；user_data 的 tombstone（`mistake_tags`/`mistake_kps`/`tags`/`mistakes` 软删行）。仍被复习计划、OCR 任务、生成任务引用的软删错题，以及仍被未删除关联引用的软删标签保留（物理删除会级联删除复习计划/违反外键）。`review_data`、`practice_data` 无 tombstone，不推进边界；`review_logs`/`practice_attempts` 等 append-only 业务记录不清理。
+6. 幂等记录过期后，超过 90 天仍未送达的同一 `mutation_id` 重放将按新 mutation 处理（客户端 PENDING 队列按 §8.2 在重建中保留并重新推送）。
+
+
+
+```
+HTTP 410 Gone
+{ "code": "CURSOR_EXPIRED", "min_available_seq": 88420 }
+```
+
+客户端动作：使用专门的保留式重建，清除该 scope 的已同步缓存、cursor 归 0，然后全量重拉。**保留 PENDING/FAILED mutation、对应脏实体/tombstone 和冲突快照**，不能仅依赖“先 push”保证安全。退出账号的破坏式清场接口不能用于游标重建。
+
+### 8.3 本地库损坏
+
+同上走全量重建；本地快照目录不参与重建。
+
+## 9. 客户端状态机
+
+### 9.1 同步循环伪代码
+
+```
+loop:
+  waitUntil(networkAvailable && (foreground || scheduledBackground))
+  for scope in [catalog, user_data, review_data, practice_data]:   // 可并行
+    pushPending(scope)      // §4；失败条目不阻塞
+    pullLoop(scope):        // §5
+      do:
+        resp = GET /sync/pull?scope&cursor&limit=500
+        applyInSingleTransaction(resp.changes)   // 按 sync_seq 顺序
+        cursor = resp.next_cursor
+      while resp.has_more
+  scheduleNext(normalInterval=5min foreground / 系统后台约束)
+```
+
+触发时机：App 启动、前台切回、数据变更后 30s 防抖、推送到达、系统后台任务（WorkManager / BGTaskScheduler / 桌面协程定时器）。
+
+### 9.2 本地记录状态
+
+```
+sync_status: SYNCED | PENDING | FAILED
+PENDING → push 成功 → SYNCED
+PENDING → push 返回 error → FAILED（UI 角标提示，支持手动重试/丢弃）
+任何本地编辑：SYNCED → PENDING（更新 client_updated_at）
+```
+
+### 9.3 断网行为
+
+- 全部读写正常落本地（PENDING 堆积）
+- 依赖服务端的功能置灰：OCR 识别结果等待、生成变式题、创建套卷、主观题判分
+
+## 10. 版本兼容
+
+- 请求头 `X-Protocol-Version: 1`；破坏性变更升级版本号，服务端同时支持 N 与 N-1 两个大版本至少 90 天
+- 新增实体字段：**只增不改不删**；旧客户端忽略未知字段（两端 JSON 解码都配置为宽松模式）
+- 新增 entity_type：旧客户端忽略并继续（游标照常前进），升级后生效
+- op 枚举不允许新增破坏性取值
+
+## 11. 安全与配额
+
+- 全程 TLS；JWT 鉴权；服务端强制按 token 中的 user_id 过滤，**忽略请求体里的任何 user_id**
+- `X-Device-Id` 用于：冲突诊断、同时在线设备数限制（免费账户 5 台）
+- 限流（APISIX）：push 30 次/分钟/用户，pull 60 次/分钟/用户；超限 429 + `Retry-After`
+- 单批 200 条 / pull 单页 500 条为硬上限
+- 响应 gzip；图片永远不走 sync（§3 之外的对象存储直传通道）
+
+## 12. 错误码
+
+| HTTP | code | 含义 | 客户端动作 |
+|---|---|---|---|
+| 200 | — | 正常（push 逐条结果在 body） | — |
+| 400 | `MALFORMED_BATCH` | 报文结构非法 | 上报日志，不重试 |
+| 401 | `TOKEN_EXPIRED` | 令牌失效 | 刷新 token 后重试 |
+| 409 | （push 内条目级）`VALIDATION_FAILED` | 字段校验失败 | 标 FAILED 进死信 |
+| 410 | `CURSOR_EXPIRED` | 游标过期 | 全量重建（§8.2） |
+| 413 | `BATCH_TOO_LARGE` | 超 200 条 | 分批重发 |
+| 429 | `RATE_LIMITED` | 限流 | 按 Retry-After 退避 |
+| 500/502/503 | — | 服务端故障 | 指数退避（1s→2s→…→max 5min，抖动 ±20%） |
+
+---
+
+## 附：与服务端实现的对应关系
+
+- push/pull 处理器：mistake-svc（user_data）、review-svc（review_data）、practice-svc（practice_data）、knowledge-svc（catalog）
+- `processed_mutations`、`sync_state`（服务端侧无需）、各表 `sync_seq` 列与 sequence：**需要在迁移脚本中新增**（v1.1 DDL 待补：`mistake_sync_seq` 等 4 个 sequence + 各表列 + processed_mutations 表）
+- outbox 事件（服务间，§5.3 of ARCHITECTURE）与本协议（客户端↔服务端）是**两层不同的机制**，不要复用同一张表

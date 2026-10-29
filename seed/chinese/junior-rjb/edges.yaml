@@ -1,0 +1,1689 @@
+# AI 草稿边：待语文教师审核
+edges:
+  - from: chinese.junior.7.10.10
+    to: chinese.junior.7.20.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：字音字形辨析 → 多音字与形声字读音"
+  - from: chinese.junior.7.10.10
+    to: chinese.junior.7.20.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：字音字形辨析 → 形近字与同音字书写"
+  - from: chinese.junior.7.20.10
+    to: chinese.junior.8.10.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：多音字与形声字读音 → 字音字形辨析（八年级）"
+  - from: chinese.junior.7.20.20
+    to: chinese.junior.8.10.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：形近字与同音字书写 → 字音字形辨析（八年级）"
+  - from: chinese.junior.7.10.10
+    to: chinese.junior.7.10.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：字音字形辨析 → 词语理解与运用"
+  - from: chinese.junior.7.10.20
+    to: chinese.junior.7.20.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词语理解与运用 → 成语理解与望文生义"
+  - from: chinese.junior.7.10.20
+    to: chinese.junior.7.20.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词语理解与运用 → 近义词与感情色彩"
+  - from: chinese.junior.7.20.30
+    to: chinese.junior.8.10.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：成语理解与望文生义 → 成语与熟语运用"
+  - from: chinese.junior.7.20.40
+    to: chinese.junior.8.10.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：近义词与感情色彩 → 词语辨析与语境运用"
+  - from: chinese.junior.7.20.50
+    to: chinese.junior.7.30.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词类与短语结构 → 句子成分分析"
+  - from: chinese.junior.7.20.50
+    to: chinese.junior.7.30.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词类与短语结构 → 语序不当与搭配不当"
+  - from: chinese.junior.7.20.30
+    to: chinese.junior.7.30.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：成语理解与望文生义 → 成分残缺与重复赘余"
+  - from: chinese.junior.7.20.60
+    to: chinese.junior.7.20.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：常用标点基本用法 → 引号冒号括号用法"
+  - from: chinese.junior.7.20.60
+    to: chinese.junior.7.20.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：常用标点基本用法 → 省略号破折号书名号"
+  - from: chinese.junior.7.20.70
+    to: chinese.junior.8.20.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：引号冒号括号用法 → 标点符号综合辨析"
+  - from: chinese.junior.7.20.80
+    to: chinese.junior.8.20.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：省略号破折号书名号 → 标点的表达作用"
+  - from: chinese.junior.7.20.60
+    to: chinese.junior.8.20.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：常用标点基本用法 → 标点符号综合辨析"
+  - from: chinese.junior.7.30.30
+    to: chinese.junior.7.30.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：句子成分分析 → 语序不当与搭配不当"
+  - from: chinese.junior.7.30.30
+    to: chinese.junior.7.30.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：句子成分分析 → 成分残缺与重复赘余"
+  - from: chinese.junior.7.30.10
+    to: chinese.junior.8.30.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：语序不当与搭配不当 → 病句类型综合辨析"
+  - from: chinese.junior.7.30.20
+    to: chinese.junior.8.30.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：成分残缺与重复赘余 → 病句类型综合辨析"
+  - from: chinese.junior.7.30.30
+    to: chinese.junior.7.30.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：句子成分分析 → 句类与语气转换"
+  - from: chinese.junior.7.30.40
+    to: chinese.junior.8.30.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：句类与语气转换 → 句式变换与仿写"
+  - from: chinese.junior.7.30.50
+    to: chinese.junior.7.30.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：句子排序与语段衔接 → 句类与语气转换"
+  - from: chinese.junior.7.10.30
+    to: chinese.junior.7.40.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法 → 比喻"
+  - from: chinese.junior.7.10.30
+    to: chinese.junior.7.40.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法 → 拟人"
+  - from: chinese.junior.7.10.30
+    to: chinese.junior.7.40.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法 → 排比"
+  - from: chinese.junior.7.10.30
+    to: chinese.junior.7.40.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法 → 夸张"
+  - from: chinese.junior.7.10.30
+    to: chinese.junior.7.40.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法 → 对偶与反复"
+  - from: chinese.junior.7.10.30
+    to: chinese.junior.7.40.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法 → 设问与反问"
+  - from: chinese.junior.7.40.10
+    to: chinese.junior.7.40.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：比喻 → 拟人"
+  - from: chinese.junior.7.40.10
+    to: chinese.junior.7.40.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：比喻 → 修辞综合赏析答题"
+  - from: chinese.junior.7.40.20
+    to: chinese.junior.7.40.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：拟人 → 修辞综合赏析答题"
+  - from: chinese.junior.7.40.30
+    to: chinese.junior.7.40.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：排比 → 修辞综合赏析答题"
+  - from: chinese.junior.7.40.40
+    to: chinese.junior.7.40.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：夸张 → 修辞综合赏析答题"
+  - from: chinese.junior.7.40.50
+    to: chinese.junior.7.40.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：对偶与反复 → 修辞综合赏析答题"
+  - from: chinese.junior.7.40.60
+    to: chinese.junior.7.40.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：设问与反问 → 修辞综合赏析答题"
+  - from: chinese.junior.7.40.70
+    to: chinese.junior.8.40.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞综合赏析答题 → 修辞手法综合运用"
+  - from: chinese.junior.8.40.10
+    to: chinese.junior.8.40.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法综合运用 → 借代与对比"
+  - from: chinese.junior.8.40.10
+    to: chinese.junior.8.40.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法综合运用 → 引用与互文"
+  - from: chinese.junior.7.40.50
+    to: chinese.junior.8.40.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：对偶与反复 → 引用与互文"
+  - from: chinese.junior.7.40.60
+    to: chinese.junior.8.40.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：设问与反问 → 借代与对比"
+  - from: chinese.junior.7.40.10
+    to: chinese.junior.8.40.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：比喻 → 借代与对比"
+  - from: chinese.junior.8.40.20
+    to: chinese.junior.9.40.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：借代与对比 → 修辞手法综合赏析"
+  - from: chinese.junior.8.40.30
+    to: chinese.junior.9.40.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：引用与互文 → 修辞手法综合赏析"
+  - from: chinese.junior.9.40.10
+    to: chinese.junior.9.40.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法综合赏析 → 通感与双关"
+  - from: chinese.junior.9.40.10
+    to: chinese.junior.9.40.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法综合赏析 → 修辞与表达效果区分"
+  - from: chinese.junior.8.40.10
+    to: chinese.junior.9.40.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：修辞手法综合运用 → 修辞手法综合赏析"
+  - from: chinese.junior.7.50.20
+    to: chinese.junior.7.50.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读方法 → 《朝花夕拾》"
+  - from: chinese.junior.7.50.20
+    to: chinese.junior.7.50.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读方法 → 《西游记》"
+  - from: chinese.junior.7.50.20
+    to: chinese.junior.7.50.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读方法 → 《骆驼祥子》"
+  - from: chinese.junior.7.50.20
+    to: chinese.junior.7.50.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读方法 → 《海底两万里》"
+  - from: chinese.junior.7.50.10
+    to: chinese.junior.8.50.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：七年级课文作家作品常识 → 八年级课文作家作品常识"
+  - from: chinese.junior.7.50.20
+    to: chinese.junior.8.50.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读方法 → 《红星照耀中国》"
+  - from: chinese.junior.7.50.20
+    to: chinese.junior.8.50.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读方法 → 《昆虫记》"
+  - from: chinese.junior.7.50.20
+    to: chinese.junior.8.50.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读方法 → 《傅雷家书》"
+  - from: chinese.junior.7.50.20
+    to: chinese.junior.8.50.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读方法 → 《钢铁是怎样炼成的》"
+  - from: chinese.junior.7.50.30
+    to: chinese.junior.8.50.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：《朝花夕拾》 → 名著人物形象分析"
+  - from: chinese.junior.7.50.40
+    to: chinese.junior.8.50.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：《西游记》 → 名著人物形象分析"
+  - from: chinese.junior.7.50.50
+    to: chinese.junior.8.50.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：《骆驼祥子》 → 名著人物形象分析"
+  - from: chinese.junior.8.50.60
+    to: chinese.junior.9.50.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著人物形象分析 → 名著阅读与考题方法"
+  - from: chinese.junior.8.50.50
+    to: chinese.junior.8.50.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：《钢铁是怎样炼成的》 → 名著人物形象分析"
+  - from: chinese.junior.8.50.60
+    to: chinese.junior.9.50.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著人物形象分析 → 《水浒传》"
+  - from: chinese.junior.8.50.60
+    to: chinese.junior.9.50.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著人物形象分析 → 《儒林外史》"
+  - from: chinese.junior.8.50.60
+    to: chinese.junior.9.50.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著人物形象分析 → 《简·爱》"
+  - from: chinese.junior.9.70.10
+    to: chinese.junior.9.50.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：古诗词赏析综合（九年级） → 《艾青诗选》"
+  - from: chinese.junior.8.50.10
+    to: chinese.junior.9.50.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：八年级课文作家作品常识 → 九年级课文作家作品常识"
+  - from: chinese.junior.9.50.10
+    to: chinese.junior.9.50.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：九年级课文作家作品常识 → 文学常识与文化常识综合"
+  - from: chinese.junior.9.50.70
+    to: chinese.junior.9.50.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读与考题方法 → 《水浒传》"
+  - from: chinese.junior.9.50.70
+    to: chinese.junior.9.50.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读与考题方法 → 《儒林外史》"
+  - from: chinese.junior.9.50.70
+    to: chinese.junior.9.50.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：名著阅读与考题方法 → 《简·爱》"
+  - from: chinese.junior.8.50.20
+    to: chinese.junior.8.50.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：《红星照耀中国》 → 名著人物形象分析"
+  - from: chinese.junior.7.60.10
+    to: chinese.junior.7.60.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词：一词多义与古今异义 → 通假字"
+  - from: chinese.junior.7.60.10
+    to: chinese.junior.7.60.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词：一词多义与古今异义 → 文言虚词：之、而、其、以"
+  - from: chinese.junior.7.60.10
+    to: chinese.junior.7.60.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词：一词多义与古今异义 → 文言文翻译基本方法"
+  - from: chinese.junior.7.60.10
+    to: chinese.junior.7.60.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词：一词多义与古今异义 → 文言文断句入门"
+  - from: chinese.junior.7.60.30
+    to: chinese.junior.7.60.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言虚词：之、而、其、以 → 文言文翻译基本方法"
+  - from: chinese.junior.7.60.20
+    to: chinese.junior.7.60.50
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：通假字 → 文言文翻译基本方法"
+  - from: chinese.junior.7.60.50
+    to: chinese.junior.7.60.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文翻译基本方法 → 《论语》十二章"
+  - from: chinese.junior.7.60.50
+    to: chinese.junior.7.60.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文翻译基本方法 → 《世说新语》二则"
+  - from: chinese.junior.7.60.50
+    to: chinese.junior.7.60.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文翻译基本方法 → 《木兰诗》"
+  - from: chinese.junior.7.60.50
+    to: chinese.junior.7.60.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文翻译基本方法 → 《狼》《陋室铭》《孙权劝学》"
+  - from: chinese.junior.7.60.10
+    to: chinese.junior.7.60.60
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词：一词多义与古今异义 → 《论语》十二章"
+  - from: chinese.junior.7.60.10
+    to: chinese.junior.7.60.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词：一词多义与古今异义 → 《世说新语》二则"
+  - from: chinese.junior.7.60.10
+    to: chinese.junior.7.60.80
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词：一词多义与古今异义 → 《木兰诗》"
+  - from: chinese.junior.7.60.10
+    to: chinese.junior.7.60.90
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词：一词多义与古今异义 → 《狼》《陋室铭》《孙权劝学》"
+  - from: chinese.junior.7.60.40
+    to: chinese.junior.7.60.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文断句入门 → 《狼》《陋室铭》《孙权劝学》"
+  - from: chinese.junior.7.60.60
+    to: chinese.junior.7.110.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：《论语》十二章 → 七年级古诗文默写"
+  - from: chinese.junior.7.60.10
+    to: chinese.junior.8.60.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词：一词多义与古今异义 → 文言实词积累（八年级）"
+  - from: chinese.junior.8.60.10
+    to: chinese.junior.8.60.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词积累（八年级） → 词类活用"
+  - from: chinese.junior.8.60.10
+    to: chinese.junior.8.60.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词积累（八年级） → 文言翻译与得分要点"
+  - from: chinese.junior.7.60.30
+    to: chinese.junior.8.60.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言虚词：之、而、其、以 → 文言虚词：于、以、乃、则"
+  - from: chinese.junior.8.60.30
+    to: chinese.junior.8.60.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言虚词：于、以、乃、则 → 文言特殊句式"
+  - from: chinese.junior.8.60.40
+    to: chinese.junior.8.60.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言特殊句式 → 文言翻译与得分要点"
+  - from: chinese.junior.7.60.50
+    to: chinese.junior.8.60.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文翻译基本方法 → 文言翻译与得分要点"
+  - from: chinese.junior.7.60.40
+    to: chinese.junior.8.60.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文断句入门 → 文言文断句"
+  - from: chinese.junior.8.60.60
+    to: chinese.junior.9.60.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文断句 → 文言文断句综合"
+  - from: chinese.junior.8.60.50
+    to: chinese.junior.8.60.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言翻译与得分要点 → 《三峡》《答谢中书书》"
+  - from: chinese.junior.8.60.50
+    to: chinese.junior.8.60.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言翻译与得分要点 → 《桃花源记》《小石潭记》"
+  - from: chinese.junior.8.60.50
+    to: chinese.junior.8.60.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言翻译与得分要点 → 《周亚夫军细柳》与史传文"
+  - from: chinese.junior.8.60.50
+    to: chinese.junior.8.60.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言翻译与得分要点 → 《岳阳楼记》《醉翁亭记》"
+  - from: chinese.junior.8.60.10
+    to: chinese.junior.8.60.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词积累（八年级） → 《三峡》《答谢中书书》"
+  - from: chinese.junior.8.60.10
+    to: chinese.junior.8.60.80
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词积累（八年级） → 《桃花源记》《小石潭记》"
+  - from: chinese.junior.8.60.10
+    to: chinese.junior.8.60.90
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词积累（八年级） → 《周亚夫军细柳》与史传文"
+  - from: chinese.junior.8.60.10
+    to: chinese.junior.8.60.100
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词积累（八年级） → 《岳阳楼记》《醉翁亭记》"
+  - from: chinese.junior.8.60.40
+    to: chinese.junior.8.60.100
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言特殊句式 → 《岳阳楼记》《醉翁亭记》"
+  - from: chinese.junior.8.60.50
+    to: chinese.junior.9.60.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言翻译与得分要点 → 文言文翻译综合"
+  - from: chinese.junior.8.60.10
+    to: chinese.junior.9.60.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词积累（八年级） → 文言实词综合（九年级）"
+  - from: chinese.junior.8.60.30
+    to: chinese.junior.9.60.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言虚词：于、以、乃、则 → 文言虚词综合"
+  - from: chinese.junior.8.60.40
+    to: chinese.junior.9.60.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言特殊句式 → 文言句式综合"
+  - from: chinese.junior.9.60.40
+    to: chinese.junior.9.60.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文翻译综合 → 《孟子》三章与《曹刿论战》"
+  - from: chinese.junior.9.60.40
+    to: chinese.junior.9.60.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文翻译综合 → 《邹忌讽齐王纳谏》《唐雎不辱使命》"
+  - from: chinese.junior.9.60.40
+    to: chinese.junior.9.60.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文翻译综合 → 《岳阳楼记》到《出师表》"
+  - from: chinese.junior.9.60.40
+    to: chinese.junior.9.60.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文翻译综合 → 文言文内容理解与概括"
+  - from: chinese.junior.9.60.10
+    to: chinese.junior.9.60.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词综合（九年级） → 文言文内容理解与概括"
+  - from: chinese.junior.9.60.10
+    to: chinese.junior.9.60.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词综合（九年级） → 文言文翻译综合"
+  - from: chinese.junior.9.60.30
+    to: chinese.junior.9.60.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言句式综合 → 文言文翻译综合"
+  - from: chinese.junior.9.60.20
+    to: chinese.junior.9.60.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言虚词综合 → 文言文翻译综合"
+  - from: chinese.junior.9.60.50
+    to: chinese.junior.9.60.90
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文断句综合 → 文言文内容理解与概括"
+  - from: chinese.junior.9.60.90
+    to: chinese.junior.9.60.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文内容理解与概括 → 文言文对比阅读"
+  - from: chinese.junior.9.60.10
+    to: chinese.junior.9.60.100
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言实词综合（九年级） → 文言文对比阅读"
+  - from: chinese.junior.9.60.100
+    to: chinese.junior.9.80.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文言文对比阅读 → 文章主旨与写作意图"
+  - from: chinese.junior.7.70.10
+    to: chinese.junior.7.70.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：古诗意象与情感 → 诗歌意境与画面描述"
+  - from: chinese.junior.7.70.10
+    to: chinese.junior.7.70.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：古诗意象与情感 → 炼字赏析"
+  - from: chinese.junior.7.70.20
+    to: chinese.junior.7.70.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：诗歌意境与画面描述 → 七年级重点古诗词"
+  - from: chinese.junior.7.70.30
+    to: chinese.junior.7.70.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：炼字赏析 → 七年级重点古诗词"
+  - from: chinese.junior.7.70.40
+    to: chinese.junior.8.70.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：七年级重点古诗词 → 古诗词意象意境（八年级）"
+  - from: chinese.junior.8.70.10
+    to: chinese.junior.8.70.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：古诗词意象意境（八年级） → 诗歌表达技巧"
+  - from: chinese.junior.8.70.20
+    to: chinese.junior.8.70.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：诗歌表达技巧 → 诗歌主旨与情感归纳"
+  - from: chinese.junior.8.70.10
+    to: chinese.junior.8.70.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：古诗词意象意境（八年级） → 诗歌主旨与情感归纳"
+  - from: chinese.junior.8.70.30
+    to: chinese.junior.8.70.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：诗歌主旨与情感归纳 → 八年级重点古诗词"
+  - from: chinese.junior.8.70.20
+    to: chinese.junior.8.70.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：诗歌表达技巧 → 八年级重点古诗词"
+  - from: chinese.junior.8.70.20
+    to: chinese.junior.9.70.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：诗歌表达技巧 → 古诗词赏析综合（九年级）"
+  - from: chinese.junior.8.70.30
+    to: chinese.junior.9.70.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：诗歌主旨与情感归纳 → 古诗词赏析综合（九年级）"
+  - from: chinese.junior.9.70.10
+    to: chinese.junior.9.70.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：古诗词赏析综合（九年级） → 诗歌表现手法与结构"
+  - from: chinese.junior.9.70.10
+    to: chinese.junior.9.70.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：古诗词赏析综合（九年级） → 诗歌比较阅读"
+  - from: chinese.junior.9.70.20
+    to: chinese.junior.9.70.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：诗歌表现手法与结构 → 诗歌比较阅读"
+  - from: chinese.junior.8.70.40
+    to: chinese.junior.9.70.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：八年级重点古诗词 → 九年级重点古诗词"
+  - from: chinese.junior.9.70.10
+    to: chinese.junior.9.70.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：古诗词赏析综合（九年级） → 九年级重点古诗词"
+  - from: chinese.junior.7.70.20
+    to: chinese.junior.8.70.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：诗歌意境与画面描述 → 古诗词意象意境（八年级）"
+  - from: chinese.junior.7.70.40
+    to: chinese.junior.7.110.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：七年级重点古诗词 → 七年级古诗文默写"
+  - from: chinese.junior.8.70.40
+    to: chinese.junior.8.110.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：八年级重点古诗词 → 八年级古诗文默写"
+  - from: chinese.junior.9.70.40
+    to: chinese.junior.9.110.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：九年级重点古诗词 → 九年级古诗文默写"
+  - from: chinese.junior.8.110.10
+    to: chinese.junior.9.110.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：八年级古诗文默写 → 九年级古诗文默写"
+  - from: chinese.junior.7.110.10
+    to: chinese.junior.8.110.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：七年级古诗文默写 → 八年级古诗文默写"
+  - from: chinese.junior.9.110.10
+    to: chinese.junior.9.110.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：九年级古诗文默写 → 古诗文默写易错字与策略"
+  - from: chinese.junior.8.110.10
+    to: chinese.junior.9.110.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：八年级古诗文默写 → 古诗文默写易错字与策略"
+  - from: chinese.junior.7.80.10
+    to: chinese.junior.7.80.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙的顺序与线索 → 人物描写方法"
+  - from: chinese.junior.7.80.10
+    to: chinese.junior.7.80.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙的顺序与线索 → 景物描写作用"
+  - from: chinese.junior.7.80.20
+    to: chinese.junior.7.10.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：人物描写方法 → 记叙文阅读理解"
+  - from: chinese.junior.7.80.30
+    to: chinese.junior.7.10.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：景物描写作用 → 记叙文阅读理解"
+  - from: chinese.junior.7.10.40
+    to: chinese.junior.7.80.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙文阅读理解 → 词句含义与概括内容"
+  - from: chinese.junior.7.80.40
+    to: chinese.junior.7.80.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词句含义与概括内容 → 散文的线索与形散神聚"
+  - from: chinese.junior.7.80.50
+    to: chinese.junior.8.80.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：散文的线索与形散神聚 → 散文情感与语言赏析"
+  - from: chinese.junior.7.80.20
+    to: chinese.junior.8.80.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：人物描写方法 → 小说人物形象与语言"
+  - from: chinese.junior.7.80.30
+    to: chinese.junior.8.80.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：景物描写作用 → 小说环境与结构"
+  - from: chinese.junior.7.10.40
+    to: chinese.junior.8.80.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙文阅读理解 → 小说三要素与情节分析"
+  - from: chinese.junior.8.80.10
+    to: chinese.junior.8.80.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：小说三要素与情节分析 → 小说人物形象与语言"
+  - from: chinese.junior.8.80.10
+    to: chinese.junior.8.80.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：小说三要素与情节分析 → 小说环境与结构"
+  - from: chinese.junior.8.80.20
+    to: chinese.junior.9.80.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：小说人物形象与语言 → 小说阅读综合"
+  - from: chinese.junior.8.80.30
+    to: chinese.junior.9.80.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：小说环境与结构 → 小说阅读综合"
+  - from: chinese.junior.8.80.10
+    to: chinese.junior.9.80.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：小说三要素与情节分析 → 小说阅读综合"
+  - from: chinese.junior.8.80.80
+    to: chinese.junior.9.80.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：散文情感与语言赏析 → 散文阅读综合"
+  - from: chinese.junior.7.80.50
+    to: chinese.junior.9.80.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：散文的线索与形散神聚 → 散文阅读综合"
+  - from: chinese.junior.7.80.40
+    to: chinese.junior.7.80.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词句含义与概括内容 → 说明对象与说明特征"
+  - from: chinese.junior.7.80.60
+    to: chinese.junior.7.80.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明对象与说明特征 → 说明方法及作用"
+  - from: chinese.junior.7.80.70
+    to: chinese.junior.8.80.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明方法及作用 → 说明文阅读方法"
+  - from: chinese.junior.8.80.40
+    to: chinese.junior.8.80.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明文阅读方法 → 说明语言的准确性"
+  - from: chinese.junior.7.80.70
+    to: chinese.junior.8.80.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明方法及作用 → 说明语言的准确性"
+  - from: chinese.junior.8.80.50
+    to: chinese.junior.9.80.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明语言的准确性 → 说明文阅读综合"
+  - from: chinese.junior.8.80.40
+    to: chinese.junior.9.80.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明文阅读方法 → 说明文阅读综合"
+  - from: chinese.junior.7.80.40
+    to: chinese.junior.7.80.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词句含义与概括内容 → 议论文论点论据入门"
+  - from: chinese.junior.7.80.80
+    to: chinese.junior.8.80.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：议论文论点论据入门 → 议论文论证结构"
+  - from: chinese.junior.8.80.60
+    to: chinese.junior.8.80.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：议论文论证结构 → 论证方法及作用"
+  - from: chinese.junior.8.80.70
+    to: chinese.junior.9.80.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：论证方法及作用 → 议论文阅读综合"
+  - from: chinese.junior.8.80.60
+    to: chinese.junior.9.80.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：议论文论证结构 → 议论文阅读综合"
+  - from: chinese.junior.8.80.80
+    to: chinese.junior.8.80.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：散文情感与语言赏析 → 传记与新闻阅读"
+  - from: chinese.junior.8.80.40
+    to: chinese.junior.8.80.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明文阅读方法 → 传记与新闻阅读"
+  - from: chinese.junior.9.80.20
+    to: chinese.junior.9.80.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：散文阅读综合 → 文章主旨与写作意图"
+  - from: chinese.junior.9.80.10
+    to: chinese.junior.9.80.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：小说阅读综合 → 文章主旨与写作意图"
+  - from: chinese.junior.9.80.30
+    to: chinese.junior.9.80.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：议论文阅读综合 → 文章主旨与写作意图"
+  - from: chinese.junior.9.80.40
+    to: chinese.junior.9.80.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明文阅读综合 → 文章主旨与写作意图"
+  - from: chinese.junior.9.80.60
+    to: chinese.junior.9.80.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：文章主旨与写作意图 → 语言品味与探究题"
+  - from: chinese.junior.7.80.40
+    to: chinese.junior.9.80.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词句含义与概括内容 → 语言品味与探究题"
+  - from: chinese.junior.9.80.50
+    to: chinese.junior.9.70.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：诗歌（现代诗）阅读 → 诗歌比较阅读"
+  - from: chinese.junior.8.70.20
+    to: chinese.junior.9.80.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：诗歌表达技巧 → 诗歌（现代诗）阅读"
+  - from: chinese.junior.7.90.10
+    to: chinese.junior.8.90.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：非连续性文本基础阅读 → 非连续性文本信息筛选与整合"
+  - from: chinese.junior.8.90.10
+    to: chinese.junior.8.90.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：非连续性文本信息筛选与整合 → 非连续性文本应用与探究"
+  - from: chinese.junior.8.90.10
+    to: chinese.junior.9.90.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：非连续性文本信息筛选与整合 → 非连续性文本综合阅读"
+  - from: chinese.junior.8.90.20
+    to: chinese.junior.9.90.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：非连续性文本应用与探究 → 非连续性文本探究与表达"
+  - from: chinese.junior.9.90.10
+    to: chinese.junior.9.90.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：非连续性文本综合阅读 → 非连续性文本探究与表达"
+  - from: chinese.junior.7.80.60
+    to: chinese.junior.7.90.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明对象与说明特征 → 非连续性文本基础阅读"
+  - from: chinese.junior.7.90.20
+    to: chinese.junior.7.90.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：综合性学习：有朋自远方来 → 综合性学习：少年正是读书时"
+  - from: chinese.junior.7.90.30
+    to: chinese.junior.8.90.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：综合性学习：少年正是读书时 → 综合性学习：新闻采访与调查"
+  - from: chinese.junior.8.90.30
+    to: chinese.junior.8.90.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：综合性学习：新闻采访与调查 → 综合性学习：以和为贵与传统文化"
+  - from: chinese.junior.8.90.40
+    to: chinese.junior.9.90.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：综合性学习：以和为贵与传统文化 → 综合性学习：岁月如歌"
+  - from: chinese.junior.9.90.30
+    to: chinese.junior.9.90.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：综合性学习：岁月如歌 → 综合性学习：走进传统文化与自主选题"
+  - from: chinese.junior.8.90.20
+    to: chinese.junior.8.90.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：非连续性文本应用与探究 → 综合性学习：新闻采访与调查"
+  - from: chinese.junior.7.100.10
+    to: chinese.junior.7.100.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙文选材与立意 → 记叙文细节与描写"
+  - from: chinese.junior.7.100.10
+    to: chinese.junior.7.100.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙文选材与立意 → 记叙文结构与开头结尾"
+  - from: chinese.junior.7.100.20
+    to: chinese.junior.8.100.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙文细节与描写 → 记叙文写作提升"
+  - from: chinese.junior.7.100.30
+    to: chinese.junior.8.100.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙文结构与开头结尾 → 记叙文写作提升"
+  - from: chinese.junior.7.100.20
+    to: chinese.junior.7.100.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙文细节与描写 → 书信与通知等应用文"
+  - from: chinese.junior.7.100.40
+    to: chinese.junior.8.100.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：书信与通知等应用文 → 应用文写作"
+  - from: chinese.junior.8.100.30
+    to: chinese.junior.9.100.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙文写作提升 → 记叙文写作进阶"
+  - from: chinese.junior.7.80.20
+    to: chinese.junior.7.100.20
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：人物描写方法 → 记叙文细节与描写"
+  - from: chinese.junior.7.80.30
+    to: chinese.junior.7.100.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：景物描写作用 → 记叙文细节与描写"
+  - from: chinese.junior.7.40.10
+    to: chinese.junior.7.100.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：比喻 → 记叙文细节与描写"
+  - from: chinese.junior.8.100.40
+    to: chinese.junior.9.100.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：应用文写作 → 应用文与实用写作"
+  - from: chinese.junior.8.100.10
+    to: chinese.junior.9.100.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明文写作 → 作文结构与升格"
+  - from: chinese.junior.7.80.60
+    to: chinese.junior.8.100.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明对象与说明特征 → 说明文写作"
+  - from: chinese.junior.7.80.70
+    to: chinese.junior.8.100.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：说明方法及作用 → 说明文写作"
+  - from: chinese.junior.7.80.80
+    to: chinese.junior.8.100.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：议论文论点论据入门 → 议论文写作入门"
+  - from: chinese.junior.8.100.20
+    to: chinese.junior.9.100.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：议论文写作入门 → 议论文写作进阶"
+  - from: chinese.junior.8.100.50
+    to: chinese.junior.9.100.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：写作素材积累与运用 → 素材积累与运用"
+  - from: chinese.junior.8.100.50
+    to: chinese.junior.8.100.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：写作素材积累与运用 → 议论文写作入门"
+  - from: chinese.junior.9.100.10
+    to: chinese.junior.9.100.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：中考作文审题立意 → 作文结构与升格"
+  - from: chinese.junior.9.100.60
+    to: chinese.junior.9.100.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：素材积累与运用 → 议论文写作进阶"
+  - from: chinese.junior.9.100.40
+    to: chinese.junior.9.100.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙文写作进阶 → 作文结构与升格"
+  - from: chinese.junior.9.100.30
+    to: chinese.junior.9.100.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：议论文写作进阶 → 作文结构与升格"
+  - from: chinese.junior.8.100.30
+    to: chinese.junior.9.100.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：记叙文写作提升 → 中考作文审题立意"
+  - from: chinese.junior.9.100.60
+    to: chinese.junior.9.100.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：素材积累与运用 → 记叙文写作进阶"
+  - from: chinese.junior.9.80.30
+    to: chinese.junior.9.100.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：议论文阅读综合 → 议论文写作进阶"
+  - from: chinese.junior.9.90.40
+    to: chinese.junior.9.50.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：综合性学习：走进传统文化与自主选题 → 文学常识与文化常识综合"
+  - from: chinese.junior.7.50.10
+    to: chinese.junior.7.50.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：七年级课文作家作品常识 → 名著阅读方法"
+  - from: chinese.junior.8.10.20
+    to: chinese.junior.9.10.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：成语与熟语运用 → 词语运用综合"
+  - from: chinese.junior.8.10.30
+    to: chinese.junior.9.10.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词语辨析与语境运用 → 词语运用综合"
+  - from: chinese.junior.9.10.20
+    to: chinese.junior.9.10.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词语运用综合 → 语段综合运用"
+  - from: chinese.junior.9.30.30
+    to: chinese.junior.9.10.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：仿写与句式创新 → 语段综合运用"
+  - from: chinese.junior.8.30.30
+    to: chinese.junior.9.30.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：句式变换与仿写 → 仿写与句式创新"
+  - from: chinese.junior.8.30.10
+    to: chinese.junior.9.30.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：病句类型综合辨析 → 病句修改综合"
+  - from: chinese.junior.8.30.20
+    to: chinese.junior.9.30.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：关联词与复句关系 → 病句修改综合"
+  - from: chinese.junior.9.30.10
+    to: chinese.junior.9.30.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：病句修改综合 → 句式与句子成分综合"
+  - from: chinese.junior.8.30.40
+    to: chinese.junior.9.30.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：语言得体与表达 → 句式与句子成分综合"
+  - from: chinese.junior.8.30.10
+    to: chinese.junior.8.30.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：病句类型综合辨析 → 关联词与复句关系"
+  - from: chinese.junior.7.30.30
+    to: chinese.junior.8.30.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：句子成分分析 → 关联词与复句关系"
+  - from: chinese.junior.8.20.10
+    to: chinese.junior.9.20.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：标点符号综合辨析 → 标点符号综合运用"
+  - from: chinese.junior.8.20.20
+    to: chinese.junior.9.20.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：标点的表达作用 → 标点符号综合运用"
+  - from: chinese.junior.9.20.10
+    to: chinese.junior.9.30.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：标点符号综合运用 → 病句修改综合"
+  - from: chinese.junior.8.10.10
+    to: chinese.junior.9.10.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：字音字形辨析（八年级） → 字音字形综合（九年级）"
+  - from: chinese.junior.9.10.20
+    to: chinese.junior.9.80.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "前置：词语运用综合 → 语言品味与探究题"

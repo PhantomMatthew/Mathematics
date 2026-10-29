@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package export.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/export/v1;exportv1";
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// export-svc：PDF 组卷导出（export_jobs 表 + 异步渲染 worker）
+service ExportService {
+  rpc CreateExport(CreateExportRequest) returns (CreateExportResponse);
+  rpc GetExport(GetExportRequest) returns (ExportJob);
+  rpc ListExports(ListExportsRequest) returns (ListExportsResponse);
+}
+
+enum ExportType {
+  EXPORT_TYPE_UNSPECIFIED = 0;
+  WORKBOOK = 1;                      // 错题本（含解答）
+  RETEST_PAPER = 2;                  // 再测试卷（无答案，附答题区）
+}
+
+enum ExportStatus {
+  EXPORT_STATUS_UNSPECIFIED = 0;
+  PENDING = 1;
+  RENDERING = 2;
+  DONE = 3;
+  FAILED = 4;
+}
+
+message ExportFilters {
+  int32 subject_id = 1;
+  repeated int64 kp_ids = 2;
+  repeated string mastery = 3;       // UNMASTERED / REVIEWING / MASTERED
+  string date_from = 4;              // YYYY-MM-DD
+  string date_to = 5;
+}
+
+message ExportOptions {
+  bool include_answers = 1;
+  bool shuffle = 2;
+}
+
+message CreateExportRequest {
+  ExportType type = 1;
+  ExportFilters filters = 2;
+  ExportOptions options = 3;
+}
+
+message CreateExportResponse {
+  string export_id = 1;
+  ExportStatus status = 2;
+}
+
+message ExportJob {
+  string id = 1;
+  ExportType type = 2;
+  ExportStatus status = 3;
+  string download_url = 4;           // 预签名，1 小时有效
+  int32 page_count = 5;
+  string error = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message GetExportRequest {
+  string id = 1;
+}
+
+message ListExportsRequest {
+  common.v1.PageRequest page = 1;
+}
+
+message ListExportsResponse {
+  repeated ExportJob items = 1;
+  common.v1.PageResponse page = 2;
+}

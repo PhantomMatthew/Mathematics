@@ -1,0 +1,56 @@
+[versions]
+# Kotlin 2.2.10：与 AGP 9.4.1 内置 Kotlin（built-in Kotlin，固定 2.2.10）对齐，
+# 保证 :shared 产物元数据可被 androidApp 的内置 Kotlin 编译器消费。
+kotlin = "2.2.10"
+composeMultiplatform = "1.12.1"
+# AGP 9.x：Gradle 9.6+ 移除了 AGP 8 依赖的 InternalProblems API，8.x 全部不可用。
+# 9.x 起 com.android.library/application 与 KMP 插件互斥，:shared 用 Android-KMP 插件。
+agp = "9.4.1"
+ktor = "3.6.0"
+kotlinxSerialization = "1.11.0"
+kotlinxCoroutines = "1.11.0"
+androidxActivity = "1.10.1"
+# SQLDelight 2.1.0：KMP commonMain 可用；schema 经 .sq 管理、迁移走 .sqm
+sqldelight = "2.1.0"
+androidxWork = "2.10.3"
+# ML Kit 端侧文字识别（中文模型，捆绑式，随 APK 内置离线可用）
+mlkitTextRecognition = "16.0.1"
+# EncryptedSharedPreferences（token 静态加密，master key 进 Android Keystore）；
+# 1.1.0 起官方标记弃用（转向 DataStore + 自管加密），暂无替代前继续使用
+androidxSecurityCrypto = "1.1.0"
+latex = "1.6.3-kt2.1.0"
+firebaseBom = "34.7.0"
+googleServices = "4.4.4"
+
+[libraries]
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
+ktor-client-contentnegotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
+sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqldelight" }
+# desktop(jvm) 用 sqlite-jdbc；android 用 android-driver
+sqldelight-sqlite-driver = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
+sqldelight-android-driver = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+androidx-work-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "androidxWork" }
+mlkit-text-recognition-chinese = { module = "com.google.mlkit:text-recognition-chinese", version.ref = "mlkitTextRecognition" }
+androidx-security-crypto = { module = "androidx.security:security-crypto", version.ref = "androidxSecurityCrypto" }
+latex-renderer = { module = "io.github.huarangmeng:latex-renderer", version.ref = "latex" }
+latex-fonts-katex = { module = "io.github.huarangmeng:latex-fonts-katex", version.ref = "latex" }
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+
+[plugins]
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlinCompose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
+googleServices = { id = "com.google.gms.google-services", version.ref = "googleServices" }

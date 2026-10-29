@@ -1,0 +1,207 @@
+syntax = "proto3";
+
+package knowledge.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/knowledge/v1;knowledgev1";
+
+// knowledge-svc：多学科知识体系（ARCHITECTURE.md §10，种子数据规范 SEED_FORMAT.md）
+service KnowledgeService {
+  rpc GetSubjectProfile(GetSubjectProfileRequest) returns (SubjectProfile);
+  rpc GetTree(GetTreeRequest) returns (GetTreeResponse);
+  rpc GetPoint(GetPointRequest) returns (KnowledgePointDetail);
+  rpc GetLineage(GetLineageRequest) returns (GetLineageResponse);     // 脉络：递归 CTE
+  rpc GetDiagnosis(GetDiagnosisRequest) returns (GetDiagnosisResponse); // 薄弱前置诊断
+  rpc GetKpPaths(GetKpPathsRequest) returns (GetKpPathsResponse);     // 知识点路径（生成 prompt 上下文）
+
+  // 多教材版本（ARCHITECTURE.md §10.6）
+  rpc ListCurricula(ListCurriculaRequest) returns (ListCurriculaResponse);
+  rpc GetUserCurricula(GetUserCurriculaRequest) returns (GetUserCurriculaResponse);
+  rpc SetUserCurriculum(SetUserCurriculumRequest) returns (GetUserCurriculaResponse);
+  rpc GetKpMappings(GetKpMappingsRequest) returns (GetKpMappingsResponse); // 跨版本等价知识点
+
+  // 同步（scope=catalog，仅下行，全局版本号制）
+  rpc CatalogPull(CatalogPullRequest) returns (CatalogPullResponse);
+}
+
+message GetSubjectProfileRequest {
+  int32 subject_id = 1;
+}
+
+message SubjectProfile {
+  int32 subject_id = 1;
+  string name = 2;
+  string code = 3;
+  string generation_instructions = 4;
+  string verification_instructions = 5;
+  string grading_instructions = 6;
+  string comparison = 7;
+  bool partial_credit = 8;  // 主观题是否启用过程分/部分分判分（默认 false）
+}
+
+message GetKpPathsRequest {
+  repeated int64 ids = 1;
+}
+
+message GetKpPathsResponse {
+  map<int64, string> paths = 1; // kp_id → "初中数学 / 九年级 / 一元二次方程"（学科名起，" / " 分隔）
+}
+
+message KnowledgePoint {
+  int64 id = 1;
+  string code = 2;                     // math.junior.9.2.1（SEED_FORMAT.md §5）
+  int32 subject_id = 3;
+  optional int64 parent_id = 4;
+  string name = 5;
+  int32 level = 6;                     // 1章 2节 3知识点
+  repeated int32 grade_range = 7;
+  int32 sort_order = 8;
+  int32 curriculum_id = 9;             // 所属教材版本；0 = 未归属（旧数据）
+}
+
+// 教材版本（学科 × 版本，如 math/junior-rjb）
+message Curriculum {
+  int32 id = 1;
+  int32 subject_id = 2;
+  string code = 3;                     // junior-rjb / junior-bsd
+  string name = 4;                     // 人教版初中
+  string publisher = 5;
+  string stage = 6;                    // junior / senior
+  int32 sort_order = 7;
+  bool deprecated = 8;
+}
+
+message ListCurriculaRequest {
+  int32 subject_id = 1;                // 0 = 全部学科
+}
+
+message ListCurriculaResponse {
+  repeated Curriculum curricula = 1;
+}
+
+message UserCurriculum {
+  int32 subject_id = 1;
+  int32 curriculum_id = 2;
+}
+
+message GetUserCurriculaRequest {}
+
+message GetUserCurriculaResponse {
+  repeated UserCurriculum selections = 1; // 无选择的学科不出现（= 回退全部版本）
+}
+
+message SetUserCurriculumRequest {
+  int32 subject_id = 1;
+  int32 curriculum_id = 2;             // 0 = 清除选择
+}
+
+message GetKpMappingsRequest {
+  int64 id = 1;
+}
+
+message KpMapping {
+  KnowledgePoint kp = 1;               // 对端知识点（含 curriculum_id）
+  string relation = 2;                 // EQUIVALENT / PARTIAL
+  float weight = 3;
+}
+
+message GetKpMappingsResponse {
+  int64 kp_id = 1;
+  repeated KpMapping mappings = 2;
+}
+
+// 个人染色状态（知识地图）
+enum OverlayStatus {
+  OVERLAY_STATUS_UNSPECIFIED = 0;
+  KP_MASTERED = 1;
+  HAS_MISTAKES = 2;
+  WEAK = 3;
+  UNTOUCHED = 4;
+}
+
+message Overlay {
+  int32 mistake_count = 1;
+  int32 unmastered_count = 2;
+  OverlayStatus status = 3;
+}
+
+message KnowledgeNode {
+  KnowledgePoint kp = 1;
+  repeated KnowledgeNode children = 2;
+  Overlay overlay = 3;
+}
+
+message GetTreeRequest {
+  int32 subject_id = 1;
+  // 0 = 用户为该学科选定的版本（未选则全部版本）；>0 = 指定版本；-1 = 强制全部版本
+  int32 curriculum_id = 2;
+}
+
+message GetTreeResponse {
+  int32 subject_id = 1;
+  int64 catalog_version = 2;           // 客户端缓存校验（ETag 语义）
+  repeated KnowledgeNode nodes = 3;
+  int32 curriculum_id = 4;             // 实际生效的版本；0 = 全部版本
+}
+
+message KnowledgePointDetail {
+  KnowledgePoint kp = 1;
+  string summary = 2;
+  repeated string formulas = 3;        // LaTeX
+  repeated string examples = 4;
+  repeated KnowledgePoint prereqs = 5;
+  repeated KnowledgePoint successors = 6;
+  Overlay my_stats = 7;
+}
+
+message GetPointRequest {
+  int64 id = 1;
+}
+
+message LineageNode {
+  KnowledgePoint kp = 1;
+  int32 depth = 2;
+  string edge_type = 3;                // PREREQUISITE / RELATED / EXTENDS
+  OverlayStatus my_status = 4;
+}
+
+message GetLineageRequest {
+  int64 id = 1;
+  string direction = 2;                // prereq / successors / both
+  int32 max_depth = 3;                 // ≤ 6
+}
+
+message GetLineageResponse {
+  int64 root_id = 1;
+  repeated LineageNode prereq_chain = 2;
+  repeated LineageNode successors = 3;
+}
+
+message WeakPrereq {
+  KnowledgePoint kp = 1;
+  int32 depth = 2;
+  int32 unmastered_count = 3;
+  int64 total_lapses = 4;
+}
+
+message GetDiagnosisRequest {
+  int64 id = 1;
+}
+
+message GetDiagnosisResponse {
+  int64 kp_id = 1;
+  repeated WeakPrereq weak_prereqs = 2;
+  string advice = 3;
+  int64 resolved_kp_id = 4;            // 实际用于溯源的知识点（用户所选版本下的等价点；与 kp_id 相同 = 未映射）
+}
+
+// ---- catalog 同步（全局共享数据，版本号而非用户序列） ----
+message CatalogPullRequest {
+  int64 version = 1;                   // 客户端持有的 catalog 版本
+}
+
+message CatalogPullResponse {
+  int64 version = 1;
+  bool full_snapshot = 2;              // true = 全量替换（大版本升级）
+  bytes payload = 3;                   // JSON 编码的 subjects + knowledge_points + knowledge_edges
+  string etag = 4;
+}

@@ -1,0 +1,213 @@
+syntax = "proto3";
+
+package practice.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/practice/v1;practicev1";
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// practice-svc：变式生成管线 + 练习套卷（ARCHITECTURE.md §9）
+service PracticeService {
+  // 套卷生命周期（在线动作）
+  rpc CreatePracticeSet(CreatePracticeSetRequest) returns (CreatePracticeSetResponse);
+  rpc GetPracticeSet(GetPracticeSetRequest) returns (GetPracticeSetResponse);
+  rpc ListPracticeSets(ListPracticeSetsRequest) returns (ListPracticeSetsResponse);
+  rpc SubmitAnswers(SubmitAnswersRequest) returns (SubmitAnswersResponse);
+  rpc GetResult(GetResultRequest) returns (GetResultResponse);
+
+  // 反馈与闭环
+  rpc ReportProblem(ReportProblemRequest) returns (ReportProblemResponse);
+  rpc ConvertItemToMistake(ConvertItemToMistakeRequest) returns (ConvertItemToMistakeResponse);
+
+  // 同步（scope=practice_data）
+  rpc SyncPush(SyncPushRequest) returns (SyncPushResponse);
+  rpc SyncPull(SyncPullRequest) returns (SyncPullResponse);
+}
+
+enum PracticeSource {
+  PRACTICE_SOURCE_UNSPECIFIED = 0;
+  MANUAL = 1;
+  KP = 2;
+  SMART = 3;
+}
+
+enum PracticeSetStatus {
+  PRACTICE_SET_STATUS_UNSPECIFIED = 0;
+  GENERATING = 1;
+  READY = 2;
+  IN_PROGRESS = 3;
+  FINISHED = 4;
+}
+
+message PracticeSet {
+  string id = 1;
+  string title = 2;
+  PracticeSource source = 3;
+  int32 subject_id = 4;
+  PracticeSetStatus status = 5;
+  int32 total_count = 6;
+  optional int32 time_limit_s = 7;
+  optional double score = 8;
+  google.protobuf.Timestamp created_at = 9;
+  optional google.protobuf.Timestamp finished_at = 10;
+  int64 sync_seq = 11;
+}
+
+// 答题视图：判分前不含答案/解析（openapi.yaml 同名安全约束）
+message PracticeItemView {
+  string item_id = 1;
+  int32 seq = 2;
+  string problem_id = 3;
+  common.v1.ProblemContent problem = 4;  // 服务端负责脱敏：清空 answer/analysis
+  string source_mistake_id = 5;
+}
+
+message PracticeResultItem {
+  string item_id = 1;
+  int32 seq = 2;
+  common.v1.ProblemContent problem = 3;  // 判分后含完整解答
+  string user_answer = 4;
+  optional bool is_correct = 5;          // null = LLM 判分中
+  string graded_by = 6;                  // AUTO / LLM
+  int32 duration_ms = 7;
+  string source_mistake_id = 8;
+  bool ai_generated_notice = 9;          // 恒 true：客户端展示「AI 生成」标识
+  string grading_comment = 10;           // 判分简评（纯文本）；仅套卷 FINISHED 且已判分时返回，空值兼容旧记录
+  optional double score_ratio = 11;      // 得分率 0..1；未判分/旧记录为空。is_correct == (score_ratio >= 0.999)
+  repeated RubricPoint rubric = 12;      // 过程分得分点明细（仅部分分判分且套卷 FINISHED 时返回）
+}
+
+// 过程分得分点：LLM 主观题部分分判分的结构化明细（纯文本）。
+message RubricPoint {
+  string point = 1;                      // 得分点描述
+  bool awarded = 2;                      // true=得分 false=失分
+  string reason = 3;                     // 简短理由
+}
+
+message CreatePracticeSetRequest {
+  PracticeSource source = 1;
+  repeated string mistake_ids = 2;       // MANUAL 必填
+  int64 kp_id = 3;                       // KP 必填
+  int32 per_mistake = 4;                 // 1~5，默认 2
+  optional int32 time_limit_s = 5;
+}
+
+message CreatePracticeSetResponse {
+  string set_id = 1;
+  PracticeSetStatus status = 2;          // GENERATING
+}
+
+message GetPracticeSetRequest {
+  string id = 1;
+}
+
+message GetPracticeSetResponse {
+  PracticeSet set = 1;
+  repeated PracticeItemView items = 2;
+}
+
+message ListPracticeSetsRequest {
+  PracticeSetStatus status = 1;
+  common.v1.PageRequest page = 2;
+}
+
+message ListPracticeSetsResponse {
+  repeated PracticeSet items = 1;
+  common.v1.PageResponse page = 2;
+}
+
+message Answer {
+  string item_id = 1;
+  string user_answer = 2;
+  int32 duration_ms = 3;
+  // attempt_id 客户端作答 UUID：幂等锚点（与离线同步 AttemptMutation.mutation_id 同源）。
+  // 提交重试/双击复用同一 id，服务端 ON CONFLICT 跳过；空 = 老客户端，服务端生成
+  // （无幂等保护，行为同旧版）。
+  string attempt_id = 4;
+}
+
+message SubmitAnswersRequest {
+  string set_id = 1;
+  repeated Answer answers = 2;
+}
+
+message SubmitAnswersResponse {
+  int32 graded_auto = 1;
+  int32 pending_llm = 2;
+  double preliminary_score = 3;
+}
+
+message GetResultRequest {
+  string id = 1;
+}
+
+message GetResultResponse {
+  PracticeSet set = 1;
+  repeated PracticeResultItem items = 2;
+  optional double earned = 3;            // 已判分作答得分率之和（分子）；与 total 一起 = set.score/100
+  optional int32 total = 4;              // 已判分作答数（分母，死信不计）
+}
+
+message ReportProblemRequest {
+  string problem_id = 1;
+  string reason = 2;
+  repeated string categories = 3;        // WRONG_ANSWER / BAD_STEM / DUPLICATE / OTHER
+}
+
+message ReportProblemResponse {}
+
+message ConvertItemToMistakeRequest {
+  string item_id = 1;
+}
+
+message ConvertItemToMistakeResponse {
+  string mistake_id = 1;                 // 新错题经 sync 下行
+}
+
+// ---- 同步（attempts 上行 append-only；sets/items/problems 下行） ----
+message AttemptMutation {
+  string mutation_id = 1;
+  string item_id = 2;
+  string problem_id = 3;
+  string user_answer = 4;
+  int32 duration_ms = 5;
+  google.protobuf.Timestamp attempted_at = 6;
+}
+
+message SyncPushRequest {
+  repeated AttemptMutation mutations = 1;
+}
+
+message MutationResult {
+  string mutation_id = 1;
+  string status = 2;
+  int64 sync_seq = 3;
+  string code = 4;
+  string message = 5;
+}
+
+message SyncPushResponse {
+  repeated MutationResult results = 1;
+  google.protobuf.Timestamp server_time = 2;
+}
+
+message Change {
+  int64 sync_seq = 1;
+  string entity_type = 2;                // generated_problem / practice_set / practice_item / practice_attempt
+  string entity_id = 3;
+  string op = 4;
+  bytes payload = 5;
+}
+
+message SyncPullRequest {
+  int64 cursor = 1;
+  int32 limit = 2;
+}
+
+message SyncPullResponse {
+  repeated Change changes = 1;
+  int64 next_cursor = 2;
+  bool has_more = 3;
+  google.protobuf.Timestamp server_time = 4;
+}

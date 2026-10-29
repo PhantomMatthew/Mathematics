@@ -1,0 +1,44 @@
+# 九年级化学：已发布的核心节点（保持 code 不变）；其余章节见 kp-grade9-a/b.yaml。AI 起草，待教师审核
+subject: chemistry
+curriculum: junior-rjb
+points:
+  - code: chemistry.junior.9
+    name: 九年级
+    level: 1
+    sort_order: 10
+  - code: chemistry.junior.9.10
+    name: 物质构成与变化
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 100
+  - code: chemistry.junior.9.10.10
+    name: 物理变化与化学变化
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: 是否生成新物质是区分化学变化与物理变化的根本依据。
+  - code: chemistry.junior.9.10.20
+    name: 分子和原子
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: 分子由原子构成，化学变化中分子可分、原子不可再分。
+  - code: chemistry.junior.9.10.30
+    name: 化学式与化合价
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: 用元素符号表示物质组成，并依据化合价规则书写化学式。
+  - code: chemistry.junior.9.10.40
+    name: 化学方程式
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: 用化学式表示化学反应，须遵守质量守恒定律并配平。
+    detail:
+      examples:
+        - "2H₂ + O₂ =点燃= 2H₂O"

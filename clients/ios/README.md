@@ -1,0 +1,220 @@
+# clients/ios — 错题本 Apple 客户端（iOS + macOS）
+
+单仓库 SwiftPM 核心包 + XcodeGen 双 target App 骨架（ARCHITECTURE.md §4）。
+离线优先：**本地数据库是唯一事实来源（SSOT）**，同步引擎后台对账（SYNC_PROTOCOL.md §1）。
+
+## 目录结构
+
+```
+clients/ios/
+├── Package.swift                  # SwiftPM 包定义（iOS 16 / macOS 13；依赖 GRDB.swift）
+├── project.yml                    # XcodeGen 工程描述（双 target，含 BGTaskScheduler 标识符）
+├── Sources/MistakeClientCore/     # 核心层（两端 100% 复用）
+│   ├── Models/                    # 值类型模型（Codable，显式 snake_case CodingKeys 对齐 openapi.yaml）
+│   │   ├── Mistake.swift          #   Mistake / MistakeContent / OCRStatus
+│   │   ├── Tag.swift              #   Tag（自由标签，user_data 域一等实体，§7）
+│   │   ├── ReviewPlan.swift       #   ReviewPlan / ReviewLog / TodayReviewItem
+│   │   ├── Practice.swift         #   PracticeSet / PracticeItemView / GeneratedProblem
+│   │   ├── Knowledge.swift        #   KnowledgePoint / 染色状态
+│   │   ├── Auth.swift             #   User / TokenPair
+│   │   ├── Upload.swift           #   StsResponse / StsCredential（/uploads/sts 直传凭证）
+│   │   └── ReviewTypes.swift      #   Grade / Mastery 枚举
+│   ├── Review/ReviewEngine.swift  # 复习算法（SM-2 简化版）—— pkg/reviewengine 的 Swift 移植
+│   ├── Capture/                   # 录入辅助：OnDeviceOCR.swift（端侧识别协议 + 预览规则）
+│   │                              #   / ImageCompressor.swift（上传前压缩 ≤500KB）
+│   ├── Persistence/               # GRDB 本地库（SQLite SSOT，schema 见下）
+│   │   ├── GRDBLocalStore.swift   #   LocalStore 实现：schema / 游标 / 队列 / 冲突 / 单事务应用
+│   │   └── GRDBLocalStore+Queries.swift  # 读路径（错题列表 / 到期队列）+ 本地复习评分与录入落库
+│   ├── Auth/                      # token 体系
+│   │   ├── TokenStore.swift       #   StoredTokens / TokenStore 协议 / 内存实现
+│   │   ├── KeychainTokenStore.swift  # Keychain 实现（StoredTokens 单条目原子写，兼容旧双条目迁移，AfterFirstUnlock）
+│   │   └── AuthSession.swift      #   actor：登录写入 / 401 刷新轮换写回（并发合并）
+│   ├── Sync/                      # 同步协议实现（SYNC_PROTOCOL.md）
+│   │   ├── SyncModels.swift       #   Scope / Mutation / Push·Pull 报文模型
+│   │   ├── LocalStore.swift       #   本地持久化协议（游标 / 队列 / 冲突 / 事务应用）
+│   │   ├── SyncEngine.swift       #   push/pull 状态机（分批、逐条裁决、CURSOR_EXPIRED 重建）
+│   │   └── SyncScheduler.swift    #   触发调度：启动 / 前台通知 / 变更 30s 防抖（§9.1）
+│   ├── Networking/                # REST 层
+│   │   ├── APIClient.swift        #   URLSession 客户端 + §12 重试退避执行 + 401 刷新重试
+│   │   └── RetryPolicy.swift      #   退避策略（429 Retry-After / 5xx 指数 ≤3 次 / 网络错误 1 次）
+│   └── Support/                   # JSONValue（弱类型 payload）/ 统一 JSON 编解码约定 / ISO 日期
+├── Tests/MistakeClientCoreTests/
+│   ├── Resources/review_algorithm_test_cases.json  # 跨端一致性用例（spec v1.0，拷贝自仓库根）
+│   ├── ReviewEngineTests.swift    # 算法 8 用例全量验证（7 单步 + S1 长序列）
+│   ├── SyncEngineTests.swift      # 内存 LocalStore：游标推进 / 冲突 / CURSOR_EXPIRED / catalog 仅下行
+│   ├── GRDBLocalStoreTests.swift  # 真实 sqlite：pull 落库 / push 裁决单事务 / 410 清库重建 / 本地复习 / 录入幂等
+│   ├── TagSyncTests.swift         # 自由标签：下行落库排序 / CRUD mutation payload / 预置只读 / 筛选与打标
+│   ├── CaptureUploadTests.swift   # URLProtocol 桩：STS 申请解码 / 直传 PUT 头与重试 / confirmOCR 往返
+│   ├── OnDeviceOCRTests.swift     # 端侧预览规则（DONE 后隐藏）+ ImageCompressor ≤500KB 压缩
+│   ├── RetryPolicyTests.swift     # URLProtocol 桩：429 Retry-After / 5xx 指数 ≤3 / 网络错误 1 次 / 410 不重试
+│   ├── TokenRefreshTests.swift    # 401 → refresh 轮换写回 → 原请求带新 token 重试；启动登录判定
+│   └── SyncSchedulerTests.swift   # 防抖合并 / 运行期触发补轮 / syncNow 等待收尾
+└── App/                           # SwiftUI App 骨架（XcodeGen 双 target，不参与 swift build）
+    ├── SharedApp/                 #   跨平台视图 + ViewModel + DI 容器 + mock 服务 + 生产接线（LiveServices）
+    │                              #   + OnDeviceTextRecognizer.swift（Vision 端侧识别，双端可用）
+    ├── iOS/                       #   MistakeApp.swift（@main）+ BackgroundSync.swift（BGTaskScheduler）
+    │                              #   + DocumentScannerView.swift（VisionKit 拍照扫描，canImport 隔离）
+    └── macOS/                     #   MistakeAppMac.swift（@main：WindowGroup×2 + MenuBarExtra）
+                                   #   + MacDesktopInteraction.swift（菜单命令/菜单栏/全局快捷键/关窗不退出）
+```
+
+## 构建与测试（核心包）
+
+```bash
+cd clients/ios
+swift build    # 构建 MistakeClientCore（含 GRDB 依赖）
+swift test     # 算法 8 用例 + 同步状态机 + GRDB 真实 sqlite + 重试/刷新/调度/录入上传用例
+```
+
+## 录入链路（Capture）
+
+选图（iOS PhotosPicker / macOS NSOpenPanel）或拍照扫描（iOS VisionKit 文档相机，
+边缘检测 + 透视校正系统自带，多页逐页独立上传、OCR 与确认）→ 端侧 Vision 文字识别即时预览
+（`OnDeviceTextRecognizing` / `VisionTextRecognizer`：zh-Hans + en-US，.accurate；
+只作预览不写库/不同步，服务端 DONE 后隐藏）→ 上传前压缩 ≤500KB
+（`ImageCompressor`，仅超限才 JPEG 重压缩）→ `POST /uploads/sts` 申请直传凭证 →
+`PUT credential.url` 二进制直传（带 Bearer，复用 §12 退避）→
+`GRDBLocalStore.createLocalMistake` 本地落库 PENDING + mutation 入队（离线优先，
+payload 对齐 services/mistake 的 mistakePayload）→ SyncEngine 上行 → 服务端 OCR
+（ocr_status NONE→RECOGNIZING→DONE）经下行回写 → CaptureView 刷新后编辑题干并
+`POST /mistakes/{id}/confirm-ocr` 确认（在线动作，成功后本地即时回写标 SYNCED，
+服务端建复习计划）。
+
+## 大屏适配（iPad / macOS）
+
+- 错题屏：宽度 ≥840pt（`WideLayout.splitViewMinWidth`）切 NavigationSplitView 双栏
+  （左列表 + 右详情，iOS 16/macOS 13 压线可用），窄屏保持单栏 NavigationStack。
+- 其余屏（复习/录入/练习/知识/统计/导出）：宽屏下内容限宽居中（`wideContentMaxWidth`，
+  默认 840pt），不全宽拉伸。
+- TabView 不启用 `.sidebarAdaptable`（需 iOS 18/macOS 15，超部署下限，保持简单）。
+
+## macOS 桌面独有交互（§4.4）
+
+- **菜单命令与快捷键**（SwiftUI Commands，`MacMenuCommands`）：文件 → 快速录入 ⌘N /
+  打开主窗口 ⌘0；视图 → 七个 tab 切换 ⌘1…⌘7（经 `AppEnvironment.selectedTab` 共享通道）；
+  操作 → 立即同步 ⌘R（`SyncTriggerService.syncNow`）。
+- **错题详情独立窗口**：`WindowGroup(id: "mistake-detail", for: UUID.self)` 承载 mistake id，
+  `MistakeDetailWindowView` 从本地库取实体后复用 `MistakeDetailView`；入口在详情工具栏
+  「在独立窗口打开」按钮与列表行右键菜单（宽屏双栏/窄窗口均可用）。
+- **菜单栏常驻**：`MenuBarExtra`（macOS 13+）——今日待复习数（本地库直读，断网可用）、
+  打开主窗口、快速录入、立即同步、退出。
+- **全局快捷键**：⌥⌘N 快速录入（`NSEvent.addGlobalMonitorForEvents`）。全局监听只能响应、
+  无法消费事件；监听其他 App 前台事件需「辅助功能」权限，未授权时仅本 App 前台生效
+  （退化为应用内快捷键，菜单 ⌘N 已覆盖，无功能缺失）。
+- **关窗不退出**：`MacAppDelegate.applicationShouldTerminateAfterLastWindowClosed = false`，
+  最后一个窗口关闭后 App 驻留菜单栏。
+
+## GRDB schema（migration syncSchemaV1-V4）
+
+对齐同步域（SYNC_PROTOCOL.md §2）+ 端内同步元数据：
+
+| 表 | 说明 |
+|---|---|
+| `mistakes` / `tags` / `review_plans` / `review_logs` / `practice_sets` / `practice_attempts` | 业务表：全量 payload JSON TEXT + 少量索引列（subject_id / name / sort_order / next_review_at 等），sync_status ∈ SYNCED/PENDING/FAILED（§9.2）。`tags`（V4）为自由标签，系统预置（user_id NULL）与自定义共用，仅自定义可改/删（§7） |
+| `sync_state(scope, cursor, last_synced_at)` | 每域游标（§2） |
+| `mutations` | 上行队列：status ∈ PENDING/SYNCED/DEAD（DEAD 即 §9.2 FAILED 死信） |
+| `local_snapshots` | 冲突时本地被覆盖版本快照，保留 7 天（§6.3） |
+
+事务保证（GRDB `dbQueue.write`）：`applyChanges` 整批变更 + 游标提交单事务（§5.2）；
+`resolveConflict` 快照 + server_version 覆盖 + 队列标记单事务（§6.3）。
+
+## 生成 Xcode 工程（App 骨架）
+
+```bash
+brew install xcodegen   # 如未安装
+cd clients/ios
+xcodegen generate       # 生成 MistakeApp.xcodeproj（不入库）
+open MistakeApp.xcodeproj
+```
+
+两个 target：`MistakeApp`（iOS 16+）/ `MistakeAppMac`（macOS 13+），共用
+`App/SharedApp/` 视图层与本地包 `MistakeClientCore`。预览用 `AppEnvironment.mock`
+（不触网）；App 入口用 `AppEnvironment.live`（Keychain token + GRDB + 网关 APIClient）。
+
+App 源码不经 `swift build`，用 typecheck 验证（macOS 13 + iOS 16 SDK 各一遍）。
+注意 iOS 侧需要先用 `--triple/--sdk` 编出 iphonesimulator 变体的核心模块
+（新 SwiftPM 构建系统忽略 `-Xswiftc -sdk/-target` 覆盖）。App 依赖的 SwiftMath
+不属于核心包；以下命令用独立检出提供手工类型检查所需的模块，`.build` 产物不入库：
+
+```bash
+cd clients/ios
+# 核心模块的双平台变体
+swift build  # → .build/out/Products/Debug（macOS）
+swift build --triple arm64-apple-ios16.0-simulator \
+  --sdk $(xcrun --sdk iphonesimulator --show-sdk-path)   # → .build/out/Products/Debug-iphonesimulator
+
+# SwiftMath 的双平台变体（与 project.yml 的最低版本一致）
+git clone --depth 1 --branch 1.7.3 https://github.com/mgriebling/SwiftMath.git .build/SwiftMath
+swift build --package-path .build/SwiftMath
+swift build --package-path .build/SwiftMath \
+  --triple arm64-apple-ios16.0-simulator \
+  --sdk $(xcrun --sdk iphonesimulator --show-sdk-path)
+
+GRDBMAP=.build/checkouts/GRDB.swift/Sources/GRDBSQLite/module.modulemap
+SWIFTMATH_MAC=.build/SwiftMath/.build/out/Intermediates.noindex/SwiftMath.build/Debug/SwiftMath-t.build/Objects-normal/arm64
+SWIFTMATH_IOS=.build/SwiftMath/.build/out/Intermediates.noindex/SwiftMath.build/Debug-iphonesimulator/SwiftMath-t.build/Objects-normal/arm64
+# macOS 13 SDK（Swift 6 默认模式；再追加 -swift-version 5 -strict-concurrency=complete 跑一遍，共四组合）
+xcrun swiftc -typecheck -target arm64-apple-macosx13 -sdk $(xcrun --show-sdk-path) \
+  -I .build/out/Products/Debug -I "$SWIFTMATH_MAC" -Xcc -fmodule-map-file=$GRDBMAP \
+  App/SharedApp/*.swift App/macOS/*.swift
+xcrun swiftc -typecheck -swift-version 5 -strict-concurrency=complete \
+  -target arm64-apple-macosx13 -sdk $(xcrun --show-sdk-path) \
+  -I .build/out/Products/Debug -I "$SWIFTMATH_MAC" -Xcc -fmodule-map-file=$GRDBMAP \
+  App/SharedApp/*.swift App/macOS/*.swift
+# iOS 16 SDK（模拟器，同样两种语言模式各一遍）
+xcrun swiftc -typecheck -target arm64-apple-ios16.0-simulator \
+  -sdk $(xcrun --sdk iphonesimulator --show-sdk-path) \
+  -I .build/out/Products/Debug-iphonesimulator -I "$SWIFTMATH_IOS" -Xcc -fmodule-map-file=$GRDBMAP \
+  App/SharedApp/*.swift App/iOS/*.swift
+xcrun swiftc -typecheck -swift-version 5 -strict-concurrency=complete \
+  -target arm64-apple-ios16.0-simulator \
+  -sdk $(xcrun --sdk iphonesimulator --show-sdk-path) \
+  -I .build/out/Products/Debug-iphonesimulator -I "$SWIFTMATH_IOS" -Xcc -fmodule-map-file=$GRDBMAP \
+  App/SharedApp/*.swift App/iOS/*.swift
+```
+
+## 连接本地后端
+
+后端经 APISIX 网关暴露 REST（openapi.yaml）。`AppEnvironment.live()` 默认经
+`defaultBaseURL()` 取地址：Info.plist `MistakeAPIBaseURL` 优先（xcconfig 按环境注入），
+缺省 `http://localhost:9080`（iOS 模拟器可直接访问宿主机；真机改局域网 IP + ATS 例外）。
+
+鉴权链路：`POST /auth/sms-code` → `POST /auth/login` 拿 TokenPair →
+`AuthSession.didLogin` 写 Keychain（StoredTokens 单条目原子写，
+kSecAttrAccessibleAfterFirstUnlock，后台刷新任务锁屏可读写；旧版双条目格式读取时自动迁移）→
+APIClient 每请求经 `tokenProvider` 取 token；401 时 `tokenRefresher` 走
+`/auth/refresh` 轮换刷新（新 refresh 一并写回）并重试原请求一次。
+启动流程：access token 有效直接进首页；access 过期但 refresh 有效时先静默轮换并恢复会话，其余情况回登录页。
+
+同步调度（§9.1）：App 启动 / 前台切回（通知监听）/ 数据变更 30s 防抖由
+`SyncScheduler` 统一收口；iOS 后台刷新经 `BackgroundSync` 注册
+BGAppRefreshTask（identifier `com.phantommatthew.mistake.sync`，Info.plist
+需 BGTaskSchedulerPermittedIdentifiers + UIBackgroundModes fetch，project.yml 已配）。
+同步失败在主界面显示横幅，本地修改与待同步队列保留，可点“重试”；成功同步自动清除提示。
+手动登出与会话失效先取消并等待旧同步，再清令牌和本地库；重新登录后恢复调度，避免迟到响应跨账号回写。
+
+APNs：App 启动申请通知权限并注册远程通知，device token 经 `PUT /notifications/push-token` 上报；
+登录后自动补报缓存令牌，手动登出先尽力注销设备令牌再吊销登录态，普通通知响应和静默推送均触发
+`SyncScheduler`。`project.yml` 已声明 remote-notification 与 `aps-environment=development`；
+生产签名、推送凭证及真机收发需在部署时配置验收。
+
+## 关键设计对齐
+
+| 主题 | 基准 | 本包实现 |
+|---|---|---|
+| 复习算法 | review_algorithm_test_cases.json（spec v1.0） | `Review/ReviewEngine.swift`，与 `pkg/reviewengine` 语义一致，8 用例全过 |
+| 同步协议 | SYNC_PROTOCOL.md v1.0 | `Sync/`：4 个 scope 独立游标；push ≤200/批逐条裁决；pull ≤500/页按 sync_seq 单事务应用；410 CURSOR_EXPIRED 清空重拉；冲突实体级 LWW（服务端权威）+ 本地快照 |
+| 错误码/重试 | SYNC_PROTOCOL.md §12 | `Networking/`：429 按 Retry-After；5xx 指数退避 ≤3 次（封顶 5min，±20% 抖动）；网络错误立即重试 1 次；401 刷新重试一次；410 不重试走重建 |
+| API 契约 | openapi.yaml | `Networking/APIClient.swift`；显式 snake_case CodingKeys；ISO8601 兼容带/不带小数秒 |
+| 离线优先 | ARCHITECTURE.md §4.1 / SYNC_PROTOCOL.md §9.3 | 错题 CRUD、题干/解析搜索与组合筛选均直读 GRDB；评分本地计算 + review_log 上行；在线高级知识/统计/导出失败可重试 |
+| 本地存储 | ARCHITECTURE.md §4.4（GRDB） | `Persistence/`：SQLite schema 与四端同步域对齐；DatabaseMigrator 版本化演进 |
+
+## 已知边界
+
+- iOS/macOS 设置中的「注销账号」经破坏性确认调用 `DELETE /users/me`，仅服务端确认后复用登出清理；
+  取消或请求失败保留本机会话与数据并允许重试，不额外调用 logout。账号停用与恢复遵循服务端冷静期规则。
+- 成绩单兼容可选 REST `grading_comment`，套卷 FINISHED 且题目已判分时以纯文本「判分反馈」显示；
+  缺省/空白不显示，反馈不依赖 attempt 同步下发。
+
+- 拍照扫描多页逐页独立录入（多页拼接不做）；端侧识别只出纯文字（公式以服务端 OCR 为准）
+- macOS 不使用 APNs，异步任务完成靠应用内轮询与下次同步

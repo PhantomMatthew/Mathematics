@@ -1,0 +1,12 @@
+subject: math
+curriculum: junior-bsd
+points:
+  - { code: math.junior.bsd.9, name: 代数, level: 1, sort_order: 10 }
+  - { code: math.junior.bsd.9.2, name: 一元二次方程章, level: 2, parent: math.junior.bsd.9, sort_order: 10 }
+  - code: math.junior.bsd.9.2.1
+    name: 一元二次方程
+    level: 3
+    parent: math.junior.bsd.9.2
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: 北师大版：一元二次方程。

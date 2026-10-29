@@ -1,0 +1,2228 @@
+# AI 起草，待教师审核（ai-draft-pending-teacher-review）；前三条为原有示例边
+edges:
+  - from: chemistry.junior.9.10.10
+    to: chemistry.junior.9.10.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: sample
+    note: 示例边：从变化现象深入到微观构成
+  - from: chemistry.junior.9.10.20
+    to: chemistry.junior.9.10.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: sample
+    note: 示例边：化学式表示分子的组成
+  - from: chemistry.junior.9.10.30
+    to: chemistry.junior.9.10.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: sample
+    note: 示例边：书写方程式需先会写化学式
+  - from: chemistry.junior.9.1.10
+    to: chemistry.junior.9.1.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学实验安全规则」需先掌握「化学研究的对象」"
+  - from: chemistry.junior.9.10.10
+    to: chemistry.junior.9.1.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「物理性质与化学性质」需先掌握「物理变化与化学变化」"
+  - from: chemistry.junior.9.10.10
+    to: chemistry.junior.9.1.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「对蜡烛及其燃烧的探究」需先掌握「物理变化与化学变化」"
+  - from: chemistry.junior.9.1.30
+    to: chemistry.junior.9.1.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「对蜡烛及其燃烧的探究」需先掌握「物理性质与化学性质」"
+  - from: chemistry.junior.9.1.20
+    to: chemistry.junior.9.1.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「对蜡烛及其燃烧的探究」需先掌握「化学实验安全规则」"
+  - from: chemistry.junior.9.1.40
+    to: chemistry.junior.9.1.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「对人体吸入空气和呼出气体的探究」需先掌握「对蜡烛及其燃烧的探究」"
+  - from: chemistry.junior.9.1.40
+    to: chemistry.junior.9.1.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「科学探究的一般过程」需先掌握「对蜡烛及其燃烧的探究」"
+  - from: chemistry.junior.9.1.10
+    to: chemistry.junior.9.2.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「纯净物与混合物」需先掌握「化学研究的对象」"
+  - from: chemistry.junior.9.2.10
+    to: chemistry.junior.9.2.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「空气的成分」需先掌握「纯净物与混合物」"
+  - from: chemistry.junior.9.2.20
+    to: chemistry.junior.9.2.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「测定空气中氧气含量」需先掌握「空气的成分」"
+  - from: chemistry.junior.9.2.80
+    to: chemistry.junior.9.2.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「测定空气中氧气含量」需先掌握「氧气与常见物质的反应」"
+  - from: chemistry.junior.9.2.20
+    to: chemistry.junior.9.2.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氮气与稀有气体」需先掌握「空气的成分」"
+  - from: chemistry.junior.9.2.20
+    to: chemistry.junior.9.2.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧气的工业制法」需先掌握「空气的成分」"
+  - from: chemistry.junior.9.1.30
+    to: chemistry.junior.9.2.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧气的工业制法」需先掌握「物理性质与化学性质」"
+  - from: chemistry.junior.9.2.20
+    to: chemistry.junior.9.2.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「空气污染与保护」需先掌握「空气的成分」"
+  - from: chemistry.junior.9.1.30
+    to: chemistry.junior.9.2.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧气的性质」需先掌握「物理性质与化学性质」"
+  - from: chemistry.junior.9.2.20
+    to: chemistry.junior.9.2.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧气的性质」需先掌握「空气的成分」"
+  - from: chemistry.junior.9.2.70
+    to: chemistry.junior.9.2.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧气与常见物质的反应」需先掌握「氧气的性质」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.2.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧气与常见物质的反应」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.10.10
+    to: chemistry.junior.9.2.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化合反应与分解反应」需先掌握「物理变化与化学变化」"
+  - from: chemistry.junior.9.2.70
+    to: chemistry.junior.9.2.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧化反应」需先掌握「氧气的性质」"
+  - from: chemistry.junior.9.2.90
+    to: chemistry.junior.9.2.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧化反应」需先掌握「化合反应与分解反应」"
+  - from: chemistry.junior.9.2.90
+    to: chemistry.junior.9.2.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「催化剂与催化作用」需先掌握「化合反应与分解反应」"
+  - from: chemistry.junior.9.10.160
+    to: chemistry.junior.9.2.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧化物」需先掌握「单质与化合物」"
+  - from: chemistry.junior.9.2.90
+    to: chemistry.junior.9.2.130
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧气的实验室制取原理」需先掌握「化合反应与分解反应」"
+  - from: chemistry.junior.9.2.110
+    to: chemistry.junior.9.2.130
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧气的实验室制取原理」需先掌握「催化剂与催化作用」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.2.130
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧气的实验室制取原理」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.2.10
+    to: chemistry.junior.9.3.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「爱护水资源」需先掌握「纯净物与混合物」"
+  - from: chemistry.junior.9.2.10
+    to: chemistry.junior.9.3.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「水的净化」需先掌握「纯净物与混合物」"
+  - from: chemistry.junior.9.3.20
+    to: chemistry.junior.9.3.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「过滤」需先掌握「水的净化」"
+  - from: chemistry.junior.9.13.10
+    to: chemistry.junior.9.3.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「过滤」需先掌握「常见化学仪器」"
+  - from: chemistry.junior.9.3.20
+    to: chemistry.junior.9.3.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「硬水与软水」需先掌握「水的净化」"
+  - from: chemistry.junior.9.3.20
+    to: chemistry.junior.9.3.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「蒸馏」需先掌握「水的净化」"
+  - from: chemistry.junior.9.2.90
+    to: chemistry.junior.9.3.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「水的电解」需先掌握「化合反应与分解反应」"
+  - from: chemistry.junior.9.10.120
+    to: chemistry.junior.9.3.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「水的电解」需先掌握「元素」"
+  - from: chemistry.junior.9.2.70
+    to: chemistry.junior.9.3.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「水的电解」需先掌握「氧气的性质」"
+  - from: chemistry.junior.9.3.60
+    to: chemistry.junior.9.3.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「水的组成」需先掌握「水的电解」"
+  - from: chemistry.junior.9.10.160
+    to: chemistry.junior.9.3.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「水的组成」需先掌握「单质与化合物」"
+  - from: chemistry.junior.9.10.200
+    to: chemistry.junior.9.3.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「水的组成」需先掌握「化学式的意义」"
+  - from: chemistry.junior.9.2.70
+    to: chemistry.junior.9.3.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢气的性质与用途」需先掌握「氧气的性质」"
+  - from: chemistry.junior.9.2.90
+    to: chemistry.junior.9.3.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢气的性质与用途」需先掌握「化合反应与分解反应」"
+  - from: chemistry.junior.9.3.80
+    to: chemistry.junior.9.3.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢气验纯与安全」需先掌握「氢气的性质与用途」"
+  - from: chemistry.junior.9.6.40
+    to: chemistry.junior.9.3.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢气验纯与安全」需先掌握「爆炸」"
+  - from: chemistry.junior.9.3.80
+    to: chemistry.junior.9.3.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢气的实验室制取」需先掌握「氢气的性质与用途」"
+  - from: chemistry.junior.9.7.60
+    to: chemistry.junior.9.3.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢气的实验室制取」需先掌握「金属与稀酸的反应」"
+  - from: chemistry.junior.9.13.90
+    to: chemistry.junior.9.3.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢气的实验室制取」需先掌握「气体发生装置的选择」"
+  - from: chemistry.junior.9.3.80
+    to: chemistry.junior.9.3.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢能源」需先掌握「氢气的性质与用途」"
+  - from: chemistry.junior.9.10.10
+    to: chemistry.junior.9.4.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「质量守恒定律」需先掌握「物理变化与化学变化」"
+  - from: chemistry.junior.9.10.20
+    to: chemistry.junior.9.4.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「质量守恒定律」需先掌握「分子和原子」"
+  - from: chemistry.junior.9.4.10
+    to: chemistry.junior.9.4.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「质量守恒定律的实验验证」需先掌握「质量守恒定律」"
+  - from: chemistry.junior.9.13.50
+    to: chemistry.junior.9.4.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「质量守恒定律的实验验证」需先掌握「天平在实验中的应用」"
+  - from: chemistry.junior.9.4.10
+    to: chemistry.junior.9.4.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「质量守恒的微观解释」需先掌握「质量守恒定律」"
+  - from: chemistry.junior.9.10.70
+    to: chemistry.junior.9.4.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「质量守恒的微观解释」需先掌握「原子的结构」"
+  - from: chemistry.junior.9.4.30
+    to: chemistry.junior.9.4.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「质量守恒定律的应用」需先掌握「质量守恒的微观解释」"
+  - from: chemistry.junior.9.10.200
+    to: chemistry.junior.9.4.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「质量守恒定律的应用」需先掌握「化学式的意义」"
+  - from: chemistry.junior.9.10.40
+    to: chemistry.junior.9.4.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学方程式的意义与读法」需先掌握「化学方程式」"
+  - from: chemistry.junior.9.4.10
+    to: chemistry.junior.9.4.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学方程式的意义与读法」需先掌握「质量守恒定律」"
+  - from: chemistry.junior.9.10.40
+    to: chemistry.junior.9.4.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学方程式的书写原则与步骤」需先掌握「化学方程式」"
+  - from: chemistry.junior.9.10.30
+    to: chemistry.junior.9.4.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学方程式的书写原则与步骤」需先掌握「化学式与化合价」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.4.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学方程式的配平」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.4.30
+    to: chemistry.junior.9.4.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学方程式的配平」需先掌握「质量守恒的微观解释」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.4.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「反应条件与气体沉淀符号」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.4.30
+    to: chemistry.junior.9.4.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「微观反应示意图」需先掌握「质量守恒的微观解释」"
+  - from: chemistry.junior.9.4.50
+    to: chemistry.junior.9.4.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「微观反应示意图」需先掌握「化学方程式的意义与读法」"
+  - from: chemistry.junior.9.2.90
+    to: chemistry.junior.9.4.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「基本反应类型」需先掌握「化合反应与分解反应」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.4.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「基本反应类型」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.10.160
+    to: chemistry.junior.9.5.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳单质」需先掌握「单质与化合物」"
+  - from: chemistry.junior.9.10.20
+    to: chemistry.junior.9.5.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳单质」需先掌握「分子和原子」"
+  - from: chemistry.junior.9.5.10
+    to: chemistry.junior.9.5.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳单质的物理性质与用途」需先掌握「碳单质」"
+  - from: chemistry.junior.9.5.10
+    to: chemistry.junior.9.5.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳的化学性质」需先掌握「碳单质」"
+  - from: chemistry.junior.9.2.100
+    to: chemistry.junior.9.5.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳的化学性质」需先掌握「氧化反应」"
+  - from: chemistry.junior.9.5.30
+    to: chemistry.junior.9.5.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳还原氧化铜」需先掌握「碳的化学性质」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.5.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳还原氧化铜」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.5.40
+    to: chemistry.junior.9.5.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧化还原的初步认识」需先掌握「碳还原氧化铜」"
+  - from: chemistry.junior.9.2.100
+    to: chemistry.junior.9.5.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧化还原的初步认识」需先掌握「氧化反应」"
+  - from: chemistry.junior.9.2.120
+    to: chemistry.junior.9.5.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「二氧化碳的物理性质」需先掌握「氧化物」"
+  - from: chemistry.junior.9.5.60
+    to: chemistry.junior.9.5.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「二氧化碳的化学性质」需先掌握「二氧化碳的物理性质」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.5.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「二氧化碳的化学性质」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.5.70
+    to: chemistry.junior.9.5.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「二氧化碳的实验室制取」需先掌握「二氧化碳的化学性质」"
+  - from: chemistry.junior.9.13.90
+    to: chemistry.junior.9.5.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「二氧化碳的实验室制取」需先掌握「气体发生装置的选择」"
+  - from: chemistry.junior.9.13.100
+    to: chemistry.junior.9.5.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「二氧化碳的实验室制取」需先掌握「气体收集装置的选择」"
+  - from: chemistry.junior.9.5.70
+    to: chemistry.junior.9.5.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「二氧化碳的检验与验满」需先掌握「二氧化碳的化学性质」"
+  - from: chemistry.junior.9.5.70
+    to: chemistry.junior.9.5.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「二氧化碳的用途」需先掌握「二氧化碳的化学性质」"
+  - from: chemistry.junior.9.5.100
+    to: chemistry.junior.9.5.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「温室效应与低碳生活」需先掌握「二氧化碳的用途」"
+  - from: chemistry.junior.9.6.60
+    to: chemistry.junior.9.5.110
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「温室效应与低碳生活」需先掌握「化石燃料」"
+  - from: chemistry.junior.9.5.110
+    to: chemistry.junior.9.5.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「自然界的碳循环」需先掌握「温室效应与低碳生活」"
+  - from: chemistry.junior.9.5.30
+    to: chemistry.junior.9.5.130
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「一氧化碳的性质」需先掌握「碳的化学性质」"
+  - from: chemistry.junior.9.5.130
+    to: chemistry.junior.9.5.140
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「一氧化碳的毒性」需先掌握「一氧化碳的性质」"
+  - from: chemistry.junior.9.6.50
+    to: chemistry.junior.9.5.140
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「一氧化碳的毒性」需先掌握「燃料的充分燃烧」"
+  - from: chemistry.junior.9.5.130
+    to: chemistry.junior.9.5.150
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「一氧化碳还原氧化铜与氧化铁」需先掌握「一氧化碳的性质」"
+  - from: chemistry.junior.9.5.40
+    to: chemistry.junior.9.5.150
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「一氧化碳还原氧化铜与氧化铁」需先掌握「碳还原氧化铜」"
+  - from: chemistry.junior.9.2.100
+    to: chemistry.junior.9.6.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「燃烧的条件」需先掌握「氧化反应」"
+  - from: chemistry.junior.9.6.10
+    to: chemistry.junior.9.6.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「灭火的原理和方法」需先掌握「燃烧的条件」"
+  - from: chemistry.junior.9.6.20
+    to: chemistry.junior.9.6.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「火灾自救与安全常识」需先掌握「灭火的原理和方法」"
+  - from: chemistry.junior.9.6.10
+    to: chemistry.junior.9.6.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「爆炸」需先掌握「燃烧的条件」"
+  - from: chemistry.junior.9.6.10
+    to: chemistry.junior.9.6.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「燃料的充分燃烧」需先掌握「燃烧的条件」"
+  - from: chemistry.junior.9.6.50
+    to: chemistry.junior.9.6.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化石燃料」需先掌握「燃料的充分燃烧」"
+  - from: chemistry.junior.9.2.10
+    to: chemistry.junior.9.6.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化石燃料」需先掌握「纯净物与混合物」"
+  - from: chemistry.junior.9.6.60
+    to: chemistry.junior.9.6.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「煤和石油的综合利用」需先掌握「化石燃料」"
+  - from: chemistry.junior.9.3.50
+    to: chemistry.junior.9.6.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「煤和石油的综合利用」需先掌握「蒸馏」"
+  - from: chemistry.junior.9.6.60
+    to: chemistry.junior.9.6.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「甲烷」需先掌握「化石燃料」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.6.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「甲烷」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.6.80
+    to: chemistry.junior.9.6.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「乙醇」需先掌握「甲烷」"
+  - from: chemistry.junior.9.10.10
+    to: chemistry.junior.9.6.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学反应中的能量变化」需先掌握「物理变化与化学变化」"
+  - from: chemistry.junior.9.6.60
+    to: chemistry.junior.9.6.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「燃料燃烧对环境的影响」需先掌握「化石燃料」"
+  - from: chemistry.junior.9.2.60
+    to: chemistry.junior.9.6.110
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「燃料燃烧对环境的影响」需先掌握「空气污染与保护」"
+  - from: chemistry.junior.9.3.110
+    to: chemistry.junior.9.6.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「新能源的开发利用」需先掌握「氢能源」"
+  - from: chemistry.junior.9.6.60
+    to: chemistry.junior.9.6.120
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「新能源的开发利用」需先掌握「化石燃料」"
+  - from: chemistry.junior.9.10.160
+    to: chemistry.junior.9.7.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属的物理性质」需先掌握「单质与化合物」"
+  - from: chemistry.junior.9.7.10
+    to: chemistry.junior.9.7.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「合金」需先掌握「金属的物理性质」"
+  - from: chemistry.junior.9.2.10
+    to: chemistry.junior.9.7.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「合金」需先掌握「纯净物与混合物」"
+  - from: chemistry.junior.9.7.20
+    to: chemistry.junior.9.7.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「生铁和钢」需先掌握「合金」"
+  - from: chemistry.junior.9.2.70
+    to: chemistry.junior.9.7.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属与氧气的反应」需先掌握「氧气的性质」"
+  - from: chemistry.junior.9.7.10
+    to: chemistry.junior.9.7.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属与氧气的反应」需先掌握「金属的物理性质」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.7.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属与氧气的反应」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.7.40
+    to: chemistry.junior.9.7.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「铝的抗腐蚀性」需先掌握「金属与氧气的反应」"
+  - from: chemistry.junior.9.7.10
+    to: chemistry.junior.9.7.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属与稀酸的反应」需先掌握「金属的物理性质」"
+  - from: chemistry.junior.9.9.60
+    to: chemistry.junior.9.7.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属与稀酸的反应」需先掌握「酸的化学通性」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.7.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属与稀酸的反应」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.4.100
+    to: chemistry.junior.9.7.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「置换反应」需先掌握「基本反应类型」"
+  - from: chemistry.junior.9.7.60
+    to: chemistry.junior.9.7.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「置换反应」需先掌握「金属与稀酸的反应」"
+  - from: chemistry.junior.9.7.60
+    to: chemistry.junior.9.7.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属与盐溶液的反应」需先掌握「金属与稀酸的反应」"
+  - from: chemistry.junior.9.8.10
+    to: chemistry.junior.9.7.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属与盐溶液的反应」需先掌握「溶液的形成与特征」"
+  - from: chemistry.junior.9.7.60
+    to: chemistry.junior.9.7.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属活动性顺序」需先掌握「金属与稀酸的反应」"
+  - from: chemistry.junior.9.7.80
+    to: chemistry.junior.9.7.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属活动性顺序」需先掌握「金属与盐溶液的反应」"
+  - from: chemistry.junior.9.7.90
+    to: chemistry.junior.9.7.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属活动性顺序的应用」需先掌握「金属活动性顺序」"
+  - from: chemistry.junior.9.7.70
+    to: chemistry.junior.9.7.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属活动性顺序的应用」需先掌握「置换反应」"
+  - from: chemistry.junior.9.2.120
+    to: chemistry.junior.9.7.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属矿物与金属冶炼」需先掌握「氧化物」"
+  - from: chemistry.junior.9.5.150
+    to: chemistry.junior.9.7.110
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属矿物与金属冶炼」需先掌握「一氧化碳还原氧化铜与氧化铁」"
+  - from: chemistry.junior.9.7.110
+    to: chemistry.junior.9.7.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「工业炼铁」需先掌握「金属矿物与金属冶炼」"
+  - from: chemistry.junior.9.5.150
+    to: chemistry.junior.9.7.120
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「工业炼铁」需先掌握「一氧化碳还原氧化铜与氧化铁」"
+  - from: chemistry.junior.9.7.40
+    to: chemistry.junior.9.7.130
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「铁生锈的条件」需先掌握「金属与氧气的反应」"
+  - from: chemistry.junior.9.2.100
+    to: chemistry.junior.9.7.130
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「铁生锈的条件」需先掌握「氧化反应」"
+  - from: chemistry.junior.9.7.130
+    to: chemistry.junior.9.7.140
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属防锈措施」需先掌握「铁生锈的条件」"
+  - from: chemistry.junior.9.7.140
+    to: chemistry.junior.9.7.150
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属资源的保护」需先掌握「金属防锈措施」"
+  - from: chemistry.junior.9.7.110
+    to: chemistry.junior.9.7.150
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「金属资源的保护」需先掌握「金属矿物与金属冶炼」"
+  - from: chemistry.junior.9.2.10
+    to: chemistry.junior.9.8.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶液的形成与特征」需先掌握「纯净物与混合物」"
+  - from: chemistry.junior.9.8.10
+    to: chemistry.junior.9.8.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶质和溶剂」需先掌握「溶液的形成与特征」"
+  - from: chemistry.junior.9.8.10
+    to: chemistry.junior.9.8.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「乳化现象」需先掌握「溶液的形成与特征」"
+  - from: chemistry.junior.9.8.10
+    to: chemistry.junior.9.8.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶解时的吸热与放热」需先掌握「溶液的形成与特征」"
+  - from: chemistry.junior.9.8.10
+    to: chemistry.junior.9.8.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶液的导电性」需先掌握「溶液的形成与特征」"
+  - from: chemistry.junior.9.10.90
+    to: chemistry.junior.9.8.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶液的导电性」需先掌握「离子」"
+  - from: chemistry.junior.9.8.20
+    to: chemistry.junior.9.8.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「饱和溶液与不饱和溶液」需先掌握「溶质和溶剂」"
+  - from: chemistry.junior.9.8.60
+    to: chemistry.junior.9.8.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「饱和溶液与不饱和溶液的转化」需先掌握「饱和溶液与不饱和溶液」"
+  - from: chemistry.junior.9.8.60
+    to: chemistry.junior.9.8.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「固体的溶解度」需先掌握「饱和溶液与不饱和溶液」"
+  - from: chemistry.junior.9.8.80
+    to: chemistry.junior.9.8.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶解度曲线」需先掌握「固体的溶解度」"
+  - from: chemistry.junior.9.8.80
+    to: chemistry.junior.9.8.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「气体的溶解度」需先掌握「固体的溶解度」"
+  - from: chemistry.junior.9.8.90
+    to: chemistry.junior.9.8.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「结晶」需先掌握「溶解度曲线」"
+  - from: chemistry.junior.9.8.20
+    to: chemistry.junior.9.8.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶质的质量分数」需先掌握「溶质和溶剂」"
+  - from: chemistry.junior.9.8.120
+    to: chemistry.junior.9.8.130
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶液的稀释与浓缩计算」需先掌握「溶质的质量分数」"
+  - from: chemistry.junior.9.8.120
+    to: chemistry.junior.9.8.140
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「配制一定溶质质量分数的溶液」需先掌握「溶质的质量分数」"
+  - from: chemistry.junior.9.13.40
+    to: chemistry.junior.9.8.140
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「配制一定溶质质量分数的溶液」需先掌握「托盘天平的使用」"
+  - from: chemistry.junior.9.13.30
+    to: chemistry.junior.9.8.140
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「配制一定溶质质量分数的溶液」需先掌握「量筒的使用」"
+  - from: chemistry.junior.9.8.10
+    to: chemistry.junior.9.9.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「酸碱指示剂」需先掌握「溶液的形成与特征」"
+  - from: chemistry.junior.9.9.10
+    to: chemistry.junior.9.9.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「常见的酸」需先掌握「酸碱指示剂」"
+  - from: chemistry.junior.9.9.20
+    to: chemistry.junior.9.9.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「盐酸」需先掌握「常见的酸」"
+  - from: chemistry.junior.9.9.20
+    to: chemistry.junior.9.9.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「硫酸」需先掌握「常见的酸」"
+  - from: chemistry.junior.9.9.40
+    to: chemistry.junior.9.9.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「浓硫酸的稀释」需先掌握「硫酸」"
+  - from: chemistry.junior.9.1.20
+    to: chemistry.junior.9.9.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「浓硫酸的稀释」需先掌握「化学实验安全规则」"
+  - from: chemistry.junior.9.9.30
+    to: chemistry.junior.9.9.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「酸的化学通性」需先掌握「盐酸」"
+  - from: chemistry.junior.9.9.40
+    to: chemistry.junior.9.9.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「酸的化学通性」需先掌握「硫酸」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.9.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「酸的化学通性」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.9.60
+    to: chemistry.junior.9.9.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「酸具有通性的原因」需先掌握「酸的化学通性」"
+  - from: chemistry.junior.9.10.90
+    to: chemistry.junior.9.9.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「酸具有通性的原因」需先掌握「离子」"
+  - from: chemistry.junior.9.9.10
+    to: chemistry.junior.9.9.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢氧化钠」需先掌握「酸碱指示剂」"
+  - from: chemistry.junior.9.9.10
+    to: chemistry.junior.9.9.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢氧化钙」需先掌握「酸碱指示剂」"
+  - from: chemistry.junior.9.9.100
+    to: chemistry.junior.9.9.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氢氧化钙」需先掌握「氧化钙与水的反应」"
+  - from: chemistry.junior.9.2.120
+    to: chemistry.junior.9.9.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧化钙与水的反应」需先掌握「氧化物」"
+  - from: chemistry.junior.9.4.60
+    to: chemistry.junior.9.9.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧化钙与水的反应」需先掌握「化学方程式的书写原则与步骤」"
+  - from: chemistry.junior.9.9.80
+    to: chemistry.junior.9.9.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碱的化学通性」需先掌握「氢氧化钠」"
+  - from: chemistry.junior.9.9.90
+    to: chemistry.junior.9.9.110
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碱的化学通性」需先掌握「氢氧化钙」"
+  - from: chemistry.junior.9.5.70
+    to: chemistry.junior.9.9.110
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碱的化学通性」需先掌握「二氧化碳的化学性质」"
+  - from: chemistry.junior.9.9.110
+    to: chemistry.junior.9.9.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碱具有通性的原因」需先掌握「碱的化学通性」"
+  - from: chemistry.junior.9.10.90
+    to: chemistry.junior.9.9.120
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碱具有通性的原因」需先掌握「离子」"
+  - from: chemistry.junior.9.9.40
+    to: chemistry.junior.9.9.130
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「常见干燥剂」需先掌握「硫酸」"
+  - from: chemistry.junior.9.9.80
+    to: chemistry.junior.9.9.130
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「常见干燥剂」需先掌握「氢氧化钠」"
+  - from: chemistry.junior.9.9.100
+    to: chemistry.junior.9.9.130
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「常见干燥剂」需先掌握「氧化钙与水的反应」"
+  - from: chemistry.junior.9.9.60
+    to: chemistry.junior.9.9.140
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「中和反应」需先掌握「酸的化学通性」"
+  - from: chemistry.junior.9.9.110
+    to: chemistry.junior.9.9.140
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「中和反应」需先掌握「碱的化学通性」"
+  - from: chemistry.junior.9.9.140
+    to: chemistry.junior.9.9.150
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「中和反应的探究」需先掌握「中和反应」"
+  - from: chemistry.junior.9.9.10
+    to: chemistry.junior.9.9.150
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「中和反应的探究」需先掌握「酸碱指示剂」"
+  - from: chemistry.junior.9.9.140
+    to: chemistry.junior.9.9.160
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「中和反应的应用」需先掌握「中和反应」"
+  - from: chemistry.junior.9.9.10
+    to: chemistry.junior.9.9.170
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶液的酸碱度与pH」需先掌握「酸碱指示剂」"
+  - from: chemistry.junior.9.9.170
+    to: chemistry.junior.9.9.180
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「pH试纸的使用」需先掌握「溶液的酸碱度与pH」"
+  - from: chemistry.junior.9.9.170
+    to: chemistry.junior.9.9.190
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「pH的应用」需先掌握「溶液的酸碱度与pH」"
+  - from: chemistry.junior.9.6.110
+    to: chemistry.junior.9.9.190
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「pH的应用」需先掌握「燃料燃烧对环境的影响」"
+  - from: chemistry.junior.9.10.120
+    to: chemistry.junior.9.10.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「元素与原子的区别」需先掌握「元素」"
+  - from: chemistry.junior.9.10.20
+    to: chemistry.junior.9.10.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「元素与原子的区别」需先掌握「分子和原子」"
+  - from: chemistry.junior.9.10.20
+    to: chemistry.junior.9.10.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「分子的基本性质」需先掌握「分子和原子」"
+  - from: chemistry.junior.9.10.20
+    to: chemistry.junior.9.10.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「原子的结构」需先掌握「分子和原子」"
+  - from: chemistry.junior.9.10.70
+    to: chemistry.junior.9.10.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「核外电子排布」需先掌握「原子的结构」"
+  - from: chemistry.junior.9.10.80
+    to: chemistry.junior.9.10.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「离子」需先掌握「核外电子排布」"
+  - from: chemistry.junior.9.10.20
+    to: chemistry.junior.9.10.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「构成物质的粒子」需先掌握「分子和原子」"
+  - from: chemistry.junior.9.10.90
+    to: chemistry.junior.9.10.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「构成物质的粒子」需先掌握「离子」"
+  - from: chemistry.junior.9.10.70
+    to: chemistry.junior.9.10.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「相对原子质量」需先掌握「原子的结构」"
+  - from: chemistry.junior.9.10.70
+    to: chemistry.junior.9.10.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「元素」需先掌握「原子的结构」"
+  - from: chemistry.junior.9.10.120
+    to: chemistry.junior.9.10.130
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「元素符号」需先掌握「元素」"
+  - from: chemistry.junior.9.10.120
+    to: chemistry.junior.9.10.140
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「元素在自然界的分布」需先掌握「元素」"
+  - from: chemistry.junior.9.10.130
+    to: chemistry.junior.9.10.150
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「元素周期表」需先掌握「元素符号」"
+  - from: chemistry.junior.9.10.80
+    to: chemistry.junior.9.10.150
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「元素周期表」需先掌握「核外电子排布」"
+  - from: chemistry.junior.9.10.120
+    to: chemistry.junior.9.10.160
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「单质与化合物」需先掌握「元素」"
+  - from: chemistry.junior.9.2.10
+    to: chemistry.junior.9.10.160
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「单质与化合物」需先掌握「纯净物与混合物」"
+  - from: chemistry.junior.9.10.90
+    to: chemistry.junior.9.10.170
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化合价」需先掌握「离子」"
+  - from: chemistry.junior.9.10.120
+    to: chemistry.junior.9.10.170
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化合价」需先掌握「元素」"
+  - from: chemistry.junior.9.10.170
+    to: chemistry.junior.9.10.180
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化合价的规则与计算」需先掌握「化合价」"
+  - from: chemistry.junior.9.10.30
+    to: chemistry.junior.9.10.180
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化合价的规则与计算」需先掌握「化学式与化合价」"
+  - from: chemistry.junior.9.10.170
+    to: chemistry.junior.9.10.190
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「原子团」需先掌握「化合价」"
+  - from: chemistry.junior.9.10.30
+    to: chemistry.junior.9.10.200
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学式的意义」需先掌握「化学式与化合价」"
+  - from: chemistry.junior.9.10.180
+    to: chemistry.junior.9.10.210
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学式的书写」需先掌握「化合价的规则与计算」"
+  - from: chemistry.junior.9.10.200
+    to: chemistry.junior.9.10.210
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学式的书写」需先掌握「化学式的意义」"
+  - from: chemistry.junior.9.10.210
+    to: chemistry.junior.9.10.220
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学式的读法与命名」需先掌握「化学式的书写」"
+  - from: chemistry.junior.9.10.110
+    to: chemistry.junior.9.10.230
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「相对分子质量」需先掌握「相对原子质量」"
+  - from: chemistry.junior.9.10.200
+    to: chemistry.junior.9.10.230
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「相对分子质量」需先掌握「化学式的意义」"
+  - from: chemistry.junior.9.9.60
+    to: chemistry.junior.9.11.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「盐的组成与分类」需先掌握「酸的化学通性」"
+  - from: chemistry.junior.9.9.110
+    to: chemistry.junior.9.11.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「盐的组成与分类」需先掌握「碱的化学通性」"
+  - from: chemistry.junior.9.11.10
+    to: chemistry.junior.9.11.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氯化钠」需先掌握「盐的组成与分类」"
+  - from: chemistry.junior.9.11.10
+    to: chemistry.junior.9.11.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳酸钠和碳酸氢钠」需先掌握「盐的组成与分类」"
+  - from: chemistry.junior.9.11.10
+    to: chemistry.junior.9.11.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳酸钙」需先掌握「盐的组成与分类」"
+  - from: chemistry.junior.9.11.30
+    to: chemistry.junior.9.11.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳酸盐的检验」需先掌握「碳酸钠和碳酸氢钠」"
+  - from: chemistry.junior.9.9.60
+    to: chemistry.junior.9.11.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳酸盐的检验」需先掌握「酸的化学通性」"
+  - from: chemistry.junior.9.5.90
+    to: chemistry.junior.9.11.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「碳酸盐的检验」需先掌握「二氧化碳的检验与验满」"
+  - from: chemistry.junior.9.11.10
+    to: chemistry.junior.9.11.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「酸碱盐溶解性」需先掌握「盐的组成与分类」"
+  - from: chemistry.junior.9.11.10
+    to: chemistry.junior.9.11.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「盐的化学性质」需先掌握「盐的组成与分类」"
+  - from: chemistry.junior.9.7.80
+    to: chemistry.junior.9.11.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「盐的化学性质」需先掌握「金属与盐溶液的反应」"
+  - from: chemistry.junior.9.11.70
+    to: chemistry.junior.9.11.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「复分解反应」需先掌握「盐的化学性质」"
+  - from: chemistry.junior.9.9.140
+    to: chemistry.junior.9.11.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「复分解反应」需先掌握「中和反应」"
+  - from: chemistry.junior.9.4.100
+    to: chemistry.junior.9.11.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「复分解反应」需先掌握「基本反应类型」"
+  - from: chemistry.junior.9.11.80
+    to: chemistry.junior.9.11.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「复分解反应发生的条件」需先掌握「复分解反应」"
+  - from: chemistry.junior.9.11.60
+    to: chemistry.junior.9.11.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「复分解反应发生的条件」需先掌握「酸碱盐溶解性」"
+  - from: chemistry.junior.9.11.90
+    to: chemistry.junior.9.11.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「常见离子的检验」需先掌握「复分解反应发生的条件」"
+  - from: chemistry.junior.9.11.50
+    to: chemistry.junior.9.11.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「常见离子的检验」需先掌握「碳酸盐的检验」"
+  - from: chemistry.junior.9.11.90
+    to: chemistry.junior.9.11.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「离子共存」需先掌握「复分解反应发生的条件」"
+  - from: chemistry.junior.9.11.60
+    to: chemistry.junior.9.11.110
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「离子共存」需先掌握「酸碱盐溶解性」"
+  - from: chemistry.junior.9.11.90
+    to: chemistry.junior.9.11.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「物质的鉴别」需先掌握「复分解反应发生的条件」"
+  - from: chemistry.junior.9.11.100
+    to: chemistry.junior.9.11.120
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「物质的鉴别」需先掌握「常见离子的检验」"
+  - from: chemistry.junior.9.11.90
+    to: chemistry.junior.9.11.130
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「物质的除杂与分离」需先掌握「复分解反应发生的条件」"
+  - from: chemistry.junior.9.3.30
+    to: chemistry.junior.9.11.130
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「物质的除杂与分离」需先掌握「过滤」"
+  - from: chemistry.junior.9.11.20
+    to: chemistry.junior.9.11.140
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「粗盐的提纯」需先掌握「氯化钠」"
+  - from: chemistry.junior.9.3.30
+    to: chemistry.junior.9.11.140
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「粗盐的提纯」需先掌握「过滤」"
+  - from: chemistry.junior.9.8.110
+    to: chemistry.junior.9.11.140
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「粗盐的提纯」需先掌握「结晶」"
+  - from: chemistry.junior.9.11.70
+    to: chemistry.junior.9.11.150
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「酸碱盐之间的转化」需先掌握「盐的化学性质」"
+  - from: chemistry.junior.9.9.110
+    to: chemistry.junior.9.11.150
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「酸碱盐之间的转化」需先掌握「碱的化学通性」"
+  - from: chemistry.junior.9.9.60
+    to: chemistry.junior.9.11.150
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「酸碱盐之间的转化」需先掌握「酸的化学通性」"
+  - from: chemistry.junior.9.11.10
+    to: chemistry.junior.9.11.160
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化肥的种类」需先掌握「盐的组成与分类」"
+  - from: chemistry.junior.9.11.160
+    to: chemistry.junior.9.11.170
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氮、磷、钾肥的作用」需先掌握「化肥的种类」"
+  - from: chemistry.junior.9.11.160
+    to: chemistry.junior.9.11.180
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化肥的简易鉴别」需先掌握「化肥的种类」"
+  - from: chemistry.junior.9.9.110
+    to: chemistry.junior.9.11.180
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化肥的简易鉴别」需先掌握「碱的化学通性」"
+  - from: chemistry.junior.9.11.170
+    to: chemistry.junior.9.11.190
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化肥农药对环境的影响」需先掌握「氮、磷、钾肥的作用」"
+  - from: chemistry.junior.9.1.10
+    to: chemistry.junior.9.12.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「人类重要的营养物质」需先掌握「化学研究的对象」"
+  - from: chemistry.junior.9.12.10
+    to: chemistry.junior.9.12.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「蛋白质」需先掌握「人类重要的营养物质」"
+  - from: chemistry.junior.9.12.10
+    to: chemistry.junior.9.12.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「糖类」需先掌握「人类重要的营养物质」"
+  - from: chemistry.junior.9.12.10
+    to: chemistry.junior.9.12.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「油脂和维生素」需先掌握「人类重要的营养物质」"
+  - from: chemistry.junior.9.12.10
+    to: chemistry.junior.9.12.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「无机盐和水」需先掌握「人类重要的营养物质」"
+  - from: chemistry.junior.9.10.120
+    to: chemistry.junior.9.12.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「人体中的化学元素」需先掌握「元素」"
+  - from: chemistry.junior.9.12.10
+    to: chemistry.junior.9.12.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「人体中的化学元素」需先掌握「人类重要的营养物质」"
+  - from: chemistry.junior.9.12.60
+    to: chemistry.junior.9.12.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「元素与人体健康」需先掌握「人体中的化学元素」"
+  - from: chemistry.junior.9.6.80
+    to: chemistry.junior.9.12.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「有机化合物」需先掌握「甲烷」"
+  - from: chemistry.junior.9.12.10
+    to: chemistry.junior.9.12.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「有机化合物」需先掌握「人类重要的营养物质」"
+  - from: chemistry.junior.9.12.80
+    to: chemistry.junior.9.12.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「有机高分子材料」需先掌握「有机化合物」"
+  - from: chemistry.junior.9.10.230
+    to: chemistry.junior.9.12.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「有机高分子材料」需先掌握「相对分子质量」"
+  - from: chemistry.junior.9.12.90
+    to: chemistry.junior.9.12.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「塑料、合成纤维和合成橡胶」需先掌握「有机高分子材料」"
+  - from: chemistry.junior.9.12.90
+    to: chemistry.junior.9.12.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「纤维的鉴别」需先掌握「有机高分子材料」"
+  - from: chemistry.junior.9.12.100
+    to: chemistry.junior.9.12.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「白色污染」需先掌握「塑料、合成纤维和合成橡胶」"
+  - from: chemistry.junior.9.7.20
+    to: chemistry.junior.9.12.130
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「材料的分类」需先掌握「合金」"
+  - from: chemistry.junior.9.12.100
+    to: chemistry.junior.9.12.130
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「材料的分类」需先掌握「塑料、合成纤维和合成橡胶」"
+  - from: chemistry.junior.9.12.10
+    to: chemistry.junior.9.12.140
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「食品安全」需先掌握「人类重要的营养物质」"
+  - from: chemistry.junior.9.12.20
+    to: chemistry.junior.9.12.140
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「食品安全」需先掌握「蛋白质」"
+  - from: chemistry.junior.9.12.140
+    to: chemistry.junior.9.12.150
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学与健康、环境」需先掌握「食品安全」"
+  - from: chemistry.junior.9.12.70
+    to: chemistry.junior.9.12.150
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学与健康、环境」需先掌握「元素与人体健康」"
+  - from: chemistry.junior.9.1.10
+    to: chemistry.junior.9.13.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「常见化学仪器」需先掌握「化学研究的对象」"
+  - from: chemistry.junior.9.13.10
+    to: chemistry.junior.9.13.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「药品的取用」需先掌握「常见化学仪器」"
+  - from: chemistry.junior.9.1.20
+    to: chemistry.junior.9.13.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「药品的取用」需先掌握「化学实验安全规则」"
+  - from: chemistry.junior.9.13.20
+    to: chemistry.junior.9.13.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「量筒的使用」需先掌握「药品的取用」"
+  - from: chemistry.junior.9.13.10
+    to: chemistry.junior.9.13.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「托盘天平的使用」需先掌握「常见化学仪器」"
+  - from: chemistry.junior.9.13.40
+    to: chemistry.junior.9.13.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「天平在实验中的应用」需先掌握「托盘天平的使用」"
+  - from: chemistry.junior.9.13.10
+    to: chemistry.junior.9.13.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「物质的加热」需先掌握「常见化学仪器」"
+  - from: chemistry.junior.9.1.20
+    to: chemistry.junior.9.13.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「物质的加热」需先掌握「化学实验安全规则」"
+  - from: chemistry.junior.9.13.60
+    to: chemistry.junior.9.13.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「仪器的洗涤与连接」需先掌握「物质的加热」"
+  - from: chemistry.junior.9.13.10
+    to: chemistry.junior.9.13.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「装置气密性检查」需先掌握「常见化学仪器」"
+  - from: chemistry.junior.9.13.80
+    to: chemistry.junior.9.13.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「气体发生装置的选择」需先掌握「装置气密性检查」"
+  - from: chemistry.junior.9.13.60
+    to: chemistry.junior.9.13.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「气体发生装置的选择」需先掌握「物质的加热」"
+  - from: chemistry.junior.9.13.90
+    to: chemistry.junior.9.13.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「气体收集装置的选择」需先掌握「气体发生装置的选择」"
+  - from: chemistry.junior.9.2.70
+    to: chemistry.junior.9.13.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「气体收集装置的选择」需先掌握「氧气的性质」"
+  - from: chemistry.junior.9.13.100
+    to: chemistry.junior.9.13.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「气体的净化与干燥」需先掌握「气体收集装置的选择」"
+  - from: chemistry.junior.9.9.130
+    to: chemistry.junior.9.13.110
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「气体的净化与干燥」需先掌握「常见干燥剂」"
+  - from: chemistry.junior.9.2.130
+    to: chemistry.junior.9.13.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「制取氧气的装置」需先掌握「氧气的实验室制取原理」"
+  - from: chemistry.junior.9.13.90
+    to: chemistry.junior.9.13.120
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「制取氧气的装置」需先掌握「气体发生装置的选择」"
+  - from: chemistry.junior.9.13.100
+    to: chemistry.junior.9.13.120
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「制取氧气的装置」需先掌握「气体收集装置的选择」"
+  - from: chemistry.junior.9.2.70
+    to: chemistry.junior.9.13.130
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「氧气的检验与验满」需先掌握「氧气的性质」"
+  - from: chemistry.junior.9.13.120
+    to: chemistry.junior.9.13.140
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「气体制取的一般思路」需先掌握「制取氧气的装置」"
+  - from: chemistry.junior.9.5.80
+    to: chemistry.junior.9.13.140
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「气体制取的一般思路」需先掌握「二氧化碳的实验室制取」"
+  - from: chemistry.junior.9.1.60
+    to: chemistry.junior.9.13.150
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「控制变量与对比实验」需先掌握「科学探究的一般过程」"
+  - from: chemistry.junior.9.6.10
+    to: chemistry.junior.9.13.150
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「控制变量与对比实验」需先掌握「燃烧的条件」"
+  - from: chemistry.junior.9.10.200
+    to: chemistry.junior.9.14.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「原子个数比的计算」需先掌握「化学式的意义」"
+  - from: chemistry.junior.9.10.230
+    to: chemistry.junior.9.14.20
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化合物中元素质量比」需先掌握「相对分子质量」"
+  - from: chemistry.junior.9.10.230
+    to: chemistry.junior.9.14.30
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「元素的质量分数」需先掌握「相对分子质量」"
+  - from: chemistry.junior.9.14.30
+    to: chemistry.junior.9.14.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化合物与元素质量互算」需先掌握「元素的质量分数」"
+  - from: chemistry.junior.9.14.40
+    to: chemistry.junior.9.14.50
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化肥中氮元素的计算」需先掌握「化合物与元素质量互算」"
+  - from: chemistry.junior.9.11.170
+    to: chemistry.junior.9.14.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化肥中氮元素的计算」需先掌握「氮、磷、钾肥的作用」"
+  - from: chemistry.junior.9.4.70
+    to: chemistry.junior.9.14.60
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「根据化学方程式的基本计算」需先掌握「化学方程式的配平」"
+  - from: chemistry.junior.9.10.230
+    to: chemistry.junior.9.14.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「根据化学方程式的基本计算」需先掌握「相对分子质量」"
+  - from: chemistry.junior.9.4.10
+    to: chemistry.junior.9.14.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「根据化学方程式的基本计算」需先掌握「质量守恒定律」"
+  - from: chemistry.junior.9.14.60
+    to: chemistry.junior.9.14.70
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「化学方程式计算的格式」需先掌握「根据化学方程式的基本计算」"
+  - from: chemistry.junior.9.14.70
+    to: chemistry.junior.9.14.80
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「含杂质物质的计算」需先掌握「化学方程式计算的格式」"
+  - from: chemistry.junior.9.14.80
+    to: chemistry.junior.9.14.90
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「样品纯度的计算」需先掌握「含杂质物质的计算」"
+  - from: chemistry.junior.9.14.70
+    to: chemistry.junior.9.14.100
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「气体体积与质量的换算」需先掌握「化学方程式计算的格式」"
+  - from: chemistry.junior.9.14.70
+    to: chemistry.junior.9.14.110
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶液中溶质质量分数与方程式综合」需先掌握「化学方程式计算的格式」"
+  - from: chemistry.junior.9.8.120
+    to: chemistry.junior.9.14.110
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「溶液中溶质质量分数与方程式综合」需先掌握「溶质的质量分数」"
+  - from: chemistry.junior.9.14.70
+    to: chemistry.junior.9.14.120
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「质量差法」需先掌握「化学方程式计算的格式」"
+  - from: chemistry.junior.9.4.40
+    to: chemistry.junior.9.14.120
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「质量差法」需先掌握「质量守恒定律的应用」"
+  - from: chemistry.junior.9.14.70
+    to: chemistry.junior.9.14.130
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「过量与恰好反应」需先掌握「化学方程式计算的格式」"
+  - from: chemistry.junior.9.14.110
+    to: chemistry.junior.9.14.140
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「表格数据型计算」需先掌握「溶液中溶质质量分数与方程式综合」"
+  - from: chemistry.junior.9.14.110
+    to: chemistry.junior.9.14.150
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「图像型计算」需先掌握「溶液中溶质质量分数与方程式综合」"
+  - from: chemistry.junior.9.14.80
+    to: chemistry.junior.9.14.160
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「混合物成分的计算」需先掌握「含杂质物质的计算」"
+  - from: chemistry.junior.9.14.120
+    to: chemistry.junior.9.14.160
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "学习「混合物成分的计算」需先掌握「质量差法」"

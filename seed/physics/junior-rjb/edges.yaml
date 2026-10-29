@@ -1,0 +1,394 @@
+# 人教版初中物理前置依赖边（AI 起草，待教师审核）。前三条为已发布样例边，保持不变。
+edges:
+  - from: physics.junior.8.10.20
+    to: physics.junior.8.10.30
+    type: PREREQUISITE
+    weight: 0.9
+    source: MANUAL
+    reviewed_by: sample
+    note: 示例边：理解力的概念后学习牛顿第一定律
+  - from: physics.junior.8.10.20
+    to: physics.junior.8.10.40
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: sample
+    note: 示例边：压强由压力定义
+  - from: physics.junior.8.10.10
+    to: physics.junior.8.10.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: sample
+    note: 示例边：匀速直线运动需先理解速度
+
+  # ---- 八年级：机械运动 ----
+  - &d {from: physics.junior.8.1.10, to: physics.junior.8.1.20, type: PREREQUISITE, weight: 0.9, source: MANUAL, reviewed_by: ai-draft-pending-teacher-review, note: 先认识长度单位再学刻度尺读数}
+  - {<<: *d, from: physics.junior.8.1.20, to: physics.junior.8.1.40, weight: 0.8, note: 读数估读产生误差}
+  - {<<: *d, from: physics.junior.8.1.30, to: physics.junior.8.1.40, weight: 0.6, note: 时间测量同样存在误差}
+  - {<<: *d, from: physics.junior.8.1.50, to: physics.junior.8.1.60, weight: 1.0, note: 相对性建立在参照物之上}
+  - {<<: *d, from: physics.junior.8.1.10, to: physics.junior.8.10.10, weight: 0.9, note: 速度需要路程（长度）}
+  - {<<: *d, from: physics.junior.8.1.30, to: physics.junior.8.10.10, weight: 0.9, note: 速度需要时间}
+  - {<<: *d, from: physics.junior.8.1.50, to: physics.junior.8.1.80, weight: 0.7, note: 运动的描述先于运动分类}
+  - {<<: *d, from: physics.junior.8.10.10, to: physics.junior.8.1.80, weight: 0.9, note: 速度是匀速与变速的区分依据}
+  - {<<: *d, from: physics.junior.8.10.10, to: physics.junior.8.1.90, weight: 1.0, note: 公式变形计算}
+  - {<<: *d, from: physics.junior.8.1.80, to: physics.junior.8.1.100, weight: 0.9, note: 变速运动才需要平均速度}
+  - {<<: *d, from: physics.junior.8.1.20, to: physics.junior.8.1.100, weight: 0.6, note: 实验需测路程}
+  - {<<: *d, from: physics.junior.8.1.90, to: physics.junior.8.1.100, weight: 0.7, note: 计算基础}
+  - {<<: *d, from: physics.junior.8.1.80, to: physics.junior.8.1.110, weight: 0.8, note: 图像描述运动规律}
+  - {<<: *d, from: physics.junior.8.10.10, to: physics.junior.8.1.110, weight: 0.9, note: 图像斜率对应速度}
+
+  # ---- 声现象 ----
+  - {<<: *d, from: physics.junior.8.2.10, to: physics.junior.8.2.20, weight: 0.9, note: 传播需介质，声速随介质变化}
+  - {<<: *d, from: physics.junior.8.2.10, to: physics.junior.8.2.40, weight: 0.8, note: 频率是振动的快慢}
+  - {<<: *d, from: physics.junior.8.2.10, to: physics.junior.8.2.50, weight: 0.8, note: 振幅是振动的幅度}
+  - {<<: *d, from: physics.junior.8.2.10, to: physics.junior.8.2.60, weight: 0.6, note: 音色由发声体特性决定}
+  - {<<: *d, from: physics.junior.8.2.20, to: physics.junior.8.2.30, weight: 1.0, note: 回声测距用声速}
+  - {<<: *d, from: physics.junior.8.1.90, to: physics.junior.8.2.30, weight: 0.8, note: 用 s=vt 计算}
+  - {<<: *d, from: physics.junior.8.2.40, to: physics.junior.8.2.80, weight: 0.9, note: 按频率划分超声次声}
+  - {<<: *d, from: physics.junior.8.2.50, to: physics.junior.8.2.70, weight: 0.6, note: 噪声常指响度过大}
+  - {<<: *d, from: physics.junior.8.2.10, to: physics.junior.8.2.70, weight: 0.7, note: 噪声控制依赖传播途径}
+  - {<<: *d, from: physics.junior.8.2.10, to: physics.junior.8.2.90, weight: 0.6, note: 声的利用基础}
+  - {<<: *d, from: physics.junior.8.2.80, to: physics.junior.8.2.90, weight: 0.7, note: 超声波的应用}
+
+  # ---- 物态变化 ----
+  - {<<: *d, from: physics.junior.8.3.10, to: physics.junior.8.3.20, weight: 0.9, note: 体温计是特殊温度计}
+  - {<<: *d, from: physics.junior.8.3.10, to: physics.junior.8.3.30, weight: 0.6, note: 熔化需测温}
+  - {<<: *d, from: physics.junior.8.3.30, to: physics.junior.8.3.40, weight: 1.0, note: 熔化规律}
+  - {<<: *d, from: physics.junior.8.3.30, to: physics.junior.8.3.50, weight: 0.7, note: 物态变化总体框架}
+  - {<<: *d, from: physics.junior.8.3.50, to: physics.junior.8.3.60, weight: 0.9, note: 蒸发影响因素}
+  - {<<: *d, from: physics.junior.8.3.50, to: physics.junior.8.3.70, weight: 1.0, note: 沸腾是汽化的另一种形式}
+  - {<<: *d, from: physics.junior.8.3.40, to: physics.junior.8.3.70, weight: 0.6, note: 沸点与熔点类似的温度不变特征}
+  - {<<: *d, from: physics.junior.8.3.50, to: physics.junior.8.3.80, weight: 0.9, note: 液化是汽化的逆过程}
+  - {<<: *d, from: physics.junior.8.3.30, to: physics.junior.8.3.90, weight: 0.6, note: 固态相关变化}
+  - {<<: *d, from: physics.junior.8.3.80, to: physics.junior.8.3.90, weight: 0.6, note: 气态相关变化}
+  - {<<: *d, from: physics.junior.8.3.70, to: physics.junior.8.3.100, weight: 0.8, note: 水循环涉及汽化}
+  - {<<: *d, from: physics.junior.8.3.80, to: physics.junior.8.3.100, weight: 0.8, note: 水循环涉及液化}
+  - {<<: *d, from: physics.junior.8.3.90, to: physics.junior.8.3.100, weight: 0.8, note: 水循环涉及凝华}
+
+  # ---- 光现象 ----
+  - {<<: *d, from: physics.junior.8.4.10, to: physics.junior.8.4.20, weight: 0.9, note: 光的传播速度}
+  - {<<: *d, from: physics.junior.8.1.90, to: physics.junior.8.4.20, weight: 0.6, note: 用 s=vt 计算光传播}
+  - {<<: *d, from: physics.junior.8.4.10, to: physics.junior.8.4.30, weight: 1.0, note: 影与小孔成像的成因}
+  - {<<: *d, from: physics.junior.8.4.10, to: physics.junior.8.4.40, weight: 0.9, note: 光线概念}
+  - {<<: *d, from: physics.junior.8.4.40, to: physics.junior.8.4.50, weight: 1.0, note: 两类反射均遵守反射定律}
+  - {<<: *d, from: physics.junior.8.4.40, to: physics.junior.8.4.60, weight: 1.0, note: 平面镜成像依据反射定律}
+  - {<<: *d, from: physics.junior.8.4.60, to: physics.junior.8.4.70, weight: 0.9, note: 实验验证成像特点}
+  - {<<: *d, from: physics.junior.8.4.40, to: physics.junior.8.4.80, weight: 0.7, note: 反射与折射对照学习}
+  - {<<: *d, from: physics.junior.8.4.80, to: physics.junior.8.4.90, weight: 0.9, note: 色散是折射的结果}
+  - {<<: *d, from: physics.junior.8.4.90, to: physics.junior.8.4.100, weight: 0.8, note: 光谱两侧的不可见光}
+  - {<<: *d, from: physics.junior.8.4.90, to: physics.junior.8.4.110, weight: 0.8, note: 物体颜色由色光决定}
+  - {<<: *d, from: physics.junior.8.4.50, to: physics.junior.8.4.110, weight: 0.6, note: 不透明物体反射色光}
+
+  # ---- 透镜 ----
+  - {<<: *d, from: physics.junior.8.4.80, to: physics.junior.8.5.10, weight: 1.0, note: 透镜靠折射会聚发散}
+  - {<<: *d, from: physics.junior.8.5.10, to: physics.junior.8.5.20, weight: 1.0, note: 焦点焦距基于凸透镜会聚}
+  - {<<: *d, from: physics.junior.8.5.20, to: physics.junior.8.5.30, weight: 1.0, note: 成像规律用焦距划分}
+  - {<<: *d, from: physics.junior.8.5.20, to: physics.junior.8.5.40, weight: 0.9, note: 实验需测焦距}
+  - {<<: *d, from: physics.junior.8.5.30, to: physics.junior.8.5.50, weight: 1.0, note: 三种光学仪器对应三种成像}
+  - {<<: *d, from: physics.junior.8.4.60, to: physics.junior.8.5.50, weight: 0.5, note: 虚像概念来自平面镜}
+  - {<<: *d, from: physics.junior.8.5.30, to: physics.junior.8.5.60, weight: 0.9, note: 眼睛成像规律}
+  - {<<: *d, from: physics.junior.8.5.10, to: physics.junior.8.5.60, weight: 0.8, note: 矫正用凸凹透镜}
+  - {<<: *d, from: physics.junior.8.5.50, to: physics.junior.8.5.70, weight: 0.9, note: 组合透镜应用}
+
+  # ---- 质量与密度 ----
+  - {<<: *d, from: physics.junior.8.6.10, to: physics.junior.8.6.20, weight: 1.0, note: 天平测质量}
+  - {<<: *d, from: physics.junior.8.6.10, to: physics.junior.8.6.30, weight: 1.0, note: 密度由质量定义}
+  - {<<: *d, from: physics.junior.8.6.30, to: physics.junior.8.6.40, weight: 1.0, note: 公式应用}
+  - {<<: *d, from: physics.junior.8.6.50, to: physics.junior.8.6.60, weight: 0.9, note: 测密度需测体积}
+  - {<<: *d, from: physics.junior.8.6.20, to: physics.junior.8.6.60, weight: 0.9, note: 测密度需测质量}
+  - {<<: *d, from: physics.junior.8.6.30, to: physics.junior.8.6.60, weight: 1.0, note: 实验原理 ρ=m/V}
+  - {<<: *d, from: physics.junior.8.6.40, to: physics.junior.8.6.70, weight: 0.9, note: 空心与混合问题}
+  - {<<: *d, from: physics.junior.8.6.60, to: physics.junior.8.6.70, weight: 0.6, note: 物质鉴别}
+
+  # ---- 力 ----
+  - {<<: *d, from: physics.junior.8.10.20, to: physics.junior.8.7.20, weight: 1.0, note: 力的相互性是力的基本性质}
+  - {<<: *d, from: physics.junior.8.10.20, to: physics.junior.8.7.30, weight: 1.0, note: 力的描述}
+  - {<<: *d, from: physics.junior.8.10.20, to: physics.junior.8.7.40, weight: 0.9, note: 弹力属于力}
+  - {<<: *d, from: physics.junior.8.10.20, to: physics.junior.8.7.50, weight: 0.9, note: 重力属于力}
+  - {<<: *d, from: physics.junior.8.7.50, to: physics.junior.8.7.60, weight: 1.0, note: G=mg}
+  - {<<: *d, from: physics.junior.8.6.10, to: physics.junior.8.7.60, weight: 0.9, note: 质量概念}
+  - {<<: *d, from: physics.junior.8.10.20, to: physics.junior.8.7.70, weight: 0.9, note: 摩擦力属于力}
+  - {<<: *d, from: physics.junior.8.7.70, to: physics.junior.8.7.80, weight: 1.0, note: 研究摩擦力的影响因素}
+  - {<<: *d, from: physics.junior.8.7.40, to: physics.junior.8.7.80, weight: 0.8, note: 用测力计测摩擦力}
+
+  # ---- 运动和力 ----
+  - {<<: *d, from: physics.junior.8.10.30, to: physics.junior.8.8.20, weight: 1.0, note: 惯性是牛一的内涵}
+  - {<<: *d, from: physics.junior.8.7.30, to: physics.junior.8.8.30, weight: 0.9, note: 平衡力需比较三要素}
+  - {<<: *d, from: physics.junior.8.10.30, to: physics.junior.8.8.30, weight: 0.7, note: 匀速直线运动状态}
+  - {<<: *d, from: physics.junior.8.8.30, to: physics.junior.8.8.40, weight: 1.0, note: 平衡状态受力}
+  - {<<: *d, from: physics.junior.8.7.50, to: physics.junior.8.8.40, weight: 0.8, note: 受力分析含重力}
+  - {<<: *d, from: physics.junior.8.7.70, to: physics.junior.8.8.40, weight: 0.8, note: 受力分析含摩擦力}
+  - {<<: *d, from: physics.junior.8.7.30, to: physics.junior.8.8.50, weight: 0.9, note: 合力涉及方向}
+  - {<<: *d, from: physics.junior.8.8.30, to: physics.junior.8.8.50, weight: 0.8, note: 合力为零即平衡}
+  - {<<: *d, from: physics.junior.8.8.50, to: physics.junior.8.8.60, weight: 1.0, note: 由合力判断运动状态}
+  - {<<: *d, from: physics.junior.8.10.30, to: physics.junior.8.8.60, weight: 0.9, note: 力不是维持运动的原因}
+  - {<<: *d, from: physics.junior.8.8.20, to: physics.junior.8.8.60, weight: 0.7, note: 惯性与运动状态}
+  - {<<: *d, from: physics.junior.8.7.80, to: physics.junior.8.8.70, weight: 1.0, note: 增减摩擦的依据}
+  - {<<: *d, from: physics.junior.8.8.30, to: physics.junior.8.8.70, weight: 0.5, note: 匀速拉动测摩擦}
+
+  # ---- 压强 ----
+  - {<<: *d, from: physics.junior.8.10.20, to: physics.junior.8.9.10, weight: 0.8, note: 压力是一种力}
+  - {<<: *d, from: physics.junior.8.7.50, to: physics.junior.8.9.10, weight: 0.8, note: 水平面压力等于重力}
+  - {<<: *d, from: physics.junior.8.9.10, to: physics.junior.8.10.40, weight: 1.0, note: 压强由压力定义}
+  - {<<: *d, from: physics.junior.8.10.40, to: physics.junior.8.9.30, weight: 0.9, note: 探究压强影响因素}
+  - {<<: *d, from: physics.junior.8.9.10, to: physics.junior.8.9.30, weight: 0.8, note: 压力作用效果}
+  - {<<: *d, from: physics.junior.8.10.40, to: physics.junior.8.9.40, weight: 1.0, note: 由 p=F/S 得方法}
+  - {<<: *d, from: physics.junior.8.9.30, to: physics.junior.8.9.40, weight: 0.8, note: 实验结论支撑}
+  - {<<: *d, from: physics.junior.8.10.40, to: physics.junior.8.9.50, weight: 0.8, note: 液体内部压强概念}
+  - {<<: *d, from: physics.junior.8.9.50, to: physics.junior.8.9.60, weight: 1.0, note: 定量推导}
+  - {<<: *d, from: physics.junior.8.6.30, to: physics.junior.8.9.60, weight: 0.9, note: 公式含密度}
+  - {<<: *d, from: physics.junior.8.7.60, to: physics.junior.8.9.60, weight: 0.9, note: 公式含 g}
+  - {<<: *d, from: physics.junior.8.9.60, to: physics.junior.8.9.70, weight: 0.9, note: 连通器液面相平的原因}
+  - {<<: *d, from: physics.junior.8.9.50, to: physics.junior.8.9.70, weight: 0.7, note: 液体压强特点}
+  - {<<: *d, from: physics.junior.8.10.40, to: physics.junior.8.9.80, weight: 0.8, note: 大气压是压强}
+  - {<<: *d, from: physics.junior.8.9.60, to: physics.junior.8.9.80, weight: 0.8, note: 托里拆利实验用液压平衡}
+  - {<<: *d, from: physics.junior.8.9.80, to: physics.junior.8.9.90, weight: 1.0, note: 大气压变化与应用}
+  - {<<: *d, from: physics.junior.8.3.70, to: physics.junior.8.9.90, weight: 0.7, note: 沸点与气压关系}
+  - {<<: *d, from: physics.junior.8.9.80, to: physics.junior.8.9.100, weight: 0.6, note: 气体压强认识}
+  - {<<: *d, from: physics.junior.8.1.80, to: physics.junior.8.9.100, weight: 0.5, note: 流速概念}
+  - {<<: *d, from: physics.junior.8.10.40, to: physics.junior.8.9.110, weight: 1.0, note: 固体压强计算}
+  - {<<: *d, from: physics.junior.8.9.60, to: physics.junior.8.9.110, weight: 1.0, note: 液体压强计算}
+
+  # ---- 浮力 ----
+  - {<<: *d, from: physics.junior.8.9.60, to: physics.junior.8.10.50, weight: 0.9, note: 压力差来自液体压强}
+  - {<<: *d, from: physics.junior.8.9.10, to: physics.junior.8.10.50, weight: 0.8, note: 压力差概念}
+  - {<<: *d, from: physics.junior.8.10.50, to: physics.junior.8.10.60, weight: 1.0, note: 浮力测量}
+  - {<<: *d, from: physics.junior.8.7.40, to: physics.junior.8.10.60, weight: 0.8, note: 弹簧测力计读数}
+  - {<<: *d, from: physics.junior.8.10.50, to: physics.junior.8.10.70, weight: 1.0, note: 浮力大小规律}
+  - {<<: *d, from: physics.junior.8.6.30, to: physics.junior.8.10.70, weight: 0.8, note: 公式含液体密度}
+  - {<<: *d, from: physics.junior.8.10.60, to: physics.junior.8.10.80, weight: 0.9, note: 实验测浮力}
+  - {<<: *d, from: physics.junior.8.10.70, to: physics.junior.8.10.80, weight: 0.8, note: 验证原理}
+  - {<<: *d, from: physics.junior.8.10.70, to: physics.junior.8.10.90, weight: 0.9, note: 比较浮力与重力}
+  - {<<: *d, from: physics.junior.8.8.30, to: physics.junior.8.10.90, weight: 0.9, note: 漂浮悬浮是二力平衡}
+  - {<<: *d, from: physics.junior.8.6.30, to: physics.junior.8.10.90, weight: 0.8, note: 密度比较判断浮沉}
+  - {<<: *d, from: physics.junior.8.10.90, to: physics.junior.8.10.100, weight: 1.0, note: 应用基于浮沉条件}
+  - {<<: *d, from: physics.junior.8.10.60, to: physics.junior.8.10.110, weight: 0.8, note: 方法之一}
+  - {<<: *d, from: physics.junior.8.10.70, to: physics.junior.8.10.110, weight: 1.0, note: 方法之二}
+  - {<<: *d, from: physics.junior.8.10.90, to: physics.junior.8.10.110, weight: 1.0, note: 平衡法}
+  - {<<: *d, from: physics.junior.8.8.40, to: physics.junior.8.10.110, weight: 0.8, note: 受力分析}
+
+  # ---- 功和机械能 ----
+  - {<<: *d, from: physics.junior.8.10.20, to: physics.junior.8.11.10, weight: 0.9, note: 做功需要力}
+  - {<<: *d, from: physics.junior.8.11.10, to: physics.junior.8.11.20, weight: 1.0, note: 功的定量}
+  - {<<: *d, from: physics.junior.8.7.60, to: physics.junior.8.11.20, weight: 0.8, note: 克服重力做功}
+  - {<<: *d, from: physics.junior.8.11.20, to: physics.junior.8.11.30, weight: 1.0, note: 功率由功定义}
+  - {<<: *d, from: physics.junior.8.1.30, to: physics.junior.8.11.30, weight: 0.6, note: 时间量}
+  - {<<: *d, from: physics.junior.8.11.30, to: physics.junior.8.11.40, weight: 1.0, note: 推导 P=Fv}
+  - {<<: *d, from: physics.junior.8.10.10, to: physics.junior.8.11.40, weight: 0.9, note: 公式含速度}
+  - {<<: *d, from: physics.junior.8.8.30, to: physics.junior.8.11.40, weight: 0.6, note: 匀速时牵引力等于阻力}
+  - {<<: *d, from: physics.junior.8.11.10, to: physics.junior.8.11.50, weight: 0.8, note: 能是做功本领}
+  - {<<: *d, from: physics.junior.8.10.10, to: physics.junior.8.11.50, weight: 0.8, note: 动能与速度}
+  - {<<: *d, from: physics.junior.8.6.10, to: physics.junior.8.11.50, weight: 0.7, note: 动能与质量}
+  - {<<: *d, from: physics.junior.8.11.10, to: physics.junior.8.11.60, weight: 0.8, note: 势能是做功本领}
+  - {<<: *d, from: physics.junior.8.7.50, to: physics.junior.8.11.60, weight: 0.8, note: 重力势能与重力}
+  - {<<: *d, from: physics.junior.8.7.40, to: physics.junior.8.11.60, weight: 0.8, note: 弹性势能与弹力}
+  - {<<: *d, from: physics.junior.8.11.50, to: physics.junior.8.11.70, weight: 1.0, note: 机械能含动能}
+  - {<<: *d, from: physics.junior.8.11.60, to: physics.junior.8.11.70, weight: 1.0, note: 机械能含势能}
+  - {<<: *d, from: physics.junior.8.11.70, to: physics.junior.8.11.80, weight: 1.0, note: 水能风能的转化}
+
+  # ---- 简单机械 ----
+  - {<<: *d, from: physics.junior.8.10.20, to: physics.junior.8.12.10, weight: 0.8, note: 动力阻力}
+  - {<<: *d, from: physics.junior.8.12.10, to: physics.junior.8.12.20, weight: 1.0, note: 平衡条件基于五要素}
+  - {<<: *d, from: physics.junior.8.12.20, to: physics.junior.8.12.30, weight: 1.0, note: 分类依据力臂大小}
+  - {<<: *d, from: physics.junior.8.12.10, to: physics.junior.8.12.40, weight: 0.9, note: 滑轮是变形杠杆}
+  - {<<: *d, from: physics.junior.8.12.40, to: physics.junior.8.12.50, weight: 1.0, note: 滑轮组由定动滑轮组成}
+  - {<<: *d, from: physics.junior.8.11.20, to: physics.junior.8.12.60, weight: 1.0, note: 有用功额外功是功}
+  - {<<: *d, from: physics.junior.8.12.60, to: physics.junior.8.12.70, weight: 1.0, note: 效率由功之比定义}
+  - {<<: *d, from: physics.junior.8.12.70, to: physics.junior.8.12.80, weight: 0.9, note: 实验测效率}
+  - {<<: *d, from: physics.junior.8.12.50, to: physics.junior.8.12.80, weight: 0.8, note: 以滑轮组为对象}
+  - {<<: *d, from: physics.junior.8.7.40, to: physics.junior.8.12.80, weight: 0.7, note: 测力计读拉力}
+  - {<<: *d, from: physics.junior.8.12.20, to: physics.junior.8.12.90, weight: 0.8, note: 轮轴是杠杆}
+  - {<<: *d, from: physics.junior.8.11.20, to: physics.junior.8.12.90, weight: 0.8, note: 功的原理}
+  - {<<: *d, from: physics.junior.8.12.70, to: physics.junior.8.12.90, weight: 0.8, note: 斜面效率}
+
+  # ---- 九年级：内能 ----
+  - {<<: *d, from: physics.junior.9.13.10, to: physics.junior.9.13.20, weight: 1.0, note: 扩散证明分子运动}
+  - {<<: *d, from: physics.junior.9.13.10, to: physics.junior.9.13.30, weight: 0.8, note: 分子基础}
+  - {<<: *d, from: physics.junior.9.13.10, to: physics.junior.9.13.40, weight: 1.0, note: 内能含分子动能}
+  - {<<: *d, from: physics.junior.8.11.50, to: physics.junior.9.13.40, weight: 0.9, note: 动能概念}
+  - {<<: *d, from: physics.junior.8.11.60, to: physics.junior.9.13.40, weight: 0.8, note: 势能概念}
+  - {<<: *d, from: physics.junior.9.13.40, to: physics.junior.9.13.50, weight: 1.0, note: 改变内能的方式}
+  - {<<: *d, from: physics.junior.8.11.20, to: physics.junior.9.13.50, weight: 0.8, note: 做功}
+  - {<<: *d, from: physics.junior.9.13.50, to: physics.junior.9.13.60, weight: 1.0, note: 区分热量与内能}
+  - {<<: *d, from: physics.junior.8.3.30, to: physics.junior.9.13.60, weight: 0.6, note: 熔化吸热温度不变}
+  - {<<: *d, from: physics.junior.9.13.40, to: physics.junior.9.13.60, weight: 0.9, note: 内能概念}
+  - {<<: *d, from: physics.junior.9.13.60, to: physics.junior.9.13.70, weight: 0.9, note: 热量概念}
+  - {<<: *d, from: physics.junior.8.3.10, to: physics.junior.9.13.70, weight: 0.6, note: 温度变化}
+  - {<<: *d, from: physics.junior.9.13.70, to: physics.junior.9.13.80, weight: 0.9, note: 实验探究比热容}
+  - {<<: *d, from: physics.junior.9.13.70, to: physics.junior.9.13.90, weight: 1.0, note: Q=cmΔt}
+  - {<<: *d, from: physics.junior.9.13.70, to: physics.junior.9.13.100, weight: 0.9, note: 水比热容大的应用}
+  - {<<: *d, from: physics.junior.9.13.80, to: physics.junior.9.13.100, weight: 0.7, note: 实验结论}
+
+  # ---- 内能的利用 ----
+  - {<<: *d, from: physics.junior.9.13.50, to: physics.junior.9.14.10, weight: 1.0, note: 热机把内能变机械能}
+  - {<<: *d, from: physics.junior.9.14.10, to: physics.junior.9.14.20, weight: 1.0, note: 内燃机冲程}
+  - {<<: *d, from: physics.junior.9.13.50, to: physics.junior.9.14.20, weight: 0.8, note: 压缩做功改变内能}
+  - {<<: *d, from: physics.junior.9.14.20, to: physics.junior.9.14.30, weight: 0.9, note: 两类内燃机对比}
+  - {<<: *d, from: physics.junior.9.13.90, to: physics.junior.9.14.40, weight: 0.7, note: 热量计算}
+  - {<<: *d, from: physics.junior.9.13.40, to: physics.junior.9.14.40, weight: 0.7, note: 燃料化学能转化内能}
+  - {<<: *d, from: physics.junior.9.14.40, to: physics.junior.9.14.50, weight: 1.0, note: 效率含燃料放热}
+  - {<<: *d, from: physics.junior.8.11.20, to: physics.junior.9.14.50, weight: 0.8, note: 有用功}
+  - {<<: *d, from: physics.junior.9.14.50, to: physics.junior.9.14.60, weight: 0.8, note: 效率思想}
+  - {<<: *d, from: physics.junior.9.13.90, to: physics.junior.9.14.60, weight: 1.0, note: 水吸热}
+  - {<<: *d, from: physics.junior.9.14.40, to: physics.junior.9.14.60, weight: 1.0, note: 燃料放热}
+  - {<<: *d, from: physics.junior.8.11.70, to: physics.junior.9.14.70, weight: 0.8, note: 机械能转化的推广}
+  - {<<: *d, from: physics.junior.9.13.50, to: physics.junior.9.14.70, weight: 0.9, note: 内能转化与转移}
+  - {<<: *d, from: physics.junior.9.14.70, to: physics.junior.9.14.80, weight: 1.0, note: 守恒是转化的总结}
+  - {<<: *d, from: physics.junior.9.14.10, to: physics.junior.9.14.90, weight: 0.8, note: 热机污染}
+  - {<<: *d, from: physics.junior.9.14.30, to: physics.junior.9.14.90, weight: 0.6, note: 柴油机污染}
+
+  # ---- 电流和电路 ----
+  - {<<: *d, from: physics.junior.9.13.10, to: physics.junior.9.15.30, weight: 0.6, note: 微观粒子基础}
+  - {<<: *d, from: physics.junior.9.15.10, to: physics.junior.9.15.20, weight: 1.0, note: 两种电荷的作用}
+  - {<<: *d, from: physics.junior.9.15.10, to: physics.junior.9.15.30, weight: 1.0, note: 起电的实质}
+  - {<<: *d, from: physics.junior.9.15.30, to: physics.junior.9.15.40, weight: 0.8, note: 导电与自由电荷有关}
+  - {<<: *d, from: physics.junior.9.15.30, to: physics.junior.9.15.50, weight: 0.9, note: 电流是电荷定向移动}
+  - {<<: *d, from: physics.junior.9.15.40, to: physics.junior.9.15.50, weight: 0.9, note: 导线是导体}
+  - {<<: *d, from: physics.junior.9.15.50, to: physics.junior.9.15.60, weight: 1.0, note: 电路的图形化}
+  - {<<: *d, from: physics.junior.9.15.50, to: physics.junior.9.15.70, weight: 1.0, note: 电路三种状态}
+  - {<<: *d, from: physics.junior.9.15.50, to: physics.junior.9.15.80, weight: 1.0, note: 基本连接方式}
+  - {<<: *d, from: physics.junior.9.15.60, to: physics.junior.9.15.80, weight: 0.8, note: 用图识别串并联}
+  - {<<: *d, from: physics.junior.9.15.50, to: physics.junior.9.15.90, weight: 1.0, note: 电流概念}
+  - {<<: *d, from: physics.junior.9.15.60, to: physics.junior.9.15.90, weight: 0.8, note: 电流表符号接线}
+  - {<<: *d, from: physics.junior.9.15.80, to: physics.junior.9.15.100, weight: 1.0, note: 串联电流规律}
+  - {<<: *d, from: physics.junior.9.15.90, to: physics.junior.9.15.100, weight: 1.0, note: 需测电流}
+  - {<<: *d, from: physics.junior.9.15.80, to: physics.junior.9.15.110, weight: 1.0, note: 并联电流规律}
+  - {<<: *d, from: physics.junior.9.15.90, to: physics.junior.9.15.110, weight: 1.0, note: 需测电流}
+  - {<<: *d, from: physics.junior.9.15.80, to: physics.junior.9.15.120, weight: 1.0, note: 按串并联设计}
+  - {<<: *d, from: physics.junior.9.15.70, to: physics.junior.9.15.120, weight: 0.7, note: 避免短路}
+  - {<<: *d, from: physics.junior.9.15.60, to: physics.junior.9.15.120, weight: 0.8, note: 画图设计}
+
+  # ---- 电压 电阻 ----
+  - {<<: *d, from: physics.junior.9.15.50, to: physics.junior.9.16.10, weight: 0.9, note: 电源提供电压使电路形成电流}
+  - {<<: *d, from: physics.junior.9.16.10, to: physics.junior.9.16.20, weight: 1.0, note: 电压表测电压}
+  - {<<: *d, from: physics.junior.9.15.90, to: physics.junior.9.16.20, weight: 0.7, note: 与电流表使用对比}
+  - {<<: *d, from: physics.junior.9.16.20, to: physics.junior.9.16.30, weight: 1.0, note: 测量串联电压}
+  - {<<: *d, from: physics.junior.9.15.80, to: physics.junior.9.16.30, weight: 0.8, note: 串联结构}
+  - {<<: *d, from: physics.junior.9.15.80, to: physics.junior.9.16.40, weight: 0.8, note: 并联结构}
+  - {<<: *d, from: physics.junior.9.16.20, to: physics.junior.9.16.40, weight: 0.9, note: 测量并联电压}
+  - {<<: *d, from: physics.junior.9.15.40, to: physics.junior.9.16.50, weight: 0.8, note: 导体绝缘体的导电差异}
+  - {<<: *d, from: physics.junior.9.15.50, to: physics.junior.9.16.50, weight: 0.7, note: 电流概念}
+  - {<<: *d, from: physics.junior.9.16.50, to: physics.junior.9.16.60, weight: 1.0, note: 电阻的决定因素}
+  - {<<: *d, from: physics.junior.9.16.60, to: physics.junior.9.16.70, weight: 1.0, note: 变阻器利用长度改变电阻}
+  - {<<: *d, from: physics.junior.9.16.70, to: physics.junior.9.16.80, weight: 0.9, note: 调光器等应用}
+  - {<<: *d, from: physics.junior.9.16.50, to: physics.junior.9.16.80, weight: 0.7, note: 电阻箱阻值}
+  - {<<: *d, from: physics.junior.9.15.40, to: physics.junior.9.16.90, weight: 0.8, note: 导电性分类}
+  - {<<: *d, from: physics.junior.9.16.50, to: physics.junior.9.16.90, weight: 0.8, note: 电阻为零即超导}
+
+  # ---- 欧姆定律 ----
+  - {<<: *d, from: physics.junior.9.16.10, to: physics.junior.9.17.10, weight: 1.0, note: 变量电压}
+  - {<<: *d, from: physics.junior.9.16.50, to: physics.junior.9.17.10, weight: 1.0, note: 变量电阻}
+  - {<<: *d, from: physics.junior.9.16.70, to: physics.junior.9.17.10, weight: 0.9, note: 用变阻器控制变量}
+  - {<<: *d, from: physics.junior.9.15.90, to: physics.junior.9.17.10, weight: 0.8, note: 测电流}
+  - {<<: *d, from: physics.junior.9.16.20, to: physics.junior.9.17.10, weight: 0.8, note: 测电压}
+  - {<<: *d, from: physics.junior.9.17.10, to: physics.junior.9.17.20, weight: 1.0, note: 实验归纳定律}
+  - {<<: *d, from: physics.junior.9.17.20, to: physics.junior.9.17.30, weight: 1.0, note: 公式应用}
+  - {<<: *d, from: physics.junior.9.17.20, to: physics.junior.9.17.40, weight: 1.0, note: 实验原理 R=U/I}
+  - {<<: *d, from: physics.junior.9.17.30, to: physics.junior.9.17.40, weight: 0.7, note: 计算支撑}
+  - {<<: *d, from: physics.junior.9.16.70, to: physics.junior.9.17.40, weight: 0.8, note: 变阻器调节}
+  - {<<: *d, from: physics.junior.9.17.40, to: physics.junior.9.17.50, weight: 1.0, note: 将方法用于小灯泡}
+  - {<<: *d, from: physics.junior.9.16.60, to: physics.junior.9.17.50, weight: 0.8, note: 温度影响电阻}
+  - {<<: *d, from: physics.junior.9.17.30, to: physics.junior.9.17.60, weight: 1.0, note: 推导串联总电阻}
+  - {<<: *d, from: physics.junior.9.15.100, to: physics.junior.9.17.60, weight: 1.0, note: 串联电流规律}
+  - {<<: *d, from: physics.junior.9.16.30, to: physics.junior.9.17.60, weight: 1.0, note: 串联电压规律}
+  - {<<: *d, from: physics.junior.9.17.30, to: physics.junior.9.17.70, weight: 1.0, note: 推导并联总电阻}
+  - {<<: *d, from: physics.junior.9.15.110, to: physics.junior.9.17.70, weight: 1.0, note: 并联电流规律}
+  - {<<: *d, from: physics.junior.9.16.40, to: physics.junior.9.17.70, weight: 1.0, note: 并联电压规律}
+  - {<<: *d, from: physics.junior.9.17.60, to: physics.junior.9.17.80, weight: 1.0, note: 串联应用}
+  - {<<: *d, from: physics.junior.9.17.70, to: physics.junior.9.17.80, weight: 1.0, note: 并联应用}
+  - {<<: *d, from: physics.junior.9.17.80, to: physics.junior.9.17.90, weight: 1.0, note: 动态分析}
+  - {<<: *d, from: physics.junior.9.16.70, to: physics.junior.9.17.90, weight: 0.9, note: 滑片改变电阻}
+  - {<<: *d, from: physics.junior.9.17.80, to: physics.junior.9.17.100, weight: 0.9, note: 故障推理}
+  - {<<: *d, from: physics.junior.9.15.70, to: physics.junior.9.17.100, weight: 0.9, note: 断路短路}
+  - {<<: *d, from: physics.junior.9.17.20, to: physics.junior.9.17.110, weight: 1.0, note: 图像表达欧姆定律}
+  - {<<: *d, from: physics.junior.9.17.50, to: physics.junior.9.17.110, weight: 0.7, note: 非线性电阻图像}
+
+  # ---- 电功率 ----
+  - {<<: *d, from: physics.junior.8.11.10, to: physics.junior.9.18.10, weight: 0.7, note: 电流做功消耗电能}
+  - {<<: *d, from: physics.junior.9.14.70, to: physics.junior.9.18.10, weight: 0.7, note: 电能是能量形式}
+  - {<<: *d, from: physics.junior.9.18.10, to: physics.junior.9.18.20, weight: 1.0, note: 电功对应电能消耗}
+  - {<<: *d, from: physics.junior.9.17.20, to: physics.junior.9.18.20, weight: 0.8, note: 推导 W=I²Rt}
+  - {<<: *d, from: physics.junior.9.15.90, to: physics.junior.9.18.20, weight: 0.8, note: 电流}
+  - {<<: *d, from: physics.junior.9.16.10, to: physics.junior.9.18.20, weight: 0.8, note: 电压}
+  - {<<: *d, from: physics.junior.9.18.20, to: physics.junior.9.18.30, weight: 1.0, note: 功率由电功定义}
+  - {<<: *d, from: physics.junior.8.11.30, to: physics.junior.9.18.30, weight: 0.9, note: 功率概念迁移}
+  - {<<: *d, from: physics.junior.9.18.30, to: physics.junior.9.18.40, weight: 1.0, note: 额定与实际功率}
+  - {<<: *d, from: physics.junior.9.17.20, to: physics.junior.9.18.40, weight: 0.8, note: 灯丝电阻计算}
+  - {<<: *d, from: physics.junior.9.18.40, to: physics.junior.9.18.50, weight: 1.0, note: 测额定功率}
+  - {<<: *d, from: physics.junior.9.17.40, to: physics.junior.9.18.50, weight: 0.9, note: 方法与伏安法相同}
+  - {<<: *d, from: physics.junior.9.18.30, to: physics.junior.9.18.60, weight: 1.0, note: 功率分配基于 P=UI}
+  - {<<: *d, from: physics.junior.9.17.60, to: physics.junior.9.18.60, weight: 0.9, note: 串联分压}
+  - {<<: *d, from: physics.junior.9.17.70, to: physics.junior.9.18.60, weight: 0.9, note: 并联分流}
+  - {<<: *d, from: physics.junior.9.18.20, to: physics.junior.9.18.70, weight: 1.0, note: 电热来自电能}
+  - {<<: *d, from: physics.junior.9.17.20, to: physics.junior.9.18.70, weight: 0.8, note: 欧姆定律推导}
+  - {<<: *d, from: physics.junior.9.18.70, to: physics.junior.9.18.80, weight: 1.0, note: 实验验证焦耳定律}
+  - {<<: *d, from: physics.junior.9.18.70, to: physics.junior.9.18.90, weight: 0.9, note: 利用与防止}
+  - {<<: *d, from: physics.junior.9.18.40, to: physics.junior.9.18.100, weight: 0.8, note: 功率公式}
+  - {<<: *d, from: physics.junior.9.18.70, to: physics.junior.9.18.100, weight: 0.9, note: 电热计算}
+  - {<<: *d, from: physics.junior.9.18.60, to: physics.junior.9.18.100, weight: 0.8, note: 串并联功率}
+  - {<<: *d, from: physics.junior.9.14.60, to: physics.junior.9.18.100, weight: 0.7, note: 电热器效率}
+
+  # ---- 生活用电 ----
+  - {<<: *d, from: physics.junior.9.15.80, to: physics.junior.9.19.10, weight: 0.9, note: 用电器并联}
+  - {<<: *d, from: physics.junior.9.18.10, to: physics.junior.9.19.10, weight: 0.7, note: 电能表}
+  - {<<: *d, from: physics.junior.9.19.10, to: physics.junior.9.19.20, weight: 1.0, note: 火线零线}
+  - {<<: *d, from: physics.junior.9.16.10, to: physics.junior.9.19.20, weight: 0.7, note: 电压}
+  - {<<: *d, from: physics.junior.9.19.20, to: physics.junior.9.19.30, weight: 0.9, note: 插座接线}
+  - {<<: *d, from: physics.junior.9.19.10, to: physics.junior.9.19.40, weight: 0.8, note: 电路结构}
+  - {<<: *d, from: physics.junior.9.15.70, to: physics.junior.9.19.40, weight: 0.9, note: 短路}
+  - {<<: *d, from: physics.junior.9.18.30, to: physics.junior.9.19.40, weight: 0.9, note: 总功率过大}
+  - {<<: *d, from: physics.junior.9.19.40, to: physics.junior.9.19.50, weight: 1.0, note: 保险装置针对电流过大}
+  - {<<: *d, from: physics.junior.9.18.70, to: physics.junior.9.19.50, weight: 0.8, note: 熔断依据电热}
+  - {<<: *d, from: physics.junior.9.19.20, to: physics.junior.9.19.60, weight: 0.9, note: 触电与火线}
+  - {<<: *d, from: physics.junior.9.19.30, to: physics.junior.9.19.60, weight: 0.8, note: 接地保护}
+  - {<<: *d, from: physics.junior.9.19.40, to: physics.junior.9.19.60, weight: 0.7, note: 用电安全}
+  - {<<: *d, from: physics.junior.9.17.20, to: physics.junior.9.19.60, weight: 0.6, note: 电流危害人体}
+
+  # ---- 电与磁 ----
+  - {<<: *d, from: physics.junior.9.20.10, to: physics.junior.9.20.20, weight: 1.0, note: 磁场基于磁体}
+  - {<<: *d, from: physics.junior.9.20.20, to: physics.junior.9.20.30, weight: 1.0, note: 地球磁场}
+  - {<<: *d, from: physics.junior.9.20.20, to: physics.junior.9.20.40, weight: 0.8, note: 用小磁针检验}
+  - {<<: *d, from: physics.junior.9.15.50, to: physics.junior.9.20.40, weight: 0.8, note: 电流}
+  - {<<: *d, from: physics.junior.9.20.40, to: physics.junior.9.20.50, weight: 1.0, note: 螺线管是通电导线绕制}
+  - {<<: *d, from: physics.junior.9.20.20, to: physics.junior.9.20.50, weight: 0.8, note: 磁感线}
+  - {<<: *d, from: physics.junior.9.20.50, to: physics.junior.9.20.60, weight: 1.0, note: 电磁铁是带铁芯螺线管}
+  - {<<: *d, from: physics.junior.9.20.60, to: physics.junior.9.20.70, weight: 1.0, note: 继电器核心是电磁铁}
+  - {<<: *d, from: physics.junior.9.20.20, to: physics.junior.9.20.80, weight: 0.8, note: 磁场}
+  - {<<: *d, from: physics.junior.9.20.40, to: physics.junior.9.20.80, weight: 0.9, note: 通电导体}
+  - {<<: *d, from: physics.junior.8.7.30, to: physics.junior.9.20.80, weight: 0.5, note: 受力方向}
+  - {<<: *d, from: physics.junior.9.20.80, to: physics.junior.9.20.90, weight: 1.0, note: 电动机原理}
+  - {<<: *d, from: physics.junior.9.20.20, to: physics.junior.9.20.100, weight: 0.9, note: 切割磁感线}
+  - {<<: *d, from: physics.junior.9.20.40, to: physics.junior.9.20.100, weight: 0.7, note: 与电流磁效应互逆}
+  - {<<: *d, from: physics.junior.9.20.100, to: physics.junior.9.20.110, weight: 1.0, note: 发电机原理}
+  - {<<: *d, from: physics.junior.9.20.90, to: physics.junior.9.20.110, weight: 0.6, note: 与电动机对比}
+  - {<<: *d, from: physics.junior.9.20.80, to: physics.junior.9.20.120, weight: 0.9, note: 扬声器}
+  - {<<: *d, from: physics.junior.9.20.100, to: physics.junior.9.20.120, weight: 0.9, note: 话筒}
+  - {<<: *d, from: physics.junior.8.2.10, to: physics.junior.9.20.120, weight: 0.7, note: 声音的产生}
+
+  # ---- 信息的传递 ----
+  - {<<: *d, from: physics.junior.9.20.120, to: physics.junior.9.21.10, weight: 0.8, note: 话筒听筒}
+  - {<<: *d, from: physics.junior.8.2.10, to: physics.junior.9.21.10, weight: 0.6, note: 声音产生}
+  - {<<: *d, from: physics.junior.9.20.40, to: physics.junior.9.21.20, weight: 0.7, note: 电与磁的联系}
+  - {<<: *d, from: physics.junior.8.4.20, to: physics.junior.9.21.20, weight: 0.8, note: 光是电磁波}
+  - {<<: *d, from: physics.junior.9.21.20, to: physics.junior.9.21.30, weight: 1.0, note: 波速公式}
+  - {<<: *d, from: physics.junior.8.2.40, to: physics.junior.9.21.30, weight: 0.8, note: 频率概念}
+  - {<<: *d, from: physics.junior.9.21.20, to: physics.junior.9.21.40, weight: 1.0, note: 无线通信用电磁波}
+  - {<<: *d, from: physics.junior.9.21.10, to: physics.junior.9.21.40, weight: 0.8, note: 通信基础}
+  - {<<: *d, from: physics.junior.9.21.20, to: physics.junior.9.21.50, weight: 1.0, note: 微波是电磁波}
+  - {<<: *d, from: physics.junior.9.21.30, to: physics.junior.9.21.50, weight: 0.7, note: 波长频率}
+  - {<<: *d, from: physics.junior.8.4.40, to: physics.junior.9.21.60, weight: 0.6, note: 光反射}
+  - {<<: *d, from: physics.junior.9.21.20, to: physics.junior.9.21.60, weight: 0.8, note: 光是电磁波}
+
+  # ---- 能源与可持续发展 ----
+  - {<<: *d, from: physics.junior.8.11.80, to: physics.junior.9.22.10, weight: 0.8, note: 水能风能}
+  - {<<: *d, from: physics.junior.9.14.70, to: physics.junior.9.22.10, weight: 0.8, note: 能量形式}
+  - {<<: *d, from: physics.junior.9.22.10, to: physics.junior.9.22.20, weight: 0.9, note: 核能属不可再生}
+  - {<<: *d, from: physics.junior.9.22.10, to: physics.junior.9.22.30, weight: 0.9, note: 太阳能属可再生}
+  - {<<: *d, from: physics.junior.9.22.20, to: physics.junior.9.22.30, weight: 0.8, note: 太阳能源于聚变}
+  - {<<: *d, from: physics.junior.9.14.90, to: physics.junior.9.22.40, weight: 0.8, note: 污染问题}
+  - {<<: *d, from: physics.junior.9.22.10, to: physics.junior.9.22.40, weight: 0.8, note: 能源分类}
+  - {<<: *d, from: physics.junior.9.14.80, to: physics.junior.9.22.40, weight: 0.8, note: 守恒与方向性}
+  - {<<: *d, from: physics.junior.9.22.40, to: physics.junior.9.22.50, weight: 1.0, note: 可持续发展}
+  - {<<: *d, from: physics.junior.9.22.30, to: physics.junior.9.22.50, weight: 0.8, note: 新能源}
+  - {<<: *d, from: physics.junior.9.22.20, to: physics.junior.9.22.50, weight: 0.7, note: 核能利用}

@@ -1,0 +1,5 @@
+mappings:
+  - from: math.junior.bsd.9.2.1
+    to: math.junior.9.2.1
+    relation: EQUIVALENT
+    weight: 1.0

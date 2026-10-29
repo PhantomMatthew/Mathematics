@@ -1,0 +1,61 @@
+# Go
+/bin/
+*.test
+*.out
+/seedctl
+
+# 客户端构建产物与本机配置（Android/iOS/Desktop）
+local.properties
+.gradle/
+build/
+.build/
+
+# Flutter/Dart 生成产物（保留 pubspec.lock 与 Drift 生成源码）
+.dart_tool/
+.flutter-plugins*
+.pub/
+.pub-cache/
+**/ios/Pods/
+**/macos/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/.last_build_id
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+**/macos/Flutter/ephemeral/
+**/windows/flutter/ephemeral/
+**/linux/flutter/ephemeral/
+flutter_export_environment.sh
+
+# 本地配置（含密钥，绝不入库）
+services/llmgateway/config.yaml
+.env
+.env.local
+.env.*.local
+
+# devstack 运行态目录（全部为 scripts/devstack.sh 生成物：
+# s3-config.json 含 dev 对象存储凭证、llm-mock.yaml、bin/ 编译产物、
+# logs/、pids、uploads/、exports/——一律不入库）
+.devstack/
+
+# 证书/密钥/签名文件（防御性兜底，任何层级都不入库）
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+key.properties
+google-services.json
+secrets/
+*.secrets.yaml
+*.secrets.yml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# 工具/本地状态
+.mimosa/
+.devstack/

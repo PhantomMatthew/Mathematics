@@ -1,0 +1,99 @@
+# llm-gateway 本地开发配置样例（生产可经 Nacos 热更新路由表）
+# 复制为 config.yaml 并填入真实 key；config.yaml 不入库
+# 设置 LLM_GATEWAY_CONFIG_DATA_ID 后启动时从 Nacos 拉取 routes 并监听变更；
+# NACOS_CONFIG_GROUP 缺省 DEFAULT_GROUP，地址/命名空间/鉴权复用 NACOS_* 配置。
+# listen 仅内部服务可达即可：本地/dev 绑回环，生产绑内网地址，勿暴露公网
+listen: "127.0.0.1:9100"
+
+providers:
+  deepseek:
+    type: openai_compatible
+    base_url: https://api.deepseek.com/v1
+    api_key: ${DEEPSEEK_API_KEY}
+    supports_embeddings: false   # DeepSeek 无 embeddings API，不参与 embed 路由
+    models:
+      - id: deepseek-chat
+        context_window: 65536
+        input_price_micro_per_1k: 140    # 以官网最新价为准
+        output_price_micro_per_1k: 280
+        supports_structured_output: true
+      - id: deepseek-reasoner            # 仲裁专用（慢、贵、推理强）
+        context_window: 65536
+        input_price_micro_per_1k: 550
+        output_price_micro_per_1k: 2200
+        supports_structured_output: false
+  qwen:
+    type: openai_compatible
+    base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    api_key: ${QWEN_API_KEY}
+    # supports_json_schema: false   # provider 级开关，缺省 true；
+    #   # 置 false 后不下发 response_format，降级为把 JSON Schema 写进
+    #   # system prompt 并对响应做提取校验，坏 JSON 自动走 fallback（§9.2）。
+    #   # 适用于不支持 json_schema 的端点（如部分私有化 vLLM/Ollama 部署）。
+    # supports_embeddings: false    # provider 级 embedding 开关，缺省 true；
+    #   # 置 false 后该 provider 不参与 embed 路由（如 DeepSeek，见上）。
+    models:
+      - id: qwen-plus
+        context_window: 131072
+        input_price_micro_per_1k: 110
+        output_price_micro_per_1k: 440
+        supports_structured_output: true
+      - id: text-embedding-v3              # 语义去重向量化（§9.3 第④层），OpenAI 兼容 /embeddings
+        context_window: 8192
+        input_price_micro_per_1k: 50       # 以官网最新价为准
+        output_price_micro_per_1k: 0       # embedding 无 output tokens
+
+# 交叉验证硬约束：verify_answer 的 provider 必须与生成方错开，
+# 由调用方传 exclude_provider + 此处路由错配双重保证（ARCHITECTURE.md §9.2）
+routes:
+  generate_variant:
+    primary:  { provider: deepseek, model: deepseek-chat }
+    fallback: { provider: qwen,     model: qwen-plus }
+  verify_answer:
+    primary:  { provider: qwen,     model: qwen-plus }
+    fallback: { provider: deepseek, model: deepseek-chat }
+  tag_knowledge_point:
+    primary:  { provider: deepseek, model: deepseek-chat }
+    fallback: { provider: qwen,     model: qwen-plus }
+  grade_answer:
+    primary:  { provider: deepseek, model: deepseek-chat }
+    fallback: { provider: qwen,     model: qwen-plus }
+  arbitration:                                # 交叉验证仲裁（§9.3）：reasoner 级，无 fallback（宁缺毋滥）
+    primary:  { provider: deepseek, model: deepseek-reasoner }
+  suggest_edges:
+    primary:  { provider: deepseek, model: deepseek-chat }
+    fallback: { provider: qwen,     model: qwen-plus }
+  embed:                                      # 语义去重向量化（§9.3 第④层）；只落到支持 embeddings 的 provider
+    primary:  { provider: qwen,     model: text-embedding-v3 }
+
+# =============================================================================
+# 无真实 API key 的本地联调 / CI：mock provider（internal/provider/mock.go）
+# =============================================================================
+# mock provider 不发起任何网络请求，按「模型 ID」返回确定性罐头响应：
+# 路由表天然按 route → provider/model 分发，把各 route 指向对应 mock-* 模型
+# 即可零侵入跑通变式生成 / 交叉验证 / 判分 / 知识点打标 / 仲裁 / 边建议链路。
+#
+# 注意：交叉验证硬约束要求 verify_answer 的 provider ≠ 生成方 provider，
+# 因此需配置两个 mock 实例（mock-a 生成、mock-b 验证）。
+#
+# 用法：把下面整段取消注释（并注释掉上面的 providers/routes），或单独存为
+# config.mock.yaml，以 LLM_GATEWAY_CONFIG=services/llmgateway/config.mock.yaml 启动。
+#
+# providers:
+#   mock-a:
+#     type: mock
+#     # models 可省略：缺省内置 mock-generate / mock-verify / mock-arbitrate /
+#     #   mock-grade / mock-tag / mock-suggest-edges 六个模型（单价为 0）
+#     # responses:                      # 可选：按模型 ID 覆盖罐头响应，联调不同场景
+#     #   mock-verify: '{"answer":"C"}' #   如让验证答案不一致以走仲裁路径
+#   mock-b:
+#     type: mock
+#
+# routes:
+#   generate_variant:    { primary: { provider: mock-a, model: mock-generate } }
+#   verify_answer:       { primary: { provider: mock-b, model: mock-verify } }
+#   tag_knowledge_point: { primary: { provider: mock-a, model: mock-tag } }
+#   grade_answer:        { primary: { provider: mock-a, model: mock-grade } }
+#   arbitration:         { primary: { provider: mock-a, model: mock-arbitrate } }
+#   suggest_edges:       { primary: { provider: mock-a, model: mock-suggest-edges } }
+#   embed:               { primary: { provider: mock-a, model: mock-embed } }

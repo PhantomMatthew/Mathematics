@@ -1,0 +1,148 @@
+# 人教版初中物理 八年级上/下册知识点（AI 起草，待教师审核）
+# 说明：8.10.10/20/30/40 为已发布样例编码，编码保持不变，parent 已调整到真实教材章节。
+subject: physics
+curriculum: junior-rjb
+points:
+  - {code: physics.junior.8, name: 八年级, level: 1, sort_order: 10}
+
+  - {code: physics.junior.8.1, name: 机械运动, level: 2, parent: physics.junior.8, sort_order: 10}
+  - {code: physics.junior.8.2, name: 声现象, level: 2, parent: physics.junior.8, sort_order: 20}
+  - {code: physics.junior.8.3, name: 物态变化, level: 2, parent: physics.junior.8, sort_order: 30}
+  - {code: physics.junior.8.4, name: 光现象, level: 2, parent: physics.junior.8, sort_order: 40}
+  - {code: physics.junior.8.5, name: 透镜及其应用, level: 2, parent: physics.junior.8, sort_order: 50}
+  - {code: physics.junior.8.6, name: 质量与密度, level: 2, parent: physics.junior.8, sort_order: 60}
+  - {code: physics.junior.8.7, name: 力, level: 2, parent: physics.junior.8, sort_order: 70}
+  - {code: physics.junior.8.8, name: 运动和力, level: 2, parent: physics.junior.8, sort_order: 80}
+  - {code: physics.junior.8.9, name: 压强, level: 2, parent: physics.junior.8, sort_order: 90}
+  - {code: physics.junior.8.10, name: 浮力, level: 2, parent: physics.junior.8, sort_order: 100}
+  - {code: physics.junior.8.11, name: 功和机械能, level: 2, parent: physics.junior.8, sort_order: 110}
+  - {code: physics.junior.8.12, name: 简单机械, level: 2, parent: physics.junior.8, sort_order: 120}
+
+  # ---------- 第一章 机械运动 ----------
+  - {code: physics.junior.8.1.10, name: 长度的单位与估测, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 10, summary: 长度的国际单位是米（m），常用单位有 km、dm、cm、mm、μm、nm，相邻单位多为 10 的幂次换算，并要会估测常见物体长度。, detail: {formulas: ["1\\,\\mathrm{km}=10^3\\,\\mathrm{m}", "1\\,\\mathrm{m}=10^2\\,\\mathrm{cm}=10^9\\,\\mathrm{nm}"], examples: ["课桌高约 0.8 m", "把 72 mm 换算成米"]}}
+  - {code: physics.junior.8.1.20, name: 刻度尺的使用与读数, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 20, summary: 使用刻度尺要看零刻度线、量程和分度值，刻度线紧贴被测物体，视线正对刻度线，读数要估读到分度值的下一位并带单位。, detail: {examples: ["分度值 1 mm 的刻度尺读数 2.35 cm"]}}
+  - {code: physics.junior.8.1.30, name: 时间的测量, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 30, summary: 时间的国际单位是秒（s），常用停表（秒表）测量，读数时分针与秒针示数相加。, detail: {formulas: ["1\\,\\mathrm{h}=60\\,\\mathrm{min}=3600\\,\\mathrm{s}"], examples: ["停表读数 1 min 38.5 s 等于多少秒"]}}
+  - {code: physics.junior.8.1.40, name: 误差与错误, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 40, summary: 误差是测量值与真实值之间的差异，不可避免但可通过多次测量求平均值、改进方法减小；错误是不遵守规则造成的，可以避免。, detail: {examples: ["多次测量一本书的长度并取平均值"]}}
+  - {code: physics.junior.8.1.50, name: 机械运动与参照物, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 50, summary: 物体位置随时间的变化叫机械运动；判断物体是运动还是静止，要先选定一个作为标准的物体，即参照物。, detail: {examples: ["坐在行驶列车里的乘客以车厢为参照物是静止的"]}}
+  - {code: physics.junior.8.1.60, name: 运动和静止的相对性, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 60, summary: 选择不同参照物，同一物体的运动状态结论可能不同，运动和静止是相对的；自然界中不存在绝对不动的物体。, detail: {examples: ["“月亮在云中穿行”以云为参照物？", "空中加油时受油机与加油机相对静止"]}}
+  - {code: physics.junior.8.10.10, name: 速度, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 70, summary: 速度等于路程与时间之比，表示物体运动的快慢。, detail: {formulas: ["v = \\frac{s}{t}", "1\\,\\mathrm{m/s}=3.6\\,\\mathrm{km/h}"], examples: ["某人 10 s 跑 50 m，求速度", "把 72 km/h 换算为 m/s"]}}
+  - {code: physics.junior.8.1.80, name: 匀速直线运动与变速运动, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 80, summary: 沿直线且速度大小不变的运动叫匀速直线运动；速度大小变化的运动叫变速运动，常用平均速度粗略描述其快慢。, detail: {examples: ["判断自由下落的小球做什么运动"]}}
+  - {code: physics.junior.8.1.90, name: 速度的计算, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 90, summary: 利用速度公式及其变形求路程和时间，计算时要统一单位，常见题型有过桥、相遇、追及和行程分段问题。, detail: {formulas: ["s = vt", "t = \\frac{s}{v}"], examples: ["火车长 200 m，以 20 m/s 通过 1000 m 长的桥，用时多少"]}}
+  - {code: physics.junior.8.1.100, name: 平均速度及其测量, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 100, summary: 平均速度等于总路程除以总时间；实验用刻度尺测斜面小车通过的路程、停表测时间，计算各段的平均速度。, detail: {formulas: ["\\bar{v} = \\frac{s_{总}}{t_{总}}"], examples: ["小车通过斜面上半段与全程的平均速度比较"]}}
+  - {code: physics.junior.8.1.110, name: 路程-时间图像, level: 3, parent: physics.junior.8.1, grade_range: [8, 8], sort_order: 110, summary: 在 s-t 图像中，匀速直线运动是一条过原点的倾斜直线，斜率表示速度；水平线表示静止；v-t 图像中匀速运动是水平线。, detail: {examples: ["由 s-t 图像比较甲乙两车速度大小"]}}
+
+  # ---------- 第二章 声现象 ----------
+  - {code: physics.junior.8.2.10, name: 声音的产生与传播, level: 3, parent: physics.junior.8.2, grade_range: [8, 8], sort_order: 10, summary: 声音由物体振动产生，需要介质（固体、液体、气体）传播，真空不能传声；振动停止，发声停止。, detail: {examples: ["真空罩中的闹钟铃声逐渐变小"]}}
+  - {code: physics.junior.8.2.20, name: 声速, level: 3, parent: physics.junior.8.2, grade_range: [8, 8], sort_order: 20, summary: 声速是声音在介质中传播的速度，与介质种类和温度有关，一般固体大于液体大于气体；15 ℃ 空气中约为 340 m/s。, detail: {formulas: ["v_{空气}\\approx 340\\,\\mathrm{m/s}\\ (15\\,℃)"], examples: ["先看到闪电后听到雷声，估算距离"]}}
+  - {code: physics.junior.8.2.30, name: 回声与测距, level: 3, parent: physics.junior.8.2, grade_range: [8, 8], sort_order: 30, summary: 声音遇到障碍物反射形成回声；利用声音往返时间可测距离，路程为声速与时间乘积的一半；人耳区分回声需间隔 0.1 s 以上。, detail: {formulas: ["s = \\frac{vt}{2}"], examples: ["声呐测海深：t=4 s，v=1500 m/s，求深度"]}}
+  - {code: physics.junior.8.2.40, name: 音调与频率, level: 3, parent: physics.junior.8.2, grade_range: [8, 8], sort_order: 40, summary: 音调指声音的高低，由发声体振动的频率决定，频率越高音调越高；频率单位赫兹（Hz），表示每秒振动的次数。, detail: {formulas: ["f = \\frac{N}{t}"], examples: ["拨动长短不同的钢尺比较音调"]}}
+  - {code: physics.junior.8.2.50, name: 响度与振幅, level: 3, parent: physics.junior.8.2, grade_range: [8, 8], sort_order: 50, summary: 响度指声音的强弱，与发声体的振幅及距发声体的远近有关，振幅越大响度越大，单位分贝（dB）。, detail: {examples: ["用力敲鼓，鼓声响度变大的原因"]}}
+  - {code: physics.junior.8.2.60, name: 音色, level: 3, parent: physics.junior.8.2, grade_range: [8, 8], sort_order: 60, summary: 音色反映声音的品质与特色，由发声体的材料和结构决定，可据此分辨不同的人或乐器。, detail: {examples: ["闻声知人靠的是音色"]}}
+  - {code: physics.junior.8.2.70, name: 噪声的危害与控制, level: 3, parent: physics.junior.8.2, grade_range: [8, 8], sort_order: 70, summary: 噪声是杂乱无章或妨碍人们工作休息的声音；控制途径有在声源处减弱、在传播过程中阻断、在人耳处减弱。, detail: {examples: ["禁止鸣笛、隔音墙、戴耳塞分别属于哪种途径"]}}
+  - {code: physics.junior.8.2.80, name: 超声波与次声波, level: 3, parent: physics.junior.8.2, grade_range: [8, 8], sort_order: 80, summary: 人耳听觉范围约 20 Hz～20000 Hz；高于 20000 Hz 为超声波，低于 20 Hz 为次声波，二者人耳均听不到。, detail: {examples: ["蝙蝠利用超声波回声定位"]}}
+  - {code: physics.junior.8.2.90, name: 声与信息、声与能量, level: 3, parent: physics.junior.8.2, grade_range: [8, 8], sort_order: 90, summary: 声音可以传递信息（如B超、声呐），也可以传递能量（如超声波清洗、碎石）。, detail: {examples: ["医生用听诊器、超声波碎石分别利用了什么"]}}
+
+  # ---------- 第三章 物态变化 ----------
+  - {code: physics.junior.8.3.10, name: 温度与温度计, level: 3, parent: physics.junior.8.3, grade_range: [8, 8], sort_order: 10, summary: 温度表示物体的冷热程度；常用液体温度计利用液体热胀冷缩原理，摄氏温度规定冰水混合物为 0 ℃、标准大气压下沸水为 100 ℃。, detail: {formulas: ["T = t + 273\\,\\mathrm{K}"], examples: ["温度计读数时视线与液柱上表面相平"]}}
+  - {code: physics.junior.8.3.20, name: 体温计, level: 3, parent: physics.junior.8.3, grade_range: [8, 8], sort_order: 20, summary: 体温计量程 35～42 ℃，分度值 0.1 ℃，有缩口可离开人体读数，使用前需甩一甩。, detail: {examples: ["未甩的体温计测两个人体温的结果判断"]}}
+  - {code: physics.junior.8.3.30, name: 熔化与凝固, level: 3, parent: physics.junior.8.3, grade_range: [8, 8], sort_order: 30, summary: 物质从固态变为液态叫熔化，吸热；从液态变为固态叫凝固，放热。, detail: {examples: ["冰雪消融、钢水浇铸各属于什么物态变化"]}}
+  - {code: physics.junior.8.3.40, name: 晶体与非晶体的熔化凝固规律, level: 3, parent: physics.junior.8.3, grade_range: [8, 8], sort_order: 40, summary: 晶体有固定熔点，熔化时吸热温度不变；非晶体没有固定熔点，熔化时温度持续上升；同种晶体的熔点等于凝固点。, detail: {examples: ["根据熔化图像判断晶体熔点和熔化时间"]}}
+  - {code: physics.junior.8.3.50, name: 汽化与蒸发, level: 3, parent: physics.junior.8.3, grade_range: [8, 8], sort_order: 50, summary: 物质由液态变为气态叫汽化，吸热；蒸发是在任何温度下只发生在液体表面的缓慢汽化，蒸发有致冷作用。, detail: {examples: ["夏天洒水降温的原因"]}}
+  - {code: physics.junior.8.3.60, name: 影响蒸发快慢的因素, level: 3, parent: physics.junior.8.3, grade_range: [8, 8], sort_order: 60, summary: 液体蒸发快慢与液体温度、液体表面积、液面上方空气流动速度有关，实验采用控制变量法。, detail: {examples: ["湿衣服放在通风处干得快"]}}
+  - {code: physics.junior.8.3.70, name: 沸腾及其特点, level: 3, parent: physics.junior.8.3, grade_range: [8, 8], sort_order: 70, summary: 沸腾是在液体内部和表面同时发生的剧烈汽化，需达到沸点并继续吸热，沸腾时温度保持不变；沸点随气压升高而升高。, detail: {examples: ["探究水沸腾时温度变化的实验与图像", "高压锅提高水的沸点"]}}
+  - {code: physics.junior.8.3.80, name: 液化, level: 3, parent: physics.junior.8.3, grade_range: [8, 8], sort_order: 80, summary: 物质由气态变为液态叫液化，放热；方法有降低温度和压缩体积，如露、雾、“白气”的形成。, detail: {examples: ["烧开水时壶嘴上方的“白气”是怎样形成的"]}}
+  - {code: physics.junior.8.3.90, name: 升华与凝华, level: 3, parent: physics.junior.8.3, grade_range: [8, 8], sort_order: 90, summary: 物质由固态直接变为气态叫升华，吸热；由气态直接变为固态叫凝华，放热，如樟脑丸变小、霜的形成。, detail: {examples: ["冬天窗玻璃上的冰花属于什么现象"]}}
+  - {code: physics.junior.8.3.100, name: 水的循环与六种物态变化关系, level: 3, parent: physics.junior.8.3, grade_range: [8, 8], sort_order: 100, summary: 自然界中的雨、雪、露、霜、雾等都是水的三态变化的结果；吸热过程有熔化、汽化、升华，放热过程有凝固、液化、凝华。, detail: {examples: ["判断云、雨、雪形成各涉及的物态变化"]}}
+
+  # ---------- 第四章 光现象 ----------
+  - {code: physics.junior.8.4.10, name: 光源与光的直线传播, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 10, summary: 能自行发光的物体叫光源；光在同种均匀介质中沿直线传播，常用带箭头的直线（光线）表示光的传播路径。, detail: {examples: ["激光准直、排队看齐利用光的直线传播"]}}
+  - {code: physics.junior.8.4.20, name: 光速, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 20, summary: 光在真空中的传播速度最大，约为 3×10^8 m/s，在空气中近似相同，在水、玻璃中变小；光年是长度单位。, detail: {formulas: ["c = 3\\times10^{8}\\,\\mathrm{m/s}"], examples: ["太阳光到达地球约需 500 s，估算日地距离"]}}
+  - {code: physics.junior.8.4.30, name: 影与小孔成像, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 30, summary: 影子、日食、月食及小孔成像都由光的直线传播形成；小孔成的是倒立的实像，像的形状与孔的形状无关。, detail: {examples: ["小孔成像实验中增大物距像如何变化"]}}
+  - {code: physics.junior.8.4.40, name: 光的反射定律, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 40, summary: 反射光线、入射光线和法线在同一平面内，反射光线和入射光线分居法线两侧，反射角等于入射角；光路可逆。, detail: {formulas: ["\\angle r = \\angle i"], examples: ["入射光线与镜面夹角 30°，求反射角"]}}
+  - {code: physics.junior.8.4.50, name: 镜面反射与漫反射, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 50, summary: 平行光射到光滑表面发生镜面反射，射到粗糙表面发生漫反射；二者都遵守反射定律，我们能从各个方向看到物体是因为漫反射。, detail: {examples: ["黑板“反光”属于哪种反射"]}}
+  - {code: physics.junior.8.4.60, name: 平面镜成像特点, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 60, summary: 平面镜成正立、等大的虚像，像与物到镜面的距离相等，像与物的连线与镜面垂直，即像与物关于镜面对称。, detail: {examples: ["人以 1 m/s 速度走近镜子，像相对人的速度是多少"]}}
+  - {code: physics.junior.8.4.70, name: 平面镜成像实验与应用, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 70, summary: 实验用玻璃板代替平面镜以便确定像的位置，用两支相同蜡烛比较像与物大小；应用有穿衣镜、潜望镜、改变光路。, detail: {examples: ["为什么用薄玻璃板且选两支完全相同的蜡烛"]}}
+  - {code: physics.junior.8.4.80, name: 光的折射, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 80, summary: 光从一种介质斜射入另一种介质时传播方向发生偏折；空气射入水中折射角小于入射角，垂直入射方向不变，光路可逆。, detail: {examples: ["水中的筷子看起来向上弯折", "池水看起来比实际浅"]}}
+  - {code: physics.junior.8.4.90, name: 光的色散, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 90, summary: 白光经三棱镜分解成红、橙、黄、绿、蓝、靛、紫七种色光的现象叫色散；色光三原色为红、绿、蓝。, detail: {examples: ["彩虹的形成"]}}
+  - {code: physics.junior.8.4.100, name: 红外线与紫外线, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 100, summary: 红外线热效应强，用于遥控、夜视、测温；紫外线能杀菌、使荧光物质发光、促进维生素 D 合成，均为不可见光。, detail: {examples: ["验钞机利用什么光"]}}
+  - {code: physics.junior.8.4.110, name: 物体的颜色, level: 3, parent: physics.junior.8.4, grade_range: [8, 8], sort_order: 110, summary: 透明物体的颜色由它透过的色光决定，不透明物体的颜色由它反射的色光决定；白色反射所有色光，黑色吸收所有色光。, detail: {examples: ["红光下的绿叶呈什么颜色"]}}
+
+  # ---------- 第五章 透镜及其应用 ----------
+  - {code: physics.junior.8.5.10, name: 凸透镜与凹透镜, level: 3, parent: physics.junior.8.5, grade_range: [8, 8], sort_order: 10, summary: 中间厚边缘薄的是凸透镜，对光有会聚作用；中间薄边缘厚的是凹透镜，对光有发散作用。, detail: {examples: ["如何用阳光区分凸透镜和凹透镜"]}}
+  - {code: physics.junior.8.5.20, name: 焦点、焦距与三条特殊光线, level: 3, parent: physics.junior.8.5, grade_range: [8, 8], sort_order: 20, summary: 平行于主光轴的光经凸透镜会聚于焦点，焦点到光心距离为焦距；过光心的光线方向不变，过焦点的光线折射后平行于主光轴。, detail: {examples: ["画出三条特殊光线经凸透镜后的光路"]}}
+  - {code: physics.junior.8.5.30, name: 凸透镜成像规律, level: 3, parent: physics.junior.8.5, grade_range: [8, 8], sort_order: 30, summary: u>2f 倒立缩小实像；f<u<2f 倒立放大实像；u<f 正立放大虚像；u=2f 倒立等大实像；u=f 不成像；物近像远像变大。, detail: {formulas: ["u>2f,\\ f<v<2f", "f<u<2f,\\ v>2f"], examples: ["u=30 cm，f=10 cm 时成什么像"]}}
+  - {code: physics.junior.8.5.40, name: 探究凸透镜成像实验, level: 3, parent: physics.junior.8.5, grade_range: [8, 8], sort_order: 40, summary: 实验需调节烛焰、透镜、光屏中心在同一高度，移动光屏找清晰的像，记录物距、像距和像的性质，归纳成像规律。, detail: {examples: ["光屏上承接不到像的可能原因"]}}
+  - {code: physics.junior.8.5.50, name: 照相机、投影仪与放大镜, level: 3, parent: physics.junior.8.5, grade_range: [8, 8], sort_order: 50, summary: 照相机成倒立缩小实像（u>2f）；投影仪成倒立放大实像（f<u<2f）；放大镜成正立放大虚像（u<f）。, detail: {examples: ["拍近景时镜头应如何调节"]}}
+  - {code: physics.junior.8.5.60, name: 眼睛与视力矫正, level: 3, parent: physics.junior.8.5, grade_range: [8, 8], sort_order: 60, summary: 眼睛的晶状体相当于凸透镜，视网膜相当于光屏；近视像成在视网膜前，用凹透镜矫正；远视像成在视网膜后，用凸透镜矫正。, detail: {examples: ["近视眼成因及矫正光路"]}}
+  - {code: physics.junior.8.5.70, name: 显微镜与望远镜, level: 3, parent: physics.junior.8.5, grade_range: [8, 8], sort_order: 70, summary: 显微镜物镜成倒立放大实像、目镜相当放大镜；望远镜物镜成倒立缩小实像、目镜放大此像，用来观察远处物体。, detail: {examples: ["显微镜的两个透镜各起什么作用"]}}
+
+  # ---------- 第六章 质量与密度 ----------
+  - {code: physics.junior.8.6.10, name: 质量, level: 3, parent: physics.junior.8.6, grade_range: [8, 8], sort_order: 10, summary: 物体所含物质的多少叫质量，国际单位千克（kg）；质量是物体的属性，不随形状、状态、位置改变。, detail: {formulas: ["1\\,\\mathrm{t}=10^3\\,\\mathrm{kg}=10^6\\,\\mathrm{g}"], examples: ["冰熔化成水质量是否变化"]}}
+  - {code: physics.junior.8.6.20, name: 天平的使用, level: 3, parent: physics.junior.8.6, grade_range: [8, 8], sort_order: 20, summary: 天平使用要放平、游码归零、调平衡螺母使横梁平衡，左物右码，加减砝码并移动游码，物体质量等于砝码质量加游码示数。, detail: {examples: ["读出砝码 50 g+20 g、游码 3.2 g 的物体质量"]}}
+  - {code: physics.junior.8.6.30, name: 密度, level: 3, parent: physics.junior.8.6, grade_range: [8, 8], sort_order: 30, summary: 某种物质单位体积的质量叫这种物质的密度，是物质的特性，单位 kg/m³ 或 g/cm³，水的密度为 1.0×10³ kg/m³。, detail: {formulas: ["\\rho = \\frac{m}{V}", "1\\,\\mathrm{g/cm^3}=10^3\\,\\mathrm{kg/m^3}"], examples: ["一块冰化成水后密度如何变化"]}}
+  - {code: physics.junior.8.6.40, name: 密度公式的计算, level: 3, parent: physics.junior.8.6, grade_range: [8, 8], sort_order: 40, summary: 利用 ρ=m/V 及其变形计算质量和体积；同种物质密度一定，质量与体积成正比，注意单位统一。, detail: {formulas: ["m=\\rho V", "V=\\frac{m}{\\rho}"], examples: ["求 500 mL 酒精（0.8 g/cm³）的质量"]}}
+  - {code: physics.junior.8.6.50, name: 量筒与体积测量, level: 3, parent: physics.junior.8.6, grade_range: [8, 8], sort_order: 50, summary: 量筒用来测液体体积，读数时视线与凹液面最低处相平；不规则固体可用排水法测体积；1 mL=1 cm³。, detail: {formulas: ["1\\,\\mathrm{mL}=1\\,\\mathrm{cm^3}", "1\\,\\mathrm{L}=10^{-3}\\,\\mathrm{m^3}"], examples: ["用量筒与排水法测小石块体积"]}}
+  - {code: physics.junior.8.6.60, name: 测量固体和液体的密度, level: 3, parent: physics.junior.8.6, grade_range: [8, 8], sort_order: 60, summary: 用天平测质量、量筒测体积，由 ρ=m/V 求密度；测液体密度应先测总质量再倒出一部分，以减小烧杯壁残留液体造成的误差。, detail: {examples: ["测盐水密度的实验步骤与误差分析"]}}
+  - {code: physics.junior.8.6.70, name: 密度的应用, level: 3, parent: physics.junior.8.6, grade_range: [8, 8], sort_order: 70, summary: 密度可用于鉴别物质、判断物体是否空心、计算大体积物体质量；气体受热膨胀密度变小，水在 4 ℃ 时密度最大。, detail: {examples: ["判断铁球是否空心", "合金与混合液体的平均密度计算"]}}
+
+  # ---------- 第七章 力 ----------
+  - {code: physics.junior.8.10.20, name: 力, level: 3, parent: physics.junior.8.7, grade_range: [8, 8], sort_order: 10, summary: 力是物体对物体的作用，单位是牛顿（N），可改变物体的形状或运动状态。, detail: {examples: ["踢球时脚与球的相互作用"]}}
+  - {code: physics.junior.8.7.20, name: 力的相互性, level: 3, parent: physics.junior.8.7, grade_range: [8, 8], sort_order: 20, summary: 物体间力的作用是相互的，施力物体同时也是受力物体，相互作用的两个力大小相等、方向相反、作用在两个物体上。, detail: {examples: ["划船时桨向后推水，船向前运动"]}}
+  - {code: physics.junior.8.7.30, name: 力的三要素与示意图, level: 3, parent: physics.junior.8.7, grade_range: [8, 8], sort_order: 30, summary: 力的大小、方向和作用点叫力的三要素，决定力的作用效果；可用带箭头的线段画力的示意图。, detail: {examples: ["画出物体所受拉力的示意图"]}}
+  - {code: physics.junior.8.7.40, name: 弹力与弹簧测力计, level: 3, parent: physics.junior.8.7, grade_range: [8, 8], sort_order: 40, summary: 物体因弹性形变而产生的力叫弹力；弹簧测力计在弹性限度内弹簧的伸长量与所受拉力成正比，使用时要先调零、看量程。, detail: {formulas: ["F\\propto \\Delta L"], examples: ["读出弹簧测力计示数"]}}
+  - {code: physics.junior.8.7.50, name: 重力, level: 3, parent: physics.junior.8.7, grade_range: [8, 8], sort_order: 50, summary: 由于地球的吸引而使物体受到的力叫重力，方向竖直向下，作用点在重心，规则物体的重心在几何中心。, detail: {examples: ["重垂线的原理与应用"]}}
+  - {code: physics.junior.8.7.60, name: 重力与质量的关系, level: 3, parent: physics.junior.8.7, grade_range: [8, 8], sort_order: 60, summary: 物体所受重力与其质量成正比，G=mg，g 约 9.8 N/kg（常取 10 N/kg）；质量不变而重力随地点变化。, detail: {formulas: ["G = mg", "g = 9.8\\,\\mathrm{N/kg}"], examples: ["质量 60 kg 的人在地球上的重力"]}}
+  - {code: physics.junior.8.7.70, name: 摩擦力, level: 3, parent: physics.junior.8.7, grade_range: [8, 8], sort_order: 70, summary: 两个互相接触的物体发生相对运动或有相对运动趋势时，接触面上产生阻碍相对运动的力，叫摩擦力，分静、滑动、滚动摩擦。, detail: {examples: ["判断推而未动的箱子所受摩擦力大小"]}}
+  - {code: physics.junior.8.7.80, name: 影响滑动摩擦力大小的因素, level: 3, parent: physics.junior.8.7, grade_range: [8, 8], sort_order: 80, summary: 滑动摩擦力大小与压力大小、接触面粗糙程度有关，与接触面积、速度无关；实验用测力计匀速拉动木块，借二力平衡测摩擦力。, detail: {examples: ["设计实验探究摩擦力与压力的关系"]}}
+
+  # ---------- 第八章 运动和力 ----------
+  - {code: physics.junior.8.10.30, name: 牛顿第一定律, level: 3, parent: physics.junior.8.8, grade_range: [8, 8], sort_order: 10, summary: 一切物体在不受力时，总保持静止或匀速直线运动状态。, aliases: [惯性定律], detail: {examples: ["小车从斜面滑下推理阻力为零时的运动"]}}
+  - {code: physics.junior.8.8.20, name: 惯性, level: 3, parent: physics.junior.8.8, grade_range: [8, 8], sort_order: 20, summary: 物体保持原来运动状态不变的性质叫惯性，一切物体都有惯性，惯性大小只与质量有关，不是力。, detail: {examples: ["紧急刹车时乘客向前倾的原因"]}}
+  - {code: physics.junior.8.8.30, name: 二力平衡, level: 3, parent: physics.junior.8.8, grade_range: [8, 8], sort_order: 30, summary: 作用在同一物体上的两个力，大小相等、方向相反、作用在同一直线上，则二力平衡；物体处于静止或匀速直线运动状态。, detail: {formulas: ["F_1=F_2"], examples: ["区分平衡力与相互作用力"]}}
+  - {code: physics.junior.8.8.40, name: 平衡状态与受力分析, level: 3, parent: physics.junior.8.8, grade_range: [8, 8], sort_order: 40, summary: 物体静止或做匀速直线运动时处于平衡状态，所受合力为零；受力分析按重力、弹力、摩擦力等顺序逐个画出。, detail: {examples: ["画出斜面上静止木块的受力示意图"]}}
+  - {code: physics.junior.8.8.50, name: 同一直线上二力的合成, level: 3, parent: physics.junior.8.8, grade_range: [8, 8], sort_order: 50, summary: 同方向两力合力等于二力之和，方向不变；反方向两力合力等于二力之差，方向与较大力相同。, detail: {formulas: ["F=F_1+F_2", "F=|F_1-F_2|"], examples: ["竖直向上抛出的小球上升时所受合力"]}}
+  - {code: physics.junior.8.8.60, name: 力与运动状态的关系, level: 3, parent: physics.junior.8.8, grade_range: [8, 8], sort_order: 60, summary: 力是改变物体运动状态的原因，不是维持运动的原因；合力为零状态不变，合力不为零运动状态改变。, detail: {examples: ["判断冰壶离手后继续滑行的原因"]}}
+  - {code: physics.junior.8.8.70, name: 增大与减小摩擦的方法, level: 3, parent: physics.junior.8.8, grade_range: [8, 8], sort_order: 70, summary: 增大压力、增大接触面粗糙程度可增大摩擦；减小压力、使接触面光滑、变滑动为滚动、使接触面分离（气垫、润滑）可减小摩擦。, detail: {examples: ["鞋底花纹、轴承加润滑油分别属于哪种方法"]}}
+
+  # ---------- 第九章 压强 ----------
+  - {code: physics.junior.8.9.10, name: 压力, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 10, summary: 垂直作用在物体表面上的力叫压力，方向垂直于接触面指向被压物体；只有放在水平面上时，压力大小才等于重力。, detail: {examples: ["画出斜面上物体对斜面的压力"]}}
+  - {code: physics.junior.8.10.40, name: 压强, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 20, summary: 压强等于压力与受力面积之比，表示压力的作用效果。, detail: {formulas: ["p = \\frac{F}{S}", "1\\,\\mathrm{Pa}=1\\,\\mathrm{N/m^2}"], examples: ["质量 50 kg 的人站立，双脚面积 0.05 m²，求压强"]}}
+  - {code: physics.junior.8.9.30, name: 探究压力的作用效果, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 30, summary: 压力作用效果与压力大小和受力面积有关，实验用海绵凹陷程度反映，采用控制变量法和转换法。, detail: {examples: ["用小桌、砝码、海绵探究压力作用效果"]}}
+  - {code: physics.junior.8.9.40, name: 增大和减小压强的方法, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 40, summary: 增大压力或减小受力面积可增大压强；减小压力或增大受力面积可减小压强，如刀刃磨薄、坦克履带。, detail: {examples: ["书包带做宽一些的目的"]}}
+  - {code: physics.junior.8.9.50, name: 液体压强的特点, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 50, summary: 液体内部向各个方向都有压强，同一深度各方向压强相等，深度越深压强越大，密度越大压强越大。, detail: {examples: ["用 U 形管压强计探究液体压强"]}}
+  - {code: physics.junior.8.9.60, name: 液体压强的计算, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 60, summary: 液体压强 p=ρgh，h 为从自由液面到该点的竖直深度，与液体密度和深度有关，与容器形状无关。, detail: {formulas: ["p = \\rho g h"], examples: ["水下 10 m 深处的压强（ρ=1.0×10³ kg/m³）"]}}
+  - {code: physics.junior.8.9.70, name: 连通器, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 70, summary: 上端开口、下部相连通的容器叫连通器，装同种液体且静止时各容器液面相平；应用有茶壶、船闸、锅炉水位计。, detail: {examples: ["船闸利用了什么原理"]}}
+  - {code: physics.junior.8.9.80, name: 大气压强的存在与测量, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 80, summary: 大气对浸在其中的物体产生压强，马德堡半球实验证明其存在，托里拆利实验测出标准大气压约 1.013×10^5 Pa（760 mmHg）。, detail: {formulas: ["p_0=1.013\\times10^5\\,\\mathrm{Pa}"], examples: ["托里拆利实验中玻璃管倾斜水银柱高度变化"]}}
+  - {code: physics.junior.8.9.90, name: 大气压的变化与应用, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 90, summary: 大气压随高度升高而减小，液体沸点随气压减小而降低；吸盘、抽水机、吸管喝饮料都利用了大气压。, detail: {examples: ["高原上煮饭不易熟的原因"]}}
+  - {code: physics.junior.8.9.100, name: 流体压强与流速的关系, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 100, summary: 流体在流速大的地方压强小，在流速小的地方压强大；飞机升力、地铁安全线都与此有关。, detail: {examples: ["机翼上凸下平为何产生升力"]}}
+  - {code: physics.junior.8.9.110, name: 固体与液体压强综合计算, level: 3, parent: physics.junior.8.9, grade_range: [8, 8], sort_order: 110, summary: 固体先求压力（F=G）再用 p=F/S；液体先求压强 p=ρgh 再用 F=pS；柱形容器中液体对底的压力等于液重。, detail: {examples: ["比较不同形状容器底受到液体的压力与压强"]}}
+
+  # ---------- 第十章 浮力 ----------
+  - {code: physics.junior.8.10.50, name: 浮力的概念与产生原因, level: 3, parent: physics.junior.8.10, grade_range: [8, 8], sort_order: 50, summary: 浸在液体（气体）中的物体受到向上托的力叫浮力，产生原因是物体上下表面受到液体的压力差。, detail: {formulas: ["F_{浮}=F_{向上}-F_{向下}"], examples: ["桥墩是否受浮力"]}}
+  - {code: physics.junior.8.10.60, name: 称重法测浮力, level: 3, parent: physics.junior.8.10, grade_range: [8, 8], sort_order: 60, summary: 物体在空气中测力计示数为 G，浸入液体后示数为 F，则浮力等于二者之差。, detail: {formulas: ["F_{浮}=G-F"], examples: ["石块重 3 N，浸没水中示数 2 N，求浮力"]}}
+  - {code: physics.junior.8.10.70, name: 阿基米德原理, level: 3, parent: physics.junior.8.10, grade_range: [8, 8], sort_order: 70, summary: 浸在液体中的物体所受浮力的大小等于它排开的液体所受的重力，浮力大小与液体密度和排开液体体积有关。, detail: {formulas: ["F_{浮}=G_{排}=\\rho_{液} g V_{排}"], examples: ["体积 100 cm³ 的物体浸没水中受到的浮力"]}}
+  - {code: physics.junior.8.10.80, name: 探究浮力大小的实验, level: 3, parent: physics.junior.8.10, grade_range: [8, 8], sort_order: 80, summary: 用测力计测物体重、浸入后示数得到浮力，再测排开水的重力，比较二者得出阿基米德原理，并探究浮力与深度、密度的关系。, detail: {examples: ["为什么浮力与浸没深度无关"]}}
+  - {code: physics.junior.8.10.90, name: 物体的浮沉条件, level: 3, parent: physics.junior.8.10, grade_range: [8, 8], sort_order: 90, summary: 浸没时浮力大于重力（ρ液>ρ物）上浮，等于重力悬浮，小于重力（ρ液<ρ物）下沉；漂浮时浮力等于重力。, detail: {formulas: ["F_{浮}>G\\Rightarrow \\text{上浮}", "F_{浮}=G\\Rightarrow \\text{悬浮或漂浮}"], examples: ["鸡蛋在盐水中沉浮的变化"]}}
+  - {code: physics.junior.8.10.100, name: 浮力的应用, level: 3, parent: physics.junior.8.10, grade_range: [8, 8], sort_order: 100, summary: 轮船用“空心”法增大排水量漂浮，潜水艇靠改变自身重力实现浮沉，气球和飞艇靠充入密度小于空气的气体升空，密度计漂浮测液体密度。, detail: {examples: ["轮船由河入海吃水深度如何变化"]}}
+  - {code: physics.junior.8.10.110, name: 浮力的计算方法, level: 3, parent: physics.junior.8.10, grade_range: [8, 8], sort_order: 110, summary: 常用四种方法：称重法、压力差法、阿基米德原理法和平衡（漂浮/悬浮）法；综合题要结合受力分析与 ρ、V 关系求解。, detail: {examples: ["木块漂浮时露出体积占 2/5，求木块密度"]}}
+
+  # ---------- 第十一章 功和机械能 ----------
+  - {code: physics.junior.8.11.10, name: 功, level: 3, parent: physics.junior.8.11, grade_range: [8, 8], sort_order: 10, summary: 力作用在物体上且物体在力的方向上移动了距离，就说这个力做了功；做功的两个必要因素缺一不可，单位焦耳（J）。, detail: {examples: ["提着水桶水平行走拉力是否做功"]}}
+  - {code: physics.junior.8.11.20, name: 功的计算, level: 3, parent: physics.junior.8.11, grade_range: [8, 8], sort_order: 20, summary: 功等于力与物体在力的方向上移动距离的乘积，1 J=1 N·m；克服重力做功 W=Gh。, detail: {formulas: ["W = Fs", "1\\,\\mathrm{J}=1\\,\\mathrm{N\\cdot m}"], examples: ["将 20 N 物体举高 2 m 做的功"]}}
+  - {code: physics.junior.8.11.30, name: 功率, level: 3, parent: physics.junior.8.11, grade_range: [8, 8], sort_order: 30, summary: 功与做功所用时间之比叫功率，表示做功的快慢，单位瓦特（W），1 W=1 J/s。, detail: {formulas: ["P=\\frac{W}{t}", "1\\,\\mathrm{kW}=10^3\\,\\mathrm{W}"], examples: ["比较两人爬楼的功率"]}}
+  - {code: physics.junior.8.11.40, name: 功率的推导式 P=Fv, level: 3, parent: physics.junior.8.11, grade_range: [8, 8], sort_order: 40, summary: 物体在力 F 作用下以速度 v 匀速运动时，功率 P=Fv；功率一定时牵引力与速度成反比，如汽车上坡减速。, detail: {formulas: ["P=Fv"], examples: ["汽车以 20 m/s 匀速行驶，牵引力 3000 N，求功率"]}}
+  - {code: physics.junior.8.11.50, name: 动能, level: 3, parent: physics.junior.8.11, grade_range: [8, 8], sort_order: 50, summary: 物体由于运动而具有的能叫动能，质量越大、速度越大，动能越大，实验用木块被推动的距离反映动能大小。, detail: {examples: ["探究动能大小与速度关系的实验设计"]}}
+  - {code: physics.junior.8.11.60, name: 重力势能与弹性势能, level: 3, parent: physics.junior.8.11, grade_range: [8, 8], sort_order: 60, summary: 重力势能由质量和被举高度决定；弹性势能由物体的弹性形变程度决定；二者统称势能。, detail: {examples: ["比较拉开的弓和压缩的弹簧弹性势能"]}}
+  - {code: physics.junior.8.11.70, name: 机械能及其转化, level: 3, parent: physics.junior.8.11, grade_range: [8, 8], sort_order: 70, summary: 动能与势能统称机械能，二者可相互转化；只有动能和势能相互转化时机械能总量不变，有摩擦阻力时机械能减小。, detail: {examples: ["滚摆上升下降过程中能量如何转化"]}}
+  - {code: physics.junior.8.11.80, name: 水能和风能, level: 3, parent: physics.junior.8.11, grade_range: [8, 8], sort_order: 80, summary: 流水和风具有机械能，可用水轮机、风力机将其转化为电能，是清洁的可再生能源。, detail: {examples: ["水电站大坝为什么要建得高"]}}
+
+  # ---------- 第十二章 简单机械 ----------
+  - {code: physics.junior.8.12.10, name: 杠杆及其五要素, level: 3, parent: physics.junior.8.12, grade_range: [8, 8], sort_order: 10, summary: 在力的作用下能绕固定点转动的硬棒叫杠杆，包括支点、动力、阻力、动力臂、阻力臂；力臂是支点到力的作用线的垂直距离。, detail: {examples: ["画出撬棒的力臂"]}}
+  - {code: physics.junior.8.12.20, name: 杠杆的平衡条件, level: 3, parent: physics.junior.8.12, grade_range: [8, 8], sort_order: 20, summary: 动力×动力臂=阻力×阻力臂；实验前调节平衡螺母使杠杆在水平位置平衡，便于直接读出力臂。, detail: {formulas: ["F_1 l_1 = F_2 l_2"], examples: ["杠杆左边挂 3 个钩码，右边应挂几个才平衡"]}}
+  - {code: physics.junior.8.12.30, name: 杠杆的分类, level: 3, parent: physics.junior.8.12, grade_range: [8, 8], sort_order: 30, summary: 省力杠杆（l1>l2）省力费距离，费力杠杆（l1<l2）费力省距离，等臂杠杆（l1=l2）不省力也不省距离。, detail: {examples: ["判断羊角锤、钓鱼竿、天平分别属于哪种杠杆"]}}
+  - {code: physics.junior.8.12.40, name: 定滑轮与动滑轮, level: 3, parent: physics.junior.8.12, grade_range: [8, 8], sort_order: 40, summary: 定滑轮不省力但可改变力的方向，实质是等臂杠杆；动滑轮可省一半力但费距离，不能改变力的方向。, detail: {formulas: ["F=\\frac{1}{2}(G_{物}+G_{动})"], examples: ["用动滑轮提升 100 N 物体，动滑轮重 10 N，求拉力"]}}
+  - {code: physics.junior.8.12.50, name: 滑轮组, level: 3, parent: physics.junior.8.12, grade_range: [8, 8], sort_order: 50, summary: 滑轮组由定滑轮和动滑轮组成，既能省力又能改变力的方向；承担物重的绳子段数为 n，则 s=nh。, detail: {formulas: ["F=\\frac{G_{物}+G_{动}}{n}", "s=nh"], examples: ["按要求绕制滑轮组"]}}
+  - {code: physics.junior.8.12.60, name: 有用功、额外功与总功, level: 3, parent: physics.junior.8.12, grade_range: [8, 8], sort_order: 60, summary: 对人们有用的功叫有用功，对人们无用但不得不做的功叫额外功，二者之和为总功。, detail: {formulas: ["W_{总}=W_{有}+W_{额}"], examples: ["用桶从井中提水时的有用功和额外功"]}}
+  - {code: physics.junior.8.12.70, name: 机械效率, level: 3, parent: physics.junior.8.12, grade_range: [8, 8], sort_order: 70, summary: 有用功与总功的比值叫机械效率，总小于 1；增大有用功占比（增加物重、减小摩擦和动滑轮重）可提高效率。, detail: {formulas: ["\\eta=\\frac{W_{有}}{W_{总}}\\times100\\%", "\\eta=\\frac{G}{nF}"], examples: ["滑轮组提升 300 N 物体，拉力 125 N，n=3，求机械效率"]}}
+  - {code: physics.junior.8.12.80, name: 测量滑轮组的机械效率, level: 3, parent: physics.junior.8.12, grade_range: [8, 8], sort_order: 80, summary: 用测力计匀速拉动绳端，测物重、拉力、物体升高的高度与绳端移动的距离，计算机械效率，并探究其与物重、动滑轮重的关系。, detail: {examples: ["增加钩码数量后机械效率如何变化"]}}
+  - {code: physics.junior.8.12.90, name: 斜面与轮轴, level: 3, parent: physics.junior.8.12, grade_range: [8, 8], sort_order: 90, summary: 斜面是省力的简单机械，斜面越缓越省力但越费距离；轮轴是可连续转动的杠杆，轮半径大于轴半径时省力。, detail: {formulas: ["Gh=Fs\\ (\\text{理想斜面})", "\\eta=\\frac{Gh}{Fs}"], examples: ["斜面长 4 m、高 1 m，推 200 N 物体的最小推力"]}}

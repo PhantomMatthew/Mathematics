@@ -1,0 +1,10 @@
+# 北师大版初中数学种子数据元信息（SEED_FORMAT.md §9）
+# 注意：本版本内容全部由 AI 起草（知识点、summary、formulas、脉络边、跨版本映射），
+# 尚待人工教师审核，审核通过前不得用于生产环境。
+curriculum: junior-bsd
+version: 1.0.0-draft
+based_on: 北师大版义务教育教科书数学七~九年级
+maintainers: []
+name: 北师大版初中
+publisher: 北京师范大学出版社
+stage: junior

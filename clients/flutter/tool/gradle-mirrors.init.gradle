@@ -1,0 +1,31 @@
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+def configureRepositories = { repositories, includePluginPortal ->
+    repositories.clear()
+    repositories.maven { MavenArtifactRepository repo ->
+        repo.url = uri('https://maven.aliyun.com/repository/google')
+    }
+    repositories.maven { MavenArtifactRepository repo ->
+        repo.url = uri('https://maven.aliyun.com/repository/central')
+    }
+    if (includePluginPortal) {
+        repositories.maven { MavenArtifactRepository repo ->
+            repo.url = uri('https://maven.aliyun.com/repository/gradle-plugin')
+        }
+    }
+    repositories.google()
+    repositories.mavenCentral()
+    if (includePluginPortal) {
+        repositories.gradlePluginPortal()
+    }
+}
+
+settingsEvaluated { settings ->
+    configureRepositories(settings.pluginManagement.repositories, true)
+    configureRepositories(settings.dependencyResolutionManagement.repositories, false)
+}
+
+// 插件的 buildscript 独立于 settings 仓库；不改 project repositories，避免 PREFER_SETTINGS 冲突。
+gradle.beforeProject { project ->
+    configureRepositories(project.buildscript.repositories, false)
+}

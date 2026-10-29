@@ -1,0 +1,110 @@
+-- practice_data 域（practice-svc）：generated_problems / practice_sets / practice_items（仅下行）
+-- practice_attempts（上行 append-only）（协议 §2/§7）
+
+CREATE TABLE generated_problems (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+generatedProblemsUpsert:
+INSERT OR REPLACE INTO generated_problems(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+generatedProblemsById:
+SELECT * FROM generated_problems WHERE id = :id;
+
+generatedProblemsDelete:
+DELETE FROM generated_problems WHERE id = :id;
+
+generatedProblemsMarkSynced:
+UPDATE generated_problems SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+generatedProblemsMarkFailed:
+UPDATE generated_problems SET sync_status = 'FAILED' WHERE id = :id;
+
+generatedProblemsClear:
+DELETE FROM generated_problems;
+
+CREATE TABLE practice_sets (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+practiceSetsUpsert:
+INSERT OR REPLACE INTO practice_sets(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+practiceSetsById:
+SELECT * FROM practice_sets WHERE id = :id;
+
+practiceSetsDelete:
+DELETE FROM practice_sets WHERE id = :id;
+
+practiceSetsMarkSynced:
+UPDATE practice_sets SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+practiceSetsMarkFailed:
+UPDATE practice_sets SET sync_status = 'FAILED' WHERE id = :id;
+
+practiceSetsClear:
+DELETE FROM practice_sets;
+
+CREATE TABLE practice_items (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+practiceItemsUpsert:
+INSERT OR REPLACE INTO practice_items(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+practiceItemsById:
+SELECT * FROM practice_items WHERE id = :id;
+
+practiceItemsDelete:
+DELETE FROM practice_items WHERE id = :id;
+
+practiceItemsMarkSynced:
+UPDATE practice_items SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+practiceItemsMarkFailed:
+UPDATE practice_items SET sync_status = 'FAILED' WHERE id = :id;
+
+practiceItemsClear:
+DELETE FROM practice_items;
+
+CREATE TABLE practice_attempts (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+practiceAttemptsUpsert:
+INSERT OR REPLACE INTO practice_attempts(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+practiceAttemptsById:
+SELECT * FROM practice_attempts WHERE id = :id;
+
+practiceAttemptsDelete:
+DELETE FROM practice_attempts WHERE id = :id;
+
+practiceAttemptsMarkSynced:
+UPDATE practice_attempts SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+practiceAttemptsMarkFailed:
+UPDATE practice_attempts SET sync_status = 'FAILED' WHERE id = :id;
+
+practiceAttemptsClear:
+DELETE FROM practice_attempts;

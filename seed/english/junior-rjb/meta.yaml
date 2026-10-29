@@ -1,0 +1,8 @@
+# AI 起草（AI-drafted），内容待英语教师审核后方可发布；边均为人工式设计但 reviewed_by 标记为待审。
+curriculum: junior-rjb
+version: 1.0.0-draft
+based_on: 人教版（PEP/Go for it）初中英语七至九年级课程标准与教材体系
+maintainers: []
+name: 人教版初中
+publisher: 人民教育出版社
+stage: junior

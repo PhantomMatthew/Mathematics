@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package user.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/user/v1;userv1";
+
+import "google/protobuf/timestamp.proto";
+
+// user-svc：注册登录 / 用户资料 / 令牌管理
+// SendSmsCode / Login / RefreshToken 在鉴权拦截器白名单内（pkg/auth）
+service UserService {
+  rpc SendSmsCode(SendSmsCodeRequest) returns (SendSmsCodeResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc RefreshToken(RefreshTokenRequest) returns (LoginResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
+  rpc GetMe(GetMeRequest) returns (User);
+  rpc UpdateMe(UpdateMeRequest) returns (User);
+}
+
+message User {
+  string id = 1;
+  string phone = 2;                  // 脱敏返回 138****1234
+  string nickname = 3;
+  int32 grade = 4;                   // 1~12
+  string avatar_url = 5;
+  google.protobuf.Timestamp created_at = 6;
+  string avatar_key = 7;             // 头像对象 key（avatars/<user_id>/<uuid>.<ext>）；avatar_url 为其短时效预签名 GET URL
+}
+
+message SendSmsCodeRequest {
+  string phone = 1;                  // ^1\d{10}$
+}
+
+message SendSmsCodeResponse {
+  int32 ttl_s = 1;                   // 验证码有效期（300）
+  int32 resend_after_s = 2;          // 重发间隔（60）
+}
+
+message LoginRequest {
+  string phone = 1;
+  string code = 2;
+  string device_id = 3;              // UUID，设备标识
+  // 注销冷静期内（USER_DELETE_COOLING_DAYS，缺省 15 天）确认恢复原账号：
+  // 首次登录返回 FailedPrecondition "ACCOUNT_COOLING: ...（剩余 X 天）"（不消费验证码），
+  // 客户端确认后用同一验证码置 true 重试；超期号码视为放号，直接注册新账号。
+  bool confirm_restore = 4;
+}
+
+message LoginResponse {
+  string access_token = 1;
+  int32 access_token_ttl_s = 2;
+  string refresh_token = 3;
+  int32 refresh_token_ttl_s = 4;
+  User user = 5;
+}
+
+message RefreshTokenRequest {
+  string refresh_token = 1;          // 轮换：旧 jti 立即吊销
+}
+
+message LogoutRequest {}             // 吊销当前 refresh_token（jti 取自 claims）
+
+message LogoutResponse {}
+
+message DeleteAccountRequest {}      // 注销当前账号（软删除 + 吊销全部 refresh token，幂等）
+
+message DeleteAccountResponse {}
+
+message GetMeRequest {}
+
+message UpdateMeRequest {
+  optional string nickname = 1;
+  optional int32 grade = 2;
+  optional string avatar_url = 3;    // 已废弃：新写入一律 INVALID_ARGUMENT，改用 avatar_key
+  optional string avatar_key = 4;    // ""=清除头像
+}

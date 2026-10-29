@@ -1,0 +1,84 @@
+# APISIX standalone（file-based）模式路由表 —— 生产前置网关（本地联调可省略）
+#
+# 启用方式：APISIX 的 conf/config.yaml 需配置 standalone 模式指向本文件：
+#   deployment:
+#     role: data_plane
+#     role_data_plane:
+#       config_provider: yaml
+#   apisix:
+#     config_center: yaml   # 老版本字段名
+# 容器化运行时把本文件挂载为 /usr/local/apisix/conf/apisix.yaml。
+#
+# 拓扑（ARCHITECTURE.md §5.1）：
+#   客户端 --REST/JSON--> APISIX(9080) --HTTP--> edge-gateway(services/gateway:9080)
+#     --gRPC--> 各微服务（9101~9109，仅内网可达）
+# 本地联调可跳过 APISIX，客户端直连 gateway:9080（scripts/devstack.sh 即如此）。
+# 注意 APISIX 数据面与 edge-gateway 缺省同抢 9080：同机部署时须给其一换端口
+# （生产通常 APISIX 独占 80/443 主机，9080 留给 gateway，天然不冲突）。
+#
+# 架构取舍：客户端契约是 openapi.yaml 的 REST/JSON，APISIX 只做 HTTP 转发。
+#   曾评估两条「APISIX 直连 gRPC 服务」路线，均已否决：
+#   - grpc-transcode 插件：要求 proto 携带 google.api.http 注解（侵入契约），
+#     且错误语义是 gRPC status JSON，与 openapi 扁平错误包络冲突（§5.1）；
+#   - upstream scheme=grpc 透传：会把内部 RPC 表面整表暴露到边界，
+#     绕过 edge-gateway 的统一错误包络/ETag/协议版本头/身份头剥离。
+#   故落地为独立 Go 服务 services/gateway 做 REST→gRPC 转译，APISIX 只做
+#   边缘能力：JWT 校验（jwt-auth）、可选叠加限流（limit-count）、灰度、TLS。
+#   注意：接口限流主防线已在 Go 网关 ratelimit.go 落地（§11.2，令牌桶 +
+#   GATEWAY_RATE_LIMIT_* 可调），APISIX limit-count 仅作可选外层兜底，
+#   两者同时启用时注意阈值协调，避免双限流误伤。
+#
+# 端口纪律：
+#   - 9080 是 APISIX 数据面端口（HTTP 入口，生产对它做 TLS 终止/前置 LB）；
+#   - 9180 是 Admin API，本文件不配也不许配任何指向 9180 的路由；
+#     Admin API 严禁出内网（能改写全量路由，等同网关控制权），生产应绑
+#     127.0.0.1 或仅内网可达 + 强 admin key，见 deploy/PRODUCTION.md §2。
+#
+# JWT 插件配置指引（生产必配，本地联调默认不启用以免挡开发）：
+#   1) 在下方 consumers 段定义 jwt-auth consumer，key 与 secret 须与
+#      user-svc 签发 JWT 用的 JWT_SECRET 环境变量一致（算法 HS256）；
+#      服务侧仅 AUTH_DEV_MODE=true 时允许跳过验签（fail-closed，见
+#      ARCHITECTURE.md §11.2），生产必须配置 JWT_SECRET 并启用本插件。
+#      注意登录/注册等认证端点（/auth/*）须豁免 jwt-auth（拆独立路由）。
+#   2) 网关校验 Authorization: Bearer <token>，鉴权通过后透传 header；
+#      edge-gateway 在非 dev 模式会剥离入站 X-User-Id 头防身份伪造（§11.2）。
+#   3) 服务端 handler 仍用 pkg/auth 的 UserIDFromContext 解析身份——
+#      网关 JWT 是边界防线，不替代服务内鉴权。
+
+routes:
+  # 全部 API 单一入口：HTTP 转发到 edge-gateway（REST→gRPC 转译在 gateway 内完成）。
+  # gateway 跑在宿主机而 APISIX 在容器里时，把 127.0.0.1 换成
+  # host.docker.internal（Mac/Windows Docker Desktop）或宿主机内网 IP（Linux）。
+  - id: edge-gateway
+    uris:
+      - "/*"
+    upstream:
+      scheme: http
+      type: roundrobin
+      nodes:
+        "127.0.0.1:9080": 1
+    # 生产启用网关 JWT 校验时挂 plugins（/auth/* 需拆豁免路由）：
+    # plugins:
+    #   jwt-auth: {}
+    # 可选外层限流兜底（主防线在 gateway ratelimit.go，见文件头说明）：
+    #   limit-count:
+    #     count: 600
+    #     time_window: 60
+    #     rejected_code: 429
+
+# ------------------------------------------------------------------
+# llm-gateway（proto 包 llmgateway.v1.LLMGatewayService，仅内网 gRPC）
+# 明确【不】暴露到网关：只允许 practice-svc 内部 gRPC 直连
+# （ARCHITECTURE.md §3 / §11.2：防 LLM 能力被当免费代理）。
+# ------------------------------------------------------------------
+
+# JWT 消费者示例（启用网关 JWT 校验时取消注释并填真实 secret）：
+# consumers:
+#   - username: mistake-app
+#     plugins:
+#       jwt-auth:
+#         key: mistake-app-key
+#         secret: ${JWT_SECRET}   # 与 user-svc 的 JWT_SECRET 一致
+#         algorithm: HS256
+
+#END

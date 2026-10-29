@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package practice.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/practice/v1;practicev1";
+
+import "google/protobuf/timestamp.proto";
+
+// practice-svc 运维面（ARCHITECTURE.md §9.4）：举报题审核 + 判分死信处置。
+// 纯内部：无网关路由；方法全部由 auth.RequireInternalMethods 限定为 internal 服务令牌
+// （终端用户 access token 直连拒绝）。
+service PracticeOpsService {
+  rpc ListFlaggedProblems(ListFlaggedProblemsRequest) returns (ListFlaggedProblemsResponse);
+  rpc ResolveFlaggedProblem(ResolveFlaggedProblemRequest) returns (ResolveFlaggedProblemResponse);
+  rpc ListGradingDeadLetters(ListGradingDeadLettersRequest) returns (ListGradingDeadLettersResponse);
+  rpc RequeueGrading(RequeueGradingRequest) returns (RequeueGradingResponse);
+}
+
+message ListFlaggedProblemsRequest {
+  int32 limit = 1;   // 缺省 50，上限 200
+  int32 offset = 2;
+}
+
+message FlaggedProblem {
+  string problem_id = 1;
+  string user_id = 2;
+  string content_json = 3;   // generated_problems.content 原样 JSON
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message ListFlaggedProblemsResponse {
+  repeated FlaggedProblem problems = 1;
+}
+
+enum FlagResolution {
+  FLAG_RESOLUTION_UNSPECIFIED = 0;
+  DISABLE = 1;   // 举报属实：下架（status=REMOVED，不再被组卷）
+  DISMISS = 2;   // 举报不成立：恢复（status=ACTIVE）
+}
+
+message ResolveFlaggedProblemRequest {
+  string problem_id = 1;
+  FlagResolution resolution = 2;
+}
+
+message ResolveFlaggedProblemResponse {}
+
+message ListGradingDeadLettersRequest {
+  int32 limit = 1;   // 缺省 50，上限 200
+  int32 offset = 2;
+}
+
+message GradingDeadLetter {
+  string attempt_id = 1;
+  string item_id = 2;
+  string user_id = 3;
+  string set_id = 4;
+  string source_mistake_id = 5;
+  string user_answer = 6;
+  int32 grade_retry_count = 7;
+  string grade_last_error = 8;
+  string content_json = 9;
+}
+
+message ListGradingDeadLettersResponse {
+  repeated GradingDeadLetter dead_letters = 1;
+}
+
+message RequeueGradingRequest {
+  string attempt_id = 1;
+}
+
+message RequeueGradingResponse {}

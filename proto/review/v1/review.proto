@@ -1,0 +1,120 @@
+syntax = "proto3";
+
+package review.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/review/v1;reviewv1";
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+// review-svc：复习计划 + 间隔重复算法（算法一致性基准：review_algorithm_test_cases.json）
+service ReviewService {
+  rpc GetTodayQueue(GetTodayQueueRequest) returns (GetTodayQueueResponse);
+  rpc SubmitReviewLog(SubmitReviewLogRequest) returns (ReviewPlan);
+  rpc GetPlanByMistake(GetPlanByMistakeRequest) returns (ReviewPlan);
+
+  // 内部：错题确认后创建复习计划（mistake.recognized 事件的补偿通道）
+  rpc CreatePlan(CreatePlanRequest) returns (ReviewPlan);
+
+  // 同步（scope=review_data；plans 仅下行，logs 上行 append-only）
+  rpc SyncPush(SyncPushRequest) returns (SyncPushResponse);
+  rpc SyncPull(SyncPullRequest) returns (SyncPullResponse);
+
+  // 内部：练习判分回灌（practice.graded 事件的幂等处理入口，正常走 MQ，此为补偿通道）
+  rpc ApplyPracticeResult(ApplyPracticeResultRequest) returns (ReviewPlan);
+}
+
+message CreatePlanRequest {
+  string mistake_id = 1;
+}
+
+message ReviewPlan {
+  string id = 1;
+  string mistake_id = 2;
+  google.protobuf.Timestamp next_review_at = 3;
+  double interval_days = 4;
+  double ease_factor = 5;
+  int32 review_count = 6;
+  int32 lapse_count = 7;
+  int32 consecutive_remembered = 8;
+  common.v1.MasteryStatus mastery = 9;    // 冗余自 mistakes，事件保持同步
+  int64 sync_seq = 10;
+}
+
+message GetTodayQueueRequest {
+  int32 limit = 1;                         // 默认 50
+}
+
+message TodayQueueItem {
+  ReviewPlan plan = 1;
+  // mistake 内容由客户端本地库或 mistake-svc 补充，避免 review-svc 持有错题数据
+  string mistake_id = 2;
+}
+
+message GetTodayQueueResponse {
+  repeated TodayQueueItem items = 1;
+  int32 new_quota = 2;                     // 今日新错题配额剩余
+}
+
+message SubmitReviewLogRequest {
+  string id = 1;                           // UUID，客户端生成
+  string plan_id = 2;
+  string mistake_id = 3;
+  common.v1.ReviewGrade grade = 4;
+  int32 duration_ms = 5;
+  google.protobuf.Timestamp reviewed_at = 6; // 客户端本地时间，服务端校验偏移
+}
+
+message GetPlanByMistakeRequest {
+  string mistake_id = 1;
+}
+
+message ApplyPracticeResultRequest {
+  string mistake_id = 1;                   // 源错题（practice_items.mistake_id）
+  bool is_correct = 2;                     // true → REMEMBERED；false → FORGOT（ARCHITECTURE.md §8.4）
+  string attempt_id = 3;                   // 幂等键
+  optional double score_ratio = 4;         // 部分分得分率 0..1；存在时按 PARTIAL_CORRECT_THRESHOLD 判过关，忽略 is_correct
+}
+
+// ---- 同步（仅 review_logs 上行；plans 客户端不可写，SYNC_PROTOCOL.md §7 矩阵） ----
+message ReviewLogMutation {
+  string mutation_id = 1;
+  SubmitReviewLogRequest log = 2;          // append-only，无冲突
+}
+
+message SyncPushRequest {
+  repeated ReviewLogMutation mutations = 1;
+}
+
+message SyncPushResponse {
+  repeated MutationResult results = 1;
+  google.protobuf.Timestamp server_time = 2;
+}
+
+message MutationResult {
+  string mutation_id = 1;
+  string status = 2;                       // applied / duplicate / error
+  int64 sync_seq = 3;
+  string code = 4;
+  string message = 5;
+}
+
+message Change {
+  int64 sync_seq = 1;
+  string entity_type = 2;                  // review_plan / review_log
+  string entity_id = 3;
+  string op = 4;                           // upsert / delete
+  bytes payload = 5;
+}
+
+message SyncPullRequest {
+  int64 cursor = 1;
+  int32 limit = 2;
+}
+
+message SyncPullResponse {
+  repeated Change changes = 1;
+  int64 next_cursor = 2;
+  bool has_more = 3;
+  google.protobuf.Timestamp server_time = 4;
+}

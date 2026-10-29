@@ -1,0 +1,82 @@
+# XcodeGen 工程描述：单 Xcode 工程双 target（ARCHITECTURE.md §4.3）
+# 生成：xcodegen generate（产物 MistakeApp.xcodeproj 不入库，见 .gitignore）
+name: MistakeApp
+options:
+  bundleIdPrefix: com.phantommatthew.mistake
+  createIntermediateGroups: true
+
+# 本地 SwiftPM 包：核心层 MistakeClientCore（Models / ReviewEngine / APIClient / SyncEngine）
+packages:
+  MistakeClient:
+    path: ./
+  SwiftMath:
+    url: https://github.com/mgriebling/SwiftMath.git
+    from: 1.7.3
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  # ============ iOS ============
+  MistakeApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - App/SharedApp   # 跨平台 UI（两端共用）
+      - App/iOS         # iOS 平台入口
+    dependencies:
+      - package: MistakeClient
+        product: MistakeClientCore
+      - package: SwiftMath
+        product: SwiftMath
+    info:
+      path: App/iOS/Info.plist
+      properties:
+        CFBundleName: MistakeApp
+        CFBundleDisplayName: 错题本
+        UILaunchScreen: { }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # 拍照录入（Capture 模块）需要相机权限
+        NSCameraUsageDescription: 拍摄错题照片用于识别与整理
+        # 后台同步（BGTaskScheduler，§9.1；注册代码见 App/iOS/BackgroundSync.swift）
+        BGTaskSchedulerPermittedIdentifiers: [com.phantommatthew.mistake.sync]
+        # 后台同步与静默推送
+        UIBackgroundModes: [fetch, remote-notification]
+        # 网关地址（LiveServices.defaultBaseURL 读取；xcconfig 设 MISTAKE_API_BASE_URL 按环境注入，
+        # 未设置时 Info.plist 保留字面量 $() 由代码判无 scheme 回退 localhost 开发缺省）
+        MistakeAPIBaseURL: $(MISTAKE_API_BASE_URL)
+    entitlements:
+      path: App/iOS/MistakeApp.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phantommatthew.mistake.ios
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+  # ============ macOS ============
+  MistakeAppMac:
+    type: application
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - App/SharedApp   # 与 iOS 完全共用的 UI 层
+      - App/macOS       # macOS 平台入口
+    dependencies:
+      - package: MistakeClient
+        product: MistakeClientCore
+      - package: SwiftMath
+        product: SwiftMath
+    info:
+      path: App/macOS/Info.plist
+      properties:
+        CFBundleName: MistakeAppMac
+        CFBundleDisplayName: 错题本
+        LSMinimumSystemVersion: "13.0"
+        NSPrincipalClass: NSApplication
+        # 网关地址（同 iOS target；xcconfig 注入 MISTAKE_API_BASE_URL）
+        MistakeAPIBaseURL: $(MISTAKE_API_BASE_URL)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phantommatthew.mistake.macos

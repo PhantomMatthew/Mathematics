@@ -1,0 +1,139 @@
+-- 同步账本：游标（协议 §2）、上行 mutation 队列（§4/§9.2）、冲突快照（§6.3）
+
+CREATE TABLE sync_state (
+    scope TEXT NOT NULL PRIMARY KEY,
+    cursor INTEGER NOT NULL DEFAULT 0,
+    last_synced_at TEXT NOT NULL DEFAULT ''
+);
+
+getCursor:
+SELECT cursor FROM sync_state WHERE scope = :scope;
+
+upsertCursor:
+INSERT OR REPLACE INTO sync_state(scope, cursor, last_synced_at)
+VALUES (:scope, :cursor, :lastSyncedAt);
+
+deleteScopeState:
+DELETE FROM sync_state WHERE scope = :scope;
+
+-- 上行队列。status：PENDING 待推 | DEAD 死信（push 返回 error，§9.2，不阻塞后续）。
+-- 同实体按入队序返回（rowid 单调，协议 §4.1 同批内同实体按时间序）。
+CREATE TABLE mutations (
+    mutation_id TEXT NOT NULL PRIMARY KEY,
+    scope TEXT NOT NULL,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    op TEXT NOT NULL,
+    base_seq INTEGER NOT NULL DEFAULT 0,
+    client_updated_at TEXT NOT NULL DEFAULT '',
+    payload TEXT,
+    status TEXT NOT NULL DEFAULT 'PENDING'
+);
+
+CREATE INDEX idx_mutations_scope_status ON mutations(scope, status);
+
+enqueueMutation:
+INSERT OR REPLACE INTO mutations(
+    mutation_id, scope, entity_type, entity_id, op,
+    base_seq, client_updated_at, payload, status
+) VALUES (
+    :mutationId, :scope, :entityType, :entityId, :op,
+    :baseSeq, :clientUpdatedAt, :payload, :status
+);
+
+selectPending:
+SELECT * FROM mutations
+WHERE scope = :scope AND status = 'PENDING'
+ORDER BY rowid ASC
+LIMIT :limit;
+
+deleteMutation:
+DELETE FROM mutations WHERE mutation_id = :mutationId;
+
+markMutationDead:
+UPDATE mutations SET status = 'DEAD' WHERE mutation_id = :mutationId;
+
+-- 死信可见性（§9.2）：各 scope 的 DEAD 计数，UI 汇总提示用
+countDeadMutations:
+SELECT scope, COUNT(*) AS cnt FROM mutations WHERE status = 'DEAD' GROUP BY scope;
+
+selectMutationEntityId:
+SELECT entity_id FROM mutations WHERE mutation_id = :mutationId;
+
+selectMutation:
+SELECT * FROM mutations WHERE scope = :scope AND mutation_id = :mutationId;
+
+selectEntityMutations:
+SELECT * FROM mutations
+WHERE scope = :scope AND entity_type IN :entityTypes AND entity_id = :entityId
+ORDER BY rowid ASC;
+
+rebaseEntityMutations:
+UPDATE mutations SET base_seq = MAX(base_seq, :syncSeq)
+WHERE scope = :scope AND entity_type IN :entityTypes AND entity_id = :entityId;
+
+rebuildRemoteScope {
+    DELETE FROM mistakes WHERE :scope = 'user_data' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('mistake','mistakes') AND entity_id = mistakes.id);
+    DELETE FROM tags WHERE :scope = 'user_data' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('tag','tags') AND entity_id = tags.id);
+    DELETE FROM mistake_kps WHERE :scope = 'user_data' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type = 'mistake_kps' AND entity_id = mistake_kps.id);
+    DELETE FROM mistake_tags WHERE :scope = 'user_data' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type = 'mistake_tags' AND entity_id = mistake_tags.id);
+    DELETE FROM review_plans WHERE :scope = 'review_data' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('review_plan','review_plans') AND entity_id = review_plans.id);
+    DELETE FROM review_logs WHERE :scope = 'review_data' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('review_log','review_logs') AND entity_id = review_logs.id);
+    DELETE FROM generated_problems WHERE :scope = 'practice_data' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('generated_problem','generated_problems') AND entity_id = generated_problems.id);
+    DELETE FROM practice_sets WHERE :scope = 'practice_data' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('practice_set','practice_sets') AND entity_id = practice_sets.id);
+    DELETE FROM practice_items WHERE :scope = 'practice_data' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('practice_item','practice_items') AND entity_id = practice_items.id);
+    DELETE FROM practice_attempts WHERE :scope = 'practice_data' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('practice_attempt','practice_attempts') AND entity_id = practice_attempts.id);
+    DELETE FROM subjects WHERE :scope = 'catalog' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('subject','subjects') AND entity_id = subjects.id);
+    DELETE FROM knowledge_points WHERE :scope = 'catalog' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('knowledge_point','knowledge_points') AND entity_id = knowledge_points.id);
+    DELETE FROM knowledge_edges WHERE :scope = 'catalog' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('knowledge_edge','knowledge_edges') AND entity_id = knowledge_edges.id);
+    DELETE FROM curricula WHERE :scope = 'catalog' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('curriculum','curricula') AND entity_id = curricula.id);
+    DELETE FROM kp_mappings WHERE :scope = 'catalog' AND sync_status = 'SYNCED' AND NOT EXISTS
+        (SELECT 1 FROM mutations WHERE scope = :scope AND entity_type IN ('kp_mapping','kp_mappings') AND entity_id = kp_mappings.id);
+}
+
+clearScopeMutations:
+DELETE FROM mutations WHERE scope = :scope;
+
+-- 冲突快照：本地被 server_version 覆盖的版本，保留 7 天（§6.3），用户可找回。
+CREATE TABLE local_snapshots (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    scope TEXT NOT NULL,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    payload TEXT,
+    replaced_by_seq INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT '',
+    expires_at TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX idx_snapshots_entity ON local_snapshots(scope, entity_id);
+
+insertSnapshot:
+INSERT INTO local_snapshots(scope, entity_type, entity_id, payload, replaced_by_seq, created_at, expires_at)
+VALUES (:scope, :entityType, :entityId, :payload, :replacedBySeq, :createdAt, :expiresAt);
+
+selectSnapshotsForEntity:
+SELECT * FROM local_snapshots
+WHERE scope = :scope AND entity_id = :entityId
+ORDER BY id DESC;
+
+pruneExpiredSnapshots:
+DELETE FROM local_snapshots WHERE expires_at != '' AND expires_at < :nowIso;
+
+-- 登出清场：换账号前清空全部快照（clearScope 按 §8.3 不含快照，登出须全清，防跨号找回旧数据）。
+clearAllSnapshots:
+DELETE FROM local_snapshots;

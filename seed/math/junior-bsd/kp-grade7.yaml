@@ -1,0 +1,1027 @@
+# AI 起草，待教师审核后方可用于生产环境
+subject: math
+curriculum: junior-bsd
+points:
+  - code: math.junior.bsd.7
+    name: 七年级
+    level: 1
+    sort_order: 10
+
+  - code: math.junior.bsd.7.1
+    name: 丰富的图形世界
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 10
+
+  - code: math.junior.bsd.7.1.1
+    name: 生活中的立体图形
+    level: 3
+    parent: math.junior.bsd.7.1
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "认识棱柱、圆柱、圆锥、球等常见立体图形，并能对实物进行分类。"
+
+  - code: math.junior.bsd.7.1.2
+    name: 棱柱、圆柱、圆锥、球的特征
+    level: 3
+    parent: math.junior.bsd.7.1
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "掌握常见几何体的面、棱、顶点等基本特征，棱柱按底面边数分类。"
+
+  - code: math.junior.bsd.7.1.3
+    name: 正方体的展开与折叠
+    level: 3
+    parent: math.junior.bsd.7.1
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "正方体有11种展开图，能判断平面图形能否折成正方体并确定相对面。"
+
+  - code: math.junior.bsd.7.1.4
+    name: 圆柱、圆锥的展开图
+    level: 3
+    parent: math.junior.bsd.7.1
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "圆柱展开为两个圆与一个矩形，圆锥展开为一个圆与一个扇形。"
+
+  - code: math.junior.bsd.7.1.5
+    name: 从三个方向看物体的形状
+    level: 3
+    parent: math.junior.bsd.7.1
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "从正面、左面、上面观察几何体，画出对应的平面图形。"
+
+  - code: math.junior.bsd.7.1.6
+    name: 点、线、面、体
+    level: 3
+    parent: math.junior.bsd.7.1
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "点动成线、线动成面、面动成体，体现几何图形的生成与联系。"
+
+  - code: math.junior.bsd.7.2
+    name: 有理数及其运算
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 20
+
+  - code: math.junior.bsd.7.2.1
+    name: 正数与负数的意义
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "用正负数表示具有相反意义的量，0既不是正数也不是负数。"
+
+  - code: math.junior.bsd.7.2.2
+    name: 有理数的分类
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "整数和分数统称有理数，可按整数、分数或正数、0、负数分类。"
+
+  - code: math.junior.bsd.7.2.3
+    name: 数轴
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "规定了原点、正方向、单位长度的直线叫数轴，有理数可用数轴上的点表示。"
+
+  - code: math.junior.bsd.7.2.4
+    name: 相反数
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "只有符号不同的两个数互为相反数，在数轴上位于原点两侧且到原点距离相等。"
+
+  - code: math.junior.bsd.7.2.5
+    name: 绝对值
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "数轴上表示数a的点到原点的距离叫a的绝对值，非负数。"
+    detail:
+      formulas:
+        - "\\lvert a\\rvert=\\begin{cases}a,&a\\ge0\\\\-a,&a<0\\end{cases}"
+
+  - code: math.junior.bsd.7.2.6
+    name: 有理数的大小比较
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "数轴上右边的数大于左边的数；负数比较时绝对值大的反而小。"
+
+  - code: math.junior.bsd.7.2.7
+    name: 有理数的加法
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "同号相加取相同符号并把绝对值相加，异号相加取绝对值较大数的符号并相减。"
+
+  - code: math.junior.bsd.7.2.8
+    name: 有理数的减法
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "减去一个数等于加上这个数的相反数。"
+    detail:
+      formulas:
+        - "a-b=a+(-b)"
+
+  - code: math.junior.bsd.7.2.9
+    name: 有理数的乘法
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "同号得正、异号得负，并把绝对值相乘；乘积为0时有一因数为0。"
+
+  - code: math.junior.bsd.7.2.10
+    name: 有理数的除法
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "除以一个不为0的数等于乘以这个数的倒数。"
+    detail:
+      formulas:
+        - "a\\div b=a\\cdot\\frac{1}{b}\\ (b\\ne0)"
+
+  - code: math.junior.bsd.7.2.11
+    name: 有理数的乘方
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 110
+    summary: "求n个相同因数乘积的运算叫乘方，a^n中a为底数、n为指数。"
+    detail:
+      formulas:
+        - "a^n=\\underbrace{a\\cdot a\\cdots a}_{n}"
+
+  - code: math.junior.bsd.7.2.12
+    name: 有理数的混合运算
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 120
+    summary: "按先乘方、再乘除、最后加减，有括号先算括号的顺序运算。"
+
+  - code: math.junior.bsd.7.2.13
+    name: 科学记数法
+    level: 3
+    parent: math.junior.bsd.7.2
+    grade_range: [7, 7]
+    sort_order: 130
+    summary: "把大数写成a×10^n（1≤a<10，n为整数）的形式。"
+    detail:
+      formulas:
+        - "a\\times10^n\\ (1\\le a<10)"
+
+  - code: math.junior.bsd.7.3
+    name: 整式及其加减
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 30
+
+  - code: math.junior.bsd.7.3.1
+    name: 用字母表示数
+    level: 3
+    parent: math.junior.bsd.7.3
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "用字母表示数、运算律和公式，使数量关系简洁一般化。"
+
+  - code: math.junior.bsd.7.3.2
+    name: 代数式
+    level: 3
+    parent: math.junior.bsd.7.3
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "用运算符号把数或字母连接而成的式子叫代数式。"
+
+  - code: math.junior.bsd.7.3.3
+    name: 单项式及其次数
+    level: 3
+    parent: math.junior.bsd.7.3
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "数或字母的积叫单项式，所有字母指数之和为次数，数字因数为系数。"
+
+  - code: math.junior.bsd.7.3.4
+    name: 多项式及其次数
+    level: 3
+    parent: math.junior.bsd.7.3
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "几个单项式的和叫多项式，次数最高项的次数为多项式次数。"
+
+  - code: math.junior.bsd.7.3.5
+    name: 同类项
+    level: 3
+    parent: math.junior.bsd.7.3
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "所含字母相同且相同字母指数也相同的项叫同类项。"
+
+  - code: math.junior.bsd.7.3.6
+    name: 合并同类项
+    level: 3
+    parent: math.junior.bsd.7.3
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "同类项的系数相加，字母和字母指数不变。"
+    detail:
+      formulas:
+        - "ax^m+bx^m=(a+b)x^m"
+
+  - code: math.junior.bsd.7.3.7
+    name: 去括号
+    level: 3
+    parent: math.junior.bsd.7.3
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "括号前是“+”去括号不变号，括号前是“−”去括号各项变号。"
+
+  - code: math.junior.bsd.7.3.8
+    name: 整式的加减
+    level: 3
+    parent: math.junior.bsd.7.3
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "先去括号再合并同类项，整式加减的结果仍是整式。"
+
+  - code: math.junior.bsd.7.3.9
+    name: 列代数式
+    level: 3
+    parent: math.junior.bsd.7.3
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "把实际问题中的数量关系用代数式表示出来。"
+
+  - code: math.junior.bsd.7.3.10
+    name: 探索规律
+    level: 3
+    parent: math.junior.bsd.7.3
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "观察数、式、图形序列，用代数式表示第n项的规律。"
+
+  - code: math.junior.bsd.7.4
+    name: 一元一次方程
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 40
+
+  - code: math.junior.bsd.7.4.1
+    name: 等式与方程
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "含有未知数的等式叫方程，使方程左右两边相等的未知数的值叫方程的解。"
+
+  - code: math.junior.bsd.7.4.2
+    name: 等式的基本性质
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "等式两边同加减同一个数，或同乘除同一个不为0的数，等式仍成立。"
+
+  - code: math.junior.bsd.7.4.3
+    name: 一元一次方程的概念
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "只含一个未知数且未知数次数为1的整式方程。"
+
+  - code: math.junior.bsd.7.4.4
+    name: 移项与合并同类项解方程
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "把含未知数的项移到一边、常数项移到另一边，再合并同类项求解。"
+
+  - code: math.junior.bsd.7.4.5
+    name: 去括号解方程
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "先去括号再移项合并，注意括号前的符号。"
+
+  - code: math.junior.bsd.7.4.6
+    name: 去分母解方程
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "方程两边同乘各分母的最小公倍数去掉分母，注意不漏乘。"
+
+  - code: math.junior.bsd.7.4.7
+    name: 列一元一次方程解应用题
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "审题、设元、找等量关系、列方程、解方程、检验并作答。"
+
+  - code: math.junior.bsd.7.4.8
+    name: 配套与分配问题
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "根据配套比例或分配数量关系找等量关系列方程。"
+
+  - code: math.junior.bsd.7.4.9
+    name: 工程问题
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "工作总量=工作效率×工作时间，以总量为1列方程。"
+
+  - code: math.junior.bsd.7.4.10
+    name: 销售盈亏问题
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "利润=售价−进价，利润率=利润÷进价，折扣问题列方程。"
+
+  - code: math.junior.bsd.7.4.11
+    name: 行程问题
+    level: 3
+    parent: math.junior.bsd.7.4
+    grade_range: [7, 7]
+    sort_order: 110
+    summary: "路程=速度×时间，相遇与追及问题找路程关系列方程。"
+    detail:
+      formulas:
+        - "s=vt"
+
+  - code: math.junior.bsd.7.5
+    name: 数据的收集与整理
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 50
+
+  - code: math.junior.bsd.7.5.1
+    name: 数据的收集
+    level: 3
+    parent: math.junior.bsd.7.5
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "通过调查、实验、查阅资料等方法收集数据，注意数据来源可靠。"
+
+  - code: math.junior.bsd.7.5.2
+    name: 全面调查与抽样调查
+    level: 3
+    parent: math.junior.bsd.7.5
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "对全体对象调查叫全面调查，对部分对象调查叫抽样调查。"
+
+  - code: math.junior.bsd.7.5.3
+    name: 总体、个体、样本与样本容量
+    level: 3
+    parent: math.junior.bsd.7.5
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "被考察的全体为总体，每个对象为个体，抽取的部分为样本，其个数为样本容量。"
+
+  - code: math.junior.bsd.7.5.4
+    name: 简单随机抽样
+    level: 3
+    parent: math.junior.bsd.7.5
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "每个个体被抽到的机会相等的抽样，样本应有代表性。"
+
+  - code: math.junior.bsd.7.5.5
+    name: 数据的整理与表格
+    level: 3
+    parent: math.junior.bsd.7.5
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "把杂乱数据用划记、表格等方式整理成清晰形式。"
+
+  - code: math.junior.bsd.7.5.6
+    name: 条形统计图
+    level: 3
+    parent: math.junior.bsd.7.5
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "用直条长短表示各项数据多少，便于比较各类数量。"
+
+  - code: math.junior.bsd.7.5.7
+    name: 扇形统计图
+    level: 3
+    parent: math.junior.bsd.7.5
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "用圆内扇形面积表示部分占总体的百分比，圆心角=百分比×360°。"
+
+  - code: math.junior.bsd.7.5.8
+    name: 频数与频率
+    level: 3
+    parent: math.junior.bsd.7.5
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "频数是数据出现次数，频率=频数÷总数。"
+    detail:
+      formulas:
+        - "\\text{频率}=\\frac{\\text{频数}}{\\text{数据总数}}"
+
+  - code: math.junior.bsd.7.5.9
+    name: 频数分布直方图
+    level: 3
+    parent: math.junior.bsd.7.5
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "用矩形面积或高表示各组频数，直观反映数据分布。"
+
+  - code: math.junior.bsd.7.5.10
+    name: 用样本估计总体
+    level: 3
+    parent: math.junior.bsd.7.5
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "用样本的特征估计总体的特征，样本越有代表性估计越可靠。"
+
+  - code: math.junior.bsd.7.6
+    name: 基本平面图形
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 60
+
+  - code: math.junior.bsd.7.6.1
+    name: 线段、射线、直线
+    level: 3
+    parent: math.junior.bsd.7.6
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "直线无端点、射线一个端点、线段两个端点；两点确定一条直线。"
+
+  - code: math.junior.bsd.7.6.2
+    name: 比较线段的长短
+    level: 3
+    parent: math.junior.bsd.7.6
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "可用度量法或叠合法比较线段长短，线段的和差。"
+
+  - code: math.junior.bsd.7.6.3
+    name: 线段的中点
+    level: 3
+    parent: math.junior.bsd.7.6
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "把线段分成相等两段的点叫中点，AM=MB=½AB。"
+    detail:
+      formulas:
+        - "AM=MB=\\frac{1}{2}AB"
+
+  - code: math.junior.bsd.7.6.4
+    name: 角的概念
+    level: 3
+    parent: math.junior.bsd.7.6
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "由公共端点的两条射线组成的图形叫角，角也可看作射线旋转而成。"
+
+  - code: math.junior.bsd.7.6.5
+    name: 角的度量与换算
+    level: 3
+    parent: math.junior.bsd.7.6
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "1°=60′，1′=60″，用量角器度量角，度分秒互化。"
+    detail:
+      formulas:
+        - "1^\\circ=60',\\ 1'=60''"
+
+  - code: math.junior.bsd.7.6.6
+    name: 角的比较与角平分线
+    level: 3
+    parent: math.junior.bsd.7.6
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "从角的顶点引出的把角分成相等两角的射线叫角平分线。"
+
+  - code: math.junior.bsd.7.6.7
+    name: 角的计算
+    level: 3
+    parent: math.junior.bsd.7.6
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "利用角的和差、平分线及方程计算角的度数。"
+
+  - code: math.junior.bsd.7.6.8
+    name: 余角与补角
+    level: 3
+    parent: math.junior.bsd.7.6
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "和为90°的两角互余，和为180°的两角互补，同角的余角（补角）相等。"
+    detail:
+      formulas:
+        - "\\alpha+\\beta=90^\\circ\\ \\text{或}\\ 180^\\circ"
+
+  - code: math.junior.bsd.7.6.9
+    name: 方位角
+    level: 3
+    parent: math.junior.bsd.7.6
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "以正北或正南为基准描述方向的角，如北偏东30°。"
+
+  - code: math.junior.bsd.7.6.10
+    name: 两点之间线段最短
+    level: 3
+    parent: math.junior.bsd.7.6
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "两点之间所有连线中线段最短，线段长度叫两点间的距离。"
+
+  - code: math.junior.bsd.7.7
+    name: 整式的乘除
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 70
+
+  - code: math.junior.bsd.7.7.1
+    name: 同底数幂的乘法
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "同底数幂相乘，底数不变，指数相加。"
+    detail:
+      formulas:
+        - "a^m\\cdot a^n=a^{m+n}"
+
+  - code: math.junior.bsd.7.7.2
+    name: 幂的乘方
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "幂的乘方，底数不变，指数相乘。"
+    detail:
+      formulas:
+        - "(a^m)^n=a^{mn}"
+
+  - code: math.junior.bsd.7.7.3
+    name: 积的乘方
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "积的乘方等于各因式乘方的积。"
+    detail:
+      formulas:
+        - "(ab)^n=a^nb^n"
+
+  - code: math.junior.bsd.7.7.4
+    name: 同底数幂的除法
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "同底数幂相除，底数不变，指数相减。"
+    detail:
+      formulas:
+        - "a^m\\div a^n=a^{m-n}\\ (a\\ne0)"
+
+  - code: math.junior.bsd.7.7.5
+    name: 零指数幂与负整数指数幂
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "a^0=1(a≠0)，a^{-p}=1/a^p。"
+    detail:
+      formulas:
+        - "a^0=1,\\ a^{-p}=\\frac{1}{a^p}"
+
+  - code: math.junior.bsd.7.7.6
+    name: 单项式乘单项式
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "系数相乘，同底数幂相乘，单独字母连同指数照写。"
+
+  - code: math.junior.bsd.7.7.7
+    name: 单项式乘多项式
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "用单项式乘多项式每一项再把积相加，即分配律。"
+    detail:
+      formulas:
+        - "m(a+b+c)=ma+mb+mc"
+
+  - code: math.junior.bsd.7.7.8
+    name: 多项式乘多项式
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "用一个多项式每一项乘另一个多项式每一项再相加。"
+    detail:
+      formulas:
+        - "(a+b)(m+n)=am+an+bm+bn"
+
+  - code: math.junior.bsd.7.7.9
+    name: 平方差公式
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "两数和与这两数差的积等于它们的平方差。"
+    detail:
+      formulas:
+        - "(a+b)(a-b)=a^2-b^2"
+
+  - code: math.junior.bsd.7.7.10
+    name: 完全平方公式
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "两数和（差）的平方等于平方和加（减）两数积的2倍。"
+    detail:
+      formulas:
+        - "(a\\pm b)^2=a^2\\pm2ab+b^2"
+
+  - code: math.junior.bsd.7.7.11
+    name: 整式的混合运算与化简求值
+    level: 3
+    parent: math.junior.bsd.7.7
+    grade_range: [7, 7]
+    sort_order: 110
+    summary: "按运算顺序并灵活运用乘法公式化简后求值。"
+
+  - code: math.junior.bsd.7.8
+    name: 相交线与平行线
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 80
+
+  - code: math.junior.bsd.7.8.1
+    name: 对顶角
+    level: 3
+    parent: math.junior.bsd.7.8
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "两条直线相交形成的有公共顶点且两边互为反向延长线的角，对顶角相等。"
+
+  - code: math.junior.bsd.7.8.2
+    name: 邻补角
+    level: 3
+    parent: math.junior.bsd.7.8
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "有公共顶点且一边公共、另一边互为反向延长线的两角，互为补角。"
+
+  - code: math.junior.bsd.7.8.3
+    name: 垂线及其性质
+    level: 3
+    parent: math.junior.bsd.7.8
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "两直线相交成直角时互相垂直；过一点有且只有一条直线与已知直线垂直。"
+
+  - code: math.junior.bsd.7.8.4
+    name: 点到直线的距离
+    level: 3
+    parent: math.junior.bsd.7.8
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "直线外一点到直线的垂线段最短，其长度叫点到直线的距离。"
+
+  - code: math.junior.bsd.7.8.5
+    name: 同位角、内错角、同旁内角
+    level: 3
+    parent: math.junior.bsd.7.8
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "两直线被第三条直线所截形成的三类位置关系的角。"
+
+  - code: math.junior.bsd.7.8.6
+    name: 平行线与平行公理
+    level: 3
+    parent: math.junior.bsd.7.8
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "同一平面内不相交的直线平行；过直线外一点有且只有一条直线与已知直线平行。"
+
+  - code: math.junior.bsd.7.8.7
+    name: 平行线的判定
+    level: 3
+    parent: math.junior.bsd.7.8
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "同位角相等、内错角相等或同旁内角互补，两直线平行。"
+
+  - code: math.junior.bsd.7.8.8
+    name: 平行线的性质
+    level: 3
+    parent: math.junior.bsd.7.8
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "两直线平行，同位角相等、内错角相等、同旁内角互补。"
+
+  - code: math.junior.bsd.7.8.9
+    name: 平行线判定与性质综合
+    level: 3
+    parent: math.junior.bsd.7.8
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "综合运用判定与性质进行角度计算和简单推理。"
+
+  - code: math.junior.bsd.7.9
+    name: 变量之间的关系
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 90
+
+  - code: math.junior.bsd.7.9.1
+    name: 用表格表示变量之间的关系
+    level: 3
+    parent: math.junior.bsd.7.9
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "通过表格呈现两个变量对应值，观察数值变化规律。"
+
+  - code: math.junior.bsd.7.9.2
+    name: 用关系式表示变量之间的关系
+    level: 3
+    parent: math.junior.bsd.7.9
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "用含自变量的代数式表示因变量，并求值。"
+    detail:
+      formulas:
+        - "y=kx+b"
+
+  - code: math.junior.bsd.7.9.3
+    name: 用图象表示变量之间的关系
+    level: 3
+    parent: math.junior.bsd.7.9
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "用图象直观反映因变量随自变量变化的趋势。"
+
+  - code: math.junior.bsd.7.9.4
+    name: 自变量与因变量
+    level: 3
+    parent: math.junior.bsd.7.9
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "主动变化的量为自变量，随之变化的量为因变量。"
+
+  - code: math.junior.bsd.7.10
+    name: 三角形
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 100
+
+  - code: math.junior.bsd.7.10.1
+    name: 三角形的概念
+    level: 3
+    parent: math.junior.bsd.7.10
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "由不在同一直线上的三条线段首尾顺次相接组成的图形，有三边三角三顶点。"
+
+  - code: math.junior.bsd.7.10.2
+    name: 三角形的三边关系
+    level: 3
+    parent: math.junior.bsd.7.10
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "三角形两边之和大于第三边，两边之差小于第三边。"
+    detail:
+      formulas:
+        - "a+b>c,\\ \\lvert a-b\\rvert<c"
+
+  - code: math.junior.bsd.7.10.3
+    name: 三角形的高、中线与角平分线
+    level: 3
+    parent: math.junior.bsd.7.10
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "三角形的三条重要线段，分别是垂线段、连顶点与对边中点的线段、角平分线。"
+
+  - code: math.junior.bsd.7.10.4
+    name: 三角形的内角和
+    level: 3
+    parent: math.junior.bsd.7.10
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "三角形三个内角的和等于180°。"
+    detail:
+      formulas:
+        - "\\angle A+\\angle B+\\angle C=180^\\circ"
+
+  - code: math.junior.bsd.7.10.5
+    name: 三角形的外角
+    level: 3
+    parent: math.junior.bsd.7.10
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "三角形的一个外角等于与它不相邻的两个内角的和。"
+
+  - code: math.junior.bsd.7.10.6
+    name: 全等三角形及其性质
+    level: 3
+    parent: math.junior.bsd.7.10
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "能够完全重合的三角形叫全等三角形，对应边、对应角相等。"
+
+  - code: math.junior.bsd.7.10.7
+    name: 三角形全等的判定SSS
+    level: 3
+    parent: math.junior.bsd.7.10
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "三边对应相等的两个三角形全等。"
+
+  - code: math.junior.bsd.7.10.8
+    name: 三角形全等的判定SAS
+    level: 3
+    parent: math.junior.bsd.7.10
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "两边及其夹角对应相等的两个三角形全等。"
+
+  - code: math.junior.bsd.7.10.9
+    name: 三角形全等的判定ASA
+    level: 3
+    parent: math.junior.bsd.7.10
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "两角及其夹边对应相等的两个三角形全等。"
+
+  - code: math.junior.bsd.7.10.10
+    name: 三角形全等的判定AAS
+    level: 3
+    parent: math.junior.bsd.7.10
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "两角及其中一角的对边对应相等的两个三角形全等。"
+
+  - code: math.junior.bsd.7.11
+    name: 轴对称
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 110
+
+  - code: math.junior.bsd.7.11.1
+    name: 轴对称现象
+    level: 3
+    parent: math.junior.bsd.7.11
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "把一个图形沿一条直线折叠，两旁部分能够重合就是轴对称现象。"
+
+  - code: math.junior.bsd.7.11.2
+    name: 轴对称的性质
+    level: 3
+    parent: math.junior.bsd.7.11
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "成轴对称的两个图形全等，对称点连线被对称轴垂直平分。"
+
+  - code: math.junior.bsd.7.11.3
+    name: 轴对称图形
+    level: 3
+    parent: math.junior.bsd.7.11
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "一个图形沿某直线折叠后直线两旁部分互相重合，该图形叫轴对称图形。"
+
+  - code: math.junior.bsd.7.11.4
+    name: 线段的垂直平分线
+    level: 3
+    parent: math.junior.bsd.7.11
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "垂直平分线上的点到线段两端距离相等；反之亦然。"
+
+  - code: math.junior.bsd.7.11.5
+    name: 角平分线的性质
+    level: 3
+    parent: math.junior.bsd.7.11
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "角平分线上的点到角两边的距离相等。"
+
+  - code: math.junior.bsd.7.11.6
+    name: 等腰三角形的性质
+    level: 3
+    parent: math.junior.bsd.7.11
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "等腰三角形两底角相等，顶角平分线、底边上的中线、高重合。"
+
+  - code: math.junior.bsd.7.11.7
+    name: 等腰三角形的判定
+    level: 3
+    parent: math.junior.bsd.7.11
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "有两个角相等的三角形是等腰三角形。"
+
+  - code: math.junior.bsd.7.11.8
+    name: 等边三角形
+    level: 3
+    parent: math.junior.bsd.7.11
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "三边相等的三角形，三个角都等于60°。"
+
+  - code: math.junior.bsd.7.11.9
+    name: 轴对称作图
+    level: 3
+    parent: math.junior.bsd.7.11
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "作出已知图形关于某直线的对称图形。"
+
+  - code: math.junior.bsd.7.11.10
+    name: 利用轴对称求最短路径
+    level: 3
+    parent: math.junior.bsd.7.11
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "将军饮马问题：作对称点把折线转化为线段。"
+
+  - code: math.junior.bsd.7.12
+    name: 概率初步
+    level: 2
+    parent: math.junior.bsd.7
+    sort_order: 120
+
+  - code: math.junior.bsd.7.12.1
+    name: 随机事件
+    level: 3
+    parent: math.junior.bsd.7.12
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "在一定条件下可能发生也可能不发生的事件叫随机事件。"
+
+  - code: math.junior.bsd.7.12.2
+    name: 事件的分类
+    level: 3
+    parent: math.junior.bsd.7.12
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "事件分为必然事件、不可能事件和随机事件。"
+
+  - code: math.junior.bsd.7.12.3
+    name: 频率与概率
+    level: 3
+    parent: math.junior.bsd.7.12
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "大量重复试验中频率稳定在某一常数附近，这个常数叫概率。"
+
+  - code: math.junior.bsd.7.12.4
+    name: 概率的意义
+    level: 3
+    parent: math.junior.bsd.7.12
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "概率描述随机事件发生可能性大小，取值范围为0到1。"
+    detail:
+      formulas:
+        - "0\\le P\\le1"
+
+  - code: math.junior.bsd.7.12.5
+    name: 等可能事件的概率
+    level: 3
+    parent: math.junior.bsd.7.12
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "所有结果等可能且有限时，P=符合条件的结果数÷总结果数。"
+    detail:
+      formulas:
+        - "P(A)=\\frac{m}{n}"

@@ -1,0 +1,977 @@
+# AI 起草，待教师审核后方可用于生产环境
+subject: math
+curriculum: junior-rjb
+points:
+  - code: math.junior.7
+    name: 七年级
+    level: 1
+    sort_order: 10
+
+  - code: math.junior.7.1
+    name: 有理数
+    level: 2
+    parent: math.junior.7
+    sort_order: 10
+
+  - code: math.junior.7.1.1
+    name: 正数与负数
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "大于0的数叫正数，在正数前加“−”号的数叫负数，0既不是正数也不是负数；正负数可表示具有相反意义的量。"
+
+  - code: math.junior.7.1.2
+    name: 有理数的分类
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "整数和分数统称有理数，可按整数、分数或正数、0、负数分类。"
+
+  - code: math.junior.7.1.3
+    name: 数轴
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "规定了原点、正方向和单位长度的直线叫数轴，每个有理数都可用数轴上的一个点表示。"
+
+  - code: math.junior.7.1.4
+    name: 相反数
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "只有符号不同的两个数互为相反数，0的相反数是0，互为相反数的两数和为0。"
+    detail:
+      formulas:
+        - "a+(-a)=0"
+        - "-(-a)=a"
+
+  - code: math.junior.7.1.5
+    name: 绝对值
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "数轴上表示数a的点到原点的距离叫a的绝对值，记作|a|，正数的绝对值是它本身，负数的绝对值是它的相反数。"
+    detail:
+      formulas:
+        - "\\left|a\\right|=\\begin{cases}a,&a>0\\\\0,&a=0\\\\-a,&a<0\\end{cases}"
+
+  - code: math.junior.7.1.6
+    name: 有理数的大小比较
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "数轴上右边的数总比左边的大；正数大于0大于负数，两个负数比较，绝对值大的反而小。"
+
+  - code: math.junior.7.1.7
+    name: 有理数的加法
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "同号相加取相同符号并把绝对值相加；异号相加取绝对值较大者的符号并用较大减较小；满足交换律、结合律。"
+    detail:
+      formulas:
+        - "a+b=b+a"
+        - "(a+b)+c=a+(b+c)"
+
+  - code: math.junior.7.1.8
+    name: 有理数的减法
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "减去一个数等于加上这个数的相反数。"
+    detail:
+      formulas:
+        - "a-b=a+(-b)"
+
+  - code: math.junior.7.1.9
+    name: 有理数的乘法
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "两数相乘，同号得正，异号得负，并把绝对值相乘；任何数与0相乘得0；满足交换律、结合律、分配律。"
+    detail:
+      formulas:
+        - "a(b+c)=ab+ac"
+
+  - code: math.junior.7.1.10
+    name: 有理数的除法
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "除以一个不为0的数等于乘这个数的倒数；0不能作除数。"
+    detail:
+      formulas:
+        - "a\\div b=a\\cdot\\frac{1}{b}\\ (b\\neq0)"
+
+  - code: math.junior.7.1.11
+    name: 有理数的乘方
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 110
+    summary: "求n个相同因数a的积的运算叫乘方，结果叫幂，a叫底数，n叫指数。"
+    detail:
+      formulas:
+        - "a^n=\\underbrace{a\\cdot a\\cdots a}_{n}"
+
+  - code: math.junior.7.1.12
+    name: 有理数的混合运算
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 120
+    summary: "先乘方，再乘除，最后加减；同级运算从左到右；有括号先算括号内。"
+
+  - code: math.junior.7.1.13
+    name: 科学记数法
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 130
+    summary: "把一个绝对值大于10的数写成a×10ⁿ的形式，其中1≤|a|<10，n为正整数。"
+    detail:
+      formulas:
+        - "a\\times10^n\\ (1\\le|a|<10)"
+
+  - code: math.junior.7.1.14
+    name: 近似数与有效数字
+    level: 3
+    parent: math.junior.7.1
+    grade_range: [7, 7]
+    sort_order: 140
+    summary: "与准确数接近的数叫近似数；从左边第一个不为0的数字起到末位数字止都是有效数字。"
+
+  - code: math.junior.7.2
+    name: 整式的加减
+    level: 2
+    parent: math.junior.7
+    sort_order: 20
+
+  - code: math.junior.7.2.1
+    name: 用字母表示数
+    level: 3
+    parent: math.junior.7.2
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "用字母代替数表示数量关系、运算律和公式，使表达更简洁、一般。"
+
+  - code: math.junior.7.2.2
+    name: 代数式及其求值
+    level: 3
+    parent: math.junior.7.2
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "用运算符号把数或字母连接而成的式子叫代数式；把字母的值代入并计算得到代数式的值。"
+
+  - code: math.junior.7.2.3
+    name: 单项式
+    level: 3
+    parent: math.junior.7.2
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "数或字母的积组成的式子叫单项式，其中的数字因数叫系数，所有字母指数之和叫次数。"
+
+  - code: math.junior.7.2.4
+    name: 多项式
+    level: 3
+    parent: math.junior.7.2
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "几个单项式的和叫多项式，每个单项式叫项，次数最高项的次数叫多项式的次数。"
+
+  - code: math.junior.7.2.5
+    name: 同类项与合并同类项
+    level: 3
+    parent: math.junior.7.2
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "所含字母相同且相同字母指数也相同的项叫同类项，合并时系数相加，字母部分不变。"
+    detail:
+      formulas:
+        - "ax+bx=(a+b)x"
+
+  - code: math.junior.7.2.6
+    name: 去括号
+    level: 3
+    parent: math.junior.7.2
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "括号前是“+”，去括号后各项不变号；括号前是“−”，去括号后各项都变号。"
+    detail:
+      formulas:
+        - "a-(b-c)=a-b+c"
+
+  - code: math.junior.7.2.7
+    name: 整式的加减
+    level: 3
+    parent: math.junior.7.2
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "整式加减的实质是去括号、合并同类项，结果仍是整式。"
+
+  - code: math.junior.7.2.8
+    name: 列代数式
+    level: 3
+    parent: math.junior.7.2
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "根据实际问题中的数量关系，用含字母的式子表示未知量。"
+
+  - code: math.junior.7.2.9
+    name: 探究数式规律
+    level: 3
+    parent: math.junior.7.2
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "观察一列数或图形的变化，归纳出第n项的代数式表示。"
+
+  - code: math.junior.7.3
+    name: 一元一次方程
+    level: 2
+    parent: math.junior.7
+    sort_order: 30
+
+  - code: math.junior.7.3.1
+    name: 方程及其解
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "含有未知数的等式叫方程，使方程左右两边相等的未知数的值叫方程的解。"
+
+  - code: math.junior.7.3.2
+    name: 等式的性质
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "等式两边同加（减）同一个数或同乘同一个数，或除以同一个不为0的数，结果仍是等式。"
+    detail:
+      formulas:
+        - "a=b\\Rightarrow a\\pm c=b\\pm c"
+        - "a=b\\Rightarrow ac=bc"
+
+  - code: math.junior.7.3.3
+    name: 一元一次方程的概念
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "只含一个未知数、未知数次数为1且等号两边都是整式的方程，叫一元一次方程。"
+    detail:
+      formulas:
+        - "ax+b=0\\ (a\\neq0)"
+
+  - code: math.junior.7.3.4
+    name: 移项与合并同类项解方程
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "把含未知数的项移到一边、常数项移到另一边（移项变号），合并后系数化为1。"
+
+  - code: math.junior.7.3.5
+    name: 去括号解方程
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "方程中含括号时先去括号再移项、合并同类项、系数化为1。"
+
+  - code: math.junior.7.3.6
+    name: 去分母解方程
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "方程两边同乘各分母的最小公倍数去掉分母，注意不含分母的项也要乘。"
+
+  - code: math.junior.7.3.7
+    name: 列一元一次方程解应用题
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "审题设未知数，找等量关系列方程，解方程并检验，作答。"
+
+  - code: math.junior.7.3.8
+    name: 配套与分配问题
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "根据各部分数量之比或总量关系，建立等量关系解决调配、配套问题。"
+
+  - code: math.junior.7.3.9
+    name: 工程问题
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "把工作总量看作1，工作量=工作效率×工作时间，据此列方程。"
+    detail:
+      formulas:
+        - "\\text{工作量}=\\text{工作效率}\\times\\text{工作时间}"
+
+  - code: math.junior.7.3.10
+    name: 销售盈亏问题
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "利用进价、售价、利润、利润率及折扣之间的关系列方程。"
+    detail:
+      formulas:
+        - "\\text{利润}=\\text{售价}-\\text{进价}"
+        - "\\text{利润率}=\\frac{\\text{利润}}{\\text{进价}}"
+
+  - code: math.junior.7.3.11
+    name: 行程问题
+    level: 3
+    parent: math.junior.7.3
+    grade_range: [7, 7]
+    sort_order: 110
+    summary: "利用路程=速度×时间，对相遇、追及、行船等问题找出等量关系列方程。"
+    detail:
+      formulas:
+        - "s=vt"
+
+  - code: math.junior.7.4
+    name: 几何图形初步
+    level: 2
+    parent: math.junior.7
+    sort_order: 40
+
+  - code: math.junior.7.4.1
+    name: 立体图形与平面图形
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "认识长方体、圆柱、圆锥、球等立体图形和三角形、圆等平面图形，点、线、面、体及其关系。"
+
+  - code: math.junior.7.4.2
+    name: 立体图形的展开图
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "把立体图形沿某些棱剪开铺平得到的平面图形叫展开图，可借展开图认识几何体。"
+
+  - code: math.junior.7.4.3
+    name: 直线、射线、线段
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "直线无端点、射线有一个端点、线段有两个端点；经过两点有且只有一条直线。"
+
+  - code: math.junior.7.4.4
+    name: 线段的比较与中点
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "线段可用度量或叠合比较大小；把线段分成相等两段的点叫中点。"
+    detail:
+      formulas:
+        - "AM=MB=\\frac{1}{2}AB"
+
+  - code: math.junior.7.4.5
+    name: 两点之间线段最短
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "两点之间的所有连线中线段最短，线段的长度叫两点间的距离。"
+
+  - code: math.junior.7.4.6
+    name: 线段的计算
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "利用中点、和差关系和方程思想计算线段长度，注意点的位置分类。"
+
+  - code: math.junior.7.4.7
+    name: 角的概念
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "有公共端点的两条射线组成的图形叫角，也可看成射线绕端点旋转形成的图形。"
+
+  - code: math.junior.7.4.8
+    name: 角的度量与度分秒换算
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "1°=60′，1′=60″；用量角器度量角的大小，并进行度、分、秒互化。"
+    detail:
+      formulas:
+        - "1^\\circ=60',\\ 1'=60''"
+
+  - code: math.junior.7.4.9
+    name: 角的比较与角平分线
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "角可度量或叠合比较大小；从角顶点引出把角分成相等两角的射线叫角平分线。"
+    detail:
+      formulas:
+        - "\\angle AOC=\\frac{1}{2}\\angle AOB"
+
+  - code: math.junior.7.4.10
+    name: 余角与补角
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "和为90°的两角互余，和为180°的两角互补；同角（等角）的余角（补角）相等。"
+    detail:
+      formulas:
+        - "\\alpha+\\beta=90^\\circ"
+        - "\\alpha+\\beta=180^\\circ"
+
+  - code: math.junior.7.4.11
+    name: 方位角
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 110
+    summary: "以正北或正南方向为基准，描述目标方向的角叫方位角，如北偏东30°。"
+
+  - code: math.junior.7.4.12
+    name: 角的计算
+    level: 3
+    parent: math.junior.7.4
+    grade_range: [7, 7]
+    sort_order: 120
+    summary: "利用角平分线、余角、补角及方程思想计算角的度数。"
+
+  - code: math.junior.7.5
+    name: 相交线与平行线
+    level: 2
+    parent: math.junior.7
+    sort_order: 50
+
+  - code: math.junior.7.5.1
+    name: 相交线与邻补角
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "两条直线相交形成四个角，有一条公共边且另一边互为反向延长线的两角叫邻补角，互补。"
+
+  - code: math.junior.7.5.2
+    name: 对顶角
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "两条直线相交，有公共顶点且两边互为反向延长线的两个角叫对顶角，对顶角相等。"
+    detail:
+      formulas:
+        - "\\angle1=\\angle3"
+
+  - code: math.junior.7.5.3
+    name: 垂线及其性质
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "两直线相交所成角为直角时互相垂直；同一平面内过一点有且只有一条直线与已知直线垂直。"
+
+  - code: math.junior.7.5.4
+    name: 点到直线的距离与垂线段最短
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "直线外一点与直线上各点连线中垂线段最短，垂线段的长叫点到直线的距离。"
+
+  - code: math.junior.7.5.5
+    name: 同位角、内错角、同旁内角
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "两条直线被第三条直线所截，形成同位角、内错角、同旁内角三类位置关系的角。"
+
+  - code: math.junior.7.5.6
+    name: 平行线与平行公理
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "同一平面内不相交的两条直线叫平行线；过直线外一点有且只有一条直线与已知直线平行；平行于同一直线的两直线平行。"
+    detail:
+      formulas:
+        - "a\\parallel b"
+
+  - code: math.junior.7.5.7
+    name: 平行线的判定
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "同位角相等、内错角相等或同旁内角互补，两直线平行。"
+
+  - code: math.junior.7.5.8
+    name: 平行线的性质
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "两直线平行，同位角相等、内错角相等、同旁内角互补。"
+
+  - code: math.junior.7.5.9
+    name: 平行线判定与性质综合
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "综合运用平行线的判定与性质，通过添加辅助线（如过拐点作平行线）求角或证明。"
+
+  - code: math.junior.7.5.10
+    name: 命题、定理与证明
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 100
+    summary: "判断一件事情的语句叫命题，由条件和结论构成；经证明为真的命题叫定理。"
+
+  - code: math.junior.7.5.11
+    name: 平移及其性质
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 110
+    summary: "图形沿某一方向移动一定距离，平移前后形状大小不变，对应点连线平行（或在一条直线上）且相等。"
+
+  - code: math.junior.7.5.12
+    name: 平移作图
+    level: 3
+    parent: math.junior.7.5
+    grade_range: [7, 7]
+    sort_order: 120
+    summary: "根据平移方向和距离，作出各关键点的对应点，顺次连接得到平移后的图形。"
+
+  - code: math.junior.7.6
+    name: 实数
+    level: 2
+    parent: math.junior.7
+    sort_order: 60
+
+  - code: math.junior.7.6.1
+    name: 算术平方根
+    level: 3
+    parent: math.junior.7.6
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "如果x²=a（a≥0），那么非负数x叫a的算术平方根，记作√a。"
+    detail:
+      formulas:
+        - "\\sqrt{a}\\ (a\\ge0)"
+
+  - code: math.junior.7.6.2
+    name: 平方根与开平方
+    level: 3
+    parent: math.junior.7.6
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "如果x²=a，那么x叫a的平方根；正数有两个互为相反数的平方根，0的平方根是0，负数没有平方根。"
+    detail:
+      formulas:
+        - "x=\\pm\\sqrt{a}\\ (a\\ge0)"
+
+  - code: math.junior.7.6.3
+    name: 立方根
+    level: 3
+    parent: math.junior.7.6
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "如果x³=a，那么x叫a的立方根，每个实数有且只有一个立方根。"
+    detail:
+      formulas:
+        - "\\sqrt[3]{-a}=-\\sqrt[3]{a}"
+
+  - code: math.junior.7.6.4
+    name: 无理数
+    level: 3
+    parent: math.junior.7.6
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "无限不循环小数叫无理数，如π、√2。"
+
+  - code: math.junior.7.6.5
+    name: 实数的概念与分类
+    level: 3
+    parent: math.junior.7.6
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "有理数和无理数统称实数，可按有理数、无理数或正数、0、负数分类。"
+
+  - code: math.junior.7.6.6
+    name: 实数与数轴
+    level: 3
+    parent: math.junior.7.6
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "实数与数轴上的点一一对应。"
+
+  - code: math.junior.7.6.7
+    name: 实数的运算与大小比较
+    level: 3
+    parent: math.junior.7.6
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "有理数的运算法则和运算律对实数仍适用，实数大小比较与有理数相同。"
+
+  - code: math.junior.7.6.8
+    name: 无理数的估算
+    level: 3
+    parent: math.junior.7.6
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "利用平方（立方）夹逼，估计无理数的大致范围或整数部分。"
+
+  - code: math.junior.7.6.9
+    name: 实数的相反数与绝对值
+    level: 3
+    parent: math.junior.7.6
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "实数a的相反数是−a，绝对值意义与有理数相同。"
+
+  - code: math.junior.7.7
+    name: 平面直角坐标系
+    level: 2
+    parent: math.junior.7
+    sort_order: 70
+
+  - code: math.junior.7.7.1
+    name: 有序数对
+    level: 3
+    parent: math.junior.7.7
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "用有顺序的两个数a与b组成的数对(a,b)表示平面内位置，如“第几排第几号”。"
+
+  - code: math.junior.7.7.2
+    name: 平面直角坐标系
+    level: 3
+    parent: math.junior.7.7
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "在平面内画两条互相垂直、原点重合的数轴，组成平面直角坐标系，分x轴、y轴。"
+
+  - code: math.junior.7.7.3
+    name: 点的坐标
+    level: 3
+    parent: math.junior.7.7
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "平面内任一点与有序实数对(x,y)一一对应，x叫横坐标，y叫纵坐标。"
+
+  - code: math.junior.7.7.4
+    name: 象限与坐标轴上点的坐标特征
+    level: 3
+    parent: math.junior.7.7
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "四个象限内点的符号分别为(+,+)(−,+)(−,−)(+,−)；x轴上点纵坐标为0，y轴上点横坐标为0。"
+
+  - code: math.junior.7.7.5
+    name: 对称点与平行于坐标轴的点
+    level: 3
+    parent: math.junior.7.7
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "关于x轴对称横坐标不变、纵坐标变相反数；关于y轴对称相反；平行于坐标轴的点有一个坐标相同。"
+
+  - code: math.junior.7.7.6
+    name: 坐标系中的距离与面积
+    level: 3
+    parent: math.junior.7.7
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "点到x轴的距离为|y|，到y轴的距离为|x|；利用坐标求线段长和图形面积。"
+
+  - code: math.junior.7.7.7
+    name: 用坐标表示地理位置
+    level: 3
+    parent: math.junior.7.7
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "建立坐标系，用坐标描述平面图中各地点的位置。"
+
+  - code: math.junior.7.7.8
+    name: 用坐标表示平移
+    level: 3
+    parent: math.junior.7.7
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "点(x,y)向右（左）平移a个单位得(x±a,y)，向上（下）平移b个单位得(x,y±b)。"
+    detail:
+      formulas:
+        - "(x,y)\\to(x+a,y+b)"
+
+  - code: math.junior.7.8
+    name: 二元一次方程组
+    level: 2
+    parent: math.junior.7
+    sort_order: 80
+
+  - code: math.junior.7.8.1
+    name: 二元一次方程及其解
+    level: 3
+    parent: math.junior.7.8
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "含有两个未知数且未知数项的次数都是1的整式方程，叫二元一次方程；它有无数个解。"
+    detail:
+      formulas:
+        - "ax+by=c"
+
+  - code: math.junior.7.8.2
+    name: 二元一次方程组及其解
+    level: 3
+    parent: math.junior.7.8
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "把两个二元一次方程合在一起组成方程组，同时满足两个方程的解叫方程组的解。"
+
+  - code: math.junior.7.8.3
+    name: 代入消元法
+    level: 3
+    parent: math.junior.7.8
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "把一个方程变形为用一个未知数表示另一个未知数，代入另一方程消去一个未知数。"
+
+  - code: math.junior.7.8.4
+    name: 加减消元法
+    level: 3
+    parent: math.junior.7.8
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "当两方程中某未知数系数相同或互为相反数时，把两方程相减或相加消去该未知数。"
+
+  - code: math.junior.7.8.5
+    name: 用二元一次方程组解决实际问题
+    level: 3
+    parent: math.junior.7.8
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "设两个未知数，找两个等量关系列方程组，求解并检验。"
+
+  - code: math.junior.7.8.6
+    name: 方程组的应用：行程与工程
+    level: 3
+    parent: math.junior.7.8
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "用方程组处理行程、工程等含多个量的应用问题。"
+
+  - code: math.junior.7.8.7
+    name: 方程组的应用：销售与方案问题
+    level: 3
+    parent: math.junior.7.8
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "用方程组处理销售利润、浓度配比、分配方案等应用问题。"
+
+  - code: math.junior.7.8.8
+    name: 三元一次方程组
+    level: 3
+    parent: math.junior.7.8
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "含有三个未知数的三个一次方程组成的方程组，通过消元化为二元一次方程组求解。"
+
+  - code: math.junior.7.8.9
+    name: 含参数的二元一次方程组
+    level: 3
+    parent: math.junior.7.8
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "已知方程组的解或解满足条件，求参数的值，常用整体思想与消元。"
+
+  - code: math.junior.7.9
+    name: 不等式与不等式组
+    level: 2
+    parent: math.junior.7
+    sort_order: 90
+
+  - code: math.junior.7.9.1
+    name: 不等式及其解集
+    level: 3
+    parent: math.junior.7.9
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "用不等号表示不等关系的式子叫不等式；使不等式成立的未知数的值是解，所有解组成解集。"
+
+  - code: math.junior.7.9.2
+    name: 不等式的性质
+    level: 3
+    parent: math.junior.7.9
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "不等式两边加（减）同一个数，不等号方向不变；乘（除以）同一个正数不变，乘（除以）负数改变方向。"
+    detail:
+      formulas:
+        - "a>b\\Rightarrow a+c>b+c"
+        - "a>b,\\ c<0\\Rightarrow ac<bc"
+
+  - code: math.junior.7.9.3
+    name: 不等式解集的数轴表示
+    level: 3
+    parent: math.junior.7.9
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "在数轴上用空心圆圈表示不含端点，实心圆点表示含端点，向解集方向画线。"
+
+  - code: math.junior.7.9.4
+    name: 一元一次不等式的解法
+    level: 3
+    parent: math.junior.7.9
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "去分母、去括号、移项、合并同类项、系数化为1（乘除负数要变号）。"
+
+  - code: math.junior.7.9.5
+    name: 一元一次不等式的应用
+    level: 3
+    parent: math.junior.7.9
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "找出题中的不等关系，列不等式求解，并结合实际取值。"
+
+  - code: math.junior.7.9.6
+    name: 一元一次不等式组及其解集
+    level: 3
+    parent: math.junior.7.9
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "几个一元一次不等式合在一起叫不等式组，各不等式解集的公共部分叫不等式组的解集。"
+
+  - code: math.junior.7.9.7
+    name: 解一元一次不等式组
+    level: 3
+    parent: math.junior.7.9
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "分别求各不等式的解集，在数轴上求公共部分，口诀：同大取大、同小取小、大小小大中间找、大大小小无解。"
+
+  - code: math.junior.7.9.8
+    name: 不等式组的应用
+    level: 3
+    parent: math.junior.7.9
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "用不等式组解决方案设计、分配等需同时满足多个条件的问题。"
+
+  - code: math.junior.7.9.9
+    name: 含参数的不等式（组）
+    level: 3
+    parent: math.junior.7.9
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "已知解集或整数解个数，求参数范围，借助数轴分析端点取舍。"
+
+  - code: math.junior.7.10
+    name: 数据的收集、整理与描述
+    level: 2
+    parent: math.junior.7
+    sort_order: 100
+
+  - code: math.junior.7.10.1
+    name: 全面调查与抽样调查
+    level: 3
+    parent: math.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "对全体对象逐一调查叫全面调查，只调查一部分叫抽样调查；对象多或破坏性大时用抽样调查。"
+
+  - code: math.junior.7.10.2
+    name: 总体、个体、样本与样本容量
+    level: 3
+    parent: math.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "所要考察的对象全体叫总体，其中每个对象叫个体，被抽取的部分叫样本，样本中个体数叫样本容量。"
+
+  - code: math.junior.7.10.3
+    name: 简单随机抽样
+    level: 3
+    parent: math.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "每个个体被抽到的机会均等，样本才具有代表性，是抽样调查的基本要求。"
+
+  - code: math.junior.7.10.4
+    name: 数据的收集与整理
+    level: 3
+    parent: math.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "通过调查收集数据，用划记、计数整理数据，认识频数与频率。"
+    detail:
+      formulas:
+        - "\\text{频率}=\\frac{\\text{频数}}{\\text{数据总数}}"
+
+  - code: math.junior.7.10.5
+    name: 频数分布表
+    level: 3
+    parent: math.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "把数据分组，统计各组的频数和频率，列成表格，反映数据分布。"
+
+  - code: math.junior.7.10.6
+    name: 频数分布直方图
+    level: 3
+    parent: math.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "用小长方形的面积（高）表示各组频数，直观反映数据的分布情况。"
+
+  - code: math.junior.7.10.7
+    name: 条形图、扇形图与折线图
+    level: 3
+    parent: math.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "条形图显示数量、扇形图显示占比、折线图显示变化趋势。"
+    detail:
+      formulas:
+        - "\\text{圆心角}=360^\\circ\\times\\text{百分比}"
+
+  - code: math.junior.7.10.8
+    name: 统计图的选择与应用
+    level: 3
+    parent: math.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "根据数据特点和描述目的选择合适的统计图，并从图中读取信息。"
+
+  - code: math.junior.7.10.9
+    name: 用样本估计总体
+    level: 3
+    parent: math.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "用样本的特征（比例、平均数等）估计总体对应特征。"

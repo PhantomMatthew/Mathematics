@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package llmgateway.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/llmgateway/v1;llmgatewayv1";
+
+import "google/protobuf/timestamp.proto";
+
+// llm-gateway：LLM 统一接入（仅内部 gRPC，不暴露到 API 网关，ARCHITECTURE.md §3）
+// 路由/熔断/计量/配额全部在本服务内完成，调用方只声明 task_type，不指定 provider
+service LLMGatewayService {
+  rpc Chat(ChatRequest) returns (ChatResponse);
+  rpc Embed(EmbedRequest) returns (EmbedResponse);                  // 文本向量化（语义去重等）
+  rpc ListRoutes(ListRoutesRequest) returns (ListRoutesResponse);   // 运维查询当前路由配置
+  rpc GetUsageStats(GetUsageStatsRequest) returns (GetUsageStatsResponse);
+}
+
+// 任务类型决定路由（Nacos 配置热更新）：
+//   GENERATE_VARIANT / VERIFY_ANSWER / TAG_KP / GRADE_ANSWER / SUGGEST_EDGES / EMBED
+enum TaskType {
+  TASK_TYPE_UNSPECIFIED = 0;
+  GENERATE_VARIANT = 1;
+  VERIFY_ANSWER = 2;
+  TAG_KP = 3;
+  GRADE_ANSWER = 4;
+  SUGGEST_EDGES = 5;
+  ARBITRATION = 6; // 交叉验证不一致时的第三方仲裁（§9.3，路由到 reasoner 级模型）
+  EMBED = 7;       // 文本向量化（§9.3 第④层语义去重；只路由到支持 embeddings API 的 provider）
+}
+
+// Embed 单向量请求：向量维度大（1024），直接走 repeated float 内嵌数组，
+// 不走 JSON 字符串（避免无谓的序列化/解析往返）。
+message EmbedRequest {
+  TaskType task_type = 1;            // 必须为 EMBED
+  string input = 2;                  // 待向量化文本（题干）
+  map<string, string> metadata = 3;  // task_id / user_id 等追踪信息
+}
+
+message EmbedResponse {
+  repeated float embedding = 1;
+  string provider = 2;
+  string model = 3;
+  int32 prompt_tokens = 4;           // embedding 无 output tokens
+  int64 cost_micro_usd = 5;
+  int64 latency_ms = 6;
+  bool degraded = 7;                 // 是否走了 fallback provider
+}
+
+message ChatMessage {
+  string role = 1;     // system / user / assistant
+  string content = 2;
+}
+
+message ChatRequest {
+  TaskType task_type = 1;
+  repeated ChatMessage messages = 2;
+  float temperature = 3;
+  int32 max_tokens = 4;
+  string response_json_schema = 5;       // 结构化输出约束（不支持 json mode 的 provider 由网关降级为 prompt 约定）
+  string exclude_provider = 6;           // 交叉验证：排除生成方（§9.2 硬约束）
+  map<string, string> metadata = 7;      // task_id / user_id 等追踪信息
+}
+
+message ChatResponse {
+  string content = 1;
+  string provider = 2;
+  string model = 3;
+  int32 prompt_tokens = 4;
+  int32 output_tokens = 5;
+  int64 cost_micro_usd = 6;
+  int64 latency_ms = 7;
+  bool degraded = 8;                     // 是否走了 fallback provider
+}
+
+message ListRoutesRequest {}
+
+message RouteInfo {
+  string task_type = 1;
+  string primary = 2;                    // "deepseek/deepseek-chat"
+  string fallback = 3;
+  bool circuit_open = 4;                 // 熔断状态
+}
+
+message ListRoutesResponse {
+  repeated RouteInfo routes = 1;
+}
+
+message GetUsageStatsRequest {
+  google.protobuf.Timestamp from = 1;
+  google.protobuf.Timestamp to = 2;
+  string group_by = 3;                   // provider / model / task_type
+}
+
+message UsageBucket {
+  string key = 1;
+  int64 calls = 2;
+  int64 prompt_tokens = 3;
+  int64 output_tokens = 4;
+  int64 cost_micro_usd = 5;
+  double success_rate = 6;
+}
+
+message GetUsageStatsResponse {
+  repeated UsageBucket buckets = 1;
+}

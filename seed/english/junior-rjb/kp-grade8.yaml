@@ -1,0 +1,998 @@
+# AI 起草，待英语教师审核（ai-draft-pending-teacher-review）
+subject: english
+curriculum: junior-rjb
+points:
+  - code: english.junior.8
+    name: "八年级"
+    level: 1
+    sort_order: 10
+  - code: english.junior.8.10
+    name: "时态与语态"
+    level: 2
+    parent: english.junior.8
+    sort_order: 10
+  - code: english.junior.8.10.10
+    name: "过去进行时"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "表示过去某一时刻或时段正在进行的动作，结构为 was/were + doing。"
+    detail:
+      examples:
+        - "I was reading when he came in."
+  - code: english.junior.8.10.20
+    name: "现在完成时：基本结构与用法"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "表示过去动作对现在的影响或持续到现在，结构为 have/has + 过去分词。"
+    detail:
+      examples:
+        - "I have finished my homework."
+  - code: english.junior.8.10.30
+    name: "过去分词的构成"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "规则动词加 -ed，不规则动词需逐个记忆，用于完成时与被动语态。"
+    detail:
+      examples:
+        - "eat-ate-eaten, write-wrote-written"
+  - code: english.junior.8.10.40
+    name: "现在完成时：for 与 since"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "for + 时间段，since + 时间点，表示动作或状态持续至今。"
+    detail:
+      examples:
+        - "I have lived here for ten years / since 2015."
+  - code: english.junior.8.10.50
+    name: "现在完成时：ever, never, already, yet, just"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "表示经历或刚完成，常与 ever/never/already/yet/just 连用。"
+    detail:
+      examples:
+        - "Have you ever been to Shanghai?"
+  - code: english.junior.8.10.60
+    name: "have been to 与 have gone to"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "have been to 表示去过（已回来），have gone to 表示去了（未回）。"
+    detail:
+      examples:
+        - "He has gone to Beijing, so he isn't here."
+  - code: english.junior.8.10.70
+    name: "一般过去时与现在完成时的对比"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 9]
+    sort_order: 70
+    summary: "过去时强调动作发生在过去，完成时强调与现在的联系，不与具体过去时间连用。"
+    detail:
+      examples:
+        - "I lost my key. / I have lost my key."
+  - code: english.junior.8.10.80
+    name: "条件句中的一般将来时（主将从现）"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "if/when 引导的从句用一般现在时表将来，主句用将来时。"
+    detail:
+      examples:
+        - "If it rains, we will stay at home."
+  - code: english.junior.8.10.90
+    name: "被动语态：一般现在时"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "主语是动作承受者，结构为 am/is/are + 过去分词。"
+    detail:
+      examples:
+        - "English is spoken in many countries."
+  - code: english.junior.8.10.100
+    name: "被动语态：一般过去时"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "表示过去被做的事，结构为 was/were + 过去分词。"
+    detail:
+      examples:
+        - "The window was broken yesterday."
+  - code: english.junior.8.10.110
+    name: "被动语态：一般将来时与含情态动词"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 9]
+    sort_order: 110
+    summary: "结构为 will be done / can be done，主语承受动作。"
+    detail:
+      examples:
+        - "The work must be finished today."
+  - code: english.junior.8.10.120
+    name: "被动语态的否定句与疑问句"
+    level: 3
+    parent: english.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 120
+    summary: "否定在助动词后加 not，疑问句将 be/情态动词提前。"
+    detail:
+      examples:
+        - "Was the room cleaned? It wasn't cleaned."
+  - code: english.junior.8.20
+    name: "词汇与话题"
+    level: 2
+    parent: english.junior.8
+    sort_order: 20
+  - code: english.junior.8.20.10
+    name: "话题词汇：健康与疾病"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "掌握 headache, fever, cough 等病症词汇及健康建议用语。"
+    detail:
+      examples:
+        - "You should take some medicine and rest."
+  - code: english.junior.8.20.20
+    name: "话题词汇：旅行与交通"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "掌握旅游景点、交通工具、住宿等相关词汇。"
+    detail:
+      examples:
+        - "We took a train to Hangzhou."
+  - code: english.junior.8.20.30
+    name: "话题词汇：环境保护"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "掌握 pollution, recycle, protect 等环保类词汇。"
+    detail:
+      examples:
+        - "We should recycle paper and bottles."
+  - code: english.junior.8.20.40
+    name: "话题词汇：科技与生活"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "掌握 computer, robot, internet 等科技词汇。"
+    detail:
+      examples:
+        - "Robots can do many jobs for us."
+  - code: english.junior.8.20.50
+    name: "话题词汇：节日与习俗"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "掌握中西方节日名称和庆祝活动词汇。"
+    detail:
+      examples:
+        - "People eat mooncakes at the Mid-Autumn Festival."
+  - code: english.junior.8.20.60
+    name: "话题词汇：职业与理想"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "掌握各种职业名称、职责及 dream job 相关表达。"
+    detail:
+      examples:
+        - "I want to be a doctor when I grow up."
+  - code: english.junior.8.20.70
+    name: "话题词汇：情感与性格"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "掌握描述情绪与性格的形容词，如 nervous, shy, outgoing。"
+    detail:
+      examples:
+        - "I felt nervous before the exam."
+  - code: english.junior.8.20.80
+    name: "话题词汇：媒体与兴趣"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "掌握电影、音乐、新闻、书籍相关词汇。"
+    detail:
+      examples:
+        - "This film is so moving that I cried."
+  - code: english.junior.8.20.90
+    name: "构词法：前缀与后缀（进阶）"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "掌握 dis-, im-, -ment, -tion, -able 等词缀构词规律。"
+    detail:
+      examples:
+        - "agree-disagree, move-movement"
+  - code: english.junior.8.20.100
+    name: "构词法：转化"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 9]
+    sort_order: 100
+    summary: "词形不变而词性改变，如名词转动词。"
+    detail:
+      examples:
+        - "water (n.) - water (v.)"
+  - code: english.junior.8.20.110
+    name: "构词法：缩写与缩略词"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 110
+    summary: "掌握 TV, PE, OK 等缩写及 I'm, don't 等缩略形式。"
+    detail:
+      examples:
+        - "PE = physical education"
+  - code: english.junior.8.20.120
+    name: "词组搭配：动副短语"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 120
+    summary: "动词+副词/介词构成固定含义，如 give up, put on, turn off。"
+    detail:
+      examples:
+        - "Turn off the light and put on your coat."
+  - code: english.junior.8.20.130
+    name: "词组搭配：动词与名词搭配"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 130
+    summary: "掌握 make/do/take/have 等与名词的固定搭配。"
+    detail:
+      examples:
+        - "make a decision, do homework, take a photo"
+  - code: english.junior.8.20.140
+    name: "词组搭配：形容词与介词"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 140
+    summary: "掌握 good at, interested in, afraid of 等搭配。"
+    detail:
+      examples:
+        - "She is good at math."
+  - code: english.junior.8.20.150
+    name: "词组搭配：介词短语"
+    level: 3
+    parent: english.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 150
+    summary: "掌握 in front of, because of, instead of 等短语介词。"
+    detail:
+      examples:
+        - "He stayed at home because of the rain."
+  - code: english.junior.8.30
+    name: "词法：形容词副词介词数词"
+    level: 2
+    parent: english.junior.8
+    sort_order: 30
+  - code: english.junior.8.30.10
+    name: "形容词比较级"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "表示两者比较，规则变化加 -er 或 more，另有 better, worse 等不规则形式。"
+    detail:
+      examples:
+        - "She is taller than me."
+  - code: english.junior.8.30.20
+    name: "形容词最高级"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "表示三者以上比较，前加 the，加 -est 或 most，常与 of/in 连用。"
+    detail:
+      examples:
+        - "He is the tallest in our class."
+  - code: english.junior.8.30.30
+    name: "同级比较 as...as"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "as + 原级 + as 表示相同，not as/so ... as 表示不如。"
+    detail:
+      examples:
+        - "I am as tall as you."
+  - code: english.junior.8.30.40
+    name: "副词的比较级与最高级"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "副词比较级最高级构成与形容词类似，最高级前 the 可省略。"
+    detail:
+      examples:
+        - "He runs faster than me."
+  - code: english.junior.8.30.50
+    name: "副词的构成与位置"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "形容词加 -ly 变副词，副词位置有句首、句中、句末。"
+    detail:
+      examples:
+        - "She sings beautifully."
+  - code: english.junior.8.30.60
+    name: "比较级常用句型"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "the + 比较级..., the + 比较级；比较级 + and + 比较级；one of the + 最高级。"
+    detail:
+      examples:
+        - "The more you read, the more you know."
+  - code: english.junior.8.30.70
+    name: "反身代词"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "myself, himself 等表示动作反射或强调，如 enjoy oneself。"
+    detail:
+      examples:
+        - "She taught herself English."
+  - code: english.junior.8.30.80
+    name: "不定代词 something / anything / nobody 等"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "由 some/any/every/no 与 -body/-one/-thing 构成，定语后置。"
+    detail:
+      examples:
+        - "Is there anything interesting?"
+  - code: english.junior.8.30.90
+    name: "疑问代词与疑问副词"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "what, which, whose, who, how 等的用法区别。"
+    detail:
+      examples:
+        - "Which do you prefer, tea or milk?"
+  - code: english.junior.8.30.100
+    name: "分数、百分数与倍数"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "分子用基数词，分母用序数词；percent 与倍数表达。"
+    detail:
+      examples:
+        - "two thirds; 50 percent"
+  - code: english.junior.8.30.110
+    name: "名词的量词与数量表达"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 110
+    summary: "a piece of, a pair of, a lot of 等量词及 many/much 的区别。"
+    detail:
+      examples:
+        - "two pairs of shoes; much water"
+  - code: english.junior.8.30.120
+    name: "介词辨析：in/on/at, by/with, for/during"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 120
+    summary: "区分表示时间、方式、工具的常见介词。"
+    detail:
+      examples:
+        - "go to school by bike; write with a pen"
+  - code: english.junior.8.30.130
+    name: "并列连词：both...and, either...or, neither...nor"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 130
+    summary: "掌握固定连词搭配及谓语动词就近一致。"
+    detail:
+      examples:
+        - "Neither he nor I am wrong."
+  - code: english.junior.8.30.140
+    name: "冠词的进阶用法"
+    level: 3
+    parent: english.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 140
+    summary: "掌握固定短语中冠词的有无，如 in the end 与 at last，以及序数词和最高级前的 the。"
+    detail:
+      examples:
+        - "in the morning; at the end of the road"
+  - code: english.junior.8.40
+    name: "非谓语与动词用法"
+    level: 2
+    parent: english.junior.8
+    sort_order: 40
+  - code: english.junior.8.40.10
+    name: "动名词作宾语"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "enjoy, finish, mind, practice 等动词后接动名词（doing）。"
+    detail:
+      examples:
+        - "I enjoy reading novels."
+  - code: english.junior.8.40.20
+    name: "不定式作宾语与宾补"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "want, hope, decide, ask sb. to do 等接不定式。"
+    detail:
+      examples:
+        - "He asked me to help him."
+  - code: english.junior.8.40.30
+    name: "不定式作目的状语"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "to do 表示目的，否定用 in order not to。"
+    detail:
+      examples:
+        - "I went to the store to buy milk."
+  - code: english.junior.8.40.40
+    name: "接 doing 与接 to do 含义不同的动词"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 9]
+    sort_order: 40
+    summary: "remember/forget/stop/try 接 doing 与 to do 意义不同。"
+    detail:
+      examples:
+        - "stop to rest / stop resting"
+  - code: english.junior.8.40.50
+    name: "省略 to 的不定式"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "let, make, have 与感官动词（see, hear）后接不带 to 的不定式。"
+    detail:
+      examples:
+        - "Let me help you. I saw him cross the road."
+  - code: english.junior.8.40.60
+    name: "系动词"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "be, look, feel, sound, smell, taste, become 等后接形容词作表语。"
+    detail:
+      examples:
+        - "It sounds great."
+  - code: english.junior.8.40.70
+    name: "too...to / enough to / so...that / such...that 句型"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "表示程度与结果的几组常用结构及其相互转换。"
+    detail:
+      examples:
+        - "He is too young to go to school."
+  - code: english.junior.8.40.80
+    name: "It is + adj. + (for sb.) + to do 句型"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "it 作形式主语，真正主语为后置的不定式。"
+    detail:
+      examples:
+        - "It is important for us to learn English."
+  - code: english.junior.8.40.90
+    name: "情态动词 must / have to / should / ought to"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "表示必须、义务、劝告，注意 must not 与 don't have to 的区别。"
+    detail:
+      examples:
+        - "You mustn't smoke here."
+  - code: english.junior.8.40.100
+    name: "情态动词 may / might / could 表示许可与可能"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "may 表示许可或可能，could 用于委婉请求，might 语气更弱。"
+    detail:
+      examples:
+        - "May I borrow your pen?"
+  - code: english.junior.8.40.110
+    name: "情态动词 need / dare 与 shall"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 110
+    summary: "need 作情态动词多用于否定和疑问，shall 用于征求意见。"
+    detail:
+      examples:
+        - "Shall we go now? You needn't worry."
+  - code: english.junior.8.40.120
+    name: "would like / would rather 表达意愿"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 120
+    summary: "would like to do 表示愿意，would rather do than do 表示宁愿。"
+    detail:
+      examples:
+        - "I'd rather stay at home than go out."
+  - code: english.junior.8.40.130
+    name: "宾语补足语"
+    level: 3
+    parent: english.junior.8.40
+    grade_range: [8, 9]
+    sort_order: 130
+    summary: "动词后宾语加补语构成复合宾语，补足语可为形容词、名词或非谓语。"
+    detail:
+      examples:
+        - "We made him our monitor."
+  - code: english.junior.8.50
+    name: "从句与复合句"
+    level: 2
+    parent: english.junior.8
+    sort_order: 50
+  - code: english.junior.8.50.10
+    name: "宾语从句：that 引导"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "that 引导宾语从句，口语中 that 常省略。"
+    detail:
+      examples:
+        - "I think (that) he is right."
+  - code: english.junior.8.50.20
+    name: "宾语从句：if / whether 引导"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "表示“是否”，if/whether 引导，语序为陈述语序。"
+    detail:
+      examples:
+        - "I don't know if he will come."
+  - code: english.junior.8.50.30
+    name: "宾语从句：特殊疑问词引导"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "由疑问词引导，从句用陈述语序。"
+    detail:
+      examples:
+        - "Do you know where he lives?"
+  - code: english.junior.8.50.40
+    name: "宾语从句的时态呼应"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 9]
+    sort_order: 40
+    summary: "主句为过去时，从句通常用相应的过去时态，客观真理除外。"
+    detail:
+      examples:
+        - "He said he was busy."
+  - code: english.junior.8.50.50
+    name: "时间状语从句"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "when, while, as, before, after, until, since, as soon as 引导。"
+    detail:
+      examples:
+        - "Call me as soon as you arrive."
+  - code: english.junior.8.50.60
+    name: "条件状语从句"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "if / unless 引导，主将从现。"
+    detail:
+      examples:
+        - "Unless you hurry, you'll be late."
+  - code: english.junior.8.50.70
+    name: "原因状语从句"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "because, since, as 引导，because 语气最强，不与 so 连用。"
+    detail:
+      examples:
+        - "He was late because it snowed."
+  - code: english.junior.8.50.80
+    name: "让步状语从句"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "although/though 引导，不与 but 连用，可与 yet 连用。"
+    detail:
+      examples:
+        - "Although it was cold, he went out."
+  - code: english.junior.8.50.90
+    name: "结果与目的状语从句"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 9]
+    sort_order: 90
+    summary: "so that 引导目的或结果，so...that 引导结果。"
+    detail:
+      examples:
+        - "He studies hard so that he can pass."
+  - code: english.junior.8.50.100
+    name: "反意疑问句"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "陈述部分肯定则附加部分否定，反之亦然，主谓一致。"
+    detail:
+      examples:
+        - "You like tea, don't you?"
+  - code: english.junior.8.50.110
+    name: "感叹句：What 与 How"
+    level: 3
+    parent: english.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 110
+    summary: "What 修饰名词，How 修饰形容词或副词。"
+    detail:
+      examples:
+        - "What a nice day! How beautiful it is!"
+  - code: english.junior.8.60
+    name: "交际用语"
+    level: 2
+    parent: english.junior.8
+    sort_order: 60
+  - code: english.junior.8.60.10
+    name: "交际：提出建议与劝告"
+    level: 3
+    parent: english.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "You should..., Why don't you..., had better 等表达建议。"
+    detail:
+      examples:
+        - "Why don't you take a rest?"
+  - code: english.junior.8.60.20
+    name: "交际：请求与许可"
+    level: 3
+    parent: english.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "Could you please...? May I...? 及其礼貌应答。"
+    detail:
+      examples:
+        - "— Could you open the window? — Sure."
+  - code: english.junior.8.60.30
+    name: "交际：道歉与抱怨"
+    level: 3
+    parent: english.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "I'm sorry for..., Excuse me 及回应表达。"
+    detail:
+      examples:
+        - "I'm sorry for being late."
+  - code: english.junior.8.60.40
+    name: "交际：看病与健康"
+    level: 3
+    parent: english.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "What's the matter? I have a headache. 等就医对话。"
+    detail:
+      examples:
+        - "— What's wrong? — I have a cold."
+  - code: english.junior.8.60.50
+    name: "交际：表达观点、同意与不同意"
+    level: 3
+    parent: english.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "I think..., In my opinion..., I agree/disagree 等。"
+    detail:
+      examples:
+        - "I couldn't agree more."
+  - code: english.junior.8.60.60
+    name: "交际：谈论计划与未来"
+    level: 3
+    parent: english.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "What are you going to do? I plan to... 等表达。"
+    detail:
+      examples:
+        - "I'm planning to visit my aunt."
+  - code: english.junior.8.60.70
+    name: "交际：比较与偏好"
+    level: 3
+    parent: english.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "Which do you prefer? I prefer... to... 表达偏好。"
+    detail:
+      examples:
+        - "I prefer tea to coffee."
+  - code: english.junior.8.70
+    name: "阅读理解"
+    level: 2
+    parent: english.junior.8
+    sort_order: 70
+  - code: english.junior.8.70.10
+    name: "阅读：主旨大意题"
+    level: 3
+    parent: english.junior.8.70
+    grade_range: [8, 9]
+    sort_order: 10
+    summary: "通过首尾句、段落主题句和反复出现的词概括全文中心。"
+    detail:
+      examples:
+        - "Q: What is the best title?"
+  - code: english.junior.8.70.20
+    name: "阅读：推理判断题"
+    level: 3
+    parent: english.junior.8.70
+    grade_range: [8, 9]
+    sort_order: 20
+    summary: "根据上下文线索和常识推出作者未明说的信息。"
+    detail:
+      examples:
+        - "Q: We can infer that ..."
+  - code: english.junior.8.70.30
+    name: "阅读：词义猜测题"
+    level: 3
+    parent: english.junior.8.70
+    grade_range: [8, 9]
+    sort_order: 30
+    summary: "利用构词、上下文、同义/反义、举例线索猜测生词词义。"
+    detail:
+      examples:
+        - "'It was a gloomy day, dark and sad.'"
+  - code: english.junior.8.70.40
+    name: "阅读：指代理解"
+    level: 3
+    parent: english.junior.8.70
+    grade_range: [8, 9]
+    sort_order: 40
+    summary: "确认 it, they, this 等指代词所指代的前文对象。"
+    detail:
+      examples:
+        - "Q: What does 'it' refer to?"
+  - code: english.junior.8.70.50
+    name: "阅读：记叙文"
+    level: 3
+    parent: english.junior.8.70
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "抓住 5W1H 要素和事件发展顺序，理解人物情感变化。"
+    detail:
+      examples:
+        - "A story about a lost dog."
+  - code: english.junior.8.70.60
+    name: "阅读：说明文"
+    level: 3
+    parent: english.junior.8.70
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "把握说明对象、特点与说明顺序，注意数据与举例。"
+    detail:
+      examples:
+        - "An article about solar energy."
+  - code: english.junior.8.70.70
+    name: "阅读：通知、广告与图表"
+    level: 3
+    parent: english.junior.8.70
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "从时间、地点、费用、联系方式等要素获取信息。"
+    detail:
+      examples:
+        - "A poster for a school concert."
+  - code: english.junior.8.80
+    name: "任务型阅读与完形"
+    level: 2
+    parent: english.junior.8
+    sort_order: 80
+  - code: english.junior.8.80.10
+    name: "任务型阅读：信息填空"
+    level: 3
+    parent: english.junior.8.80
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "根据短文提炼关键信息，用原文词或恰当变形填空。"
+    detail:
+      examples:
+        - "Fill in the table with information from the passage."
+  - code: english.junior.8.80.20
+    name: "任务型阅读：简答问题"
+    level: 3
+    parent: english.junior.8.80
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "用完整简洁的句子回答，注意人称、时态与语序。"
+    detail:
+      examples:
+        - "Q: Why did he leave? A: Because he was ill."
+  - code: english.junior.8.80.30
+    name: "完形填空：解题基本步骤"
+    level: 3
+    parent: english.junior.8.80
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "先通读全文把握大意，再逐空结合上下文选择，最后复读检查。"
+    detail:
+      examples:
+        - "Read first, choose second, check last."
+  - code: english.junior.8.80.40
+    name: "完形填空：词汇搭配与固定短语"
+    level: 3
+    parent: english.junior.8.80
+    grade_range: [8, 9]
+    sort_order: 40
+    summary: "利用动词短语、介词搭配和词性判断选项。"
+    detail:
+      examples:
+        - "be interested in / be good at"
+  - code: english.junior.8.90
+    name: "书面表达"
+    level: 2
+    parent: english.junior.8
+    sort_order: 90
+  - code: english.junior.8.90.10
+    name: "写作：书信格式与内容"
+    level: 3
+    parent: english.junior.8.90
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "掌握称呼、正文、结束语、署名及日期的格式。"
+    detail:
+      examples:
+        - "Dear Peter, ... Yours, Li Hua"
+  - code: english.junior.8.90.20
+    name: "写作：电子邮件"
+    level: 3
+    parent: english.junior.8.90
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "邮件含主题、称呼、正文、署名，语气亲切清楚。"
+    detail:
+      examples:
+        - "Subject: Greetings from London"
+  - code: english.junior.8.90.30
+    name: "写作：日记"
+    level: 3
+    parent: english.junior.8.90
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "含日期、星期、天气，用一般过去时记叙当天事件与感想。"
+    detail:
+      examples:
+        - "Monday, May 5th Sunny"
+  - code: english.junior.8.90.40
+    name: "写作：通知与启事"
+    level: 3
+    parent: english.junior.8.90
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "含 Notice 标题、事件、时间、地点、要求与落款。"
+    detail:
+      examples:
+        - "Notice: A English speech contest will be held..."
+  - code: english.junior.8.90.50
+    name: "写作：过渡词与逻辑连接"
+    level: 3
+    parent: english.junior.8.90
+    grade_range: [8, 9]
+    sort_order: 50
+    summary: "first, then, after that, however, besides 等使文章连贯。"
+    detail:
+      examples:
+        - "First..., Then..., Finally..."
+  - code: english.junior.8.90.60
+    name: "写作：段落结构：开头、主体、结尾"
+    level: 3
+    parent: english.junior.8.90
+    grade_range: [8, 9]
+    sort_order: 60
+    summary: "开头点题，主体展开，结尾总结或呼吁，使文章条理清晰。"
+    detail:
+      examples:
+        - "In my opinion, ... Therefore, ..."
+  - code: english.junior.8.90.70
+    name: "写作：说明理由与表达观点"
+    level: 3
+    parent: english.junior.8.90
+    grade_range: [8, 9]
+    sort_order: 70
+    summary: "用 I think/In my opinion + 理由 because 展开论述。"
+    detail:
+      examples:
+        - "I think reading is useful because..."
+  - code: english.junior.8.90.80
+    name: "写作：记叙文叙事"
+    level: 3
+    parent: english.junior.8.90
+    grade_range: [8, 9]
+    sort_order: 80
+    summary: "用过去时按时间顺序写经历，交代起因、经过、结果与感受。"
+    detail:
+      examples:
+        - "Last summer I went to Sanya."
+  - code: english.junior.8.100
+    name: "听力技巧"
+    level: 2
+    parent: english.junior.8
+    sort_order: 100
+  - code: english.junior.8.100.10
+    name: "听力策略：抓关键词与信息词"
+    level: 3
+    parent: english.junior.8.100
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "抓住名词、数字、否定词与转折词，把握说话重点。"
+    detail:
+      examples:
+        - "Notice 'but' and 'however'."
+  - code: english.junior.8.100.20
+    name: "听力策略：推断说话人关系与场景"
+    level: 3
+    parent: english.junior.8.100
+    grade_range: [8, 9]
+    sort_order: 20
+    summary: "根据称呼、语气、情景词判断人物关系和地点。"
+    detail:
+      examples:
+        - "'Your order, sir.' → restaurant"
+  - code: english.junior.8.100.30
+    name: "听力策略：长对话与短文听力"
+    level: 3
+    parent: english.junior.8.100
+    grade_range: [8, 9]
+    sort_order: 30
+    summary: "边听边做简要笔记，注意转折与更正信息。"
+    detail:
+      examples:
+        - "Take notes while listening."

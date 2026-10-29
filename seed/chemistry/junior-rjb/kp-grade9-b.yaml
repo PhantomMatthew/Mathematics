@@ -1,0 +1,627 @@
+# AI 起草，待教师审核（ai-draft-pending-teacher-review）
+subject: chemistry
+curriculum: junior-rjb
+points:
+  - code: chemistry.junior.9.11
+    name: "盐和化肥"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 110
+  - code: chemistry.junior.9.12
+    name: "化学与生活"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 120
+  - code: chemistry.junior.9.13
+    name: "实验基本操作与气体制取"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 130
+  - code: chemistry.junior.9.14
+    name: "化学计算"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 140
+  - code: chemistry.junior.9.10.50
+    name: "元素与原子的区别"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "元素讲种类不讲个数，原子既讲种类又讲个数；元素是同类原子的总称。"
+  - code: chemistry.junior.9.10.60
+    name: "分子的基本性质"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "分子质量和体积很小，不断运动，分子间有间隔，同种分子化学性质相同。"
+  - code: chemistry.junior.9.10.70
+    name: "原子的结构"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "原子由原子核（质子、中子）和核外电子构成，核电荷数＝质子数＝核外电子数。"
+  - code: chemistry.junior.9.10.80
+    name: "核外电子排布"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "电子分层排布，最外层电子数决定化学性质，可用原子结构示意图表示。"
+  - code: chemistry.junior.9.10.90
+    name: "离子"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "带电的原子或原子团；原子得失电子形成阴离子或阳离子，离子符号写在元素符号右上角。"
+  - code: chemistry.junior.9.10.100
+    name: "构成物质的粒子"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "物质由分子、原子或离子构成，如水由分子、铁由原子、氯化钠由离子构成。"
+  - code: chemistry.junior.9.10.110
+    name: "相对原子质量"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "以碳12原子质量的1/12为标准，其他原子的质量与它相比所得的比，近似等于质子数加中子数。"
+  - code: chemistry.junior.9.10.120
+    name: "元素"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "具有相同核电荷数（质子数）的一类原子的总称，决定元素种类的是质子数。"
+  - code: chemistry.junior.9.10.130
+    name: "元素符号"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "用拉丁字母表示元素，一大二小，如H、O、Na、Cl，可表示元素、一个原子、金属还可表示物质。"
+  - code: chemistry.junior.9.10.140
+    name: "元素在自然界的分布"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "地壳中含量前四位是氧、硅、铝、铁；人体中含量最多的是氧；空气中含量最多的是氮。"
+  - code: chemistry.junior.9.10.150
+    name: "元素周期表"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 150
+    summary: "按原子序数排列，横行为周期、纵列为族，单元格含原子序数、符号、名称、相对原子质量。"
+  - code: chemistry.junior.9.10.160
+    name: "单质与化合物"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 160
+    summary: "单质由同种元素组成的纯净物，化合物由不同种元素组成的纯净物。"
+  - code: chemistry.junior.9.10.170
+    name: "化合价"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 170
+    summary: "化合价表示原子间化合时得失或偏移电子的数目，有正价负价，单质中元素化合价为0。"
+  - code: chemistry.junior.9.10.180
+    name: "化合价的规则与计算"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 180
+    summary: "化合物中各元素正负化合价代数和为零，据此可求未知化合价或书写化学式。"
+    detail:
+      formulas:
+        - "\\sum(\\text{正价})+\\sum(\\text{负价})=0"
+  - code: chemistry.junior.9.10.190
+    name: "原子团"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 190
+    summary: "作为整体参加反应的原子集团，如OH、NO₃、SO₄、CO₃、NH₄，其化合价为整体表现。"
+  - code: chemistry.junior.9.10.200
+    name: "化学式的意义"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 200
+    summary: "宏观表示物质及其元素组成，微观表示分子及其原子构成，还可计算相对分子质量等。"
+  - code: chemistry.junior.9.10.210
+    name: "化学式的书写"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 210
+    summary: "单质按组成书写，化合物按正前负后并依据化合价交叉约简，氧化物氧写右边。"
+  - code: chemistry.junior.9.10.220
+    name: "化学式的读法与命名"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 220
+    summary: "“某化某”“某酸某”命名，读出原子个数，如CO₂二氧化碳、Fe₃O₄四氧化三铁。"
+  - code: chemistry.junior.9.10.230
+    name: "相对分子质量"
+    level: 3
+    parent: chemistry.junior.9.10
+    grade_range: [9, 9]
+    sort_order: 230
+    summary: "化学式中各原子相对原子质量的总和，如H₂O为18。"
+    detail:
+      formulas:
+        - "M_r=\\sum A_r"
+  - code: chemistry.junior.9.11.10
+    name: "盐的组成与分类"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "由金属离子（或铵根）和酸根离子构成的化合物，如NaCl、Na₂CO₃、CuSO₄。"
+  - code: chemistry.junior.9.11.20
+    name: "氯化钠"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "俗称食盐，可作调味品、防腐剂、融雪剂，生理盐水为0.9%氯化钠溶液。"
+  - code: chemistry.junior.9.11.30
+    name: "碳酸钠和碳酸氢钠"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "Na₂CO₃俗称纯碱，NaHCO₃俗称小苏打，水溶液均呈碱性，可制玻璃、发酵粉。"
+  - code: chemistry.junior.9.11.40
+    name: "碳酸钙"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "大理石、石灰石、贝壳的主要成分，难溶，高温分解生成氧化钙和二氧化碳。"
+    detail:
+      formulas:
+        - "\\mathrm{CaCO_3\\xrightarrow{高温}CaO+CO_2\\uparrow}"
+  - code: chemistry.junior.9.11.50
+    name: "碳酸盐的检验"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "碳酸盐与稀盐酸反应放出能使澄清石灰水变浑浊的气体。"
+    detail:
+      formulas:
+        - "\\mathrm{Na_2CO_3+2HCl=2NaCl+H_2O+CO_2\\uparrow}"
+  - code: chemistry.junior.9.11.60
+    name: "酸碱盐溶解性"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "钾钠铵盐硝酸盐皆溶，盐酸盐除AgCl，硫酸盐除BaSO₄，碳酸盐多不溶，碱多不溶。"
+  - code: chemistry.junior.9.11.70
+    name: "盐的化学性质"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "盐能与金属、酸、碱、某些盐反应，生成新金属、新酸、新碱、新盐。"
+  - code: chemistry.junior.9.11.80
+    name: "复分解反应"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "两种化合物相互交换成分生成另外两种化合物的反应，如酸碱中和、盐与盐的反应。"
+  - code: chemistry.junior.9.11.90
+    name: "复分解反应发生的条件"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "生成物中有沉淀、气体或水时才能发生，反应物须可溶（酸与难溶物除外）。"
+  - code: chemistry.junior.9.11.100
+    name: "常见离子的检验"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "可用AgNO₃检验Cl⁻，Ba²⁺检验SO₄²⁻，酸检验CO₃²⁻，碱与红色石蕊试纸检验NH₄⁺。"
+  - code: chemistry.junior.9.11.110
+    name: "离子共存"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "离子间若能生成沉淀、气体或水则不能大量共存，如H⁺与OH⁻、Ba²⁺与SO₄²⁻。"
+  - code: chemistry.junior.9.11.120
+    name: "物质的鉴别"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "根据物质特性差异，用指示剂、酸碱盐试剂等产生不同现象鉴别物质。"
+  - code: chemistry.junior.9.11.130
+    name: "物质的除杂与分离"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "除杂不引入新杂质，不减少主体物质，常用沉淀、气化、溶解、转化等方法。"
+  - code: chemistry.junior.9.11.140
+    name: "粗盐的提纯"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "粗盐经溶解、过滤、蒸发得到精盐，再用化学方法除去可溶性杂质钙镁硫酸盐。"
+  - code: chemistry.junior.9.11.150
+    name: "酸碱盐之间的转化"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 150
+    summary: "金属、氧化物、酸、碱、盐之间的相互转化关系，是推断题与制备题的基础。"
+  - code: chemistry.junior.9.11.160
+    name: "化肥的种类"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 160
+    summary: "化肥有氮肥、磷肥、钾肥和含两种以上养分的复合肥。"
+  - code: chemistry.junior.9.11.170
+    name: "氮、磷、钾肥的作用"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 170
+    summary: "氮肥使叶色浓绿，磷肥使根系发达抗寒旱，钾肥使茎秆粗壮抗倒伏。"
+  - code: chemistry.junior.9.11.180
+    name: "化肥的简易鉴别"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 180
+    summary: "氮、钾、磷肥可由外观、溶解性区分，铵态氮肥与熟石灰研磨放出刺激性氨气。"
+  - code: chemistry.junior.9.11.190
+    name: "化肥农药对环境的影响"
+    level: 3
+    parent: chemistry.junior.9.11
+    grade_range: [9, 9]
+    sort_order: 190
+    summary: "过量使用化肥农药导致土壤、水体污染，应合理施用并注意铵态氮肥不与碱性物质混用。"
+  - code: chemistry.junior.9.12.10
+    name: "人类重要的营养物质"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "蛋白质、糖类、油脂、维生素、无机盐和水是六大营养素。"
+  - code: chemistry.junior.9.12.20
+    name: "蛋白质"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "蛋白质是构成细胞的基本物质，由氨基酸构成，遇重金属盐、甲醛变性。"
+  - code: chemistry.junior.9.12.30
+    name: "糖类"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "糖类是人体主要供能物质，包括淀粉、葡萄糖、蔗糖等，在体内氧化放出能量。"
+  - code: chemistry.junior.9.12.40
+    name: "油脂和维生素"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "油脂是备用能源，维生素调节新陈代谢，缺维生素A、C分别引起夜盲症、坏血病。"
+  - code: chemistry.junior.9.12.50
+    name: "无机盐和水"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "水是人体含量最多的物质，无机盐参与体液平衡与骨骼构成。"
+  - code: chemistry.junior.9.12.60
+    name: "人体中的化学元素"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "人体含氧、碳、氢、氮等常量元素和铁、锌、碘等微量元素。"
+  - code: chemistry.junior.9.12.70
+    name: "元素与人体健康"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "缺钙易患佝偻病或骨质疏松，缺铁贫血，缺锌发育迟缓，缺碘甲状腺肿大，过量有害。"
+  - code: chemistry.junior.9.12.80
+    name: "有机化合物"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "含碳元素的化合物（碳的氧化物、碳酸盐等除外）称有机物，如甲烷、乙醇、淀粉。"
+  - code: chemistry.junior.9.12.90
+    name: "有机高分子材料"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "相对分子质量很大的有机物，分天然和合成两类，如纤维、塑料、橡胶。"
+  - code: chemistry.junior.9.12.100
+    name: "塑料、合成纤维和合成橡胶"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "三大合成材料具有强度高、耐腐蚀、质轻等性质，但降解困难。"
+  - code: chemistry.junior.9.12.110
+    name: "纤维的鉴别"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "灼烧棉线有烧纸味，羊毛有烧焦羽毛味，涤纶等合成纤维有刺激性气味并熔成球。"
+  - code: chemistry.junior.9.12.120
+    name: "白色污染"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "废弃塑料难降解造成污染，应减少使用、回收利用、开发可降解塑料。"
+  - code: chemistry.junior.9.12.130
+    name: "材料的分类"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "材料分金属材料、无机非金属材料、合成材料和复合材料，如玻璃钢属复合材料。"
+  - code: chemistry.junior.9.12.140
+    name: "食品安全"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "甲醛、黄曲霉素、亚硝酸盐有毒，不可食用霉变食品，限量使用食品添加剂。"
+  - code: chemistry.junior.9.12.150
+    name: "化学与健康、环境"
+    level: 3
+    parent: chemistry.junior.9.12
+    grade_range: [9, 9]
+    sort_order: 150
+    summary: "合理膳食、拒绝烟毒，利用化学知识辨别有害物质，保护健康与环境。"
+  - code: chemistry.junior.9.13.10
+    name: "常见化学仪器"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "试管、烧杯、锥形瓶、集气瓶、酒精灯、量筒、铁架台等仪器的名称与用途。"
+  - code: chemistry.junior.9.13.20
+    name: "药品的取用"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "固体用药匙或镊子，液体倾倒或滴管取，未说明用量时液体取1~2mL、固体盖满试管底。"
+  - code: chemistry.junior.9.13.30
+    name: "量筒的使用"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "读数时视线与凹液面最低处相平，仰视偏小、俯视偏大。"
+  - code: chemistry.junior.9.13.40
+    name: "托盘天平的使用"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "左物右码，精确到0.1g，易潮解或腐蚀性药品放在玻璃器皿中称量。"
+  - code: chemistry.junior.9.13.50
+    name: "天平在实验中的应用"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "用托盘天平称量反应前后物质质量以验证质量守恒定律或配制溶液。"
+  - code: chemistry.junior.9.13.60
+    name: "物质的加热"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "酒精灯外焰加热，试管内液体不超过1/3，试管口不对人，先预热后集中加热。"
+  - code: chemistry.junior.9.13.70
+    name: "仪器的洗涤与连接"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "玻璃仪器内壁水均匀附着不成股也不聚成滴即洗净，连接仪器注意润湿与旋转。"
+  - code: chemistry.junior.9.13.80
+    name: "装置气密性检查"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "导管一端浸入水中，手握试管外壁，导管口有气泡冒出则气密性良好。"
+  - code: chemistry.junior.9.13.90
+    name: "气体发生装置的选择"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "依据反应物状态和条件选固固加热型或固液常温型装置。"
+  - code: chemistry.junior.9.13.100
+    name: "气体收集装置的选择"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "依据气体密度和溶解性选排水法、向上或向下排空气法。"
+  - code: chemistry.junior.9.13.110
+    name: "气体的净化与干燥"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "用浓硫酸、碱石灰等除水，用饱和溶液等除杂，注意长进短出和试剂适用性。"
+  - code: chemistry.junior.9.13.120
+    name: "制取氧气的装置"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "高锰酸钾制氧用固固加热型，试管口塞棉花；过氧化氢制氧用固液常温型。"
+  - code: chemistry.junior.9.13.130
+    name: "氧气的检验与验满"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "将带火星木条伸入瓶内复燃为检验，放在瓶口复燃为验满。"
+  - code: chemistry.junior.9.13.140
+    name: "气体制取的一般思路"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "确定反应原理，选择发生装置、收集装置，检验与验满并总结规律。"
+  - code: chemistry.junior.9.13.150
+    name: "控制变量与对比实验"
+    level: 3
+    parent: chemistry.junior.9.13
+    grade_range: [9, 9]
+    sort_order: 150
+    summary: "每次只改变一个条件，其他条件相同，通过对照得出结论，如探究燃烧、生锈条件。"
+  - code: chemistry.junior.9.14.10
+    name: "原子个数比的计算"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "由化学式下标直接得到各元素原子个数比，如CO₂中C:O＝1:2。"
+  - code: chemistry.junior.9.14.20
+    name: "化合物中元素质量比"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "各元素相对原子质量与原子个数乘积之比，如H₂O中H:O＝1:8。"
+  - code: chemistry.junior.9.14.30
+    name: "元素的质量分数"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "某元素质量分数＝该元素相对原子质量×原子数÷相对分子质量×100%。"
+    detail:
+      formulas:
+        - "w=\\frac{n\\cdot A_r}{M_r}\\times100\\%"
+  - code: chemistry.junior.9.14.40
+    name: "化合物与元素质量互算"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "化合物质量×元素质量分数＝元素质量，可求化肥含氮量、药品含钙量。"
+  - code: chemistry.junior.9.14.50
+    name: "化肥中氮元素的计算"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "计算尿素、硝酸铵等含氮量并比较肥效，求样品纯度。"
+  - code: chemistry.junior.9.14.60
+    name: "根据化学方程式的基本计算"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "质量比等于相对分子质量与系数乘积之比，由已知物质量求另一物质量。"
+  - code: chemistry.junior.9.14.70
+    name: "化学方程式计算的格式"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "设、写、列、求、答：设未知数、写方程式、列比例式、求解并作答，单位须统一。"
+  - code: chemistry.junior.9.14.80
+    name: "含杂质物质的计算"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "先求纯物质的质量＝总质量×纯度，再代入方程式计算，杂质不参与反应。"
+  - code: chemistry.junior.9.14.90
+    name: "样品纯度的计算"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "由生成气体或沉淀质量求样品中纯物质质量，再除以样品质量得纯度。"
+  - code: chemistry.junior.9.14.100
+    name: "气体体积与质量的换算"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "气体质量＝体积×密度，用于氢气、二氧化碳等气体的方程式计算。"
+  - code: chemistry.junior.9.14.110
+    name: "溶液中溶质质量分数与方程式综合"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "代入方程式的是纯溶质质量，反应后溶液质量＝反应前总质量－气体－沉淀。"
+  - code: chemistry.junior.9.14.120
+    name: "质量差法"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "利用反应前后固体或溶液质量差，如生成气体质量，求反应物质量。"
+  - code: chemistry.junior.9.14.130
+    name: "过量与恰好反应"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "比较两种反应物的质量比判断谁过量，按不足者计算生成物。"
+  - code: chemistry.junior.9.14.140
+    name: "表格数据型计算"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "分析各次加入量与生成量的关系，找出恰好完全反应的数据进行计算。"
+  - code: chemistry.junior.9.14.150
+    name: "图像型计算"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 150
+    summary: "读取图像拐点（恰好反应）的横纵坐标，代入方程式求解。"
+  - code: chemistry.junior.9.14.160
+    name: "混合物成分的计算"
+    level: 3
+    parent: chemistry.junior.9.14
+    grade_range: [9, 9]
+    sort_order: 160
+    summary: "设各成分质量，列方程组或利用质量守恒求各物质含量。"

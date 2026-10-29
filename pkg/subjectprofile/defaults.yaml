@@ -1,0 +1,74 @@
+profiles:
+  - code: math
+    name: 数学
+    aliases: [mathematics, 初中数学, 高中数学]
+    comparison: math
+    generation_instructions: >-
+      Generate mathematics questions with precise notation, sufficient conditions,
+      a correct answer, and a valid derivation.
+    verification_instructions: >-
+      Verify mathematical correctness, domain restrictions, and all stated conditions.
+      Accept mathematically equivalent expressions where appropriate.
+    grading_instructions: >-
+      Grade mathematical correctness and equivalence under the stated domain and
+      conditions. Equivalent mathematical notation may be normalized.
+  - code: chinese
+    name: 语文
+    aliases: [中文, 汉语, 初中语文, 高中语文]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate Chinese-language questions grounded in supplied text and learning goals.
+      Distinguish reading comprehension, vocabulary, and writing; provide evidence-based answers.
+    verification_instructions: >-
+      Verify meaning, contextual interpretation, and textual evidence.
+      Do not replace language assessment with mathematical equivalence.
+    grading_instructions: >-
+      Assess meaning, required points, and support from the text according to the task.
+      Do not mechanically reject valid paraphrases in semantic grading.
+      Deterministic answer comparison remains strict; preserve wording and punctuation.
+  - code: english
+    name: 英语
+    aliases: [英文, 初中英语, 高中英语]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate English questions matching the requested language skill and context.
+      Preserve grammar, spelling, capitalization, punctuation, and internal spacing in answers.
+    verification_instructions: >-
+      Check meaning, grammar, spelling, case, and punctuation against the exact task.
+      Preserve the original answer text; do not lowercase or remove punctuation or internal spaces.
+    grading_instructions: >-
+      Evaluate grammar, spelling, meaning, case, and punctuation as required by the task.
+      Preserve answer text and use strict deterministic comparison, trimming only outer whitespace.
+      Never use mathematical normalization.
+  - code: physics
+    name: 物理
+    aliases: [初中物理, 高中物理]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate physics questions with explicit physical assumptions, quantities, units,
+      and boundary or experimental conditions.
+    verification_instructions: >-
+      Verify physical laws, dimensions, units, signs, significant figures when required,
+      and validity under the stated conditions.
+    grading_instructions: >-
+      Assess the physical result together with units and applicable conditions.
+      Do not discard units or normalize case and notation as if this were pure mathematics.
+      Deterministic comparison is strict.
+  - code: chemistry
+    name: 化学
+    aliases: [初中化学, 高中化学]
+    comparison: strict
+    partial_credit: true
+    generation_instructions: >-
+      Generate chemistry questions with correct element-symbol capitalization,
+      formula subscripts, ionic charges, reaction conditions, and balanced equations.
+    verification_instructions: >-
+      Verify chemical identity, formula capitalization and subscripts, ionic charge,
+      atom and charge balance, reaction conditions, and states where specified.
+    grading_instructions: >-
+      Preserve element-symbol case, formula subscripts, charges, coefficients, and
+      reaction conditions. Check atom and charge balance. Do not lowercase formulas
+      or strip meaningful notation; deterministic comparison is strict.

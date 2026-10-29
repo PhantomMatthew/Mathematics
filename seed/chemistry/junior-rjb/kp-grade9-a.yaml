@@ -1,0 +1,934 @@
+# AI 起草，待教师审核（ai-draft-pending-teacher-review）
+subject: chemistry
+curriculum: junior-rjb
+points:
+  - code: chemistry.junior.9.1
+    name: "走进化学世界"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 10
+  - code: chemistry.junior.9.2
+    name: "空气与氧气"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 20
+  - code: chemistry.junior.9.3
+    name: "自然界的水"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 30
+  - code: chemistry.junior.9.4
+    name: "化学方程式与质量守恒"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 40
+  - code: chemistry.junior.9.5
+    name: "碳和碳的氧化物"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 50
+  - code: chemistry.junior.9.6
+    name: "燃料及其利用"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 60
+  - code: chemistry.junior.9.7
+    name: "金属和金属材料"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 70
+  - code: chemistry.junior.9.8
+    name: "溶液"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 80
+  - code: chemistry.junior.9.9
+    name: "酸和碱"
+    level: 2
+    parent: chemistry.junior.9
+    sort_order: 90
+  - code: chemistry.junior.9.1.10
+    name: "化学研究的对象"
+    level: 3
+    parent: chemistry.junior.9.1
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "化学是研究物质的组成、结构、性质及其变化规律的科学，与能源、材料、环境、健康密切相关。"
+  - code: chemistry.junior.9.1.20
+    name: "化学实验安全规则"
+    level: 3
+    parent: chemistry.junior.9.1
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "不直接闻、尝药品，不用手接触药品，酒精灯用灯帽盖灭，实验后清理，遇意外按规范处理。"
+  - code: chemistry.junior.9.1.30
+    name: "物理性质与化学性质"
+    level: 3
+    parent: chemistry.junior.9.1
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "物理性质不需化学变化就表现（颜色、状态、密度等），化学性质须在化学变化中表现（可燃性、氧化性等）。"
+  - code: chemistry.junior.9.1.40
+    name: "对蜡烛及其燃烧的探究"
+    level: 3
+    parent: chemistry.junior.9.1
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "观察蜡烛燃烧前后及火焰各层温度，用干冷烧杯和澄清石灰水证明产物有水和二氧化碳。"
+  - code: chemistry.junior.9.1.50
+    name: "对人体吸入空气和呼出气体的探究"
+    level: 3
+    parent: chemistry.junior.9.1
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "呼出气体比吸入空气中二氧化碳、水蒸气多，氧气少，可用澄清石灰水、燃着木条、玻璃片对比验证。"
+  - code: chemistry.junior.9.1.60
+    name: "科学探究的一般过程"
+    level: 3
+    parent: chemistry.junior.9.1
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "提出问题、猜想与假设、设计实验、进行实验、收集证据、解释与结论、反思与评价。"
+  - code: chemistry.junior.9.2.10
+    name: "纯净物与混合物"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "纯净物由一种物质组成，混合物由两种或多种物质混合而成，各成分保持原有化学性质。"
+  - code: chemistry.junior.9.2.20
+    name: "空气的成分"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "按体积分数计，氮气约78%，氧气约21%，稀有气体约0.94%，二氧化碳约0.03%，其他气体和杂质约0.03%。"
+  - code: chemistry.junior.9.2.30
+    name: "测定空气中氧气含量"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "用红磷在密闭容器中燃烧耗尽氧气，水倒吸入集气瓶约占五分之一体积，证明氧气约占空气体积的1/5。"
+    detail:
+      formulas:
+        - "\\mathrm{4P+5O_2\\xrightarrow{点燃}2P_2O_5}"
+  - code: chemistry.junior.9.2.40
+    name: "氮气与稀有气体"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "氮气化学性质不活泼，可作保护气、制氮肥；稀有气体化学性质极不活泼，可作保护气和电光源。"
+  - code: chemistry.junior.9.2.50
+    name: "氧气的工业制法"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "工业上利用液态氮和液态氧沸点不同，分离液态空气制氧，属于物理变化。"
+  - code: chemistry.junior.9.2.60
+    name: "空气污染与保护"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "有害气体（SO₂、CO、NO₂）和烟尘污染空气，应加强监测、减少排放、植树造林。"
+  - code: chemistry.junior.9.2.70
+    name: "氧气的性质"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "氧气无色无味，密度略大于空气，不易溶于水；化学性质较活泼，能支持燃烧和供给呼吸。"
+  - code: chemistry.junior.9.2.80
+    name: "氧气与常见物质的反应"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "木炭、硫、铁丝、镁、磷、氢气在氧气中燃烧现象各异，如铁丝火星四射生成黑色固体。"
+    detail:
+      formulas:
+        - "\\mathrm{3Fe+2O_2\\xrightarrow{点燃}Fe_3O_4}"
+        - "\\mathrm{S+O_2\\xrightarrow{点燃}SO_2}"
+  - code: chemistry.junior.9.2.90
+    name: "化合反应与分解反应"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "化合反应是多变一，分解反应是一变多，是判断反应类型的基本方法。"
+  - code: chemistry.junior.9.2.100
+    name: "氧化反应"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "物质与氧发生的反应叫氧化反应，包括剧烈的燃烧与缓慢氧化（如铁生锈、食物腐败、呼吸）。"
+  - code: chemistry.junior.9.2.110
+    name: "催化剂与催化作用"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "催化剂能改变化学反应速率，而本身质量和化学性质在反应前后不变。"
+  - code: chemistry.junior.9.2.120
+    name: "氧化物"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "由两种元素组成且其中一种是氧元素的化合物，如CO₂、H₂O、Fe₂O₃。"
+  - code: chemistry.junior.9.2.130
+    name: "氧气的实验室制取原理"
+    level: 3
+    parent: chemistry.junior.9.2
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "可用高锰酸钾、氯酸钾（MnO₂催化）加热或过氧化氢（MnO₂催化）分解制取氧气。"
+    detail:
+      formulas:
+        - "\\mathrm{2KMnO_4\\xrightarrow{\\triangle}K_2MnO_4+MnO_2+O_2\\uparrow}"
+        - "\\mathrm{2H_2O_2\\xrightarrow{MnO_2}2H_2O+O_2\\uparrow}"
+  - code: chemistry.junior.9.3.10
+    name: "爱护水资源"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "地球淡水资源有限，应节约用水并防治水体污染，工业、农业和生活污染是主要来源。"
+  - code: chemistry.junior.9.3.20
+    name: "水的净化"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "净水方法有沉淀、过滤、吸附、蒸馏等，其中蒸馏净化程度最高，活性炭可吸附色素异味。"
+  - code: chemistry.junior.9.3.30
+    name: "过滤"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "过滤用于分离不溶性固体与液体，操作要点为“一贴二低三靠”，玻璃棒起引流作用。"
+  - code: chemistry.junior.9.3.40
+    name: "硬水与软水"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "含较多可溶性钙镁化合物的水为硬水，可用肥皂水区分，生活中用煮沸、实验室用蒸馏软化。"
+  - code: chemistry.junior.9.3.50
+    name: "蒸馏"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "利用混合物中各成分沸点不同加热汽化再冷凝，得到纯度较高的蒸馏水。"
+  - code: chemistry.junior.9.3.60
+    name: "水的电解"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "电解水时负极产生氢气、正极产生氧气，体积比约为2:1，水通电生成氢气和氧气。"
+    detail:
+      formulas:
+        - "\\mathrm{2H_2O\\xrightarrow{通电}2H_2\\uparrow+O_2\\uparrow}"
+  - code: chemistry.junior.9.3.70
+    name: "水的组成"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "水由氢元素和氧元素组成，水是化合物，一个水分子由两个氢原子和一个氧原子构成。"
+  - code: chemistry.junior.9.3.80
+    name: "氢气的性质与用途"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "氢气是密度最小的气体，难溶于水，具有可燃性和还原性，燃烧产物只有水。"
+    detail:
+      formulas:
+        - "\\mathrm{2H_2+O_2\\xrightarrow{点燃}2H_2O}"
+  - code: chemistry.junior.9.3.90
+    name: "氢气验纯与安全"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "点燃氢气前必须验纯，混有空气或氧气点燃可能爆炸，爆炸极限约4%~74.2%。"
+  - code: chemistry.junior.9.3.100
+    name: "氢气的实验室制取"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "用锌粒和稀硫酸（或稀盐酸）常温反应制氢，发生装置固液不加热，用排水法或向下排空气法收集。"
+    detail:
+      formulas:
+        - "\\mathrm{Zn+H_2SO_4=ZnSO_4+H_2\\uparrow}"
+  - code: chemistry.junior.9.3.110
+    name: "氢能源"
+    level: 3
+    parent: chemistry.junior.9.3
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "氢气热值高、燃烧产物无污染，是理想能源，但制取成本高和储存运输困难限制了推广。"
+  - code: chemistry.junior.9.4.10
+    name: "质量守恒定律"
+    level: 3
+    parent: chemistry.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "参加化学反应的各物质质量总和等于反应后生成的各物质质量总和。"
+  - code: chemistry.junior.9.4.20
+    name: "质量守恒定律的实验验证"
+    level: 3
+    parent: chemistry.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "有气体参加或生成的反应须在密闭容器中进行，否则天平不平衡，不能说明不遵守定律。"
+  - code: chemistry.junior.9.4.30
+    name: "质量守恒的微观解释"
+    level: 3
+    parent: chemistry.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "化学反应前后原子的种类、数目、质量不变，所以物质总质量不变。"
+  - code: chemistry.junior.9.4.40
+    name: "质量守恒定律的应用"
+    level: 3
+    parent: chemistry.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "据原子种类和数目守恒推断物质化学式、元素组成，并解释反应前后质量变化。"
+  - code: chemistry.junior.9.4.50
+    name: "化学方程式的意义与读法"
+    level: 3
+    parent: chemistry.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "表示反应物、生成物、反应条件，各物质的粒子个数比和质量比。"
+  - code: chemistry.junior.9.4.60
+    name: "化学方程式的书写原则与步骤"
+    level: 3
+    parent: chemistry.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "以客观事实为依据、遵守质量守恒定律，按“写、配、注、等”书写。"
+  - code: chemistry.junior.9.4.70
+    name: "化学方程式的配平"
+    level: 3
+    parent: chemistry.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "在化学式前加系数使两边每种原子数相等，常用最小公倍数法、观察法、奇数配偶法。"
+    detail:
+      formulas:
+        - "\\mathrm{2Mg+O_2\\xrightarrow{点燃}2MgO}"
+  - code: chemistry.junior.9.4.80
+    name: "反应条件与气体沉淀符号"
+    level: 3
+    parent: chemistry.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "条件写在等号上方，生成物中气体标↑、沉淀标↓，反应物有气体时生成气体不标↑。"
+  - code: chemistry.junior.9.4.90
+    name: "微观反应示意图"
+    level: 3
+    parent: chemistry.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "通过分子模型图判断反应物、生成物、反应类型，并写出化学方程式。"
+  - code: chemistry.junior.9.4.100
+    name: "基本反应类型"
+    level: 3
+    parent: chemistry.junior.9.4
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "化合、分解、置换、复分解四种基本反应类型的特征与判断。"
+  - code: chemistry.junior.9.5.10
+    name: "碳单质"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "金刚石、石墨、C₆₀是碳元素组成的不同单质，碳原子排列方式不同，物理性质差异很大。"
+  - code: chemistry.junior.9.5.20
+    name: "碳单质的物理性质与用途"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "金刚石硬度大用作钻头，石墨软且导电用作电极、铅笔芯，活性炭有吸附性。"
+  - code: chemistry.junior.9.5.30
+    name: "碳的化学性质"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "常温下碳化学性质稳定，高温下具有可燃性和还原性。"
+    detail:
+      formulas:
+        - "\\mathrm{C+O_2\\xrightarrow{点燃}CO_2}"
+        - "\\mathrm{2C+O_2\\xrightarrow{点燃}2CO}"
+  - code: chemistry.junior.9.5.40
+    name: "碳还原氧化铜"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "黑色粉末变红，澄清石灰水变浑浊，木炭夺取氧化铜中的氧体现还原性。"
+    detail:
+      formulas:
+        - "\\mathrm{C+2CuO\\xrightarrow{高温}2Cu+CO_2\\uparrow}"
+  - code: chemistry.junior.9.5.50
+    name: "氧化还原的初步认识"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "物质得氧被氧化是还原剂，失氧被还原是氧化剂，氧化与还原同时发生。"
+  - code: chemistry.junior.9.5.60
+    name: "二氧化碳的物理性质"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "二氧化碳无色无味，密度比空气大，能溶于水，固态称干冰。"
+  - code: chemistry.junior.9.5.70
+    name: "二氧化碳的化学性质"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "不燃烧也不支持燃烧，能与水反应生成碳酸，与石灰水反应生成碳酸钙沉淀。"
+    detail:
+      formulas:
+        - "\\mathrm{CO_2+H_2O=H_2CO_3}"
+        - "\\mathrm{CO_2+Ca(OH)_2=CaCO_3\\downarrow+H_2O}"
+  - code: chemistry.junior.9.5.80
+    name: "二氧化碳的实验室制取"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "用大理石或石灰石与稀盐酸反应，固液常温型发生装置，向上排空气法收集。"
+    detail:
+      formulas:
+        - "\\mathrm{CaCO_3+2HCl=CaCl_2+H_2O+CO_2\\uparrow}"
+  - code: chemistry.junior.9.5.90
+    name: "二氧化碳的检验与验满"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "通入澄清石灰水变浑浊为检验；燃着的木条放在集气瓶口熄灭为验满。"
+  - code: chemistry.junior.9.5.100
+    name: "二氧化碳的用途"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "可用于灭火、制冷剂（干冰）、气体肥料和制碳酸饮料等，利用其物理和化学性质。"
+  - code: chemistry.junior.9.5.110
+    name: "温室效应与低碳生活"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "CO₂等气体增多导致温室效应，应减少化石燃料使用、植树造林、践行低碳生活。"
+  - code: chemistry.junior.9.5.120
+    name: "自然界的碳循环"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "光合作用吸收CO₂、呼吸和燃烧释放CO₂，使大气中碳含量保持相对平衡。"
+  - code: chemistry.junior.9.5.130
+    name: "一氧化碳的性质"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "一氧化碳无色无味、难溶于水，具有可燃性和还原性。"
+    detail:
+      formulas:
+        - "\\mathrm{2CO+O_2\\xrightarrow{点燃}2CO_2}"
+  - code: chemistry.junior.9.5.140
+    name: "一氧化碳的毒性"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "CO与血红蛋白结合使人缺氧中毒，煤气泄漏、含碳燃料不充分燃烧时易产生。"
+  - code: chemistry.junior.9.5.150
+    name: "一氧化碳还原氧化铜与氧化铁"
+    level: 3
+    parent: chemistry.junior.9.5
+    grade_range: [9, 9]
+    sort_order: 150
+    summary: "CO在加热或高温下夺取金属氧化物中的氧，尾气需点燃或收集处理。"
+    detail:
+      formulas:
+        - "\\mathrm{3CO+Fe_2O_3\\xrightarrow{高温}2Fe+3CO_2}"
+  - code: chemistry.junior.9.6.10
+    name: "燃烧的条件"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "燃烧须同时满足：有可燃物、与氧气接触、温度达到着火点。"
+  - code: chemistry.junior.9.6.20
+    name: "灭火的原理和方法"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "隔离可燃物、隔绝氧气、降温到着火点以下，破坏任一条件即可灭火。"
+  - code: chemistry.junior.9.6.30
+    name: "火灾自救与安全常识"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "遇火灾应捂口鼻低姿撤离、拨打119；油锅着火盖锅盖，电器着火先断电。"
+  - code: chemistry.junior.9.6.40
+    name: "爆炸"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "可燃性气体或粉尘与空气混合，遇明火在有限空间急速燃烧使气体体积迅速膨胀而发生爆炸。"
+  - code: chemistry.junior.9.6.50
+    name: "燃料的充分燃烧"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "增大氧气浓度或增大与空气接触面积可使燃料充分燃烧，不充分燃烧浪费能源且产生CO。"
+  - code: chemistry.junior.9.6.60
+    name: "化石燃料"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "煤、石油、天然气是不可再生的化石燃料，主要含碳、氢元素。"
+  - code: chemistry.junior.9.6.70
+    name: "煤和石油的综合利用"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "煤干馏得焦炭、煤焦油、焦炉气；石油分馏得汽油、煤油、柴油等，均属混合物的加工。"
+  - code: chemistry.junior.9.6.80
+    name: "甲烷"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "天然气主要成分，无色无味、难溶于水、密度比空气小，具有可燃性，点燃前须验纯。"
+    detail:
+      formulas:
+        - "\\mathrm{CH_4+2O_2\\xrightarrow{点燃}CO_2+2H_2O}"
+  - code: chemistry.junior.9.6.90
+    name: "乙醇"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "乙醇俗称酒精，可燃，是可再生能源，可作燃料，乙醇汽油能减少污染。"
+    detail:
+      formulas:
+        - "\\mathrm{C_2H_5OH+3O_2\\xrightarrow{点燃}2CO_2+3H_2O}"
+  - code: chemistry.junior.9.6.100
+    name: "化学反应中的能量变化"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "化学反应常伴随放热或吸热，如燃烧、生石灰与水反应放热。"
+  - code: chemistry.junior.9.6.110
+    name: "燃料燃烧对环境的影响"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "化石燃料燃烧产生SO₂、NO₂导致酸雨，产生CO₂加剧温室效应，并产生可吸入颗粒物。"
+  - code: chemistry.junior.9.6.120
+    name: "新能源的开发利用"
+    level: 3
+    parent: chemistry.junior.9.6
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "太阳能、风能、地热能、潮汐能、核能、氢能等清洁高效，可缓解能源危机和污染。"
+  - code: chemistry.junior.9.7.10
+    name: "金属的物理性质"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "金属多有金属光泽，具导电、导热、延展性，密度、硬度、熔点因金属而异。"
+  - code: chemistry.junior.9.7.20
+    name: "合金"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "在金属中加热熔合其他金属或非金属形成的具有金属特性的混合物，硬度大、熔点低、抗腐蚀。"
+  - code: chemistry.junior.9.7.30
+    name: "生铁和钢"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "生铁含碳2%~4.3%，钢含碳0.03%~2%，均为铁碳合金，性能不同。"
+  - code: chemistry.junior.9.7.40
+    name: "金属与氧气的反应"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "镁、铝常温下易被氧化，铁、铜加热或点燃反应，金这类金属高温下也不反应。"
+    detail:
+      formulas:
+        - "\\mathrm{4Al+3O_2=2Al_2O_3}"
+        - "\\mathrm{2Cu+O_2\\xrightarrow{\\triangle}2CuO}"
+  - code: chemistry.junior.9.7.50
+    name: "铝的抗腐蚀性"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "铝表面形成致密氧化铝薄膜，阻止内部铝进一步被氧化，因此铝制品耐腐蚀。"
+  - code: chemistry.junior.9.7.60
+    name: "金属与稀酸的反应"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "活泼金属与稀盐酸、稀硫酸反应生成盐和氢气，位于氢前的金属才能反应。"
+    detail:
+      formulas:
+        - "\\mathrm{Fe+2HCl=FeCl_2+H_2\\uparrow}"
+  - code: chemistry.junior.9.7.70
+    name: "置换反应"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "由一种单质与一种化合物反应生成另一种单质和另一种化合物的反应。"
+  - code: chemistry.junior.9.7.80
+    name: "金属与盐溶液的反应"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "活动性强的金属可将弱的金属从其盐溶液中置换出来，如铁与硫酸铜溶液。"
+    detail:
+      formulas:
+        - "\\mathrm{Fe+CuSO_4=FeSO_4+Cu}"
+  - code: chemistry.junior.9.7.90
+    name: "金属活动性顺序"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "K Ca Na Mg Al Zn Fe Sn Pb (H) Cu Hg Ag Pt Au，从左到右活动性依次减弱。"
+  - code: chemistry.junior.9.7.100
+    name: "金属活动性顺序的应用"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "判断金属与酸、盐溶液能否反应及反应快慢，比较金属活动性，探究金属成分。"
+  - code: chemistry.junior.9.7.110
+    name: "金属矿物与金属冶炼"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "赤铁矿、磁铁矿、铝土矿等是金属矿物，不活泼金属以单质存在，多数以化合物形式存在。"
+  - code: chemistry.junior.9.7.120
+    name: "工业炼铁"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "高炉中以焦炭产生的CO在高温下还原铁矿石，得到生铁。"
+    detail:
+      formulas:
+        - "\\mathrm{Fe_2O_3+3CO\\xrightarrow{高温}2Fe+3CO_2}"
+  - code: chemistry.junior.9.7.130
+    name: "铁生锈的条件"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "铁与氧气和水同时接触才生锈，铁锈主要成分是疏松多孔的Fe₂O₃。"
+  - code: chemistry.junior.9.7.140
+    name: "金属防锈措施"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "保持表面干燥、涂油漆、镀金属、制成不锈钢等合金，隔绝氧气和水。"
+  - code: chemistry.junior.9.7.150
+    name: "金属资源的保护"
+    level: 3
+    parent: chemistry.junior.9.7
+    grade_range: [9, 9]
+    sort_order: 150
+    summary: "可通过防锈、回收利用、合理开采、寻找代用品来保护金属资源。"
+  - code: chemistry.junior.9.8.10
+    name: "溶液的形成与特征"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "溶液是一种或几种物质分散到另一种物质里形成的均一、稳定的混合物。"
+  - code: chemistry.junior.9.8.20
+    name: "溶质和溶剂"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "被溶解的物质为溶质，能溶解其他物质的为溶剂，水是最常用溶剂，有水时水为溶剂。"
+  - code: chemistry.junior.9.8.30
+    name: "乳化现象"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "洗涤剂使植物油在水中分散成细小液滴而不聚集，属乳化而非溶解。"
+  - code: chemistry.junior.9.8.40
+    name: "溶解时的吸热与放热"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "NaOH、浓硫酸溶于水放热，NH₄NO₃溶于水吸热，NaCl溶于水温度变化不大。"
+  - code: chemistry.junior.9.8.50
+    name: "溶液的导电性"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "溶液能导电是因为含有自由移动的离子，蔗糖等溶液不含离子故不导电。"
+  - code: chemistry.junior.9.8.60
+    name: "饱和溶液与不饱和溶液"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "一定温度下不能继续溶解某溶质的溶液为该溶质的饱和溶液，反之为不饱和溶液。"
+  - code: chemistry.junior.9.8.70
+    name: "饱和溶液与不饱和溶液的转化"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "多数物质不饱和变饱和：加溶质、蒸发溶剂、降温；饱和变不饱和则相反。"
+  - code: chemistry.junior.9.8.80
+    name: "固体的溶解度"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "一定温度下，某固态物质在100g溶剂里达到饱和状态所溶解的质量。"
+  - code: chemistry.junior.9.8.90
+    name: "溶解度曲线"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "曲线表示溶解度随温度变化，可查某温度下溶解度、比较大小、判断结晶方法。"
+  - code: chemistry.junior.9.8.100
+    name: "气体的溶解度"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "气体溶解度随温度升高而减小，随压强增大而增大。"
+  - code: chemistry.junior.9.8.110
+    name: "结晶"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "溶解度受温度影响小的用蒸发结晶，影响大的用降温结晶（冷却热饱和溶液）。"
+  - code: chemistry.junior.9.8.120
+    name: "溶质的质量分数"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "溶质质量与溶液质量之比，反映溶液浓度，同温度饱和溶液最大质量分数与溶解度相关。"
+    detail:
+      formulas:
+        - "w=\\frac{m_{质}}{m_{液}}\\times100\\%"
+  - code: chemistry.junior.9.8.130
+    name: "溶液的稀释与浓缩计算"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "稀释前后溶质质量不变，即浓溶液质量×浓度＝稀溶液质量×浓度。"
+    detail:
+      formulas:
+        - "m_1w_1=m_2w_2"
+  - code: chemistry.junior.9.8.140
+    name: "配制一定溶质质量分数的溶液"
+    level: 3
+    parent: chemistry.junior.9.8
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "步骤为计算、称量（量取）、溶解、装瓶贴标签；误差来自称量、量取和转移。"
+  - code: chemistry.junior.9.9.10
+    name: "酸碱指示剂"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 10
+    summary: "紫色石蕊遇酸变红遇碱变蓝，无色酚酞遇酸不变色遇碱变红。"
+  - code: chemistry.junior.9.9.20
+    name: "常见的酸"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 20
+    summary: "盐酸、硫酸是常见的酸，由氢离子与酸根离子构成，溶液均显酸性。"
+  - code: chemistry.junior.9.9.30
+    name: "盐酸"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 30
+    summary: "浓盐酸有挥发性和刺激性气味，瓶口出现白雾，工业用于除锈、制药。"
+  - code: chemistry.junior.9.9.40
+    name: "硫酸"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 40
+    summary: "浓硫酸有吸水性、脱水性和强腐蚀性，工业用于除锈、制化肥。"
+  - code: chemistry.junior.9.9.50
+    name: "浓硫酸的稀释"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 50
+    summary: "稀释须将浓硫酸沿器壁缓缓倒入水中并不断搅拌，切不可将水倒入浓硫酸。"
+  - code: chemistry.junior.9.9.60
+    name: "酸的化学通性"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 60
+    summary: "酸能使指示剂变色，与活泼金属、金属氧化物、碱、某些盐反应。"
+    detail:
+      formulas:
+        - "\\mathrm{Fe_2O_3+6HCl=2FeCl_3+3H_2O}"
+  - code: chemistry.junior.9.9.70
+    name: "酸具有通性的原因"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 70
+    summary: "酸溶液中的阳离子全是H⁺，所以化学性质相似；阴离子不同导致个性不同。"
+  - code: chemistry.junior.9.9.80
+    name: "氢氧化钠"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 80
+    summary: "俗称烧碱、火碱、苛性钠，易潮解、溶于水放热，有强腐蚀性，可作干燥剂。"
+  - code: chemistry.junior.9.9.90
+    name: "氢氧化钙"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 90
+    summary: "俗称熟石灰、消石灰，微溶于水，由生石灰与水反应得到，可改良酸性土壤。"
+  - code: chemistry.junior.9.9.100
+    name: "氧化钙与水的反应"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 100
+    summary: "生石灰与水反应生成氢氧化钙并放出大量热，可作干燥剂和自热材料。"
+    detail:
+      formulas:
+        - "\\mathrm{CaO+H_2O=Ca(OH)_2}"
+  - code: chemistry.junior.9.9.110
+    name: "碱的化学通性"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 110
+    summary: "碱能使指示剂变色，与非金属氧化物、酸、某些盐反应。"
+    detail:
+      formulas:
+        - "\\mathrm{2NaOH+CO_2=Na_2CO_3+H_2O}"
+  - code: chemistry.junior.9.9.120
+    name: "碱具有通性的原因"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 120
+    summary: "碱溶液中的阴离子全是OH⁻，所以化学性质相似。"
+  - code: chemistry.junior.9.9.130
+    name: "常见干燥剂"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 130
+    summary: "浓硫酸、氢氧化钠固体、生石灰是常用干燥剂，须按气体酸碱性选用。"
+  - code: chemistry.junior.9.9.140
+    name: "中和反应"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 140
+    summary: "酸与碱作用生成盐和水的反应，实质是H⁺与OH⁻结合生成H₂O。"
+    detail:
+      formulas:
+        - "\\mathrm{NaOH+HCl=NaCl+H_2O}"
+  - code: chemistry.junior.9.9.150
+    name: "中和反应的探究"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 150
+    summary: "借助酚酞颜色变化或温度变化判断酸碱恰好反应，分析反应后溶液成分。"
+  - code: chemistry.junior.9.9.160
+    name: "中和反应的应用"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 160
+    summary: "用于改良土壤、处理工业废水、治疗胃酸过多、被蚊虫叮咬后涂碱性物质。"
+  - code: chemistry.junior.9.9.170
+    name: "溶液的酸碱度与pH"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 170
+    summary: "pH范围0~14，pH<7酸性、=7中性、>7碱性，数值越小酸性越强。"
+  - code: chemistry.junior.9.9.180
+    name: "pH试纸的使用"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 180
+    summary: "用玻璃棒蘸取待测液滴在pH试纸上，与标准比色卡对照读数，试纸不能润湿。"
+  - code: chemistry.junior.9.9.190
+    name: "pH的应用"
+    level: 3
+    parent: chemistry.junior.9.9
+    grade_range: [9, 9]
+    sort_order: 190
+    summary: "测定土壤酸碱度、雨水pH（酸雨<5.6）、人体体液pH以辅助农业生产与健康。"

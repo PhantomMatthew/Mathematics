@@ -1,0 +1,263 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/mistake/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/mistake/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/knowledge/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/knowledge/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/review/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/review/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/practice/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/practice/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz
+          # 可空 vector 用指针：零值 pgvector.Vector 经 driver.Valuer 会编成 '[]'
+          # 而非 NULL（VECTOR(1024) 维度不符报错）；指针 nil 才是 NULL。
+          - db_type: vector
+            nullable: true
+            go_type:
+              import: github.com/pgvector/pgvector-go
+              type: Vector
+              pointer: true
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/user/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/user/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/stats/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/stats/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/export/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/export/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/notification/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/notification/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/ocr/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/ocr/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/llmgateway/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/llmgateway/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz
+  - engine: postgresql
+    schema: db/migrations
+    queries: services/org/internal/repo/queries
+    gen:
+      go:
+        package: sqlcdb
+        out: services/org/internal/repo/sqlcdb
+        sql_package: pgx/v5
+        emit_json_tags: true
+        overrides:
+          - db_type: uuid
+            go_type:
+              import: github.com/google/uuid
+              type: UUID
+          - db_type: timestamptz
+            go_type:
+              import: time
+              type: Time
+          - db_type: timestamptz
+            nullable: true
+            go_type:
+              import: github.com/jackc/pgx/v5/pgtype
+              type: Timestamptz

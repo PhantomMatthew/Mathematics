@@ -1,0 +1,2704 @@
+# AI 起草，待英语教师审核
+edges:
+  - from: english.junior.7.10.10
+    to: english.junior.7.10.20
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "be 动词的用法 是 一般现在时 的前置基础"
+  - from: english.junior.7.10.10
+    to: english.junior.7.10.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "be 动词的用法 是 现在进行时 的前置基础"
+  - from: english.junior.7.10.20
+    to: english.junior.7.10.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般现在时 是 一般过去时 的前置基础"
+  - from: english.junior.7.10.20
+    to: english.junior.7.10.50
+    type: PREREQUISITE
+    weight: 0.9
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般现在时 是 助动词 do/does 与实义动词否定疑问 的前置基础"
+  - from: english.junior.7.10.10
+    to: english.junior.7.40.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "be 动词的用法 是 陈述句与否定句 的前置基础"
+  - from: english.junior.7.10.50
+    to: english.junior.7.40.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "助动词 do/does 与实义动词否定疑问 是 陈述句与否定句 的前置基础"
+  - from: english.junior.7.10.20
+    to: english.junior.7.10.60
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般现在时 是 动词变化规则：三单、-ing 与过去式 的前置基础"
+  - from: english.junior.7.10.60
+    to: english.junior.7.10.30
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "动词变化规则：三单、-ing 与过去式 是 现在进行时 的前置基础"
+  - from: english.junior.7.10.60
+    to: english.junior.7.10.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "动词变化规则：三单、-ing 与过去式 是 一般过去时 的前置基础"
+  - from: english.junior.7.10.30
+    to: english.junior.7.10.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在进行时 是 一般将来时：be going to 的前置基础"
+  - from: english.junior.7.10.70
+    to: english.junior.7.10.80
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般将来时：be going to 是 一般将来时：will 的前置基础"
+  - from: english.junior.7.10.20
+    to: english.junior.7.10.80
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般现在时 是 一般将来时：will 的前置基础"
+  - from: english.junior.7.10.50
+    to: english.junior.7.10.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "助动词 do/does 与实义动词否定疑问 是 情态动词 can 的用法 的前置基础"
+  - from: english.junior.7.10.10
+    to: english.junior.7.10.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "be 动词的用法 是 there be 句型 的前置基础"
+  - from: english.junior.7.30.10
+    to: english.junior.7.10.100
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "可数名词与不可数名词 是 there be 句型 的前置基础"
+  - from: english.junior.7.20.10
+    to: english.junior.7.50.10
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：问候与自我介绍 是 交际：问候与告别 的前置基础"
+  - from: english.junior.7.20.10
+    to: english.junior.7.50.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：问候与自我介绍 是 交际：介绍与自我介绍 的前置基础"
+  - from: english.junior.7.20.20
+    to: english.junior.7.70.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：家庭与亲友 是 写作：自我介绍与人物描述 的前置基础"
+  - from: english.junior.7.20.40
+    to: english.junior.7.50.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：日常作息与时间 是 交际：询问时间与日期 的前置基础"
+  - from: english.junior.7.20.40
+    to: english.junior.7.70.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：日常作息与时间 是 写作：日常生活与一天安排 的前置基础"
+  - from: english.junior.7.20.100
+    to: english.junior.7.50.50
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：购物与价格 是 交际：购物情景 的前置基础"
+  - from: english.junior.7.20.110
+    to: english.junior.7.50.60
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：方位与交通 是 交际：问路与指路 的前置基础"
+  - from: english.junior.7.20.110
+    to: english.junior.7.30.160
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：方位与交通 是 介词：表示地点与方位 的前置基础"
+  - from: english.junior.7.20.80
+    to: english.junior.7.40.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：天气与季节 是 What / How 提问：颜色、时间、价格与数量 的前置基础"
+  - from: english.junior.7.20.50
+    to: english.junior.7.40.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：饮食与健康 是 特殊疑问句（疑问词） 的前置基础"
+  - from: english.junior.7.20.90
+    to: english.junior.7.50.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：爱好与运动 是 交际：邀请与应答 的前置基础"
+  - from: english.junior.7.20.60
+    to: english.junior.7.50.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：衣着与颜色 是 交际：购物情景 的前置基础"
+  - from: english.junior.7.20.70
+    to: english.junior.7.30.130
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：动物与宠物 是 形容词的基本用法 的前置基础"
+  - from: english.junior.7.20.30
+    to: english.junior.7.20.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：学校与学科 是 话题词汇：日常作息与时间 的前置基础"
+  - from: english.junior.7.30.10
+    to: english.junior.7.30.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "可数名词与不可数名词 是 名词复数的构成规则 的前置基础"
+  - from: english.junior.7.30.20
+    to: english.junior.7.30.110
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "名词复数的构成规则 是 基数词 的前置基础"
+  - from: english.junior.7.30.110
+    to: english.junior.7.30.120
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "基数词 是 序数词 的前置基础"
+  - from: english.junior.7.30.110
+    to: english.junior.7.40.80
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "基数词 是 What / How 提问：颜色、时间、价格与数量 的前置基础"
+  - from: english.junior.7.30.10
+    to: english.junior.7.30.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "可数名词与不可数名词 是 不定代词 some 与 any 的前置基础"
+  - from: english.junior.7.30.40
+    to: english.junior.7.30.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "人称代词 是 物主代词 的前置基础"
+  - from: english.junior.7.30.40
+    to: english.junior.7.30.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "人称代词 是 指示代词 的前置基础"
+  - from: english.junior.7.30.80
+    to: english.junior.7.30.90
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定冠词 a / an 是 定冠词 the 的前置基础"
+  - from: english.junior.7.30.90
+    to: english.junior.7.30.100
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "定冠词 the 是 零冠词 的前置基础"
+  - from: english.junior.7.30.10
+    to: english.junior.7.30.80
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "可数名词与不可数名词 是 不定冠词 a / an 的前置基础"
+  - from: english.junior.7.30.20
+    to: english.junior.7.30.30
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "名词复数的构成规则 是 名词所有格 的前置基础"
+  - from: english.junior.7.30.70
+    to: english.junior.7.40.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定代词 some 与 any 是 一般疑问句及回答 的前置基础"
+  - from: english.junior.7.30.50
+    to: english.junior.7.30.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "物主代词 是 名词所有格 的前置基础"
+  - from: english.junior.7.10.10
+    to: english.junior.7.30.130
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "be 动词的用法 是 形容词的基本用法 的前置基础"
+  - from: english.junior.7.30.130
+    to: english.junior.7.30.140
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "形容词的基本用法 是 副词的基本用法 的前置基础"
+  - from: english.junior.7.10.20
+    to: english.junior.7.30.140
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般现在时 是 副词的基本用法 的前置基础"
+  - from: english.junior.7.20.150
+    to: english.junior.7.30.150
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：时间与地点短语 是 介词：表示时间 in/on/at 的前置基础"
+  - from: english.junior.7.30.150
+    to: english.junior.7.30.160
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "介词：表示时间 in/on/at 是 介词：表示地点与方位 的前置基础"
+  - from: english.junior.7.30.110
+    to: english.junior.7.30.150
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "基数词 是 介词：表示时间 in/on/at 的前置基础"
+  - from: english.junior.7.40.20
+    to: english.junior.7.30.170
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "陈述句与否定句 是 基本连词 and / but / or / so / because 的前置基础"
+  - from: english.junior.7.30.170
+    to: english.junior.7.70.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "基本连词 and / but / or / so / because 是 写作：基础连接词 and/but/so/because 的前置基础"
+  - from: english.junior.7.40.20
+    to: english.junior.7.40.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "陈述句与否定句 是 简单句与五种基本句型 的前置基础"
+  - from: english.junior.7.40.10
+    to: english.junior.7.40.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "简单句与五种基本句型 是 一般疑问句及回答 的前置基础"
+  - from: english.junior.7.40.30
+    to: english.junior.7.40.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般疑问句及回答 是 特殊疑问句（疑问词） 的前置基础"
+  - from: english.junior.7.40.30
+    to: english.junior.7.40.60
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般疑问句及回答 是 选择疑问句 的前置基础"
+  - from: english.junior.7.40.20
+    to: english.junior.7.40.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "陈述句与否定句 是 祈使句 的前置基础"
+  - from: english.junior.7.40.50
+    to: english.junior.7.40.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "祈使句 是 Let's 与 What about 建议句型 的前置基础"
+  - from: english.junior.7.10.90
+    to: english.junior.7.40.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "情态动词 can 的用法 是 一般疑问句及回答 的前置基础"
+  - from: english.junior.7.20.130
+    to: english.junior.7.20.120
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：合成词 是 构词法：常见前缀与后缀（初级） 的前置基础"
+  - from: english.junior.7.20.120
+    to: english.junior.7.20.140
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：常见前缀与后缀（初级） 是 词组搭配：常见动词短语 的前置基础"
+  - from: english.junior.7.20.140
+    to: english.junior.7.40.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：常见动词短语 是 祈使句 的前置基础"
+  - from: english.junior.7.40.40
+    to: english.junior.7.40.80
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "特殊疑问句（疑问词） 是 What / How 提问：颜色、时间、价格与数量 的前置基础"
+  - from: english.junior.7.50.10
+    to: english.junior.7.50.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：问候与告别 是 交际：感谢与道歉 的前置基础"
+  - from: english.junior.7.50.20
+    to: english.junior.7.50.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：介绍与自我介绍 是 交际：打电话 的前置基础"
+  - from: english.junior.7.50.70
+    to: english.junior.7.40.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：邀请与应答 是 Let's 与 What about 建议句型 的前置基础"
+  - from: english.junior.7.50.60
+    to: english.junior.7.40.50
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：问路与指路 是 祈使句 的前置基础"
+  - from: english.junior.7.50.40
+    to: english.junior.7.40.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：询问时间与日期 是 What / How 提问：颜色、时间、价格与数量 的前置基础"
+  - from: english.junior.7.40.10
+    to: english.junior.7.60.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "简单句与五种基本句型 是 阅读：快速浏览与查读 的前置基础"
+  - from: english.junior.7.60.10
+    to: english.junior.7.60.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：快速浏览与查读 是 阅读：细节理解题 的前置基础"
+  - from: english.junior.7.60.20
+    to: english.junior.7.60.30
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：细节理解题 是 阅读：简单记叙文与日常对话 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.7.60.30
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 阅读：简单记叙文与日常对话 的前置基础"
+  - from: english.junior.7.40.10
+    to: english.junior.7.70.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "简单句与五种基本句型 是 写作基础：句子书写规范 的前置基础"
+  - from: english.junior.7.70.10
+    to: english.junior.7.70.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作基础：句子书写规范 是 写作：自我介绍与人物描述 的前置基础"
+  - from: english.junior.7.70.10
+    to: english.junior.7.70.50
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作基础：句子书写规范 是 写作：便条与留言 的前置基础"
+  - from: english.junior.7.70.20
+    to: english.junior.7.70.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：自我介绍与人物描述 是 写作：日常生活与一天安排 的前置基础"
+  - from: english.junior.7.70.40
+    to: english.junior.7.70.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：日常生活与一天安排 是 写作：便条与留言 的前置基础"
+  - from: english.junior.7.10.20
+    to: english.junior.7.70.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般现在时 是 写作：日常生活与一天安排 的前置基础"
+  - from: english.junior.7.60.10
+    to: english.junior.7.80.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：快速浏览与查读 是 听力策略：预读题干与图片 的前置基础"
+  - from: english.junior.7.30.110
+    to: english.junior.7.80.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "基数词 是 听力策略：数字、时间与价格辨听 的前置基础"
+  - from: english.junior.7.80.10
+    to: english.junior.7.80.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：预读题干与图片 是 听力策略：数字、时间与价格辨听 的前置基础"
+  - from: english.junior.7.20.80
+    to: english.junior.7.20.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：天气与季节 是 话题词汇：日常作息与时间 的前置基础"
+  - from: english.junior.7.10.30
+    to: english.junior.8.10.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在进行时 是 过去进行时 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.8.10.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 过去进行时 的前置基础"
+  - from: english.junior.7.10.60
+    to: english.junior.8.10.30
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "动词变化规则：三单、-ing 与过去式 是 过去分词的构成 的前置基础"
+  - from: english.junior.8.10.30
+    to: english.junior.8.10.20
+    type: PREREQUISITE
+    weight: 0.9
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "过去分词的构成 是 现在完成时：基本结构与用法 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.8.10.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 现在完成时：基本结构与用法 的前置基础"
+  - from: english.junior.7.10.20
+    to: english.junior.8.10.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般现在时 是 现在完成时：基本结构与用法 的前置基础"
+  - from: english.junior.8.10.20
+    to: english.junior.8.10.40
+    type: PREREQUISITE
+    weight: 0.9
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在完成时：基本结构与用法 是 现在完成时：for 与 since 的前置基础"
+  - from: english.junior.8.10.20
+    to: english.junior.8.10.50
+    type: PREREQUISITE
+    weight: 0.9
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在完成时：基本结构与用法 是 现在完成时：ever, never, already, yet, just 的前置基础"
+  - from: english.junior.8.10.20
+    to: english.junior.8.10.60
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在完成时：基本结构与用法 是 have been to 与 have gone to 的前置基础"
+  - from: english.junior.8.10.50
+    to: english.junior.8.10.70
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在完成时：ever, never, already, yet, just 是 一般过去时与现在完成时的对比 的前置基础"
+  - from: english.junior.8.10.40
+    to: english.junior.8.10.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在完成时：for 与 since 是 一般过去时与现在完成时的对比 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.8.10.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 一般过去时与现在完成时的对比 的前置基础"
+  - from: english.junior.7.10.80
+    to: english.junior.8.10.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般将来时：will 是 条件句中的一般将来时（主将从现） 的前置基础"
+  - from: english.junior.8.50.60
+    to: english.junior.8.10.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "条件状语从句 是 条件句中的一般将来时（主将从现） 的前置基础"
+  - from: english.junior.8.10.30
+    to: english.junior.8.10.90
+    type: PREREQUISITE
+    weight: 0.9
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "过去分词的构成 是 被动语态：一般现在时 的前置基础"
+  - from: english.junior.7.10.10
+    to: english.junior.8.10.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "be 动词的用法 是 被动语态：一般现在时 的前置基础"
+  - from: english.junior.8.10.90
+    to: english.junior.8.10.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "被动语态：一般现在时 是 被动语态：一般过去时 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.8.10.100
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 被动语态：一般过去时 的前置基础"
+  - from: english.junior.8.10.100
+    to: english.junior.8.10.110
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "被动语态：一般过去时 是 被动语态：一般将来时与含情态动词 的前置基础"
+  - from: english.junior.7.10.80
+    to: english.junior.8.10.110
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般将来时：will 是 被动语态：一般将来时与含情态动词 的前置基础"
+  - from: english.junior.7.10.90
+    to: english.junior.8.10.110
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "情态动词 can 的用法 是 被动语态：一般将来时与含情态动词 的前置基础"
+  - from: english.junior.8.10.90
+    to: english.junior.8.10.120
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "被动语态：一般现在时 是 被动语态的否定句与疑问句 的前置基础"
+  - from: english.junior.8.10.100
+    to: english.junior.8.10.120
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "被动语态：一般过去时 是 被动语态的否定句与疑问句 的前置基础"
+  - from: english.junior.8.20.10
+    to: english.junior.8.60.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：健康与疾病 是 交际：看病与健康 的前置基础"
+  - from: english.junior.8.20.20
+    to: english.junior.8.60.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：旅行与交通 是 交际：谈论计划与未来 的前置基础"
+  - from: english.junior.8.20.30
+    to: english.junior.8.90.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：环境保护 是 写作：说明理由与表达观点 的前置基础"
+  - from: english.junior.8.20.40
+    to: english.junior.8.70.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：科技与生活 是 阅读：说明文 的前置基础"
+  - from: english.junior.8.20.50
+    to: english.junior.8.90.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：节日与习俗 是 写作：日记 的前置基础"
+  - from: english.junior.8.20.60
+    to: english.junior.8.60.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：职业与理想 是 交际：谈论计划与未来 的前置基础"
+  - from: english.junior.8.20.70
+    to: english.junior.8.20.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：情感与性格 是 话题词汇：媒体与兴趣 的前置基础"
+  - from: english.junior.8.20.70
+    to: english.junior.8.70.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：情感与性格 是 阅读：记叙文 的前置基础"
+  - from: english.junior.7.20.120
+    to: english.junior.8.20.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：常见前缀与后缀（初级） 是 构词法：前缀与后缀（进阶） 的前置基础"
+  - from: english.junior.7.20.130
+    to: english.junior.8.20.100
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：合成词 是 构词法：转化 的前置基础"
+  - from: english.junior.8.20.90
+    to: english.junior.8.70.30
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：前缀与后缀（进阶） 是 阅读：词义猜测题 的前置基础"
+  - from: english.junior.8.20.110
+    to: english.junior.8.20.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：缩写与缩略词 是 话题词汇：科技与生活 的前置基础"
+  - from: english.junior.7.20.140
+    to: english.junior.8.20.120
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：常见动词短语 是 词组搭配：动副短语 的前置基础"
+  - from: english.junior.8.20.120
+    to: english.junior.8.20.130
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：动副短语 是 词组搭配：动词与名词搭配 的前置基础"
+  - from: english.junior.7.30.130
+    to: english.junior.8.20.140
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "形容词的基本用法 是 词组搭配：形容词与介词 的前置基础"
+  - from: english.junior.7.20.150
+    to: english.junior.8.20.150
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：时间与地点短语 是 词组搭配：介词短语 的前置基础"
+  - from: english.junior.8.20.130
+    to: english.junior.8.80.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：动词与名词搭配 是 完形填空：词汇搭配与固定短语 的前置基础"
+  - from: english.junior.8.20.140
+    to: english.junior.8.80.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：形容词与介词 是 完形填空：词汇搭配与固定短语 的前置基础"
+  - from: english.junior.8.20.120
+    to: english.junior.8.80.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：动副短语 是 完形填空：词汇搭配与固定短语 的前置基础"
+  - from: english.junior.7.30.130
+    to: english.junior.8.30.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "形容词的基本用法 是 形容词比较级 的前置基础"
+  - from: english.junior.8.30.10
+    to: english.junior.8.30.20
+    type: PREREQUISITE
+    weight: 0.9
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "形容词比较级 是 形容词最高级 的前置基础"
+  - from: english.junior.8.30.10
+    to: english.junior.8.30.30
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "形容词比较级 是 同级比较 as...as 的前置基础"
+  - from: english.junior.7.30.140
+    to: english.junior.8.30.50
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "副词的基本用法 是 副词的构成与位置 的前置基础"
+  - from: english.junior.8.30.50
+    to: english.junior.8.30.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "副词的构成与位置 是 副词的比较级与最高级 的前置基础"
+  - from: english.junior.8.30.10
+    to: english.junior.8.30.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "形容词比较级 是 副词的比较级与最高级 的前置基础"
+  - from: english.junior.8.30.20
+    to: english.junior.8.30.60
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "形容词最高级 是 比较级常用句型 的前置基础"
+  - from: english.junior.8.30.30
+    to: english.junior.8.30.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "同级比较 as...as 是 比较级常用句型 的前置基础"
+  - from: english.junior.7.30.40
+    to: english.junior.8.30.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "人称代词 是 反身代词 的前置基础"
+  - from: english.junior.7.30.70
+    to: english.junior.8.30.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定代词 some 与 any 是 不定代词 something / anything / nobody 等 的前置基础"
+  - from: english.junior.7.40.40
+    to: english.junior.8.30.90
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "特殊疑问句（疑问词） 是 疑问代词与疑问副词 的前置基础"
+  - from: english.junior.7.30.40
+    to: english.junior.8.30.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "人称代词 是 疑问代词与疑问副词 的前置基础"
+  - from: english.junior.7.30.110
+    to: english.junior.8.30.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "基数词 是 分数、百分数与倍数 的前置基础"
+  - from: english.junior.7.30.120
+    to: english.junior.8.30.100
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "序数词 是 分数、百分数与倍数 的前置基础"
+  - from: english.junior.7.30.10
+    to: english.junior.8.30.110
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "可数名词与不可数名词 是 名词的量词与数量表达 的前置基础"
+  - from: english.junior.7.30.160
+    to: english.junior.8.30.120
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "介词：表示地点与方位 是 介词辨析：in/on/at, by/with, for/during 的前置基础"
+  - from: english.junior.7.30.150
+    to: english.junior.8.30.120
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "介词：表示时间 in/on/at 是 介词辨析：in/on/at, by/with, for/during 的前置基础"
+  - from: english.junior.7.30.170
+    to: english.junior.8.30.130
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "基本连词 and / but / or / so / because 是 并列连词：both...and, either...or, neither...nor 的前置基础"
+  - from: english.junior.7.30.90
+    to: english.junior.8.30.140
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "定冠词 the 是 冠词的进阶用法 的前置基础"
+  - from: english.junior.7.30.100
+    to: english.junior.8.30.140
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "零冠词 是 冠词的进阶用法 的前置基础"
+  - from: english.junior.8.30.120
+    to: english.junior.8.20.150
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "介词辨析：in/on/at, by/with, for/during 是 词组搭配：介词短语 的前置基础"
+  - from: english.junior.7.30.40
+    to: english.junior.8.40.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "人称代词 是 动名词作宾语 的前置基础"
+  - from: english.junior.7.10.20
+    to: english.junior.8.40.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般现在时 是 动名词作宾语 的前置基础"
+  - from: english.junior.8.40.10
+    to: english.junior.8.40.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "动名词作宾语 是 接 doing 与接 to do 含义不同的动词 的前置基础"
+  - from: english.junior.8.40.20
+    to: english.junior.8.40.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作宾语与宾补 是 接 doing 与接 to do 含义不同的动词 的前置基础"
+  - from: english.junior.7.40.50
+    to: english.junior.8.40.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "祈使句 是 不定式作宾语与宾补 的前置基础"
+  - from: english.junior.8.40.20
+    to: english.junior.8.40.30
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作宾语与宾补 是 不定式作目的状语 的前置基础"
+  - from: english.junior.8.40.20
+    to: english.junior.8.40.50
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作宾语与宾补 是 省略 to 的不定式 的前置基础"
+  - from: english.junior.7.10.10
+    to: english.junior.8.40.60
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "be 动词的用法 是 系动词 的前置基础"
+  - from: english.junior.8.40.60
+    to: english.junior.7.30.130
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "系动词 是 形容词的基本用法 的前置基础"
+  - from: english.junior.7.30.130
+    to: english.junior.8.40.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "形容词的基本用法 是 too...to / enough to / so...that / such...that 句型 的前置基础"
+  - from: english.junior.8.40.20
+    to: english.junior.8.40.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作宾语与宾补 是 too...to / enough to / so...that / such...that 句型 的前置基础"
+  - from: english.junior.8.40.20
+    to: english.junior.8.40.80
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作宾语与宾补 是 It is + adj. + (for sb.) + to do 句型 的前置基础"
+  - from: english.junior.7.30.130
+    to: english.junior.8.40.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "形容词的基本用法 是 It is + adj. + (for sb.) + to do 句型 的前置基础"
+  - from: english.junior.7.10.90
+    to: english.junior.8.40.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "情态动词 can 的用法 是 情态动词 must / have to / should / ought to 的前置基础"
+  - from: english.junior.8.40.90
+    to: english.junior.8.40.100
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "情态动词 must / have to / should / ought to 是 情态动词 may / might / could 表示许可与可能 的前置基础"
+  - from: english.junior.8.40.90
+    to: english.junior.8.40.110
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "情态动词 must / have to / should / ought to 是 情态动词 need / dare 与 shall 的前置基础"
+  - from: english.junior.8.40.100
+    to: english.junior.8.60.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "情态动词 may / might / could 表示许可与可能 是 交际：请求与许可 的前置基础"
+  - from: english.junior.8.40.20
+    to: english.junior.8.40.120
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作宾语与宾补 是 would like / would rather 表达意愿 的前置基础"
+  - from: english.junior.8.40.20
+    to: english.junior.8.40.130
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作宾语与宾补 是 宾语补足语 的前置基础"
+  - from: english.junior.8.40.50
+    to: english.junior.8.40.130
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "省略 to 的不定式 是 宾语补足语 的前置基础"
+  - from: english.junior.7.40.10
+    to: english.junior.8.50.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "简单句与五种基本句型 是 宾语从句：that 引导 的前置基础"
+  - from: english.junior.7.40.20
+    to: english.junior.8.50.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "陈述句与否定句 是 宾语从句：that 引导 的前置基础"
+  - from: english.junior.8.50.10
+    to: english.junior.8.50.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "宾语从句：that 引导 是 宾语从句：if / whether 引导 的前置基础"
+  - from: english.junior.8.50.10
+    to: english.junior.8.50.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "宾语从句：that 引导 是 宾语从句：特殊疑问词引导 的前置基础"
+  - from: english.junior.7.40.40
+    to: english.junior.8.50.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "特殊疑问句（疑问词） 是 宾语从句：特殊疑问词引导 的前置基础"
+  - from: english.junior.7.40.30
+    to: english.junior.8.50.20
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般疑问句及回答 是 宾语从句：if / whether 引导 的前置基础"
+  - from: english.junior.8.50.10
+    to: english.junior.8.50.40
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "宾语从句：that 引导 是 宾语从句的时态呼应 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.8.50.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 宾语从句的时态呼应 的前置基础"
+  - from: english.junior.7.30.170
+    to: english.junior.8.50.50
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "基本连词 and / but / or / so / because 是 时间状语从句 的前置基础"
+  - from: english.junior.7.10.20
+    to: english.junior.8.50.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般现在时 是 时间状语从句 的前置基础"
+  - from: english.junior.8.50.50
+    to: english.junior.8.50.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "时间状语从句 是 条件状语从句 的前置基础"
+  - from: english.junior.7.30.170
+    to: english.junior.8.50.70
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "基本连词 and / but / or / so / because 是 原因状语从句 的前置基础"
+  - from: english.junior.8.50.70
+    to: english.junior.8.50.80
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "原因状语从句 是 让步状语从句 的前置基础"
+  - from: english.junior.8.50.70
+    to: english.junior.8.50.90
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "原因状语从句 是 结果与目的状语从句 的前置基础"
+  - from: english.junior.8.40.70
+    to: english.junior.8.50.90
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "too...to / enough to / so...that / such...that 句型 是 结果与目的状语从句 的前置基础"
+  - from: english.junior.8.50.60
+    to: english.junior.8.50.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "条件状语从句 是 结果与目的状语从句 的前置基础"
+  - from: english.junior.7.40.30
+    to: english.junior.8.50.100
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般疑问句及回答 是 反意疑问句 的前置基础"
+  - from: english.junior.7.40.20
+    to: english.junior.8.50.100
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "陈述句与否定句 是 反意疑问句 的前置基础"
+  - from: english.junior.7.40.40
+    to: english.junior.8.50.110
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "特殊疑问句（疑问词） 是 感叹句：What 与 How 的前置基础"
+  - from: english.junior.7.30.130
+    to: english.junior.8.50.110
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "形容词的基本用法 是 感叹句：What 与 How 的前置基础"
+  - from: english.junior.7.30.140
+    to: english.junior.8.50.110
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "副词的基本用法 是 感叹句：What 与 How 的前置基础"
+  - from: english.junior.8.60.30
+    to: english.junior.7.50.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：道歉与抱怨 是 交际：感谢与道歉 的前置基础"
+  - from: english.junior.8.60.10
+    to: english.junior.8.40.90
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：提出建议与劝告 是 情态动词 must / have to / should / ought to 的前置基础"
+  - from: english.junior.8.60.20
+    to: english.junior.7.50.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：请求与许可 是 交际：感谢与道歉 的前置基础"
+  - from: english.junior.8.60.30
+    to: english.junior.8.60.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：道歉与抱怨 是 交际：看病与健康 的前置基础"
+  - from: english.junior.8.60.50
+    to: english.junior.8.50.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：表达观点、同意与不同意 是 宾语从句：that 引导 的前置基础"
+  - from: english.junior.8.60.70
+    to: english.junior.8.30.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：比较与偏好 是 形容词比较级 的前置基础"
+  - from: english.junior.8.60.60
+    to: english.junior.7.10.70
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：谈论计划与未来 是 一般将来时：be going to 的前置基础"
+  - from: english.junior.8.60.60
+    to: english.junior.8.40.120
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：谈论计划与未来 是 would like / would rather 表达意愿 的前置基础"
+  - from: english.junior.8.60.10
+    to: english.junior.7.40.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：提出建议与劝告 是 祈使句 的前置基础"
+  - from: english.junior.7.60.20
+    to: english.junior.8.70.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：细节理解题 是 阅读：主旨大意题 的前置基础"
+  - from: english.junior.7.60.20
+    to: english.junior.8.70.20
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：细节理解题 是 阅读：推理判断题 的前置基础"
+  - from: english.junior.8.70.10
+    to: english.junior.8.70.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：主旨大意题 是 阅读：推理判断题 的前置基础"
+  - from: english.junior.7.60.10
+    to: english.junior.8.70.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：快速浏览与查读 是 阅读：词义猜测题 的前置基础"
+  - from: english.junior.7.60.20
+    to: english.junior.8.70.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：细节理解题 是 阅读：指代理解 的前置基础"
+  - from: english.junior.7.30.40
+    to: english.junior.8.70.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "人称代词 是 阅读：指代理解 的前置基础"
+  - from: english.junior.7.60.30
+    to: english.junior.8.70.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：简单记叙文与日常对话 是 阅读：记叙文 的前置基础"
+  - from: english.junior.8.70.10
+    to: english.junior.8.70.60
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：主旨大意题 是 阅读：说明文 的前置基础"
+  - from: english.junior.7.60.10
+    to: english.junior.8.70.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：快速浏览与查读 是 阅读：通知、广告与图表 的前置基础"
+  - from: english.junior.7.60.20
+    to: english.junior.8.70.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：细节理解题 是 阅读：通知、广告与图表 的前置基础"
+  - from: english.junior.7.60.20
+    to: english.junior.8.80.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：细节理解题 是 任务型阅读：信息填空 的前置基础"
+  - from: english.junior.7.60.20
+    to: english.junior.8.80.20
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：细节理解题 是 任务型阅读：简答问题 的前置基础"
+  - from: english.junior.8.80.10
+    to: english.junior.8.80.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "任务型阅读：信息填空 是 任务型阅读：简答问题 的前置基础"
+  - from: english.junior.7.40.20
+    to: english.junior.8.80.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "陈述句与否定句 是 任务型阅读：简答问题 的前置基础"
+  - from: english.junior.8.70.10
+    to: english.junior.8.80.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：主旨大意题 是 完形填空：解题基本步骤 的前置基础"
+  - from: english.junior.8.70.30
+    to: english.junior.8.80.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：词义猜测题 是 完形填空：解题基本步骤 的前置基础"
+  - from: english.junior.8.70.30
+    to: english.junior.8.80.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：词义猜测题 是 完形填空：词汇搭配与固定短语 的前置基础"
+  - from: english.junior.8.80.30
+    to: english.junior.8.80.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "完形填空：解题基本步骤 是 完形填空：词汇搭配与固定短语 的前置基础"
+  - from: english.junior.7.70.50
+    to: english.junior.8.90.10
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：便条与留言 是 写作：书信格式与内容 的前置基础"
+  - from: english.junior.8.90.10
+    to: english.junior.8.90.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：书信格式与内容 是 写作：电子邮件 的前置基础"
+  - from: english.junior.7.70.40
+    to: english.junior.8.90.30
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：日常生活与一天安排 是 写作：日记 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.8.90.30
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 写作：日记 的前置基础"
+  - from: english.junior.7.70.50
+    to: english.junior.8.90.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：便条与留言 是 写作：通知与启事 的前置基础"
+  - from: english.junior.7.70.30
+    to: english.junior.8.90.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：基础连接词 and/but/so/because 是 写作：过渡词与逻辑连接 的前置基础"
+  - from: english.junior.8.90.50
+    to: english.junior.8.90.60
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：过渡词与逻辑连接 是 写作：段落结构：开头、主体、结尾 的前置基础"
+  - from: english.junior.8.90.60
+    to: english.junior.8.90.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：段落结构：开头、主体、结尾 是 写作：说明理由与表达观点 的前置基础"
+  - from: english.junior.7.70.20
+    to: english.junior.8.90.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：自我介绍与人物描述 是 写作：记叙文叙事 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.8.90.80
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 写作：记叙文叙事 的前置基础"
+  - from: english.junior.8.90.50
+    to: english.junior.8.90.80
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：过渡词与逻辑连接 是 写作：记叙文叙事 的前置基础"
+  - from: english.junior.7.70.10
+    to: english.junior.8.90.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作基础：句子书写规范 是 写作：段落结构：开头、主体、结尾 的前置基础"
+  - from: english.junior.7.80.10
+    to: english.junior.8.100.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：预读题干与图片 是 听力策略：抓关键词与信息词 的前置基础"
+  - from: english.junior.8.100.10
+    to: english.junior.8.100.20
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：抓关键词与信息词 是 听力策略：推断说话人关系与场景 的前置基础"
+  - from: english.junior.8.100.10
+    to: english.junior.8.100.30
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：抓关键词与信息词 是 听力策略：长对话与短文听力 的前置基础"
+  - from: english.junior.7.50.20
+    to: english.junior.8.100.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：介绍与自我介绍 是 听力策略：推断说话人关系与场景 的前置基础"
+  - from: english.junior.8.100.20
+    to: english.junior.8.100.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：推断说话人关系与场景 是 听力策略：长对话与短文听力 的前置基础"
+  - from: english.junior.8.10.20
+    to: english.junior.9.10.10
+    type: PREREQUISITE
+    weight: 0.9
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在完成时：基本结构与用法 是 过去完成时 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.9.10.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 过去完成时 的前置基础"
+  - from: english.junior.9.10.10
+    to: english.junior.9.10.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "过去完成时 是 时态综合辨析 的前置基础"
+  - from: english.junior.8.10.20
+    to: english.junior.9.10.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在完成时：基本结构与用法 是 时态综合辨析 的前置基础"
+  - from: english.junior.8.10.10
+    to: english.junior.9.10.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "过去进行时 是 时态综合辨析 的前置基础"
+  - from: english.junior.8.10.70
+    to: english.junior.9.10.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时与现在完成时的对比 是 时态综合辨析 的前置基础"
+  - from: english.junior.9.10.20
+    to: english.junior.9.10.60
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "被动语态：现在完成时与进行时 是 主动语态与被动语态的选用 的前置基础"
+  - from: english.junior.8.10.90
+    to: english.junior.9.10.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "被动语态：一般现在时 是 被动语态：现在完成时与进行时 的前置基础"
+  - from: english.junior.8.10.20
+    to: english.junior.9.10.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在完成时：基本结构与用法 是 被动语态：现在完成时与进行时 的前置基础"
+  - from: english.junior.7.10.80
+    to: english.junior.9.10.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般将来时：will 是 过去将来时 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.9.10.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 过去将来时 的前置基础"
+  - from: english.junior.9.10.30
+    to: english.junior.9.10.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "过去将来时 是 时态呼应与主从句时态 的前置基础"
+  - from: english.junior.8.50.40
+    to: english.junior.9.10.50
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "宾语从句的时态呼应 是 时态呼应与主从句时态 的前置基础"
+  - from: english.junior.8.10.80
+    to: english.junior.9.10.50
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "条件句中的一般将来时（主将从现） 是 时态呼应与主从句时态 的前置基础"
+  - from: english.junior.9.10.40
+    to: english.junior.9.10.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "时态综合辨析 是 时态呼应与主从句时态 的前置基础"
+  - from: english.junior.8.10.110
+    to: english.junior.9.10.60
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "被动语态：一般将来时与含情态动词 是 主动语态与被动语态的选用 的前置基础"
+  - from: english.junior.9.10.50
+    to: english.junior.9.40.130
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "时态呼应与主从句时态 是 直接引语与间接引语 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.9.10.70
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 虚拟语气：wish 与 if 条件句 的前置基础"
+  - from: english.junior.8.50.60
+    to: english.junior.9.10.70
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "条件状语从句 是 虚拟语气：wish 与 if 条件句 的前置基础"
+  - from: english.junior.9.10.70
+    to: english.junior.9.90.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "虚拟语气：wish 与 if 条件句 是 写作：高分句型：从句与非谓语 的前置基础"
+  - from: english.junior.9.20.10
+    to: english.junior.9.20.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：文化与历史 是 话题词汇：社会与公益 的前置基础"
+  - from: english.junior.9.20.20
+    to: english.junior.8.10.100
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：科学与发明 是 被动语态：一般过去时 的前置基础"
+  - from: english.junior.9.20.30
+    to: english.junior.8.90.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：教育与学习方法 是 写作：说明理由与表达观点 的前置基础"
+  - from: english.junior.9.20.40
+    to: english.junior.9.90.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：社会与公益 是 写作：倡议书与建议信 的前置基础"
+  - from: english.junior.9.20.50
+    to: english.junior.9.90.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "话题词汇：梦想与成长 是 写作：演讲稿 的前置基础"
+  - from: english.junior.9.20.60
+    to: english.junior.9.70.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词汇辨析：近义词与易混词 是 完形填空：习语与固定搭配 的前置基础"
+  - from: english.junior.9.20.70
+    to: english.junior.9.20.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一词多义与熟词生义 是 词汇辨析：近义词与易混词 的前置基础"
+  - from: english.junior.9.20.70
+    to: english.junior.9.60.80
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一词多义与熟词生义 是 阅读：词义猜测综合策略 的前置基础"
+  - from: english.junior.8.20.100
+    to: english.junior.9.20.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：转化 是 一词多义与熟词生义 的前置基础"
+  - from: english.junior.8.20.90
+    to: english.junior.9.20.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：前缀与后缀（进阶） 是 构词法：派生与词性转换综合 的前置基础"
+  - from: english.junior.8.20.100
+    to: english.junior.9.20.80
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：转化 是 构词法：派生与词性转换综合 的前置基础"
+  - from: english.junior.9.20.80
+    to: english.junior.9.60.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：派生与词性转换综合 是 阅读：词义猜测综合策略 的前置基础"
+  - from: english.junior.8.20.120
+    to: english.junior.9.20.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：动副短语 是 词组搭配：高频动词短语综合 的前置基础"
+  - from: english.junior.9.20.90
+    to: english.junior.9.70.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：高频动词短语综合 是 完形填空：习语与固定搭配 的前置基础"
+  - from: english.junior.8.20.130
+    to: english.junior.9.20.100
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：动词与名词搭配 是 词组搭配：spend / cost / take / pay 的前置基础"
+  - from: english.junior.8.40.20
+    to: english.junior.9.20.100
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作宾语与宾补 是 词组搭配：spend / cost / take / pay 的前置基础"
+  - from: english.junior.8.40.80
+    to: english.junior.9.20.100
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "It is + adj. + (for sb.) + to do 句型 是 词组搭配：spend / cost / take / pay 的前置基础"
+  - from: english.junior.9.20.90
+    to: english.junior.9.20.110
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "词组搭配：高频动词短语综合 是 词组搭配：固定句式与习语 的前置基础"
+  - from: english.junior.9.30.70
+    to: english.junior.9.20.110
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "used to / be used to / be used for 是 词组搭配：固定句式与习语 的前置基础"
+  - from: english.junior.8.40.20
+    to: english.junior.9.30.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作宾语与宾补 是 不定式作定语 的前置基础"
+  - from: english.junior.8.40.10
+    to: english.junior.9.30.20
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "动名词作宾语 是 现在分词作定语 的前置基础"
+  - from: english.junior.8.10.30
+    to: english.junior.9.30.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "过去分词的构成 是 过去分词作定语与补语 的前置基础"
+  - from: english.junior.9.30.20
+    to: english.junior.9.30.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在分词作定语 是 分词作状语 的前置基础"
+  - from: english.junior.9.30.30
+    to: english.junior.9.30.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "过去分词作定语与补语 是 分词作状语 的前置基础"
+  - from: english.junior.9.30.20
+    to: english.junior.9.30.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在分词作定语 是 过去分词作定语与补语 的前置基础"
+  - from: english.junior.8.40.10
+    to: english.junior.9.30.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "动名词作宾语 是 动名词作主语、表语与介词宾语 的前置基础"
+  - from: english.junior.8.40.20
+    to: english.junior.9.30.60
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作宾语与宾补 是 不定式作主语、表语与状语 的前置基础"
+  - from: english.junior.8.40.30
+    to: english.junior.9.30.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定式作目的状语 是 不定式作主语、表语与状语 的前置基础"
+  - from: english.junior.8.40.10
+    to: english.junior.9.30.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "动名词作宾语 是 used to / be used to / be used for 的前置基础"
+  - from: english.junior.7.10.40
+    to: english.junior.9.30.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般过去时 是 used to / be used to / be used for 的前置基础"
+  - from: english.junior.8.40.100
+    to: english.junior.9.30.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "情态动词 may / might / could 表示许可与可能 是 情态动词表示推测：must / can't / may / might 的前置基础"
+  - from: english.junior.8.40.90
+    to: english.junior.9.30.80
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "情态动词 must / have to / should / ought to 是 情态动词表示推测：must / can't / may / might 的前置基础"
+  - from: english.junior.9.30.80
+    to: english.junior.9.30.90
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "情态动词表示推测：must / can't / may / might 是 情态动词 + have done 的前置基础"
+  - from: english.junior.8.10.20
+    to: english.junior.9.30.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在完成时：基本结构与用法 是 情态动词 + have done 的前置基础"
+  - from: english.junior.8.50.10
+    to: english.junior.9.40.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "宾语从句：that 引导 是 定语从句：关系代词 that / which / who 的前置基础"
+  - from: english.junior.8.50.50
+    to: english.junior.9.40.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "时间状语从句 是 定语从句：关系代词 that / which / who 的前置基础"
+  - from: english.junior.7.40.10
+    to: english.junior.9.40.10
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "简单句与五种基本句型 是 定语从句：关系代词 that / which / who 的前置基础"
+  - from: english.junior.9.40.10
+    to: english.junior.9.40.20
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "定语从句：关系代词 that / which / who 是 定语从句：whose 与 whom 的前置基础"
+  - from: english.junior.9.40.10
+    to: english.junior.9.40.30
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "定语从句：关系代词 that / which / who 是 定语从句：关系副词 when / where / why 的前置基础"
+  - from: english.junior.9.40.10
+    to: english.junior.9.40.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "定语从句：关系代词 that / which / who 是 限制性与非限制性定语从句 的前置基础"
+  - from: english.junior.9.40.10
+    to: english.junior.9.40.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "定语从句：关系代词 that / which / who 是 关系代词的选用：that 与 which 的前置基础"
+  - from: english.junior.8.50.10
+    to: english.junior.9.40.60
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "宾语从句：that 引导 是 主语从句与形式主语 it 的前置基础"
+  - from: english.junior.8.40.80
+    to: english.junior.9.40.60
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "It is + adj. + (for sb.) + to do 句型 是 主语从句与形式主语 it 的前置基础"
+  - from: english.junior.8.50.10
+    to: english.junior.9.40.70
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "宾语从句：that 引导 是 表语从句与同位语从句 的前置基础"
+  - from: english.junior.9.40.60
+    to: english.junior.9.40.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "主语从句与形式主语 it 是 表语从句与同位语从句 的前置基础"
+  - from: english.junior.9.40.10
+    to: english.junior.9.40.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "定语从句：关系代词 that / which / who 是 复合句综合：名词性、定语、状语从句辨别 的前置基础"
+  - from: english.junior.8.50.30
+    to: english.junior.9.40.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "宾语从句：特殊疑问词引导 是 复合句综合：名词性、定语、状语从句辨别 的前置基础"
+  - from: english.junior.8.50.70
+    to: english.junior.9.40.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "原因状语从句 是 复合句综合：名词性、定语、状语从句辨别 的前置基础"
+  - from: english.junior.9.40.70
+    to: english.junior.9.40.80
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "表语从句与同位语从句 是 复合句综合：名词性、定语、状语从句辨别 的前置基础"
+  - from: english.junior.7.40.10
+    to: english.junior.9.40.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "简单句与五种基本句型 是 主谓一致 的前置基础"
+  - from: english.junior.8.30.130
+    to: english.junior.9.40.90
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "并列连词：both...and, either...or, neither...nor 是 主谓一致 的前置基础"
+  - from: english.junior.8.30.80
+    to: english.junior.9.40.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "不定代词 something / anything / nobody 等 是 主谓一致 的前置基础"
+  - from: english.junior.7.40.30
+    to: english.junior.9.40.100
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "一般疑问句及回答 是 倒装句 的前置基础"
+  - from: english.junior.7.40.20
+    to: english.junior.9.40.100
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "陈述句与否定句 是 倒装句 的前置基础"
+  - from: english.junior.8.40.90
+    to: english.junior.9.40.100
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "情态动词 must / have to / should / ought to 是 倒装句 的前置基础"
+  - from: english.junior.9.40.10
+    to: english.junior.9.40.110
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "定语从句：关系代词 that / which / who 是 强调句 It is...that... 的前置基础"
+  - from: english.junior.8.40.80
+    to: english.junior.9.40.110
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "It is + adj. + (for sb.) + to do 句型 是 强调句 It is...that... 的前置基础"
+  - from: english.junior.7.40.10
+    to: english.junior.9.40.120
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "简单句与五种基本句型 是 省略与替代 的前置基础"
+  - from: english.junior.8.50.10
+    to: english.junior.9.40.130
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "宾语从句：that 引导 是 直接引语与间接引语 的前置基础"
+  - from: english.junior.9.40.90
+    to: english.junior.9.40.140
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "主谓一致 是 简单句、并列句、复合句的转换 的前置基础"
+  - from: english.junior.9.40.80
+    to: english.junior.9.40.140
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "复合句综合：名词性、定语、状语从句辨别 是 简单句、并列句、复合句的转换 的前置基础"
+  - from: english.junior.8.30.130
+    to: english.junior.9.40.140
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "并列连词：both...and, either...or, neither...nor 是 简单句、并列句、复合句的转换 的前置基础"
+  - from: english.junior.8.60.10
+    to: english.junior.9.50.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：提出建议与劝告 是 交际：同意、反对与委婉表达 的前置基础"
+  - from: english.junior.8.60.50
+    to: english.junior.9.50.30
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：表达观点、同意与不同意 是 交际：同意、反对与委婉表达 的前置基础"
+  - from: english.junior.7.50.30
+    to: english.junior.9.50.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：感谢与道歉 是 交际：安慰、鼓励与祝愿 的前置基础"
+  - from: english.junior.7.50.30
+    to: english.junior.9.50.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：感谢与道歉 是 交际：跨文化交际与礼仪 的前置基础"
+  - from: english.junior.9.50.30
+    to: english.junior.9.50.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：同意、反对与委婉表达 是 交际：情景对话补全 的前置基础"
+  - from: english.junior.9.50.20
+    to: english.junior.9.50.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：安慰、鼓励与祝愿 是 交际：情景对话补全 的前置基础"
+  - from: english.junior.9.50.10
+    to: english.junior.9.50.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：跨文化交际与礼仪 是 交际：情景对话补全 的前置基础"
+  - from: english.junior.8.60.40
+    to: english.junior.9.50.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：看病与健康 是 交际：服务场景（餐厅、酒店、医院） 的前置基础"
+  - from: english.junior.7.50.50
+    to: english.junior.9.50.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：购物情景 是 交际：服务场景（餐厅、酒店、医院） 的前置基础"
+  - from: english.junior.9.50.50
+    to: english.junior.9.50.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "交际：服务场景（餐厅、酒店、医院） 是 交际：情景对话补全 的前置基础"
+  - from: english.junior.8.70.10
+    to: english.junior.9.60.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：主旨大意题 是 阅读：作者意图与态度 的前置基础"
+  - from: english.junior.8.70.20
+    to: english.junior.9.60.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：推理判断题 是 阅读：作者意图与态度 的前置基础"
+  - from: english.junior.8.70.10
+    to: english.junior.9.60.20
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：主旨大意题 是 阅读：篇章结构与段落大意 的前置基础"
+  - from: english.junior.9.40.10
+    to: english.junior.9.60.30
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "定语从句：关系代词 that / which / who 是 阅读：长难句分析 的前置基础"
+  - from: english.junior.9.40.80
+    to: english.junior.9.60.30
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "复合句综合：名词性、定语、状语从句辨别 是 阅读：长难句分析 的前置基础"
+  - from: english.junior.8.70.60
+    to: english.junior.9.60.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：说明文 是 阅读：议论文 的前置基础"
+  - from: english.junior.8.70.10
+    to: english.junior.9.60.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：主旨大意题 是 阅读：议论文 的前置基础"
+  - from: english.junior.8.70.60
+    to: english.junior.9.60.50
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：说明文 是 阅读：新闻报道与科普文 的前置基础"
+  - from: english.junior.8.70.70
+    to: english.junior.9.60.60
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：通知、广告与图表 是 阅读：图表与应用文信息提取 的前置基础"
+  - from: english.junior.7.60.20
+    to: english.junior.9.60.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：细节理解题 是 阅读：细节与排除题 的前置基础"
+  - from: english.junior.8.70.70
+    to: english.junior.9.60.70
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：通知、广告与图表 是 阅读：细节与排除题 的前置基础"
+  - from: english.junior.8.70.30
+    to: english.junior.9.60.80
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：词义猜测题 是 阅读：词义猜测综合策略 的前置基础"
+  - from: english.junior.8.70.40
+    to: english.junior.9.60.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：指代理解 是 阅读：篇章结构与段落大意 的前置基础"
+  - from: english.junior.8.80.30
+    to: english.junior.9.70.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "完形填空：解题基本步骤 是 完形填空：上下文逻辑与语义连贯 的前置基础"
+  - from: english.junior.8.80.40
+    to: english.junior.9.70.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "完形填空：词汇搭配与固定短语 是 完形填空：习语与固定搭配 的前置基础"
+  - from: english.junior.8.80.30
+    to: english.junior.9.70.20
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "完形填空：解题基本步骤 是 完形填空：语法结构与词形判断 的前置基础"
+  - from: english.junior.9.70.10
+    to: english.junior.9.70.30
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "完形填空：上下文逻辑与语义连贯 是 完形填空：连词与过渡词 的前置基础"
+  - from: english.junior.8.80.40
+    to: english.junior.9.70.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "完形填空：词汇搭配与固定短语 是 完形填空：整体策略与时间分配 的前置基础"
+  - from: english.junior.9.70.10
+    to: english.junior.9.70.50
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "完形填空：上下文逻辑与语义连贯 是 完形填空：整体策略与时间分配 的前置基础"
+  - from: english.junior.9.70.20
+    to: english.junior.9.70.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "完形填空：语法结构与词形判断 是 完形填空：整体策略与时间分配 的前置基础"
+  - from: english.junior.9.10.40
+    to: english.junior.9.70.20
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "时态综合辨析 是 完形填空：语法结构与词形判断 的前置基础"
+  - from: english.junior.9.30.20
+    to: english.junior.9.70.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "现在分词作定语 是 完形填空：语法结构与词形判断 的前置基础"
+  - from: english.junior.8.30.130
+    to: english.junior.9.70.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "并列连词：both...and, either...or, neither...nor 是 完形填空：连词与过渡词 的前置基础"
+  - from: english.junior.8.90.50
+    to: english.junior.9.70.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：过渡词与逻辑连接 是 完形填空：连词与过渡词 的前置基础"
+  - from: english.junior.8.70.10
+    to: english.junior.9.80.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：主旨大意题 是 任务型阅读：拟标题与概括段意 的前置基础"
+  - from: english.junior.8.80.10
+    to: english.junior.9.80.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "任务型阅读：信息填空 是 任务型阅读：判断正误并改错 的前置基础"
+  - from: english.junior.8.80.20
+    to: english.junior.9.80.40
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "任务型阅读：简答问题 是 任务型阅读：回答问题与表达观点 的前置基础"
+  - from: english.junior.8.80.10
+    to: english.junior.9.80.30
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "任务型阅读：信息填空 是 任务型阅读：摘要补全 的前置基础"
+  - from: english.junior.9.80.10
+    to: english.junior.9.80.30
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "任务型阅读：拟标题与概括段意 是 任务型阅读：摘要补全 的前置基础"
+  - from: english.junior.9.60.30
+    to: english.junior.9.80.50
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：长难句分析 是 任务型阅读：翻译与词语释义 的前置基础"
+  - from: english.junior.9.60.20
+    to: english.junior.9.80.10
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：篇章结构与段落大意 是 任务型阅读：拟标题与概括段意 的前置基础"
+  - from: english.junior.9.60.80
+    to: english.junior.9.80.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：词义猜测综合策略 是 任务型阅读：翻译与词语释义 的前置基础"
+  - from: english.junior.9.60.40
+    to: english.junior.9.80.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "阅读：议论文 是 任务型阅读：回答问题与表达观点 的前置基础"
+  - from: english.junior.8.80.20
+    to: english.junior.9.80.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "任务型阅读：简答问题 是 任务型阅读：判断正误并改错 的前置基础"
+  - from: english.junior.8.90.10
+    to: english.junior.9.90.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：书信格式与内容 是 写作：倡议书与建议信 的前置基础"
+  - from: english.junior.8.90.70
+    to: english.junior.9.90.10
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：说明理由与表达观点 是 写作：倡议书与建议信 的前置基础"
+  - from: english.junior.9.90.10
+    to: english.junior.9.90.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：倡议书与建议信 是 写作：演讲稿 的前置基础"
+  - from: english.junior.8.90.70
+    to: english.junior.9.90.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：说明理由与表达观点 是 写作：图表与数据说明 的前置基础"
+  - from: english.junior.8.90.60
+    to: english.junior.9.90.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：段落结构：开头、主体、结尾 是 写作：图表与数据说明 的前置基础"
+  - from: english.junior.8.90.80
+    to: english.junior.9.90.40
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：记叙文叙事 是 写作：看图写话 的前置基础"
+  - from: english.junior.8.90.30
+    to: english.junior.9.90.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：日记 是 写作：看图写话 的前置基础"
+  - from: english.junior.9.40.10
+    to: english.junior.9.90.50
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "定语从句：关系代词 that / which / who 是 写作：高分句型：从句与非谓语 的前置基础"
+  - from: english.junior.9.40.140
+    to: english.junior.9.90.50
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "简单句、并列句、复合句的转换 是 写作：高分句型：从句与非谓语 的前置基础"
+  - from: english.junior.9.30.40
+    to: english.junior.9.90.50
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "分词作状语 是 写作：高分句型：从句与非谓语 的前置基础"
+  - from: english.junior.9.40.100
+    to: english.junior.9.90.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "倒装句 是 写作：高分句型：从句与非谓语 的前置基础"
+  - from: english.junior.9.20.80
+    to: english.junior.9.90.60
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "构词法：派生与词性转换综合 是 写作：高级词汇与替换 的前置基础"
+  - from: english.junior.8.90.50
+    to: english.junior.9.90.70
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：过渡词与逻辑连接 是 写作：开头结尾与过渡语 的前置基础"
+  - from: english.junior.8.90.60
+    to: english.junior.9.90.70
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：段落结构：开头、主体、结尾 是 写作：开头结尾与过渡语 的前置基础"
+  - from: english.junior.9.90.50
+    to: english.junior.9.90.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：高分句型：从句与非谓语 是 写作：检查与修改 的前置基础"
+  - from: english.junior.9.10.40
+    to: english.junior.9.90.80
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "时态综合辨析 是 写作：检查与修改 的前置基础"
+  - from: english.junior.9.40.90
+    to: english.junior.9.90.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "主谓一致 是 写作：检查与修改 的前置基础"
+  - from: english.junior.9.90.70
+    to: english.junior.9.90.90
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：开头结尾与过渡语 是 写作：中考作文审题与规划 的前置基础"
+  - from: english.junior.9.90.80
+    to: english.junior.9.90.90
+    type: PREREQUISITE
+    weight: 0.7
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：检查与修改 是 写作：中考作文审题与规划 的前置基础"
+  - from: english.junior.7.70.10
+    to: english.junior.9.90.80
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作基础：句子书写规范 是 写作：检查与修改 的前置基础"
+  - from: english.junior.8.90.80
+    to: english.junior.9.90.100
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：记叙文叙事 是 写作：过程与方法说明 的前置基础"
+  - from: english.junior.8.90.50
+    to: english.junior.9.90.100
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：过渡词与逻辑连接 是 写作：过程与方法说明 的前置基础"
+  - from: english.junior.9.90.60
+    to: english.junior.9.90.50
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：高级词汇与替换 是 写作：高分句型：从句与非谓语 的前置基础"
+  - from: english.junior.9.90.90
+    to: english.junior.9.90.20
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "写作：中考作文审题与规划 是 写作：演讲稿 的前置基础"
+  - from: english.junior.8.100.30
+    to: english.junior.9.100.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：长对话与短文听力 是 听力策略：长对话与独白信息捕捉 的前置基础"
+  - from: english.junior.7.80.20
+    to: english.junior.9.100.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：数字、时间与价格辨听 是 听力策略：笔记与填表 的前置基础"
+  - from: english.junior.9.100.10
+    to: english.junior.9.100.20
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：长对话与独白信息捕捉 是 听力策略：笔记与填表 的前置基础"
+  - from: english.junior.9.100.20
+    to: english.junior.9.100.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：笔记与填表 是 听力策略：考试应试技巧 的前置基础"
+  - from: english.junior.9.100.10
+    to: english.junior.9.100.30
+    type: PREREQUISITE
+    weight: 0.6
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：长对话与独白信息捕捉 是 听力策略：考试应试技巧 的前置基础"
+  - from: english.junior.9.100.40
+    to: english.junior.9.100.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：语音语调与意群 是 听力策略：考试应试技巧 的前置基础"
+  - from: english.junior.8.100.20
+    to: english.junior.9.100.40
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：推断说话人关系与场景 是 听力策略：语音语调与意群 的前置基础"
+  - from: english.junior.7.80.10
+    to: english.junior.9.100.30
+    type: PREREQUISITE
+    weight: 0.5
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "听力策略：预读题干与图片 是 听力策略：考试应试技巧 的前置基础"

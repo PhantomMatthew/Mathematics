@@ -1,0 +1,3769 @@
+# AI 起草的脉络边，全部待教师审核（reviewed_by 为待审标记）后方可用于生产环境
+edges:
+  - from: math.junior.bsd.7.1.1
+    to: math.junior.bsd.7.1.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「生活中的立体图形」是学习「棱柱、圆柱、圆锥、球的特征」的前置知识"
+
+  - from: math.junior.bsd.7.1.2
+    to: math.junior.bsd.7.1.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「棱柱、圆柱、圆锥、球的特征」是学习「正方体的展开与折叠」的前置知识"
+
+  - from: math.junior.bsd.7.1.3
+    to: math.junior.bsd.7.1.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「正方体的展开与折叠」是学习「圆柱、圆锥的展开图」的前置知识"
+
+  - from: math.junior.bsd.7.1.2
+    to: math.junior.bsd.7.1.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「棱柱、圆柱、圆锥、球的特征」是学习「圆柱、圆锥的展开图」的前置知识"
+
+  - from: math.junior.bsd.7.1.2
+    to: math.junior.bsd.7.1.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「棱柱、圆柱、圆锥、球的特征」是学习「从三个方向看物体的形状」的前置知识"
+
+  - from: math.junior.bsd.7.1.1
+    to: math.junior.bsd.7.1.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「生活中的立体图形」是学习「点、线、面、体」的前置知识"
+
+  - from: math.junior.bsd.7.2.1
+    to: math.junior.bsd.7.2.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「正数与负数的意义」是学习「有理数的分类」的前置知识"
+
+  - from: math.junior.bsd.7.2.2
+    to: math.junior.bsd.7.2.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的分类」是学习「数轴」的前置知识"
+
+  - from: math.junior.bsd.7.2.3
+    to: math.junior.bsd.7.2.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数轴」是学习「相反数」的前置知识"
+
+  - from: math.junior.bsd.7.2.3
+    to: math.junior.bsd.7.2.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数轴」是学习「绝对值」的前置知识"
+
+  - from: math.junior.bsd.7.2.4
+    to: math.junior.bsd.7.2.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相反数」是学习「绝对值」的前置知识"
+
+  - from: math.junior.bsd.7.2.3
+    to: math.junior.bsd.7.2.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数轴」是学习「有理数的大小比较」的前置知识"
+
+  - from: math.junior.bsd.7.2.5
+    to: math.junior.bsd.7.2.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「绝对值」是学习「有理数的大小比较」的前置知识"
+
+  - from: math.junior.bsd.7.2.5
+    to: math.junior.bsd.7.2.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「绝对值」是学习「有理数的加法」的前置知识"
+
+  - from: math.junior.bsd.7.2.4
+    to: math.junior.bsd.7.2.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相反数」是学习「有理数的加法」的前置知识"
+
+  - from: math.junior.bsd.7.2.7
+    to: math.junior.bsd.7.2.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的加法」是学习「有理数的减法」的前置知识"
+
+  - from: math.junior.bsd.7.2.4
+    to: math.junior.bsd.7.2.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相反数」是学习「有理数的减法」的前置知识"
+
+  - from: math.junior.bsd.7.2.7
+    to: math.junior.bsd.7.2.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的加法」是学习「有理数的乘法」的前置知识"
+
+  - from: math.junior.bsd.7.2.9
+    to: math.junior.bsd.7.2.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的乘法」是学习「有理数的除法」的前置知识"
+
+  - from: math.junior.bsd.7.2.9
+    to: math.junior.bsd.7.2.11
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的乘法」是学习「有理数的乘方」的前置知识"
+
+  - from: math.junior.bsd.7.2.7
+    to: math.junior.bsd.7.2.12
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的加法」是学习「有理数的混合运算」的前置知识"
+
+  - from: math.junior.bsd.7.2.8
+    to: math.junior.bsd.7.2.12
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的减法」是学习「有理数的混合运算」的前置知识"
+
+  - from: math.junior.bsd.7.2.10
+    to: math.junior.bsd.7.2.12
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的除法」是学习「有理数的混合运算」的前置知识"
+
+  - from: math.junior.bsd.7.2.11
+    to: math.junior.bsd.7.2.12
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的乘方」是学习「有理数的混合运算」的前置知识"
+
+  - from: math.junior.bsd.7.2.11
+    to: math.junior.bsd.7.2.13
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的乘方」是学习「科学记数法」的前置知识"
+
+  - from: math.junior.bsd.7.2.12
+    to: math.junior.bsd.7.3.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的混合运算」是学习「用字母表示数」的前置知识"
+
+  - from: math.junior.bsd.7.3.1
+    to: math.junior.bsd.7.3.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用字母表示数」是学习「代数式」的前置知识"
+
+  - from: math.junior.bsd.7.3.2
+    to: math.junior.bsd.7.3.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「代数式」是学习「单项式及其次数」的前置知识"
+
+  - from: math.junior.bsd.7.3.3
+    to: math.junior.bsd.7.3.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「单项式及其次数」是学习「多项式及其次数」的前置知识"
+
+  - from: math.junior.bsd.7.3.4
+    to: math.junior.bsd.7.3.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「多项式及其次数」是学习「同类项」的前置知识"
+
+  - from: math.junior.bsd.7.3.5
+    to: math.junior.bsd.7.3.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「同类项」是学习「合并同类项」的前置知识"
+
+  - from: math.junior.bsd.7.3.6
+    to: math.junior.bsd.7.3.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「合并同类项」是学习「去括号」的前置知识"
+
+  - from: math.junior.bsd.7.2.4
+    to: math.junior.bsd.7.3.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相反数」是学习「去括号」的前置知识"
+
+  - from: math.junior.bsd.7.3.6
+    to: math.junior.bsd.7.3.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「合并同类项」是学习「整式的加减」的前置知识"
+
+  - from: math.junior.bsd.7.3.7
+    to: math.junior.bsd.7.3.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「去括号」是学习「整式的加减」的前置知识"
+
+  - from: math.junior.bsd.7.3.2
+    to: math.junior.bsd.7.3.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「代数式」是学习「列代数式」的前置知识"
+
+  - from: math.junior.bsd.7.3.1
+    to: math.junior.bsd.7.3.9
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用字母表示数」是学习「列代数式」的前置知识"
+
+  - from: math.junior.bsd.7.3.8
+    to: math.junior.bsd.7.3.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「整式的加减」是学习「探索规律」的前置知识"
+
+  - from: math.junior.bsd.7.3.9
+    to: math.junior.bsd.7.3.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列代数式」是学习「探索规律」的前置知识"
+
+  - from: math.junior.bsd.7.3.2
+    to: math.junior.bsd.7.4.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「代数式」是学习「等式与方程」的前置知识"
+
+  - from: math.junior.bsd.7.4.1
+    to: math.junior.bsd.7.4.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等式与方程」是学习「等式的基本性质」的前置知识"
+
+  - from: math.junior.bsd.7.4.1
+    to: math.junior.bsd.7.4.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等式与方程」是学习「一元一次方程的概念」的前置知识"
+
+  - from: math.junior.bsd.7.3.4
+    to: math.junior.bsd.7.4.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「多项式及其次数」是学习「一元一次方程的概念」的前置知识"
+
+  - from: math.junior.bsd.7.4.2
+    to: math.junior.bsd.7.4.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等式的基本性质」是学习「移项与合并同类项解方程」的前置知识"
+
+  - from: math.junior.bsd.7.3.6
+    to: math.junior.bsd.7.4.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「合并同类项」是学习「移项与合并同类项解方程」的前置知识"
+
+  - from: math.junior.bsd.7.4.4
+    to: math.junior.bsd.7.4.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「移项与合并同类项解方程」是学习「去括号解方程」的前置知识"
+
+  - from: math.junior.bsd.7.3.7
+    to: math.junior.bsd.7.4.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「去括号」是学习「去括号解方程」的前置知识"
+
+  - from: math.junior.bsd.7.4.5
+    to: math.junior.bsd.7.4.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「去括号解方程」是学习「去分母解方程」的前置知识"
+
+  - from: math.junior.bsd.7.4.6
+    to: math.junior.bsd.7.4.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「去分母解方程」是学习「列一元一次方程解应用题」的前置知识"
+
+  - from: math.junior.bsd.7.3.9
+    to: math.junior.bsd.7.4.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列代数式」是学习「列一元一次方程解应用题」的前置知识"
+
+  - from: math.junior.bsd.7.4.7
+    to: math.junior.bsd.7.4.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列一元一次方程解应用题」是学习「配套与分配问题」的前置知识"
+
+  - from: math.junior.bsd.7.4.7
+    to: math.junior.bsd.7.4.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列一元一次方程解应用题」是学习「工程问题」的前置知识"
+
+  - from: math.junior.bsd.7.4.7
+    to: math.junior.bsd.7.4.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列一元一次方程解应用题」是学习「销售盈亏问题」的前置知识"
+
+  - from: math.junior.bsd.7.4.7
+    to: math.junior.bsd.7.4.11
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列一元一次方程解应用题」是学习「行程问题」的前置知识"
+
+  - from: math.junior.bsd.7.5.1
+    to: math.junior.bsd.7.5.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数据的收集」是学习「全面调查与抽样调查」的前置知识"
+
+  - from: math.junior.bsd.7.5.2
+    to: math.junior.bsd.7.5.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「全面调查与抽样调查」是学习「总体、个体、样本与样本容量」的前置知识"
+
+  - from: math.junior.bsd.7.5.3
+    to: math.junior.bsd.7.5.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「总体、个体、样本与样本容量」是学习「简单随机抽样」的前置知识"
+
+  - from: math.junior.bsd.7.5.1
+    to: math.junior.bsd.7.5.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数据的收集」是学习「数据的整理与表格」的前置知识"
+
+  - from: math.junior.bsd.7.5.5
+    to: math.junior.bsd.7.5.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数据的整理与表格」是学习「条形统计图」的前置知识"
+
+  - from: math.junior.bsd.7.5.5
+    to: math.junior.bsd.7.5.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数据的整理与表格」是学习「扇形统计图」的前置知识"
+
+  - from: math.junior.bsd.7.2.12
+    to: math.junior.bsd.7.5.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的混合运算」是学习「扇形统计图」的前置知识"
+
+  - from: math.junior.bsd.7.5.5
+    to: math.junior.bsd.7.5.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数据的整理与表格」是学习「频数与频率」的前置知识"
+
+  - from: math.junior.bsd.7.5.8
+    to: math.junior.bsd.7.5.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「频数与频率」是学习「频数分布直方图」的前置知识"
+
+  - from: math.junior.bsd.7.5.4
+    to: math.junior.bsd.7.5.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「简单随机抽样」是学习「用样本估计总体」的前置知识"
+
+  - from: math.junior.bsd.7.5.6
+    to: math.junior.bsd.7.5.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「条形统计图」是学习「用样本估计总体」的前置知识"
+
+  - from: math.junior.bsd.7.5.7
+    to: math.junior.bsd.7.5.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「扇形统计图」是学习「用样本估计总体」的前置知识"
+
+  - from: math.junior.bsd.7.5.5
+    to: math.junior.bsd.7.5.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数据的整理与表格」是学习「用样本估计总体」的前置知识"
+
+  - from: math.junior.bsd.7.5.9
+    to: math.junior.bsd.7.5.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「频数分布直方图」是学习「用样本估计总体」的前置知识"
+
+  - from: math.junior.bsd.7.1.6
+    to: math.junior.bsd.7.6.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点、线、面、体」是学习「线段、射线、直线」的前置知识"
+
+  - from: math.junior.bsd.7.6.1
+    to: math.junior.bsd.7.6.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段、射线、直线」是学习「比较线段的长短」的前置知识"
+
+  - from: math.junior.bsd.7.6.2
+    to: math.junior.bsd.7.6.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「比较线段的长短」是学习「线段的中点」的前置知识"
+
+  - from: math.junior.bsd.7.6.1
+    to: math.junior.bsd.7.6.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段、射线、直线」是学习「角的概念」的前置知识"
+
+  - from: math.junior.bsd.7.6.4
+    to: math.junior.bsd.7.6.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角的概念」是学习「角的度量与换算」的前置知识"
+
+  - from: math.junior.bsd.7.6.5
+    to: math.junior.bsd.7.6.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角的度量与换算」是学习「角的比较与角平分线」的前置知识"
+
+  - from: math.junior.bsd.7.6.6
+    to: math.junior.bsd.7.6.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角的比较与角平分线」是学习「角的计算」的前置知识"
+
+  - from: math.junior.bsd.7.6.5
+    to: math.junior.bsd.7.6.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角的度量与换算」是学习「角的计算」的前置知识"
+
+  - from: math.junior.bsd.7.4.4
+    to: math.junior.bsd.7.6.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「移项与合并同类项解方程」是学习「角的计算」的前置知识"
+
+  - from: math.junior.bsd.7.6.7
+    to: math.junior.bsd.7.6.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角的计算」是学习「余角与补角」的前置知识"
+
+  - from: math.junior.bsd.7.6.5
+    to: math.junior.bsd.7.6.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角的度量与换算」是学习「方位角」的前置知识"
+
+  - from: math.junior.bsd.7.6.2
+    to: math.junior.bsd.7.6.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「比较线段的长短」是学习「两点之间线段最短」的前置知识"
+
+  - from: math.junior.bsd.7.3.8
+    to: math.junior.bsd.7.7.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「整式的加减」是学习「同底数幂的乘法」的前置知识"
+
+  - from: math.junior.bsd.7.2.11
+    to: math.junior.bsd.7.7.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的乘方」是学习「同底数幂的乘法」的前置知识"
+
+  - from: math.junior.bsd.7.7.1
+    to: math.junior.bsd.7.7.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「同底数幂的乘法」是学习「幂的乘方」的前置知识"
+
+  - from: math.junior.bsd.7.7.2
+    to: math.junior.bsd.7.7.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「幂的乘方」是学习「积的乘方」的前置知识"
+
+  - from: math.junior.bsd.7.7.1
+    to: math.junior.bsd.7.7.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「同底数幂的乘法」是学习「同底数幂的除法」的前置知识"
+
+  - from: math.junior.bsd.7.7.4
+    to: math.junior.bsd.7.7.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「同底数幂的除法」是学习「零指数幂与负整数指数幂」的前置知识"
+
+  - from: math.junior.bsd.7.7.3
+    to: math.junior.bsd.7.7.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「积的乘方」是学习「单项式乘单项式」的前置知识"
+
+  - from: math.junior.bsd.7.7.6
+    to: math.junior.bsd.7.7.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「单项式乘单项式」是学习「单项式乘多项式」的前置知识"
+
+  - from: math.junior.bsd.7.3.8
+    to: math.junior.bsd.7.7.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「整式的加减」是学习「单项式乘多项式」的前置知识"
+
+  - from: math.junior.bsd.7.7.7
+    to: math.junior.bsd.7.7.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「单项式乘多项式」是学习「多项式乘多项式」的前置知识"
+
+  - from: math.junior.bsd.7.7.8
+    to: math.junior.bsd.7.7.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「多项式乘多项式」是学习「平方差公式」的前置知识"
+
+  - from: math.junior.bsd.7.7.8
+    to: math.junior.bsd.7.7.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「多项式乘多项式」是学习「完全平方公式」的前置知识"
+
+  - from: math.junior.bsd.7.7.9
+    to: math.junior.bsd.7.7.11
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平方差公式」是学习「整式的混合运算与化简求值」的前置知识"
+
+  - from: math.junior.bsd.7.7.10
+    to: math.junior.bsd.7.7.11
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「完全平方公式」是学习「整式的混合运算与化简求值」的前置知识"
+
+  - from: math.junior.bsd.7.7.4
+    to: math.junior.bsd.7.7.11
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「同底数幂的除法」是学习「整式的混合运算与化简求值」的前置知识"
+
+  - from: math.junior.bsd.7.7.6
+    to: math.junior.bsd.7.7.11
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「单项式乘单项式」是学习「整式的混合运算与化简求值」的前置知识"
+
+  - from: math.junior.bsd.7.6.8
+    to: math.junior.bsd.7.8.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「余角与补角」是学习「对顶角」的前置知识"
+
+  - from: math.junior.bsd.7.6.8
+    to: math.junior.bsd.7.8.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「余角与补角」是学习「邻补角」的前置知识"
+
+  - from: math.junior.bsd.7.8.1
+    to: math.junior.bsd.7.8.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「对顶角」是学习「垂线及其性质」的前置知识"
+
+  - from: math.junior.bsd.7.8.3
+    to: math.junior.bsd.7.8.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「垂线及其性质」是学习「点到直线的距离」的前置知识"
+
+  - from: math.junior.bsd.7.8.2
+    to: math.junior.bsd.7.8.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「邻补角」是学习「同位角、内错角、同旁内角」的前置知识"
+
+  - from: math.junior.bsd.7.8.3
+    to: math.junior.bsd.7.8.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「垂线及其性质」是学习「平行线与平行公理」的前置知识"
+
+  - from: math.junior.bsd.7.8.5
+    to: math.junior.bsd.7.8.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「同位角、内错角、同旁内角」是学习「平行线的判定」的前置知识"
+
+  - from: math.junior.bsd.7.8.6
+    to: math.junior.bsd.7.8.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线与平行公理」是学习「平行线的判定」的前置知识"
+
+  - from: math.junior.bsd.7.8.7
+    to: math.junior.bsd.7.8.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线的判定」是学习「平行线的性质」的前置知识"
+
+  - from: math.junior.bsd.7.8.7
+    to: math.junior.bsd.7.8.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线的判定」是学习「平行线判定与性质综合」的前置知识"
+
+  - from: math.junior.bsd.7.8.8
+    to: math.junior.bsd.7.8.9
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线的性质」是学习「平行线判定与性质综合」的前置知识"
+
+  - from: math.junior.bsd.7.3.2
+    to: math.junior.bsd.7.9.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「代数式」是学习「用表格表示变量之间的关系」的前置知识"
+
+  - from: math.junior.bsd.7.2.12
+    to: math.junior.bsd.7.9.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的混合运算」是学习「用表格表示变量之间的关系」的前置知识"
+
+  - from: math.junior.bsd.7.9.1
+    to: math.junior.bsd.7.9.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用表格表示变量之间的关系」是学习「用关系式表示变量之间的关系」的前置知识"
+
+  - from: math.junior.bsd.7.3.2
+    to: math.junior.bsd.7.9.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「代数式」是学习「用关系式表示变量之间的关系」的前置知识"
+
+  - from: math.junior.bsd.7.2.12
+    to: math.junior.bsd.7.9.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的混合运算」是学习「用关系式表示变量之间的关系」的前置知识"
+
+  - from: math.junior.bsd.7.9.1
+    to: math.junior.bsd.7.9.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用表格表示变量之间的关系」是学习「用图象表示变量之间的关系」的前置知识"
+
+  - from: math.junior.bsd.7.9.1
+    to: math.junior.bsd.7.9.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用表格表示变量之间的关系」是学习「自变量与因变量」的前置知识"
+
+  - from: math.junior.bsd.7.6.1
+    to: math.junior.bsd.7.10.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段、射线、直线」是学习「三角形的概念」的前置知识"
+
+  - from: math.junior.bsd.7.6.4
+    to: math.junior.bsd.7.10.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角的概念」是学习「三角形的概念」的前置知识"
+
+  - from: math.junior.bsd.7.10.1
+    to: math.junior.bsd.7.10.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的概念」是学习「三角形的三边关系」的前置知识"
+
+  - from: math.junior.bsd.7.10.1
+    to: math.junior.bsd.7.10.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的概念」是学习「三角形的高、中线与角平分线」的前置知识"
+
+  - from: math.junior.bsd.7.6.6
+    to: math.junior.bsd.7.10.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角的比较与角平分线」是学习「三角形的高、中线与角平分线」的前置知识"
+
+  - from: math.junior.bsd.7.6.3
+    to: math.junior.bsd.7.10.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段的中点」是学习「三角形的高、中线与角平分线」的前置知识"
+
+  - from: math.junior.bsd.7.10.1
+    to: math.junior.bsd.7.10.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的概念」是学习「三角形的内角和」的前置知识"
+
+  - from: math.junior.bsd.7.8.8
+    to: math.junior.bsd.7.10.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线的性质」是学习「三角形的内角和」的前置知识"
+
+  - from: math.junior.bsd.7.10.4
+    to: math.junior.bsd.7.10.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的内角和」是学习「三角形的外角」的前置知识"
+
+  - from: math.junior.bsd.7.10.1
+    to: math.junior.bsd.7.10.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的概念」是学习「全等三角形及其性质」的前置知识"
+
+  - from: math.junior.bsd.7.10.6
+    to: math.junior.bsd.7.10.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「全等三角形及其性质」是学习「三角形全等的判定SSS」的前置知识"
+
+  - from: math.junior.bsd.7.10.6
+    to: math.junior.bsd.7.10.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「全等三角形及其性质」是学习「三角形全等的判定SAS」的前置知识"
+
+  - from: math.junior.bsd.7.10.6
+    to: math.junior.bsd.7.10.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「全等三角形及其性质」是学习「三角形全等的判定ASA」的前置知识"
+
+  - from: math.junior.bsd.7.10.9
+    to: math.junior.bsd.7.10.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形全等的判定ASA」是学习「三角形全等的判定AAS」的前置知识"
+
+  - from: math.junior.bsd.7.10.4
+    to: math.junior.bsd.7.10.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的内角和」是学习「三角形全等的判定AAS」的前置知识"
+
+  - from: math.junior.bsd.7.11.1
+    to: math.junior.bsd.7.11.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「轴对称现象」是学习「轴对称的性质」的前置知识"
+
+  - from: math.junior.bsd.7.11.1
+    to: math.junior.bsd.7.11.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「轴对称现象」是学习「轴对称图形」的前置知识"
+
+  - from: math.junior.bsd.7.11.2
+    to: math.junior.bsd.7.11.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「轴对称的性质」是学习「线段的垂直平分线」的前置知识"
+
+  - from: math.junior.bsd.7.10.8
+    to: math.junior.bsd.7.11.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形全等的判定SAS」是学习「线段的垂直平分线」的前置知识"
+
+  - from: math.junior.bsd.7.11.3
+    to: math.junior.bsd.7.11.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「轴对称图形」是学习「角平分线的性质」的前置知识"
+
+  - from: math.junior.bsd.7.10.10
+    to: math.junior.bsd.7.11.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形全等的判定AAS」是学习「角平分线的性质」的前置知识"
+
+  - from: math.junior.bsd.7.11.3
+    to: math.junior.bsd.7.11.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「轴对称图形」是学习「等腰三角形的性质」的前置知识"
+
+  - from: math.junior.bsd.7.10.8
+    to: math.junior.bsd.7.11.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形全等的判定SAS」是学习「等腰三角形的性质」的前置知识"
+
+  - from: math.junior.bsd.7.11.6
+    to: math.junior.bsd.7.11.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等腰三角形的性质」是学习「等腰三角形的判定」的前置知识"
+
+  - from: math.junior.bsd.7.11.6
+    to: math.junior.bsd.7.11.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等腰三角形的性质」是学习「等边三角形」的前置知识"
+
+  - from: math.junior.bsd.7.11.7
+    to: math.junior.bsd.7.11.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等腰三角形的判定」是学习「等边三角形」的前置知识"
+
+  - from: math.junior.bsd.7.11.2
+    to: math.junior.bsd.7.11.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「轴对称的性质」是学习「轴对称作图」的前置知识"
+
+  - from: math.junior.bsd.7.11.4
+    to: math.junior.bsd.7.11.9
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段的垂直平分线」是学习「轴对称作图」的前置知识"
+
+  - from: math.junior.bsd.7.11.9
+    to: math.junior.bsd.7.11.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「轴对称作图」是学习「利用轴对称求最短路径」的前置知识"
+
+  - from: math.junior.bsd.7.10.2
+    to: math.junior.bsd.7.11.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的三边关系」是学习「利用轴对称求最短路径」的前置知识"
+
+  - from: math.junior.bsd.7.12.1
+    to: math.junior.bsd.7.12.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「随机事件」是学习「事件的分类」的前置知识"
+
+  - from: math.junior.bsd.7.12.2
+    to: math.junior.bsd.7.12.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「事件的分类」是学习「频率与概率」的前置知识"
+
+  - from: math.junior.bsd.7.5.8
+    to: math.junior.bsd.7.12.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「频数与频率」是学习「频率与概率」的前置知识"
+
+  - from: math.junior.bsd.7.12.3
+    to: math.junior.bsd.7.12.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「频率与概率」是学习「概率的意义」的前置知识"
+
+  - from: math.junior.bsd.7.12.4
+    to: math.junior.bsd.7.12.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「概率的意义」是学习「等可能事件的概率」的前置知识"
+
+  - from: math.junior.bsd.7.10.4
+    to: math.junior.bsd.8.1.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的内角和」是学习「探索勾股定理」的前置知识"
+
+  - from: math.junior.bsd.7.7.10
+    to: math.junior.bsd.8.1.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「完全平方公式」是学习「探索勾股定理」的前置知识"
+
+  - from: math.junior.bsd.8.1.1
+    to: math.junior.bsd.8.1.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「探索勾股定理」是学习「勾股定理的应用」的前置知识"
+
+  - from: math.junior.bsd.8.1.2
+    to: math.junior.bsd.8.1.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「勾股定理的应用」是学习「立体图形表面的最短路径」的前置知识"
+
+  - from: math.junior.bsd.7.1.4
+    to: math.junior.bsd.8.1.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「圆柱、圆锥的展开图」是学习「立体图形表面的最短路径」的前置知识"
+
+  - from: math.junior.bsd.8.1.1
+    to: math.junior.bsd.8.1.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「探索勾股定理」是学习「勾股定理的逆定理」的前置知识"
+
+  - from: math.junior.bsd.8.1.4
+    to: math.junior.bsd.8.1.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「勾股定理的逆定理」是学习「勾股数」的前置知识"
+
+  - from: math.junior.bsd.8.1.2
+    to: math.junior.bsd.8.1.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「勾股定理的应用」是学习「勾股定理与折叠问题」的前置知识"
+
+  - from: math.junior.bsd.7.4.4
+    to: math.junior.bsd.8.1.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「移项与合并同类项解方程」是学习「勾股定理与折叠问题」的前置知识"
+
+  - from: math.junior.bsd.8.1.2
+    to: math.junior.bsd.8.2.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「勾股定理的应用」是学习「认识无理数」的前置知识"
+
+  - from: math.junior.bsd.7.2.12
+    to: math.junior.bsd.8.2.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的混合运算」是学习「认识无理数」的前置知识"
+
+  - from: math.junior.bsd.8.2.1
+    to: math.junior.bsd.8.2.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「认识无理数」是学习「算术平方根」的前置知识"
+
+  - from: math.junior.bsd.7.2.11
+    to: math.junior.bsd.8.2.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的乘方」是学习「算术平方根」的前置知识"
+
+  - from: math.junior.bsd.8.2.2
+    to: math.junior.bsd.8.2.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「算术平方根」是学习「平方根」的前置知识"
+
+  - from: math.junior.bsd.8.2.3
+    to: math.junior.bsd.8.2.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平方根」是学习「立方根」的前置知识"
+
+  - from: math.junior.bsd.8.2.1
+    to: math.junior.bsd.8.2.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「认识无理数」是学习「实数的概念与分类」的前置知识"
+
+  - from: math.junior.bsd.8.2.3
+    to: math.junior.bsd.8.2.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平方根」是学习「实数的概念与分类」的前置知识"
+
+  - from: math.junior.bsd.8.2.4
+    to: math.junior.bsd.8.2.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「立方根」是学习「实数的概念与分类」的前置知识"
+
+  - from: math.junior.bsd.8.2.5
+    to: math.junior.bsd.8.2.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「实数的概念与分类」是学习「实数与数轴」的前置知识"
+
+  - from: math.junior.bsd.7.2.3
+    to: math.junior.bsd.8.2.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数轴」是学习「实数与数轴」的前置知识"
+
+  - from: math.junior.bsd.8.2.5
+    to: math.junior.bsd.8.2.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「实数的概念与分类」是学习「实数的运算与大小比较」的前置知识"
+
+  - from: math.junior.bsd.7.2.12
+    to: math.junior.bsd.8.2.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的混合运算」是学习「实数的运算与大小比较」的前置知识"
+
+  - from: math.junior.bsd.8.2.3
+    to: math.junior.bsd.8.2.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平方根」是学习「无理数的估算」的前置知识"
+
+  - from: math.junior.bsd.8.2.3
+    to: math.junior.bsd.8.2.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平方根」是学习「二次根式的概念」的前置知识"
+
+  - from: math.junior.bsd.8.2.9
+    to: math.junior.bsd.8.2.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次根式的概念」是学习「二次根式的性质」的前置知识"
+
+  - from: math.junior.bsd.8.2.10
+    to: math.junior.bsd.8.2.11
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次根式的性质」是学习「二次根式的乘除」的前置知识"
+
+  - from: math.junior.bsd.8.2.11
+    to: math.junior.bsd.8.2.12
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次根式的乘除」是学习「最简二次根式与分母有理化」的前置知识"
+
+  - from: math.junior.bsd.8.2.12
+    to: math.junior.bsd.8.2.13
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「最简二次根式与分母有理化」是学习「二次根式的加减」的前置知识"
+
+  - from: math.junior.bsd.7.3.6
+    to: math.junior.bsd.8.2.13
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「合并同类项」是学习「二次根式的加减」的前置知识"
+
+  - from: math.junior.bsd.7.2.3
+    to: math.junior.bsd.8.3.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数轴」是学习「确定位置」的前置知识"
+
+  - from: math.junior.bsd.8.3.1
+    to: math.junior.bsd.8.3.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「确定位置」是学习「平面直角坐标系」的前置知识"
+
+  - from: math.junior.bsd.7.2.3
+    to: math.junior.bsd.8.3.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数轴」是学习「平面直角坐标系」的前置知识"
+
+  - from: math.junior.bsd.8.3.2
+    to: math.junior.bsd.8.3.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平面直角坐标系」是学习「点的坐标」的前置知识"
+
+  - from: math.junior.bsd.8.3.3
+    to: math.junior.bsd.8.3.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点的坐标」是学习「象限与坐标轴上点的坐标特征」的前置知识"
+
+  - from: math.junior.bsd.8.3.3
+    to: math.junior.bsd.8.3.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点的坐标」是学习「坐标系中的距离与面积」的前置知识"
+
+  - from: math.junior.bsd.7.2.5
+    to: math.junior.bsd.8.3.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「绝对值」是学习「坐标系中的距离与面积」的前置知识"
+
+  - from: math.junior.bsd.8.3.3
+    to: math.junior.bsd.8.3.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点的坐标」是学习「轴对称与坐标变化」的前置知识"
+
+  - from: math.junior.bsd.7.11.9
+    to: math.junior.bsd.8.3.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「轴对称作图」是学习「轴对称与坐标变化」的前置知识"
+
+  - from: math.junior.bsd.8.3.3
+    to: math.junior.bsd.8.3.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点的坐标」是学习「平移与坐标变化」的前置知识"
+
+  - from: math.junior.bsd.7.9.4
+    to: math.junior.bsd.8.4.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「自变量与因变量」是学习「函数的概念」的前置知识"
+
+  - from: math.junior.bsd.8.3.3
+    to: math.junior.bsd.8.4.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点的坐标」是学习「函数的概念」的前置知识"
+
+  - from: math.junior.bsd.8.4.1
+    to: math.junior.bsd.8.4.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「函数的概念」是学习「函数的表示方法」的前置知识"
+
+  - from: math.junior.bsd.7.9.2
+    to: math.junior.bsd.8.4.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用关系式表示变量之间的关系」是学习「函数的表示方法」的前置知识"
+
+  - from: math.junior.bsd.8.4.1
+    to: math.junior.bsd.8.4.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「函数的概念」是学习「自变量的取值范围」的前置知识"
+
+  - from: math.junior.bsd.8.4.1
+    to: math.junior.bsd.8.4.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「函数的概念」是学习「函数的图象」的前置知识"
+
+  - from: math.junior.bsd.8.3.3
+    to: math.junior.bsd.8.4.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点的坐标」是学习「函数的图象」的前置知识"
+
+  - from: math.junior.bsd.8.4.2
+    to: math.junior.bsd.8.4.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「函数的表示方法」是学习「一次函数的概念」的前置知识"
+
+  - from: math.junior.bsd.8.4.5
+    to: math.junior.bsd.8.4.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数的概念」是学习「正比例函数」的前置知识"
+
+  - from: math.junior.bsd.8.4.6
+    to: math.junior.bsd.8.4.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「正比例函数」是学习「一次函数的图象与性质」的前置知识"
+
+  - from: math.junior.bsd.8.4.4
+    to: math.junior.bsd.8.4.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「函数的图象」是学习「一次函数的图象与性质」的前置知识"
+
+  - from: math.junior.bsd.8.4.7
+    to: math.junior.bsd.8.4.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数的图象与性质」是学习「待定系数法求一次函数解析式」的前置知识"
+
+  - from: math.junior.bsd.7.4.6
+    to: math.junior.bsd.8.4.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「去分母解方程」是学习「待定系数法求一次函数解析式」的前置知识"
+
+  - from: math.junior.bsd.8.4.7
+    to: math.junior.bsd.8.4.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数的图象与性质」是学习「一次函数图象的平移」的前置知识"
+
+  - from: math.junior.bsd.8.3.7
+    to: math.junior.bsd.8.4.9
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平移与坐标变化」是学习「一次函数图象的平移」的前置知识"
+
+  - from: math.junior.bsd.8.4.7
+    to: math.junior.bsd.8.4.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数的图象与性质」是学习「一次函数与一元一次方程」的前置知识"
+
+  - from: math.junior.bsd.7.4.6
+    to: math.junior.bsd.8.4.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「去分母解方程」是学习「一次函数与一元一次方程」的前置知识"
+
+  - from: math.junior.bsd.8.4.8
+    to: math.junior.bsd.8.4.11
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「待定系数法求一次函数解析式」是学习「一次函数与几何综合」的前置知识"
+
+  - from: math.junior.bsd.8.1.2
+    to: math.junior.bsd.8.4.11
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「勾股定理的应用」是学习「一次函数与几何综合」的前置知识"
+
+  - from: math.junior.bsd.7.4.3
+    to: math.junior.bsd.8.5.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一元一次方程的概念」是学习「二元一次方程」的前置知识"
+
+  - from: math.junior.bsd.8.5.1
+    to: math.junior.bsd.8.5.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二元一次方程」是学习「二元一次方程组及其解」的前置知识"
+
+  - from: math.junior.bsd.8.5.2
+    to: math.junior.bsd.8.5.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二元一次方程组及其解」是学习「二元一次方程组解决实际问题」的前置知识"
+
+  - from: math.junior.bsd.7.4.7
+    to: math.junior.bsd.8.5.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列一元一次方程解应用题」是学习「二元一次方程组解决实际问题」的前置知识"
+
+  - from: math.junior.bsd.8.5.2
+    to: math.junior.bsd.8.5.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二元一次方程组及其解」是学习「代入消元法」的前置知识"
+
+  - from: math.junior.bsd.7.3.7
+    to: math.junior.bsd.8.5.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「去括号」是学习「代入消元法」的前置知识"
+
+  - from: math.junior.bsd.8.5.2
+    to: math.junior.bsd.8.5.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二元一次方程组及其解」是学习「加减消元法」的前置知识"
+
+  - from: math.junior.bsd.8.5.4
+    to: math.junior.bsd.8.5.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「代入消元法」是学习「加减消元法」的前置知识"
+
+  - from: math.junior.bsd.8.5.1
+    to: math.junior.bsd.8.5.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二元一次方程」是学习「二元一次方程与一次函数」的前置知识"
+
+  - from: math.junior.bsd.8.4.7
+    to: math.junior.bsd.8.5.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数的图象与性质」是学习「二元一次方程与一次函数」的前置知识"
+
+  - from: math.junior.bsd.8.5.2
+    to: math.junior.bsd.8.5.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二元一次方程组及其解」是学习「一次函数与二元一次方程组」的前置知识"
+
+  - from: math.junior.bsd.8.4.8
+    to: math.junior.bsd.8.5.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「待定系数法求一次函数解析式」是学习「一次函数与二元一次方程组」的前置知识"
+
+  - from: math.junior.bsd.8.5.6
+    to: math.junior.bsd.8.5.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二元一次方程与一次函数」是学习「一次函数与二元一次方程组」的前置知识"
+
+  - from: math.junior.bsd.7.2.10
+    to: math.junior.bsd.8.6.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「有理数的除法」是学习「平均数」的前置知识"
+
+  - from: math.junior.bsd.7.5.1
+    to: math.junior.bsd.8.6.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数据的收集」是学习「平均数」的前置知识"
+
+  - from: math.junior.bsd.8.6.1
+    to: math.junior.bsd.8.6.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平均数」是学习「加权平均数」的前置知识"
+
+  - from: math.junior.bsd.8.6.1
+    to: math.junior.bsd.8.6.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平均数」是学习「中位数」的前置知识"
+
+  - from: math.junior.bsd.8.6.1
+    to: math.junior.bsd.8.6.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平均数」是学习「众数」的前置知识"
+
+  - from: math.junior.bsd.8.6.1
+    to: math.junior.bsd.8.6.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平均数」是学习「极差」的前置知识"
+
+  - from: math.junior.bsd.8.6.1
+    to: math.junior.bsd.8.6.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平均数」是学习「方差」的前置知识"
+
+  - from: math.junior.bsd.8.6.5
+    to: math.junior.bsd.8.6.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「极差」是学习「方差」的前置知识"
+
+  - from: math.junior.bsd.8.6.6
+    to: math.junior.bsd.8.6.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「方差」是学习「标准差」的前置知识"
+
+  - from: math.junior.bsd.8.2.3
+    to: math.junior.bsd.8.6.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平方根」是学习「标准差」的前置知识"
+
+  - from: math.junior.bsd.8.6.3
+    to: math.junior.bsd.8.6.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「中位数」是学习「统计量的选择与应用」的前置知识"
+
+  - from: math.junior.bsd.8.6.4
+    to: math.junior.bsd.8.6.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「众数」是学习「统计量的选择与应用」的前置知识"
+
+  - from: math.junior.bsd.7.5.6
+    to: math.junior.bsd.8.6.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「条形统计图」是学习「统计量的选择与应用」的前置知识"
+
+  - from: math.junior.bsd.7.5.7
+    to: math.junior.bsd.8.6.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「扇形统计图」是学习「统计量的选择与应用」的前置知识"
+
+  - from: math.junior.bsd.7.5.5
+    to: math.junior.bsd.8.6.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数据的整理与表格」是学习「统计量的选择与应用」的前置知识"
+
+  - from: math.junior.bsd.7.5.9
+    to: math.junior.bsd.8.6.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「频数分布直方图」是学习「统计量的选择与应用」的前置知识"
+
+  - from: math.junior.bsd.8.6.6
+    to: math.junior.bsd.8.6.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「方差」是学习「统计量的选择与应用」的前置知识"
+
+  - from: math.junior.bsd.7.8.9
+    to: math.junior.bsd.8.7.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线判定与性质综合」是学习「定义与命题」的前置知识"
+
+  - from: math.junior.bsd.8.7.1
+    to: math.junior.bsd.8.7.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「定义与命题」是学习「公理、定理与证明」的前置知识"
+
+  - from: math.junior.bsd.7.8.7
+    to: math.junior.bsd.8.7.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线的判定」是学习「平行线判定定理的证明」的前置知识"
+
+  - from: math.junior.bsd.8.7.2
+    to: math.junior.bsd.8.7.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「公理、定理与证明」是学习「平行线判定定理的证明」的前置知识"
+
+  - from: math.junior.bsd.7.8.8
+    to: math.junior.bsd.8.7.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线的性质」是学习「平行线性质定理的证明」的前置知识"
+
+  - from: math.junior.bsd.8.7.2
+    to: math.junior.bsd.8.7.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「公理、定理与证明」是学习「平行线性质定理的证明」的前置知识"
+
+  - from: math.junior.bsd.7.10.4
+    to: math.junior.bsd.8.7.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的内角和」是学习「三角形内角和定理的证明」的前置知识"
+
+  - from: math.junior.bsd.8.7.4
+    to: math.junior.bsd.8.7.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线性质定理的证明」是学习「三角形内角和定理的证明」的前置知识"
+
+  - from: math.junior.bsd.8.7.5
+    to: math.junior.bsd.8.7.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形内角和定理的证明」是学习「三角形外角性质的证明」的前置知识"
+
+  - from: math.junior.bsd.7.10.5
+    to: math.junior.bsd.8.7.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的外角」是学习「三角形外角性质的证明」的前置知识"
+
+  - from: math.junior.bsd.7.11.6
+    to: math.junior.bsd.8.8.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等腰三角形的性质」是学习「等腰三角形性质定理的证明」的前置知识"
+
+  - from: math.junior.bsd.8.7.2
+    to: math.junior.bsd.8.8.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「公理、定理与证明」是学习「等腰三角形性质定理的证明」的前置知识"
+
+  - from: math.junior.bsd.7.10.8
+    to: math.junior.bsd.8.8.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形全等的判定SAS」是学习「等腰三角形性质定理的证明」的前置知识"
+
+  - from: math.junior.bsd.7.11.7
+    to: math.junior.bsd.8.8.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等腰三角形的判定」是学习「等腰三角形判定定理的证明」的前置知识"
+
+  - from: math.junior.bsd.8.8.1
+    to: math.junior.bsd.8.8.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等腰三角形性质定理的证明」是学习「等腰三角形判定定理的证明」的前置知识"
+
+  - from: math.junior.bsd.7.11.8
+    to: math.junior.bsd.8.8.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等边三角形」是学习「等边三角形的性质与判定」的前置知识"
+
+  - from: math.junior.bsd.8.8.1
+    to: math.junior.bsd.8.8.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等腰三角形性质定理的证明」是学习「等边三角形的性质与判定」的前置知识"
+
+  - from: math.junior.bsd.8.8.3
+    to: math.junior.bsd.8.8.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等边三角形的性质与判定」是学习「含30°角的直角三角形」的前置知识"
+
+  - from: math.junior.bsd.8.1.2
+    to: math.junior.bsd.8.8.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「勾股定理的应用」是学习「含30°角的直角三角形」的前置知识"
+
+  - from: math.junior.bsd.7.10.10
+    to: math.junior.bsd.8.8.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形全等的判定AAS」是学习「直角三角形全等的判定HL」的前置知识"
+
+  - from: math.junior.bsd.8.1.4
+    to: math.junior.bsd.8.8.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「勾股定理的逆定理」是学习「直角三角形全等的判定HL」的前置知识"
+
+  - from: math.junior.bsd.7.11.4
+    to: math.junior.bsd.8.8.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段的垂直平分线」是学习「线段垂直平分线的性质与判定」的前置知识"
+
+  - from: math.junior.bsd.8.8.1
+    to: math.junior.bsd.8.8.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等腰三角形性质定理的证明」是学习「线段垂直平分线的性质与判定」的前置知识"
+
+  - from: math.junior.bsd.7.11.5
+    to: math.junior.bsd.8.8.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角平分线的性质」是学习「角平分线的性质与判定」的前置知识"
+
+  - from: math.junior.bsd.8.8.5
+    to: math.junior.bsd.8.8.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「直角三角形全等的判定HL」是学习「角平分线的性质与判定」的前置知识"
+
+  - from: math.junior.bsd.7.3.2
+    to: math.junior.bsd.8.9.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「代数式」是学习「不等关系」的前置知识"
+
+  - from: math.junior.bsd.8.9.1
+    to: math.junior.bsd.8.9.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「不等关系」是学习「不等式及其解集」的前置知识"
+
+  - from: math.junior.bsd.8.9.2
+    to: math.junior.bsd.8.9.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「不等式及其解集」是学习「不等式的基本性质」的前置知识"
+
+  - from: math.junior.bsd.7.4.2
+    to: math.junior.bsd.8.9.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等式的基本性质」是学习「不等式的基本性质」的前置知识"
+
+  - from: math.junior.bsd.8.9.2
+    to: math.junior.bsd.8.9.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「不等式及其解集」是学习「不等式解集的数轴表示」的前置知识"
+
+  - from: math.junior.bsd.7.2.3
+    to: math.junior.bsd.8.9.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「数轴」是学习「不等式解集的数轴表示」的前置知识"
+
+  - from: math.junior.bsd.8.9.3
+    to: math.junior.bsd.8.9.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「不等式的基本性质」是学习「一元一次不等式的解法」的前置知识"
+
+  - from: math.junior.bsd.8.9.4
+    to: math.junior.bsd.8.9.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「不等式解集的数轴表示」是学习「一元一次不等式的解法」的前置知识"
+
+  - from: math.junior.bsd.7.4.6
+    to: math.junior.bsd.8.9.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「去分母解方程」是学习「一元一次不等式的解法」的前置知识"
+
+  - from: math.junior.bsd.8.9.5
+    to: math.junior.bsd.8.9.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一元一次不等式的解法」是学习「一元一次不等式的应用」的前置知识"
+
+  - from: math.junior.bsd.7.4.7
+    to: math.junior.bsd.8.9.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列一元一次方程解应用题」是学习「一元一次不等式的应用」的前置知识"
+
+  - from: math.junior.bsd.8.9.5
+    to: math.junior.bsd.8.9.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一元一次不等式的解法」是学习「一次函数与一元一次不等式」的前置知识"
+
+  - from: math.junior.bsd.8.4.10
+    to: math.junior.bsd.8.9.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数与一元一次方程」是学习「一次函数与一元一次不等式」的前置知识"
+
+  - from: math.junior.bsd.8.9.4
+    to: math.junior.bsd.8.9.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「不等式解集的数轴表示」是学习「一元一次不等式组及其解集」的前置知识"
+
+  - from: math.junior.bsd.8.9.5
+    to: math.junior.bsd.8.9.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一元一次不等式的解法」是学习「一元一次不等式组及其解集」的前置知识"
+
+  - from: math.junior.bsd.8.9.8
+    to: math.junior.bsd.8.9.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一元一次不等式组及其解集」是学习「解一元一次不等式组」的前置知识"
+
+  - from: math.junior.bsd.7.7.8
+    to: math.junior.bsd.8.10.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「多项式乘多项式」是学习「分解因式的概念」的前置知识"
+
+  - from: math.junior.bsd.8.10.1
+    to: math.junior.bsd.8.10.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分解因式的概念」是学习「提公因式法」的前置知识"
+
+  - from: math.junior.bsd.7.7.7
+    to: math.junior.bsd.8.10.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「单项式乘多项式」是学习「提公因式法」的前置知识"
+
+  - from: math.junior.bsd.8.10.1
+    to: math.junior.bsd.8.10.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分解因式的概念」是学习「用平方差公式分解因式」的前置知识"
+
+  - from: math.junior.bsd.7.7.9
+    to: math.junior.bsd.8.10.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平方差公式」是学习「用平方差公式分解因式」的前置知识"
+
+  - from: math.junior.bsd.8.10.1
+    to: math.junior.bsd.8.10.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分解因式的概念」是学习「用完全平方公式分解因式」的前置知识"
+
+  - from: math.junior.bsd.7.7.10
+    to: math.junior.bsd.8.10.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「完全平方公式」是学习「用完全平方公式分解因式」的前置知识"
+
+  - from: math.junior.bsd.8.10.2
+    to: math.junior.bsd.8.10.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「提公因式法」是学习「分组分解法」的前置知识"
+
+  - from: math.junior.bsd.8.10.3
+    to: math.junior.bsd.8.10.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用平方差公式分解因式」是学习「分组分解法」的前置知识"
+
+  - from: math.junior.bsd.8.10.2
+    to: math.junior.bsd.8.10.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「提公因式法」是学习「因式分解的综合运用」的前置知识"
+
+  - from: math.junior.bsd.8.10.3
+    to: math.junior.bsd.8.10.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用平方差公式分解因式」是学习「因式分解的综合运用」的前置知识"
+
+  - from: math.junior.bsd.8.10.4
+    to: math.junior.bsd.8.10.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用完全平方公式分解因式」是学习「因式分解的综合运用」的前置知识"
+
+  - from: math.junior.bsd.8.10.5
+    to: math.junior.bsd.8.10.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分组分解法」是学习「因式分解的综合运用」的前置知识"
+
+  - from: math.junior.bsd.8.10.1
+    to: math.junior.bsd.8.11.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分解因式的概念」是学习「分式的概念」的前置知识"
+
+  - from: math.junior.bsd.7.3.2
+    to: math.junior.bsd.8.11.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「代数式」是学习「分式的概念」的前置知识"
+
+  - from: math.junior.bsd.8.11.1
+    to: math.junior.bsd.8.11.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的概念」是学习「分式的基本性质」的前置知识"
+
+  - from: math.junior.bsd.8.11.2
+    to: math.junior.bsd.8.11.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的基本性质」是学习「分式的约分」的前置知识"
+
+  - from: math.junior.bsd.8.10.6
+    to: math.junior.bsd.8.11.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「因式分解的综合运用」是学习「分式的约分」的前置知识"
+
+  - from: math.junior.bsd.8.11.2
+    to: math.junior.bsd.8.11.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的基本性质」是学习「分式的通分」的前置知识"
+
+  - from: math.junior.bsd.8.10.6
+    to: math.junior.bsd.8.11.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「因式分解的综合运用」是学习「分式的通分」的前置知识"
+
+  - from: math.junior.bsd.8.11.3
+    to: math.junior.bsd.8.11.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的约分」是学习「分式的乘除」的前置知识"
+
+  - from: math.junior.bsd.8.11.4
+    to: math.junior.bsd.8.11.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的通分」是学习「分式的加减」的前置知识"
+
+  - from: math.junior.bsd.8.11.5
+    to: math.junior.bsd.8.11.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的乘除」是学习「分式的加减」的前置知识"
+
+  - from: math.junior.bsd.8.11.5
+    to: math.junior.bsd.8.11.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的乘除」是学习「分式的混合运算」的前置知识"
+
+  - from: math.junior.bsd.8.11.6
+    to: math.junior.bsd.8.11.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的加减」是学习「分式的混合运算」的前置知识"
+
+  - from: math.junior.bsd.8.11.7
+    to: math.junior.bsd.8.11.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的混合运算」是学习「分式的化简求值」的前置知识"
+
+  - from: math.junior.bsd.8.11.6
+    to: math.junior.bsd.8.11.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的加减」是学习「分式方程及其解法」的前置知识"
+
+  - from: math.junior.bsd.7.4.6
+    to: math.junior.bsd.8.11.9
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「去分母解方程」是学习「分式方程及其解法」的前置知识"
+
+  - from: math.junior.bsd.8.11.9
+    to: math.junior.bsd.8.11.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式方程及其解法」是学习「分式方程的增根」的前置知识"
+
+  - from: math.junior.bsd.8.11.2
+    to: math.junior.bsd.8.11.11
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的基本性质」是学习「整数指数幂」的前置知识"
+
+  - from: math.junior.bsd.7.7.5
+    to: math.junior.bsd.8.11.11
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「零指数幂与负整数指数幂」是学习「整数指数幂」的前置知识"
+
+  - from: math.junior.bsd.7.8.8
+    to: math.junior.bsd.8.12.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线的性质」是学习「平行四边形的性质」的前置知识"
+
+  - from: math.junior.bsd.7.10.9
+    to: math.junior.bsd.8.12.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形全等的判定ASA」是学习「平行四边形的性质」的前置知识"
+
+  - from: math.junior.bsd.8.12.1
+    to: math.junior.bsd.8.12.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行四边形的性质」是学习「平行四边形对角线的性质」的前置知识"
+
+  - from: math.junior.bsd.8.12.1
+    to: math.junior.bsd.8.12.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行四边形的性质」是学习「平行四边形的判定」的前置知识"
+
+  - from: math.junior.bsd.8.12.2
+    to: math.junior.bsd.8.12.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行四边形对角线的性质」是学习「平行四边形的判定」的前置知识"
+
+  - from: math.junior.bsd.8.12.3
+    to: math.junior.bsd.8.12.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行四边形的判定」是学习「三角形的中位线」的前置知识"
+
+  - from: math.junior.bsd.7.10.4
+    to: math.junior.bsd.8.12.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的内角和」是学习「多边形的内角和」的前置知识"
+
+  - from: math.junior.bsd.8.12.5
+    to: math.junior.bsd.8.12.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「多边形的内角和」是学习「多边形的外角和」的前置知识"
+
+  - from: math.junior.bsd.7.10.5
+    to: math.junior.bsd.8.12.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的外角」是学习「多边形的外角和」的前置知识"
+
+  - from: math.junior.bsd.8.12.6
+    to: math.junior.bsd.8.12.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「多边形的外角和」是学习「正多边形」的前置知识"
+
+  - from: math.junior.bsd.7.8.6
+    to: math.junior.bsd.8.13.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线与平行公理」是学习「图形的平移」的前置知识"
+
+  - from: math.junior.bsd.8.3.7
+    to: math.junior.bsd.8.13.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平移与坐标变化」是学习「图形的平移」的前置知识"
+
+  - from: math.junior.bsd.8.13.1
+    to: math.junior.bsd.8.13.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「图形的平移」是学习「平移的性质」的前置知识"
+
+  - from: math.junior.bsd.8.13.2
+    to: math.junior.bsd.8.13.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平移的性质」是学习「平移作图」的前置知识"
+
+  - from: math.junior.bsd.8.13.1
+    to: math.junior.bsd.8.13.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「图形的平移」是学习「图形的旋转」的前置知识"
+
+  - from: math.junior.bsd.7.6.5
+    to: math.junior.bsd.8.13.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角的度量与换算」是学习「图形的旋转」的前置知识"
+
+  - from: math.junior.bsd.8.13.4
+    to: math.junior.bsd.8.13.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「图形的旋转」是学习「旋转的性质与作图」的前置知识"
+
+  - from: math.junior.bsd.8.13.4
+    to: math.junior.bsd.8.13.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「图形的旋转」是学习「中心对称」的前置知识"
+
+  - from: math.junior.bsd.7.11.2
+    to: math.junior.bsd.8.13.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「轴对称的性质」是学习「中心对称」的前置知识"
+
+  - from: math.junior.bsd.8.13.6
+    to: math.junior.bsd.8.13.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「中心对称」是学习「中心对称图形」的前置知识"
+
+  - from: math.junior.bsd.8.13.6
+    to: math.junior.bsd.8.13.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「中心对称」是学习「关于原点对称的点的坐标」的前置知识"
+
+  - from: math.junior.bsd.8.3.3
+    to: math.junior.bsd.8.13.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点的坐标」是学习「关于原点对称的点的坐标」的前置知识"
+
+  - from: math.junior.bsd.8.12.2
+    to: math.junior.bsd.9.1.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行四边形对角线的性质」是学习「菱形的性质」的前置知识"
+
+  - from: math.junior.bsd.9.1.1
+    to: math.junior.bsd.9.1.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「菱形的性质」是学习「菱形的判定」的前置知识"
+
+  - from: math.junior.bsd.8.12.3
+    to: math.junior.bsd.9.1.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行四边形的判定」是学习「菱形的判定」的前置知识"
+
+  - from: math.junior.bsd.8.12.2
+    to: math.junior.bsd.9.1.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行四边形对角线的性质」是学习「矩形的性质」的前置知识"
+
+  - from: math.junior.bsd.9.1.3
+    to: math.junior.bsd.9.1.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「矩形的性质」是学习「矩形的判定」的前置知识"
+
+  - from: math.junior.bsd.8.12.3
+    to: math.junior.bsd.9.1.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行四边形的判定」是学习「矩形的判定」的前置知识"
+
+  - from: math.junior.bsd.9.1.3
+    to: math.junior.bsd.9.1.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「矩形的性质」是学习「直角三角形斜边上的中线」的前置知识"
+
+  - from: math.junior.bsd.9.1.2
+    to: math.junior.bsd.9.1.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「菱形的判定」是学习「正方形的性质与判定」的前置知识"
+
+  - from: math.junior.bsd.9.1.4
+    to: math.junior.bsd.9.1.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「矩形的判定」是学习「正方形的性质与判定」的前置知识"
+
+  - from: math.junior.bsd.9.1.6
+    to: math.junior.bsd.9.1.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「正方形的性质与判定」是学习「特殊平行四边形的关系」的前置知识"
+
+  - from: math.junior.bsd.9.1.7
+    to: math.junior.bsd.9.1.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「特殊平行四边形的关系」是学习「中点四边形」的前置知识"
+
+  - from: math.junior.bsd.8.12.4
+    to: math.junior.bsd.9.1.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的中位线」是学习「中点四边形」的前置知识"
+
+  - from: math.junior.bsd.8.4.5
+    to: math.junior.bsd.9.2.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数的概念」是学习「反比例函数的概念」的前置知识"
+
+  - from: math.junior.bsd.8.11.1
+    to: math.junior.bsd.9.2.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的概念」是学习「反比例函数的概念」的前置知识"
+
+  - from: math.junior.bsd.9.2.1
+    to: math.junior.bsd.9.2.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「反比例函数的概念」是学习「反比例函数的图象」的前置知识"
+
+  - from: math.junior.bsd.8.4.4
+    to: math.junior.bsd.9.2.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「函数的图象」是学习「反比例函数的图象」的前置知识"
+
+  - from: math.junior.bsd.9.2.2
+    to: math.junior.bsd.9.2.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「反比例函数的图象」是学习「反比例函数的性质」的前置知识"
+
+  - from: math.junior.bsd.9.2.3
+    to: math.junior.bsd.9.2.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「反比例函数的性质」是学习「求反比例函数的解析式」的前置知识"
+
+  - from: math.junior.bsd.7.4.4
+    to: math.junior.bsd.9.2.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「移项与合并同类项解方程」是学习「求反比例函数的解析式」的前置知识"
+
+  - from: math.junior.bsd.9.2.3
+    to: math.junior.bsd.9.2.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「反比例函数的性质」是学习「反比例函数中k的几何意义」的前置知识"
+
+  - from: math.junior.bsd.8.3.5
+    to: math.junior.bsd.9.2.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「坐标系中的距离与面积」是学习「反比例函数中k的几何意义」的前置知识"
+
+  - from: math.junior.bsd.9.2.4
+    to: math.junior.bsd.9.2.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「求反比例函数的解析式」是学习「反比例函数与一次函数综合」的前置知识"
+
+  - from: math.junior.bsd.8.4.8
+    to: math.junior.bsd.9.2.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「待定系数法求一次函数解析式」是学习「反比例函数与一次函数综合」的前置知识"
+
+  - from: math.junior.bsd.8.5.7
+    to: math.junior.bsd.9.2.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数与二元一次方程组」是学习「反比例函数与一次函数综合」的前置知识"
+
+  - from: math.junior.bsd.9.2.4
+    to: math.junior.bsd.9.2.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「求反比例函数的解析式」是学习「反比例函数的应用」的前置知识"
+
+  - from: math.junior.bsd.7.4.7
+    to: math.junior.bsd.9.2.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列一元一次方程解应用题」是学习「反比例函数的应用」的前置知识"
+
+  - from: math.junior.bsd.7.4.3
+    to: math.junior.bsd.9.3.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一元一次方程的概念」是学习「一元二次方程的概念」的前置知识"
+
+  - from: math.junior.bsd.9.3.1
+    to: math.junior.bsd.9.3.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一元二次方程的概念」是学习「一般形式与根」的前置知识"
+
+  - from: math.junior.bsd.9.3.2
+    to: math.junior.bsd.9.3.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一般形式与根」是学习「直接开平方法」的前置知识"
+
+  - from: math.junior.bsd.8.2.3
+    to: math.junior.bsd.9.3.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平方根」是学习「直接开平方法」的前置知识"
+
+  - from: math.junior.bsd.9.3.3
+    to: math.junior.bsd.9.3.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「直接开平方法」是学习「配方法」的前置知识"
+
+  - from: math.junior.bsd.7.7.10
+    to: math.junior.bsd.9.3.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「完全平方公式」是学习「配方法」的前置知识"
+
+  - from: math.junior.bsd.8.10.4
+    to: math.junior.bsd.9.3.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用完全平方公式分解因式」是学习「配方法」的前置知识"
+
+  - from: math.junior.bsd.9.3.4
+    to: math.junior.bsd.9.3.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「配方法」是学习「公式法」的前置知识"
+
+  - from: math.junior.bsd.9.3.5
+    to: math.junior.bsd.9.3.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「公式法」是学习「根的判别式」的前置知识"
+
+  - from: math.junior.bsd.9.3.2
+    to: math.junior.bsd.9.3.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一般形式与根」是学习「因式分解法」的前置知识"
+
+  - from: math.junior.bsd.8.10.6
+    to: math.junior.bsd.9.3.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「因式分解的综合运用」是学习「因式分解法」的前置知识"
+
+  - from: math.junior.bsd.9.3.5
+    to: math.junior.bsd.9.3.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「公式法」是学习「根与系数的关系」的前置知识"
+
+  - from: math.junior.bsd.9.3.5
+    to: math.junior.bsd.9.3.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「公式法」是学习「增长率与利润问题」的前置知识"
+
+  - from: math.junior.bsd.7.4.7
+    to: math.junior.bsd.9.3.9
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列一元一次方程解应用题」是学习「增长率与利润问题」的前置知识"
+
+  - from: math.junior.bsd.9.3.9
+    to: math.junior.bsd.9.3.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「增长率与利润问题」是学习「几何图形面积问题」的前置知识"
+
+  - from: math.junior.bsd.8.11.2
+    to: math.junior.bsd.9.4.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「分式的基本性质」是学习「线段的比与成比例线段」的前置知识"
+
+  - from: math.junior.bsd.7.4.2
+    to: math.junior.bsd.9.4.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等式的基本性质」是学习「线段的比与成比例线段」的前置知识"
+
+  - from: math.junior.bsd.9.4.1
+    to: math.junior.bsd.9.4.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段的比与成比例线段」是学习「比例的基本性质」的前置知识"
+
+  - from: math.junior.bsd.9.4.2
+    to: math.junior.bsd.9.4.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「比例的基本性质」是学习「平行线分线段成比例」的前置知识"
+
+  - from: math.junior.bsd.7.8.8
+    to: math.junior.bsd.9.4.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行线的性质」是学习「平行线分线段成比例」的前置知识"
+
+  - from: math.junior.bsd.9.4.1
+    to: math.junior.bsd.9.4.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段的比与成比例线段」是学习「相似多边形」的前置知识"
+
+  - from: math.junior.bsd.7.10.6
+    to: math.junior.bsd.9.4.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「全等三角形及其性质」是学习「相似多边形」的前置知识"
+
+  - from: math.junior.bsd.9.4.4
+    to: math.junior.bsd.9.4.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相似多边形」是学习「相似三角形」的前置知识"
+
+  - from: math.junior.bsd.9.4.5
+    to: math.junior.bsd.9.4.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相似三角形」是学习「相似三角形的判定（AA）」的前置知识"
+
+  - from: math.junior.bsd.7.10.4
+    to: math.junior.bsd.9.4.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的内角和」是学习「相似三角形的判定（AA）」的前置知识"
+
+  - from: math.junior.bsd.9.4.6
+    to: math.junior.bsd.9.4.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相似三角形的判定（AA）」是学习「相似三角形的判定（SAS）」的前置知识"
+
+  - from: math.junior.bsd.9.4.6
+    to: math.junior.bsd.9.4.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相似三角形的判定（AA）」是学习「直角三角形的相似与射影定理」的前置知识"
+
+  - from: math.junior.bsd.8.1.1
+    to: math.junior.bsd.9.4.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「探索勾股定理」是学习「直角三角形的相似与射影定理」的前置知识"
+
+  - from: math.junior.bsd.9.4.5
+    to: math.junior.bsd.9.4.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相似三角形」是学习「相似三角形的性质」的前置知识"
+
+  - from: math.junior.bsd.9.4.9
+    to: math.junior.bsd.9.4.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相似三角形的性质」是学习「常见相似模型」的前置知识"
+
+  - from: math.junior.bsd.9.4.7
+    to: math.junior.bsd.9.4.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相似三角形的判定（SAS）」是学习「常见相似模型」的前置知识"
+
+  - from: math.junior.bsd.9.4.4
+    to: math.junior.bsd.9.4.11
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相似多边形」是学习「位似」的前置知识"
+
+  - from: math.junior.bsd.8.13.3
+    to: math.junior.bsd.9.4.11
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平移作图」是学习「位似」的前置知识"
+
+  - from: math.junior.bsd.9.4.11
+    to: math.junior.bsd.9.4.12
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「位似」是学习「位似图形的坐标变换」的前置知识"
+
+  - from: math.junior.bsd.8.3.3
+    to: math.junior.bsd.9.4.12
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点的坐标」是学习「位似图形的坐标变换」的前置知识"
+
+  - from: math.junior.bsd.9.4.9
+    to: math.junior.bsd.9.4.13
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相似三角形的性质」是学习「相似三角形的应用」的前置知识"
+
+  - from: math.junior.bsd.7.4.7
+    to: math.junior.bsd.9.4.13
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「列一元一次方程解应用题」是学习「相似三角形的应用」的前置知识"
+
+  - from: math.junior.bsd.7.1.6
+    to: math.junior.bsd.9.5.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点、线、面、体」是学习「平行投影」的前置知识"
+
+  - from: math.junior.bsd.9.5.1
+    to: math.junior.bsd.9.5.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行投影」是学习「中心投影」的前置知识"
+
+  - from: math.junior.bsd.9.5.1
+    to: math.junior.bsd.9.5.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「平行投影」是学习「三视图」的前置知识"
+
+  - from: math.junior.bsd.7.1.5
+    to: math.junior.bsd.9.5.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「从三个方向看物体的形状」是学习「三视图」的前置知识"
+
+  - from: math.junior.bsd.9.5.3
+    to: math.junior.bsd.9.5.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三视图」是学习「由三视图确定几何体」的前置知识"
+
+  - from: math.junior.bsd.9.5.4
+    to: math.junior.bsd.9.5.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「由三视图确定几何体」是学习「立体图形的展开图与表面积」的前置知识"
+
+  - from: math.junior.bsd.7.1.4
+    to: math.junior.bsd.9.5.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「圆柱、圆锥的展开图」是学习「立体图形的展开图与表面积」的前置知识"
+
+  - from: math.junior.bsd.7.12.5
+    to: math.junior.bsd.9.6.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等可能事件的概率」是学习「用列表法求概率」的前置知识"
+
+  - from: math.junior.bsd.7.12.5
+    to: math.junior.bsd.9.6.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「等可能事件的概率」是学习「用树状图法求概率」的前置知识"
+
+  - from: math.junior.bsd.9.6.1
+    to: math.junior.bsd.9.6.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用列表法求概率」是学习「用树状图法求概率」的前置知识"
+
+  - from: math.junior.bsd.9.6.1
+    to: math.junior.bsd.9.6.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用列表法求概率」是学习「游戏的公平性」的前置知识"
+
+  - from: math.junior.bsd.9.6.2
+    to: math.junior.bsd.9.6.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「用树状图法求概率」是学习「游戏的公平性」的前置知识"
+
+  - from: math.junior.bsd.7.12.3
+    to: math.junior.bsd.9.6.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「频率与概率」是学习「用频率估计概率」的前置知识"
+
+  - from: math.junior.bsd.9.4.6
+    to: math.junior.bsd.9.7.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「相似三角形的判定（AA）」是学习「正切」的前置知识"
+
+  - from: math.junior.bsd.8.1.2
+    to: math.junior.bsd.9.7.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「勾股定理的应用」是学习「正切」的前置知识"
+
+  - from: math.junior.bsd.9.7.1
+    to: math.junior.bsd.9.7.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「正切」是学习「正弦」的前置知识"
+
+  - from: math.junior.bsd.9.7.2
+    to: math.junior.bsd.9.7.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「正弦」是学习「余弦」的前置知识"
+
+  - from: math.junior.bsd.9.7.3
+    to: math.junior.bsd.9.7.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「余弦」是学习「特殊角的三角函数值」的前置知识"
+
+  - from: math.junior.bsd.8.8.4
+    to: math.junior.bsd.9.7.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「含30°角的直角三角形」是学习「特殊角的三角函数值」的前置知识"
+
+  - from: math.junior.bsd.9.7.4
+    to: math.junior.bsd.9.7.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「特殊角的三角函数值」是学习「解直角三角形」的前置知识"
+
+  - from: math.junior.bsd.8.1.2
+    to: math.junior.bsd.9.7.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「勾股定理的应用」是学习「解直角三角形」的前置知识"
+
+  - from: math.junior.bsd.9.7.5
+    to: math.junior.bsd.9.7.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「解直角三角形」是学习「仰角与俯角问题」的前置知识"
+
+  - from: math.junior.bsd.9.7.5
+    to: math.junior.bsd.9.7.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「解直角三角形」是学习「方位角问题」的前置知识"
+
+  - from: math.junior.bsd.7.6.9
+    to: math.junior.bsd.9.7.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「方位角」是学习「方位角问题」的前置知识"
+
+  - from: math.junior.bsd.9.7.5
+    to: math.junior.bsd.9.7.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「解直角三角形」是学习「坡度与坡角」的前置知识"
+
+  - from: math.junior.bsd.9.7.6
+    to: math.junior.bsd.9.7.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「仰角与俯角问题」是学习「解直角三角形的综合应用」的前置知识"
+
+  - from: math.junior.bsd.9.7.7
+    to: math.junior.bsd.9.7.9
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「方位角问题」是学习「解直角三角形的综合应用」的前置知识"
+
+  - from: math.junior.bsd.9.7.8
+    to: math.junior.bsd.9.7.9
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「坡度与坡角」是学习「解直角三角形的综合应用」的前置知识"
+
+  - from: math.junior.bsd.8.4.5
+    to: math.junior.bsd.9.8.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数的概念」是学习「二次函数的概念」的前置知识"
+
+  - from: math.junior.bsd.9.3.1
+    to: math.junior.bsd.9.8.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一元二次方程的概念」是学习「二次函数的概念」的前置知识"
+
+  - from: math.junior.bsd.9.8.1
+    to: math.junior.bsd.9.8.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次函数的概念」是学习「二次函数y=ax²的图象与性质」的前置知识"
+
+  - from: math.junior.bsd.8.4.4
+    to: math.junior.bsd.9.8.2
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「函数的图象」是学习「二次函数y=ax²的图象与性质」的前置知识"
+
+  - from: math.junior.bsd.9.8.2
+    to: math.junior.bsd.9.8.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次函数y=ax²的图象与性质」是学习「二次函数y=a(x−h)²+k的图象与性质」的前置知识"
+
+  - from: math.junior.bsd.9.8.3
+    to: math.junior.bsd.9.8.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次函数y=a(x−h)²+k的图象与性质」是学习「二次函数图象的平移」的前置知识"
+
+  - from: math.junior.bsd.8.4.9
+    to: math.junior.bsd.9.8.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数图象的平移」是学习「二次函数图象的平移」的前置知识"
+
+  - from: math.junior.bsd.9.8.3
+    to: math.junior.bsd.9.8.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次函数y=a(x−h)²+k的图象与性质」是学习「二次函数一般式化为顶点式」的前置知识"
+
+  - from: math.junior.bsd.7.7.10
+    to: math.junior.bsd.9.8.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「完全平方公式」是学习「二次函数一般式化为顶点式」的前置知识"
+
+  - from: math.junior.bsd.9.8.5
+    to: math.junior.bsd.9.8.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次函数一般式化为顶点式」是学习「a、b、c的符号与图象的关系」的前置知识"
+
+  - from: math.junior.bsd.9.8.5
+    to: math.junior.bsd.9.8.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次函数一般式化为顶点式」是学习「求二次函数的解析式」的前置知识"
+
+  - from: math.junior.bsd.8.4.8
+    to: math.junior.bsd.9.8.7
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「待定系数法求一次函数解析式」是学习「求二次函数的解析式」的前置知识"
+
+  - from: math.junior.bsd.9.8.5
+    to: math.junior.bsd.9.8.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次函数一般式化为顶点式」是学习「二次函数与x轴的交点」的前置知识"
+
+  - from: math.junior.bsd.9.3.5
+    to: math.junior.bsd.9.8.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「公式法」是学习「二次函数与x轴的交点」的前置知识"
+
+  - from: math.junior.bsd.9.3.6
+    to: math.junior.bsd.9.8.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「根的判别式」是学习「二次函数与x轴的交点」的前置知识"
+
+  - from: math.junior.bsd.9.8.8
+    to: math.junior.bsd.9.8.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次函数与x轴的交点」是学习「二次函数与方程、不等式」的前置知识"
+
+  - from: math.junior.bsd.8.9.7
+    to: math.junior.bsd.9.8.9
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「一次函数与一元一次不等式」是学习「二次函数与方程、不等式」的前置知识"
+
+  - from: math.junior.bsd.9.8.5
+    to: math.junior.bsd.9.8.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次函数一般式化为顶点式」是学习「二次函数的最值与利润问题」的前置知识"
+
+  - from: math.junior.bsd.9.3.9
+    to: math.junior.bsd.9.8.10
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「增长率与利润问题」是学习「二次函数的最值与利润问题」的前置知识"
+
+  - from: math.junior.bsd.9.8.7
+    to: math.junior.bsd.9.8.11
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「求二次函数的解析式」是学习「抛物线型实际问题」的前置知识"
+
+  - from: math.junior.bsd.9.8.5
+    to: math.junior.bsd.9.8.12
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「二次函数一般式化为顶点式」是学习「二次函数的对称性与增减性」的前置知识"
+
+  - from: math.junior.bsd.9.8.7
+    to: math.junior.bsd.9.8.13
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「求二次函数的解析式」是学习「二次函数与几何图形综合」的前置知识"
+
+  - from: math.junior.bsd.9.4.10
+    to: math.junior.bsd.9.8.13
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「常见相似模型」是学习「二次函数与几何图形综合」的前置知识"
+
+  - from: math.junior.bsd.7.6.1
+    to: math.junior.bsd.9.9.1
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段、射线、直线」是学习「圆的概念」的前置知识"
+
+  - from: math.junior.bsd.7.6.4
+    to: math.junior.bsd.9.9.1
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角的概念」是学习「圆的概念」的前置知识"
+
+  - from: math.junior.bsd.9.9.1
+    to: math.junior.bsd.9.9.2
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「圆的概念」是学习「点与圆的位置关系」的前置知识"
+
+  - from: math.junior.bsd.9.9.1
+    to: math.junior.bsd.9.9.3
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「圆的概念」是学习「圆的对称性与弧、弦、圆心角」的前置知识"
+
+  - from: math.junior.bsd.8.13.7
+    to: math.junior.bsd.9.9.3
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「中心对称图形」是学习「圆的对称性与弧、弦、圆心角」的前置知识"
+
+  - from: math.junior.bsd.9.9.3
+    to: math.junior.bsd.9.9.4
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「圆的对称性与弧、弦、圆心角」是学习「垂径定理」的前置知识"
+
+  - from: math.junior.bsd.8.8.6
+    to: math.junior.bsd.9.9.4
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段垂直平分线的性质与判定」是学习「垂径定理」的前置知识"
+
+  - from: math.junior.bsd.9.9.4
+    to: math.junior.bsd.9.9.5
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「垂径定理」是学习「垂径定理的应用」的前置知识"
+
+  - from: math.junior.bsd.8.1.2
+    to: math.junior.bsd.9.9.5
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「勾股定理的应用」是学习「垂径定理的应用」的前置知识"
+
+  - from: math.junior.bsd.9.9.3
+    to: math.junior.bsd.9.9.6
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「圆的对称性与弧、弦、圆心角」是学习「圆周角定理」的前置知识"
+
+  - from: math.junior.bsd.7.10.5
+    to: math.junior.bsd.9.9.6
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「三角形的外角」是学习「圆周角定理」的前置知识"
+
+  - from: math.junior.bsd.9.9.6
+    to: math.junior.bsd.9.9.7
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「圆周角定理」是学习「圆周角定理的推论」的前置知识"
+
+  - from: math.junior.bsd.9.9.2
+    to: math.junior.bsd.9.9.8
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点与圆的位置关系」是学习「直线与圆的位置关系」的前置知识"
+
+  - from: math.junior.bsd.7.8.4
+    to: math.junior.bsd.9.9.8
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「点到直线的距离」是学习「直线与圆的位置关系」的前置知识"
+
+  - from: math.junior.bsd.9.9.8
+    to: math.junior.bsd.9.9.9
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「直线与圆的位置关系」是学习「切线的判定」的前置知识"
+
+  - from: math.junior.bsd.9.9.8
+    to: math.junior.bsd.9.9.10
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「直线与圆的位置关系」是学习「切线的性质」的前置知识"
+
+  - from: math.junior.bsd.9.9.10
+    to: math.junior.bsd.9.9.11
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「切线的性质」是学习「切线长定理」的前置知识"
+
+  - from: math.junior.bsd.8.8.7
+    to: math.junior.bsd.9.9.11
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角平分线的性质与判定」是学习「切线长定理」的前置知识"
+
+  - from: math.junior.bsd.9.9.11
+    to: math.junior.bsd.9.9.12
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「切线长定理」是学习「三角形的外接圆与内切圆」的前置知识"
+
+  - from: math.junior.bsd.8.8.6
+    to: math.junior.bsd.9.9.12
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「线段垂直平分线的性质与判定」是学习「三角形的外接圆与内切圆」的前置知识"
+
+  - from: math.junior.bsd.8.8.7
+    to: math.junior.bsd.9.9.12
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「角平分线的性质与判定」是学习「三角形的外接圆与内切圆」的前置知识"
+
+  - from: math.junior.bsd.9.9.3
+    to: math.junior.bsd.9.9.13
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「圆的对称性与弧、弦、圆心角」是学习「弧长」的前置知识"
+
+  - from: math.junior.bsd.7.4.4
+    to: math.junior.bsd.9.9.13
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「移项与合并同类项解方程」是学习「弧长」的前置知识"
+
+  - from: math.junior.bsd.9.9.13
+    to: math.junior.bsd.9.9.14
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「弧长」是学习「扇形面积」的前置知识"
+
+  - from: math.junior.bsd.9.9.14
+    to: math.junior.bsd.9.9.15
+    type: PREREQUISITE
+    weight: 1.0
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「扇形面积」是学习「圆锥的侧面积与全面积」的前置知识"
+
+  - from: math.junior.bsd.9.5.5
+    to: math.junior.bsd.9.9.15
+    type: PREREQUISITE
+    weight: 0.8
+    source: MANUAL
+    reviewed_by: ai-draft-pending-teacher-review
+    note: "AI起草：「立体图形的展开图与表面积」是学习「圆锥的侧面积与全面积」的前置知识"

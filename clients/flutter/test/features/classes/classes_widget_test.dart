@@ -1,0 +1,302 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:math_mistakes/app.dart';
+import 'package:math_mistakes/core/models/catalog.dart';
+import 'package:math_mistakes/core/models/curriculum.dart';
+import 'package:math_mistakes/core/models/org.dart';
+import 'package:math_mistakes/core/models/sync.dart';
+import 'package:math_mistakes/data/api/api_models.dart';
+import 'package:math_mistakes/data/repository/app_repository.dart';
+import 'package:math_mistakes/data/repository/org_repository.dart';
+import 'package:math_mistakes/features/practice/practice_answer_page.dart';
+import 'package:math_mistakes/shared/error_message.dart';
+
+import '../test_doubles.dart';
+
+void main() {
+  test('教材筛选：无选择或所选教材无本地知识点时回退到全部', () {
+    const points = [
+      KnowledgePoint(id: 1, subjectId: 1, name: 'A', curriculumId: 10),
+      KnowledgePoint(id: 2, subjectId: 1, name: 'B', curriculumId: 20),
+      KnowledgePoint(id: 3, subjectId: 2, name: 'C'),
+    ];
+    expect(
+      filterKnowledgePointsByCurriculum(points, const {1: 10}).map((e) => e.id),
+      [1, 3],
+    );
+    expect(filterKnowledgePointsByCurriculum(points, const {}).length, 3);
+    expect(filterKnowledgePointsByCurriculum(points, const {1: 99}).length, 3);
+  });
+
+  testWidgets('教材版本页按学科列出并保存选择', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.curriculumOverview = const CurriculumOverview(
+      curricula: [
+        Curriculum(id: 10, subjectId: 1, name: '人教版'),
+        Curriculum(id: 20, subjectId: 1, name: '北师大版'),
+      ],
+    );
+    await _seedSubject(harness);
+    await _openSettingsTile(tester, harness, 'curriculumTile');
+
+    expect(find.text('人教版'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('curriculumOption_20')));
+    await tester.pumpAndSettle();
+
+    expect(harness.api.curriculumSelectionCalls, [(1, 20)]);
+  });
+
+  testWidgets('加入班级需预览并勾选同意，错误码显示中文提示', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.invitePreview = const InvitePreview(
+      orgName: '实验中学',
+      className: '七年级一班',
+      role: OrgRole.student,
+      status: 'ACTIVE',
+      requiresConsent: true,
+      sharedWithTeacher: ['薄弱知识点汇总'],
+    );
+    harness.api.joinError = const ApiHttpException(
+      410,
+      'INVITE_EXPIRED',
+      'expired',
+    );
+    await _openSettingsTile(tester, harness, 'classesTile');
+    await tester.tap(find.byKey(const ValueKey('joinClassTile')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('inviteCodeField')),
+      'ABC123',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('previewInviteButton')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('薄弱知识点汇总'), findsOneWidget);
+
+    final joinButton = find.byKey(const ValueKey('joinClassButton'));
+    await tester.ensureVisible(joinButton);
+    expect(tester.widget<FilledButton>(joinButton).onPressed, isNull);
+    final checkbox = find.byKey(const ValueKey('joinConsentCheckbox'));
+    await tester.ensureVisible(checkbox);
+    await tester.tap(checkbox);
+    await tester.pumpAndSettle();
+    await tester.tap(joinButton);
+    await tester.pumpAndSettle();
+
+    expect(harness.api.joinCalls, [('ABC123', true)]);
+    expect(find.byKey(const ValueKey('joinError')), findsOneWidget);
+    expect(find.textContaining('过期'), findsWidgets);
+  });
+
+  testWidgets('我的作业开始按钮打开练习作答页', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.myAssignments = const [
+      Assignment(
+        id: 'a1',
+        title: '方程练习',
+        students: [
+          AssignmentStudent(
+            status: 'ASSIGNED',
+            practiceSetId: 'ps-1',
+            practiceStatus: 'READY',
+          ),
+        ],
+      ),
+    ];
+    await _openSettingsTile(tester, harness, 'classesTile');
+    await tester.tap(find.byKey(const ValueKey('myAssignmentsTile')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('方程练习'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('startAssignment_a1')));
+    await tester.pumpAndSettle();
+    final page = tester.widget<PracticeAnswerPage>(
+      find.byType(PracticeAnswerPage),
+    );
+    expect(page.setId, 'ps-1');
+  });
+
+  testWidgets('教师可见创建入口与班级统计，学生看不到', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.orgs = const [
+      Org(id: 'o1', name: '实验中学', myRole: OrgRole.orgAdmin),
+    ];
+    harness.api.myClasses = const [
+      SchoolClass(
+        id: 'c1',
+        orgId: 'o1',
+        name: '七年级一班',
+        myRole: OrgRole.teacher,
+        studentCount: 3,
+      ),
+    ];
+    harness.api.classStats = const ClassStats(
+      studentCount: 3,
+      reviewsDone: 6,
+      reviewParticipationRate: 0.5,
+      aggregateOnly: true,
+      weakKps: [ClassKpWeakness(kpId: 11, kpName: '方程', studentsAffected: 2)],
+    );
+    await _openSettingsTile(tester, harness, 'classesTile');
+    expect(find.byKey(const ValueKey('createClassButton')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('classTile_c1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tabStats')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('参与率 50%'), findsOneWidget);
+    expect(find.byKey(const ValueKey('aggregateOnlyNote')), findsOneWidget);
+    expect(find.text('方程'), findsOneWidget);
+    expect(find.byKey(const ValueKey('assignFromKp_11')), findsOneWidget);
+  });
+
+  test('ORG_ARCHIVED 有中文提示，归档机构不可创建班级', () {
+    expect(backendErrorMessage('ORG_ARCHIVED'), contains('归档'));
+    const home = ClassHome(
+      orgs: [
+        Org(id: 'o1', myRole: OrgRole.orgAdmin, archived: true),
+        Org(id: 'o2', myRole: OrgRole.teacher),
+      ],
+    );
+    expect(home.manageableOrgs.map((e) => e.id), ['o2']);
+    expect(home.isOrgArchived('o1'), isTrue);
+  });
+
+  testWidgets('统计被抑制时显示隐私提示，归档机构显示徽标并禁用邀请', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.orgs = const [
+      Org(id: 'o1', name: '旧校', myRole: OrgRole.orgAdmin, archived: true),
+    ];
+    harness.api.myClasses = const [
+      SchoolClass(id: 'c1', orgId: 'o1', name: '一班', myRole: OrgRole.teacher),
+    ];
+    harness.api.classStats = const ClassStats(
+      studentCount: 3,
+      suppressed: true,
+      minCohort: 5,
+    );
+    await _openSettingsTile(tester, harness, 'classesTile');
+    expect(find.byKey(const ValueKey('createClassButton')), findsNothing);
+    expect(find.byKey(const ValueKey('archivedOrg_o1')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('classTile_c1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('orgArchivedBadge')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('tabInvites')));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<ButtonStyleButton>(
+            find.byKey(const ValueKey('createInviteButton')),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.byKey(const ValueKey('tabStats')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('不足 5 人'), findsOneWidget);
+    expect(find.text('薄弱知识点'), findsNothing);
+  });
+
+  testWidgets('学生共享开关由班级对象初始化，且不调用成员列表', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    harness.api.myClasses = const [
+      SchoolClass(
+        id: 'c1',
+        name: '一班',
+        myRole: OrgRole.student,
+        myShareMistakeDetail: true,
+      ),
+    ];
+    harness.api.classMembersError = const ApiHttpException(
+      403,
+      'FORBIDDEN',
+      'no',
+    );
+    await _openSettingsTile(tester, harness, 'classesTile');
+    await tester.tap(find.byKey(const ValueKey('classTile_c1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('asyncSectionError')), findsNothing);
+    expect(harness.api.classMembersCalls, 0);
+    expect(
+      tester
+          .widget<SwitchListTile>(
+            find.byKey(const ValueKey('shareDetailSwitch')),
+          )
+          .value,
+      isTrue,
+    );
+  });
+
+  testWidgets('知识点详情展示其他教材的对应知识点', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    await _seedSubject(harness);
+    harness.api.kpMappings = const [
+      KpMapping(
+        kp: KnowledgePoint(id: 21, subjectId: 1, name: '北师大方程'),
+        weight: 0.9,
+      ),
+    ];
+    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('知识'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('knowledgePoint_11')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('knowledgeMappingsSection')),
+      findsOneWidget,
+    );
+    expect(find.text('北师大方程'), findsOneWidget);
+  });
+}
+
+Future<void> _seedSubject(AppWidgetHarness harness) async {
+  await harness.store.applyChanges(SyncScopes.catalog, [
+    PullChange(
+      syncSeq: 1,
+      entityType: 'subject',
+      entityId: '1',
+      op: SyncOps.upsert,
+      payload: const Subject(id: 1, name: '数学').toJson(),
+    ),
+    PullChange(
+      syncSeq: 2,
+      entityType: 'knowledge_point',
+      entityId: '11',
+      op: SyncOps.upsert,
+      payload: const KnowledgePoint(id: 11, subjectId: 1, name: '方程').toJson(),
+    ),
+  ], 2);
+}
+
+Future<void> _openSettingsTile(
+  WidgetTester tester,
+  AppWidgetHarness harness,
+  String key,
+) async {
+  await tester.pumpWidget(MathApp(repository: harness.repository));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('设置'));
+  await tester.pumpAndSettle();
+  final tile = find.byKey(ValueKey(key));
+  await tester.ensureVisible(tile);
+  await tester.tap(tile);
+  await tester.pumpAndSettle();
+}
+
+void _useSurface(WidgetTester tester) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(500, 1100);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPhysicalSize);
+}

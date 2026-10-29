@@ -1,0 +1,684 @@
+# AI 草稿：待语文教师审核（ai-draft-pending-teacher-review）
+subject: chinese
+curriculum: junior-rjb
+points:
+  - code: chinese.junior.7
+    name: 七年级
+    level: 1
+    sort_order: 10
+  - code: chinese.junior.7.10
+    name: 基础知识与阅读
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 10
+  - code: chinese.junior.7.10.10
+    name: "字音字形辨析"
+    level: 3
+    parent: chinese.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "辨析形近字、多音字的读音与书写，避免错别字。"
+    aliases: ["错别字", "多音字"]
+  - code: chinese.junior.7.10.20
+    name: "词语理解与运用"
+    level: 3
+    parent: chinese.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "结合语境理解词语含义，并能准确运用成语与近义词。"
+  - code: chinese.junior.7.10.30
+    name: "修辞手法"
+    level: 3
+    parent: chinese.junior.7.10
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "识别并赏析比喻、拟人、排比、夸张等常见修辞手法的表达效果。"
+  - code: chinese.junior.7.10.40
+    name: "记叙文阅读理解"
+    level: 3
+    parent: chinese.junior.7.10
+    grade_range: [7, 8]
+    sort_order: 40
+    summary: "梳理记叙文的六要素与情节，概括内容并分析人物形象与主旨。"
+  - code: chinese.junior.7.20
+    name: 字词积累与标点
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 20
+  - code: chinese.junior.7.20.10
+    name: "多音字与形声字读音"
+    level: 3
+    parent: chinese.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "掌握常见多音字按词义、词性分读的规律，并借形声字声旁推读字音，注意例外。"
+    detail:
+      examples:
+        - "“着”在“着急”读zháo，在“着落”读zhuó"
+    aliases: ["多音字辨读"]
+  - code: chinese.junior.7.20.20
+    name: "形近字与同音字书写"
+    level: 3
+    parent: chinese.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "区分字形相近、读音相同的字，依据字义和构字理据避免错别字。"
+    detail:
+      examples:
+        - "“辩”论与“辨”别，“震撼”不是“震憾”"
+    aliases: ["错别字辨析"]
+  - code: chinese.junior.7.20.30
+    name: "成语理解与望文生义"
+    level: 3
+    parent: chinese.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "准确理解成语的本义和比喻义，避免望文生义、褒贬误用、对象误用。"
+    detail:
+      examples:
+        - "“差强人意”指大体令人满意，不是不满意"
+    aliases: ["成语运用"]
+  - code: chinese.junior.7.20.40
+    name: "近义词与感情色彩"
+    level: 3
+    parent: chinese.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "辨析近义词在意义轻重、范围大小、感情色彩、搭配对象上的差异。"
+    detail:
+      examples:
+        - "“鼓励”与“鼓动”，前者褒义后者贬义"
+    aliases: ["近义词辨析"]
+  - code: chinese.junior.7.20.50
+    name: "词类与短语结构"
+    level: 3
+    parent: chinese.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "辨识名词、动词、形容词等实词与虚词，并判断并列、偏正、动宾、主谓、补充等短语类型。"
+    detail:
+      examples:
+        - "“美丽的校园”是偏正短语"
+    aliases: ["词性", "短语"]
+  - code: chinese.junior.7.20.60
+    name: "常用标点基本用法"
+    level: 3
+    parent: chinese.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "掌握句号、逗号、顿号、分号、问号、叹号的使用场合及并列层次中的分号用法。"
+    detail:
+      examples:
+        - "分句内部已有逗号时，并列分句间用分号"
+    aliases: ["标点符号"]
+  - code: chinese.junior.7.20.70
+    name: "引号冒号括号用法"
+    level: 3
+    parent: chinese.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "掌握引号（引用、特殊含义、否定）、冒号（提示、总括）、括号（注释）的规范用法，并注意标点位置。"
+    detail:
+      examples:
+        - "“他说：‘明天来。’”中引号嵌套的写法"
+    aliases: ["引号", "冒号"]
+  - code: chinese.junior.7.20.80
+    name: "省略号破折号书名号"
+    level: 3
+    parent: chinese.junior.7.20
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "掌握省略号表省略与断续、破折号表解释说明与转折、书名号标书篇名的用法及区别。"
+    detail:
+      examples:
+        - "“——”表示声音延长或解释说明"
+    aliases: ["省略号", "破折号"]
+  - code: chinese.junior.7.30
+    name: 病句与句式
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 30
+  - code: chinese.junior.7.30.10
+    name: "语序不当与搭配不当"
+    level: 3
+    parent: chinese.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "识别并修改语序颠倒、主谓宾搭配不当、修饰语与中心语搭配不当、关联词搭配不当等病句。"
+    detail:
+      examples:
+        - "“增强了质量”应改为“提高了质量”"
+    aliases: ["病句修改"]
+  - code: chinese.junior.7.30.20
+    name: "成分残缺与重复赘余"
+    level: 3
+    parent: chinese.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "识别缺主语、缺宾语、介词滥用导致残缺，以及词义重复、同义叠用的赘余病句。"
+    detail:
+      examples:
+        - "“通过这次活动，使我受益”缺主语"
+    aliases: ["成分残缺"]
+  - code: chinese.junior.7.30.30
+    name: "句子成分分析"
+    level: 3
+    parent: chinese.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "识别主语、谓语、宾语、定语、状语、补语六种成分，用主干法检查病句。"
+    detail:
+      examples:
+        - "“鸟儿欢快地唱歌”中“欢快地”是状语"
+    aliases: ["句子成分"]
+  - code: chinese.junior.7.30.40
+    name: "句类与语气转换"
+    level: 3
+    parent: chinese.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "区分陈述句、疑问句、祈使句、感叹句，掌握陈述与反问、肯定与否定句式的转换及其语气差别。"
+    detail:
+      examples:
+        - "“你难道不知道吗”改为“你应该知道”"
+    aliases: ["句式变换"]
+  - code: chinese.junior.7.30.50
+    name: "句子排序与语段衔接"
+    level: 3
+    parent: chinese.junior.7.30
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "依据逻辑顺序、时间顺序、指代和关联词语对句子进行排序，使语段连贯。"
+    detail:
+      examples:
+        - "先总后分，抓“首先”“其次”等标志词"
+    aliases: ["语序排列"]
+  - code: chinese.junior.7.40
+    name: 修辞手法
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 40
+  - code: chinese.junior.7.40.10
+    name: "比喻"
+    level: 3
+    parent: chinese.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "抓住本体与喻体的相似点，分辨明喻、暗喻、借喻，并赏析其形象生动的效果。"
+    detail:
+      examples:
+        - "“月亮像一盏明灯”为明喻"
+    aliases: ["明喻", "暗喻", "借喻"]
+  - code: chinese.junior.7.40.20
+    name: "拟人"
+    level: 3
+    parent: chinese.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "把物当作人来写，赋予其人的动作、情感，使表达生动亲切，并与比喻区分。"
+    detail:
+      examples:
+        - "“春风轻轻地抚摸着大地”"
+  - code: chinese.junior.7.40.30
+    name: "排比"
+    level: 3
+    parent: chinese.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "三个及以上结构相似、语气一致、意思相关的句子连用，增强气势和说服力。"
+    detail:
+      examples:
+        - "“它是力量，是希望，是未来”"
+  - code: chinese.junior.7.40.40
+    name: "夸张"
+    level: 3
+    parent: chinese.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "对事物的特征故意言过其实，以突出本质、渲染气氛，区别于失实。"
+    detail:
+      examples:
+        - "“飞流直下三千尺”"
+  - code: chinese.junior.7.40.50
+    name: "对偶与反复"
+    level: 3
+    parent: chinese.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "对偶是字数相等结构相同意义相关的两句；反复是为强调有意重复词句，两者的表达效果不同。"
+    detail:
+      examples:
+        - "“海内存知己，天涯若比邻”"
+    aliases: ["对仗"]
+  - code: chinese.junior.7.40.60
+    name: "设问与反问"
+    level: 3
+    parent: chinese.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "设问自问自答引起注意，反问无疑而问、答案在问中，加强语气。"
+    detail:
+      examples:
+        - "“难道我们不该珍惜吗？”是反问"
+  - code: chinese.junior.7.40.70
+    name: "修辞综合赏析答题"
+    level: 3
+    parent: chinese.junior.7.40
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "按“手法＋怎样写＋效果＋情感”的步骤赏析含修辞的句子，并能判断多种修辞同现。"
+    detail:
+      examples:
+        - "答：运用比喻，生动写出……表达……"
+  - code: chinese.junior.7.50
+    name: 文学常识与名著导读
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 50
+  - code: chinese.junior.7.50.10
+    name: "七年级课文作家作品常识"
+    level: 3
+    parent: chinese.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "积累朱自清、冰心、老舍、史铁生、鲁迅等七年级课文作者的时代、体裁与代表作。"
+    detail:
+      examples:
+        - "朱自清《春》《背影》"
+    aliases: ["作家作品"]
+  - code: chinese.junior.7.50.20
+    name: "名著阅读方法"
+    level: 3
+    parent: chinese.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "掌握精读、跳读、批注、做读书卡片、梳理人物关系等阅读整本书的方法。"
+    detail:
+      examples:
+        - "圈点勾画并写批注"
+    aliases: ["整本书阅读"]
+  - code: chinese.junior.7.50.30
+    name: "《朝花夕拾》"
+    level: 3
+    parent: chinese.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "鲁迅回忆性散文集，记叙童年与青年生活，如《从百草园到三味书屋》《藤野先生》，兼具叙事与批判。"
+    detail:
+      examples:
+        - "《阿长与〈山海经〉》刻画长妈妈"
+    aliases: ["朝花夕拾"]
+  - code: chinese.junior.7.50.40
+    name: "《西游记》"
+    level: 3
+    parent: chinese.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "明代吴承恩的神魔小说，写唐僧师徒取经历经八十一难，人物性格鲜明，充满想象与幽默。"
+    detail:
+      examples:
+        - "孙悟空大闹天宫、三打白骨精"
+    aliases: ["西游记"]
+  - code: chinese.junior.7.50.50
+    name: "《骆驼祥子》"
+    level: 3
+    parent: chinese.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "老舍长篇小说，写人力车夫祥子三起三落的悲剧，揭示旧社会对底层劳动者的摧残。"
+    detail:
+      examples:
+        - "祥子买车、被抢、丢车"
+    aliases: ["骆驼祥子"]
+  - code: chinese.junior.7.50.60
+    name: "《海底两万里》"
+    level: 3
+    parent: chinese.junior.7.50
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "法国凡尔纳的科幻小说，通过阿龙纳斯教授的见闻写尼摩船长和鹦鹉螺号的海底探险。"
+    detail:
+      examples:
+        - "尼摩船长"
+    aliases: ["海底两万里"]
+  - code: chinese.junior.7.60
+    name: 文言文
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 60
+  - code: chinese.junior.7.60.10
+    name: "文言实词：一词多义与古今异义"
+    level: 3
+    parent: chinese.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "结合语境判断文言多义词的义项，并辨别古今异义词（如“走”“妻子”“交通”）。"
+    detail:
+      examples:
+        - "“去国怀乡”的“去”是离开"
+    aliases: ["实词", "古今异义"]
+  - code: chinese.junior.7.60.20
+    name: "通假字"
+    level: 3
+    parent: chinese.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "识别因音同音近而借用的字，读时用本字，并留意课本注释。"
+    detail:
+      examples:
+        - "“学而时习之，不亦说乎”的“说”通“悦”"
+    aliases: ["通假"]
+  - code: chinese.junior.7.60.30
+    name: "文言虚词：之、而、其、以"
+    level: 3
+    parent: chinese.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "掌握“之”（助词、代词、取独）、“而”（并列、承接、转折）等常见虚词在不同语境中的用法。"
+    detail:
+      examples:
+        - "“学而不思则罔”的“而”表转折"
+    aliases: ["虚词"]
+  - code: chinese.junior.7.60.40
+    name: "文言文断句入门"
+    level: 3
+    parent: chinese.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "依据语意、句首句末虚词、对话标志词和对称结构给无标点文言文断句。"
+    detail:
+      examples:
+        - "“曰”“云”后常接引语"
+    aliases: ["断句"]
+  - code: chinese.junior.7.60.50
+    name: "文言文翻译基本方法"
+    level: 3
+    parent: chinese.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 50
+    summary: "运用留、删、换、调、补五字法直译文言句子，保持原意并通顺流畅。"
+    detail:
+      examples:
+        - "专有名词留，“之乎者也”可删"
+    aliases: ["文言翻译"]
+  - code: chinese.junior.7.60.60
+    name: "《论语》十二章"
+    level: 3
+    parent: chinese.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 60
+    summary: "孔子及弟子言行录，涉及学习态度、方法和修身，如“温故而知新”“三人行必有我师”。"
+    detail:
+      examples:
+        - "“学而不思则罔，思而不学则殆”"
+    aliases: ["论语"]
+  - code: chinese.junior.7.60.70
+    name: "《世说新语》二则"
+    level: 3
+    parent: chinese.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 70
+    summary: "南朝刘义庆笔记小说，《咏雪》《陈太丘与友期行》以简练语言写人物机敏、守信。"
+    detail:
+      examples:
+        - "谢道韫“未若柳絮因风起”"
+    aliases: ["咏雪"]
+  - code: chinese.junior.7.60.80
+    name: "《木兰诗》"
+    level: 3
+    parent: chinese.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 80
+    summary: "北朝乐府民歌，叙花木兰替父从军的故事，歌颂其勇敢孝亲，铺陈、互文手法突出。"
+    detail:
+      examples:
+        - "“万里赴戎机，关山度若飞”"
+  - code: chinese.junior.7.60.90
+    name: "《狼》《陋室铭》《孙权劝学》"
+    level: 3
+    parent: chinese.junior.7.60
+    grade_range: [7, 7]
+    sort_order: 90
+    summary: "七年级下册重点文言篇目，分别考查寓言寓意、托物言志和劝学主题的理解与翻译。"
+    detail:
+      examples:
+        - "《狼》写屠户杀狼，说明对恶人不可妥协"
+  - code: chinese.junior.7.70
+    name: 古诗词鉴赏
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 70
+  - code: chinese.junior.7.70.10
+    name: "古诗意象与情感"
+    level: 3
+    parent: chinese.junior.7.70
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "识别月、柳、雁、杨花等常见意象及其象征情感，理解借景抒情。"
+    detail:
+      examples:
+        - "“月”常寄寓思乡"
+    aliases: ["意象"]
+  - code: chinese.junior.7.70.20
+    name: "诗歌意境与画面描述"
+    level: 3
+    parent: chinese.junior.7.70
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "根据景物、色彩、动静想象诗中画面，概括意境特点，并用语言再现。"
+    detail:
+      examples:
+        - "“大漠孤烟直，长河落日圆”"
+    aliases: ["意境"]
+  - code: chinese.junior.7.70.30
+    name: "炼字赏析"
+    level: 3
+    parent: chinese.junior.7.70
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "抓住诗句中动词、形容词，结合语境分析其生动传神、表达情感的作用。"
+    detail:
+      examples:
+        - "“春风又绿江南岸”的“绿”字"
+    aliases: ["炼字"]
+  - code: chinese.junior.7.70.40
+    name: "七年级重点古诗词"
+    level: 3
+    parent: chinese.junior.7.70
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "理解《观沧海》《闻王昌龄左迁龙标遥有此寄》《次北固山下》《己亥杂诗》等诗的内容与情感。"
+    detail:
+      examples:
+        - "《观沧海》抒曹操统一天下的抱负"
+  - code: chinese.junior.7.80
+    name: 现代文阅读
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 80
+  - code: chinese.junior.7.80.10
+    name: "记叙的顺序与线索"
+    level: 3
+    parent: chinese.junior.7.80
+    grade_range: [7, 8]
+    sort_order: 10
+    summary: "区分顺叙、倒叙、插叙、平叙，找出贯穿全文的线索，并分析其作用。"
+    detail:
+      examples:
+        - "倒叙可设置悬念"
+    aliases: ["记叙顺序", "线索"]
+  - code: chinese.junior.7.80.20
+    name: "人物描写方法"
+    level: 3
+    parent: chinese.junior.7.80
+    grade_range: [7, 8]
+    sort_order: 20
+    summary: "辨识语言、动作、神态、心理、外貌、细节描写，分析其对刻画人物的作用。"
+    detail:
+      examples:
+        - "“颤抖的手”体现紧张"
+    aliases: ["人物描写"]
+  - code: chinese.junior.7.80.30
+    name: "景物描写作用"
+    level: 3
+    parent: chinese.junior.7.80
+    grade_range: [7, 8]
+    sort_order: 30
+    summary: "分析环境描写在交代背景、渲染气氛、烘托心情、推动情节、暗示主旨等方面的作用。"
+    detail:
+      examples:
+        - "“阴云密布”渲染压抑"
+    aliases: ["环境描写"]
+  - code: chinese.junior.7.80.40
+    name: "词句含义与概括内容"
+    level: 3
+    parent: chinese.junior.7.80
+    grade_range: [7, 8]
+    sort_order: 40
+    summary: "结合上下文理解重点词句的含义和表达效果，并用简洁语言概括段意或文章内容。"
+    detail:
+      examples:
+        - "概括公式：谁+做什么+结果"
+  - code: chinese.junior.7.80.50
+    name: "散文的线索与形散神聚"
+    level: 3
+    parent: chinese.junior.7.80
+    grade_range: [7, 8]
+    sort_order: 50
+    summary: "把握散文以情感、事物或时间为线索，行文自由而主题集中，品味语言与抒情。"
+    detail:
+      examples:
+        - "《春》以春天景物为线索"
+    aliases: ["散文阅读"]
+  - code: chinese.junior.7.80.60
+    name: "说明对象与说明特征"
+    level: 3
+    parent: chinese.junior.7.80
+    grade_range: [7, 8]
+    sort_order: 60
+    summary: "找出说明对象，概括事物外形、性质、功能等特征，把握说明文的中心。"
+    detail:
+      examples:
+        - "《大自然的语言》说明物候现象"
+    aliases: ["说明文阅读"]
+  - code: chinese.junior.7.80.70
+    name: "说明方法及作用"
+    level: 3
+    parent: chinese.junior.7.80
+    grade_range: [7, 8]
+    sort_order: 70
+    summary: "识别举例子、列数字、作比较、打比方、下定义、分类别、作诠释等方法，并说明其作用。"
+    detail:
+      examples:
+        - "列数字使说明准确"
+    aliases: ["说明方法"]
+  - code: chinese.junior.7.80.80
+    name: "议论文论点论据入门"
+    level: 3
+    parent: chinese.junior.7.80
+    grade_range: [7, 8]
+    sort_order: 80
+    summary: "区分论点、论据、论证，找出中心论点，辨别事实论据与道理论据。"
+    detail:
+      examples:
+        - "“少年强则国强”为论点"
+    aliases: ["议论文阅读"]
+  - code: chinese.junior.7.90
+    name: 非连续性文本与综合性学习
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 90
+  - code: chinese.junior.7.90.10
+    name: "非连续性文本基础阅读"
+    level: 3
+    parent: chinese.junior.7.90
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "读懂图表、数据、通知、新闻等由多种材料组成的文本，筛选与整合关键信息。"
+    detail:
+      examples:
+        - "从统计表中概括变化趋势"
+    aliases: ["图表阅读"]
+  - code: chinese.junior.7.90.20
+    name: "综合性学习：有朋自远方来"
+    level: 3
+    parent: chinese.junior.7.90
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "围绕交友主题开展交流活动，学习文明交往，会写交友短文并组织小型讨论。"
+    detail:
+      examples:
+        - "设计“友谊”主题演讲稿"
+  - code: chinese.junior.7.90.30
+    name: "综合性学习：少年正是读书时"
+    level: 3
+    parent: chinese.junior.7.90
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "围绕读书主题开展活动，学会制定读书计划、分享读书心得、编读书小报。"
+    detail:
+      examples:
+        - "撰写读书倡议书"
+  - code: chinese.junior.7.100
+    name: 写作
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 100
+  - code: chinese.junior.7.100.10
+    name: "记叙文选材与立意"
+    level: 3
+    parent: chinese.junior.7.100
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "围绕中心选取典型、真实、新颖的材料，并通过小事见精神确立积极立意。"
+    detail:
+      examples:
+        - "写“妈妈的唠叨”表现亲情"
+    aliases: ["选材"]
+  - code: chinese.junior.7.100.20
+    name: "记叙文细节与描写"
+    level: 3
+    parent: chinese.junior.7.100
+    grade_range: [7, 7]
+    sort_order: 20
+    summary: "运用肖像、动作、语言、心理等描写使叙事具体生动，抓住细节，做到详略得当。"
+    detail:
+      examples:
+        - "用动作描写写出奔跑的急切"
+  - code: chinese.junior.7.100.30
+    name: "记叙文结构与开头结尾"
+    level: 3
+    parent: chinese.junior.7.100
+    grade_range: [7, 7]
+    sort_order: 30
+    summary: "设计清晰的记叙结构，掌握开门见山、设置悬念、首尾呼应、点题升华等开结尾技巧。"
+    detail:
+      examples:
+        - "结尾点题升华"
+  - code: chinese.junior.7.100.40
+    name: "书信与通知等应用文"
+    level: 3
+    parent: chinese.junior.7.100
+    grade_range: [7, 7]
+    sort_order: 40
+    summary: "掌握书信、通知、启事的格式与语言要求，做到格式规范、语言得体。"
+    detail:
+      examples:
+        - "书信包括称呼、正文、祝语、署名、日期"
+    aliases: ["应用文"]
+  - code: chinese.junior.7.110
+    name: 默写
+    level: 2
+    parent: chinese.junior.7
+    sort_order: 110
+  - code: chinese.junior.7.110.10
+    name: "七年级古诗文默写"
+    level: 3
+    parent: chinese.junior.7.110
+    grade_range: [7, 7]
+    sort_order: 10
+    summary: "准确默写七年级课标要求的古诗文名句，注意易错字和理解性默写的题干信息。"
+    detail:
+      examples:
+        - "“采菊东篱下，悠然见南山”"
+    aliases: ["名句默写"]

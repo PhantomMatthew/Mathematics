@@ -1,0 +1,5 @@
+# 钉主版本：paddleocr 3.x 对应 paddlepaddle 3.x；fastapi/uvicorn 无冲突即走最新补丁
+paddlepaddle>=3.0,<4
+paddleocr>=3.0,<4
+fastapi>=0.115,<1
+uvicorn>=0.30,<1

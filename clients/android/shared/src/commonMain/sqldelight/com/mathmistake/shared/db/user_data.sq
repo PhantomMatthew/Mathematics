@@ -1,0 +1,120 @@
+-- user_data 域（mistake-svc）：mistakes / tags / mistake_kps / mistake_tags（协议 §2/§7）
+-- 各表同构：id + 全量 JSON payload（协议 §4.1 全量字段，非 diff）+ sync_seq 游标语义 + 本地状态（§9.2）
+
+CREATE TABLE mistakes (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+mistakesUpsert:
+INSERT OR REPLACE INTO mistakes(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+mistakesById:
+SELECT * FROM mistakes WHERE id = :id;
+
+mistakesDelete:
+DELETE FROM mistakes WHERE id = :id;
+
+mistakesMarkSynced:
+UPDATE mistakes SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+mistakesMarkFailed:
+UPDATE mistakes SET sync_status = 'FAILED' WHERE id = :id;
+
+mistakesClear:
+DELETE FROM mistakes;
+
+-- Repository 读路径：错题浏览列表直读本地库（离线可用，§9.3）；
+-- 删除为整行移除（tombstone，§5.2），全表即未删除集
+mistakesAll:
+SELECT payload FROM mistakes ORDER BY rowid DESC;
+
+CREATE TABLE tags (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+tagsUpsert:
+INSERT OR REPLACE INTO tags(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+tagsById:
+SELECT * FROM tags WHERE id = :id;
+
+-- Repository 读路径：标签列表直读本地库（离线可用，§9.3）；
+-- 删除为整行移除（硬删，无 tombstone），全表即现存集；排序在 Kotlin 侧（sort_order+name）
+tagsAll:
+SELECT payload FROM tags;
+
+tagsDelete:
+DELETE FROM tags WHERE id = :id;
+
+tagsMarkSynced:
+UPDATE tags SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+tagsMarkFailed:
+UPDATE tags SET sync_status = 'FAILED' WHERE id = :id;
+
+tagsClear:
+DELETE FROM tags;
+
+CREATE TABLE mistake_kps (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+mistakeKpsUpsert:
+INSERT OR REPLACE INTO mistake_kps(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+mistakeKpsById:
+SELECT * FROM mistake_kps WHERE id = :id;
+
+mistakeKpsDelete:
+DELETE FROM mistake_kps WHERE id = :id;
+
+mistakeKpsMarkSynced:
+UPDATE mistake_kps SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+mistakeKpsMarkFailed:
+UPDATE mistake_kps SET sync_status = 'FAILED' WHERE id = :id;
+
+mistakeKpsClear:
+DELETE FROM mistake_kps;
+
+CREATE TABLE mistake_tags (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+mistakeTagsUpsert:
+INSERT OR REPLACE INTO mistake_tags(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+mistakeTagsById:
+SELECT * FROM mistake_tags WHERE id = :id;
+
+mistakeTagsDelete:
+DELETE FROM mistake_tags WHERE id = :id;
+
+mistakeTagsMarkSynced:
+UPDATE mistake_tags SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+mistakeTagsMarkFailed:
+UPDATE mistake_tags SET sync_status = 'FAILED' WHERE id = :id;
+
+mistakeTagsClear:
+DELETE FROM mistake_tags;

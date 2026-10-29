@@ -1,0 +1,155 @@
+-- catalog 域（knowledge-svc，仅下行，全局版本号游标，协议 §5.3）：
+-- subjects / knowledge_points / knowledge_edges
+
+CREATE TABLE subjects (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+subjectsUpsert:
+INSERT OR REPLACE INTO subjects(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+subjectsById:
+SELECT * FROM subjects WHERE id = :id;
+
+subjectsAll:
+SELECT payload FROM subjects;
+
+subjectsDelete:
+DELETE FROM subjects WHERE id = :id;
+
+subjectsMarkSynced:
+UPDATE subjects SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+subjectsMarkFailed:
+UPDATE subjects SET sync_status = 'FAILED' WHERE id = :id;
+
+subjectsClear:
+DELETE FROM subjects;
+
+CREATE TABLE knowledge_points (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+knowledgePointsUpsert:
+INSERT OR REPLACE INTO knowledge_points(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+knowledgePointsById:
+SELECT * FROM knowledge_points WHERE id = :id;
+
+knowledgePointsAll:
+SELECT payload FROM knowledge_points;
+
+knowledgePointsDelete:
+DELETE FROM knowledge_points WHERE id = :id;
+
+knowledgePointsMarkSynced:
+UPDATE knowledge_points SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+knowledgePointsMarkFailed:
+UPDATE knowledge_points SET sync_status = 'FAILED' WHERE id = :id;
+
+knowledgePointsClear:
+DELETE FROM knowledge_points;
+
+CREATE TABLE knowledge_edges (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+knowledgeEdgesUpsert:
+INSERT OR REPLACE INTO knowledge_edges(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+knowledgeEdgesById:
+SELECT * FROM knowledge_edges WHERE id = :id;
+
+knowledgeEdgesAll:
+SELECT payload FROM knowledge_edges;
+
+knowledgeEdgesDelete:
+DELETE FROM knowledge_edges WHERE id = :id;
+
+knowledgeEdgesMarkSynced:
+UPDATE knowledge_edges SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+knowledgeEdgesMarkFailed:
+UPDATE knowledge_edges SET sync_status = 'FAILED' WHERE id = :id;
+
+knowledgeEdgesClear:
+DELETE FROM knowledge_edges;
+
+-- 多教材版本（ARCHITECTURE.md §10.6）：curricula / kp_mappings，仅下行
+
+CREATE TABLE curricula (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+curriculaUpsert:
+INSERT OR REPLACE INTO curricula(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+curriculaById:
+SELECT * FROM curricula WHERE id = :id;
+
+curriculaAll:
+SELECT payload FROM curricula;
+
+curriculaDelete:
+DELETE FROM curricula WHERE id = :id;
+
+curriculaMarkSynced:
+UPDATE curricula SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+curriculaMarkFailed:
+UPDATE curricula SET sync_status = 'FAILED' WHERE id = :id;
+
+curriculaClear:
+DELETE FROM curricula;
+
+CREATE TABLE kp_mappings (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+kpMappingsUpsert:
+INSERT OR REPLACE INTO kp_mappings(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+kpMappingsById:
+SELECT * FROM kp_mappings WHERE id = :id;
+
+kpMappingsAll:
+SELECT payload FROM kp_mappings;
+
+kpMappingsDelete:
+DELETE FROM kp_mappings WHERE id = :id;
+
+kpMappingsMarkSynced:
+UPDATE kp_mappings SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+kpMappingsMarkFailed:
+UPDATE kp_mappings SET sync_status = 'FAILED' WHERE id = :id;
+
+kpMappingsClear:
+DELETE FROM kp_mappings;
+

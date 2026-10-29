@@ -1,0 +1,126 @@
+# 人教版初中物理 九年级全一册知识点（AI 起草，待教师审核）
+subject: physics
+curriculum: junior-rjb
+points:
+  - {code: physics.junior.9, name: 九年级, level: 1, sort_order: 20}
+
+  - {code: physics.junior.9.13, name: 内能, level: 2, parent: physics.junior.9, sort_order: 130}
+  - {code: physics.junior.9.14, name: 内能的利用, level: 2, parent: physics.junior.9, sort_order: 140}
+  - {code: physics.junior.9.15, name: 电流和电路, level: 2, parent: physics.junior.9, sort_order: 150}
+  - {code: physics.junior.9.16, name: 电压 电阻, level: 2, parent: physics.junior.9, sort_order: 160}
+  - {code: physics.junior.9.17, name: 欧姆定律, level: 2, parent: physics.junior.9, sort_order: 170}
+  - {code: physics.junior.9.18, name: 电功率, level: 2, parent: physics.junior.9, sort_order: 180}
+  - {code: physics.junior.9.19, name: 生活用电, level: 2, parent: physics.junior.9, sort_order: 190}
+  - {code: physics.junior.9.20, name: 电与磁, level: 2, parent: physics.junior.9, sort_order: 200}
+  - {code: physics.junior.9.21, name: 信息的传递, level: 2, parent: physics.junior.9, sort_order: 210}
+  - {code: physics.junior.9.22, name: 能源与可持续发展, level: 2, parent: physics.junior.9, sort_order: 220}
+
+  # ---------- 第十三章 内能 ----------
+  - {code: physics.junior.9.13.10, name: 分子热运动, level: 3, parent: physics.junior.9.13, grade_range: [9, 9], sort_order: 10, summary: 物质由分子组成，分子在不停地做无规则运动，温度越高运动越剧烈，所以这种运动叫分子热运动。, detail: {examples: ["闻到花香说明什么", "分子运动与机械运动的区别"]}}
+  - {code: physics.junior.9.13.20, name: 扩散现象, level: 3, parent: physics.junior.9.13, grade_range: [9, 9], sort_order: 20, summary: 不同物质相互接触时彼此进入对方的现象叫扩散，说明分子在不停地做无规则运动且分子间有间隙；温度越高扩散越快。, detail: {examples: ["红墨水在热水中扩散得更快的原因"]}}
+  - {code: physics.junior.9.13.30, name: 分子间的作用力, level: 3, parent: physics.junior.9.13, grade_range: [9, 9], sort_order: 30, summary: 分子间同时存在引力和斥力；距离较大时表现为引力，距离很小时表现为斥力，所以固体和液体难被压缩也难被拉伸。, detail: {examples: ["两块铅块压紧后能吊起重物"]}}
+  - {code: physics.junior.9.13.40, name: 内能, level: 3, parent: physics.junior.9.13, grade_range: [9, 9], sort_order: 40, summary: 物体内部所有分子热运动的动能与分子势能的总和叫内能，一切物体在任何温度下都有内能，同一物体温度越高内能越大，单位焦耳（J）。, detail: {examples: ["0 ℃ 的冰有内能吗"]}}
+  - {code: physics.junior.9.13.50, name: 改变内能的两种方式, level: 3, parent: physics.junior.9.13, grade_range: [9, 9], sort_order: 50, summary: 做功和热传递都可改变物体内能且效果等效；做功是能量转化，热传递是内能从高温物体转移到低温物体，热传递传递的是热量。, detail: {examples: ["搓手取暖与烤火取暖的区别", "压缩空气点燃棉花"]}}
+  - {code: physics.junior.9.13.60, name: 温度、热量与内能的区别, level: 3, parent: physics.junior.9.13, grade_range: [9, 9], sort_order: 60, summary: 温度是状态量表示冷热，内能是状态量，热量是过程量；热量只能说“吸收或放出”，不能说“含有”；晶体熔化吸热内能增大而温度不变。, detail: {examples: ["判断“物体吸热温度一定升高”是否正确"]}}
+  - {code: physics.junior.9.13.70, name: 比热容, level: 3, parent: physics.junior.9.13, grade_range: [9, 9], sort_order: 70, summary: 一定质量的某种物质升高一定温度所吸收的热量与其质量和升高温度乘积之比，叫这种物质的比热容，是物质特性，水的比热容为 4.2×10³ J/(kg·℃)。, detail: {formulas: ["c=\\frac{Q}{m\\Delta t}", "c_{水}=4.2\\times10^3\\,\\mathrm{J/(kg\\cdot℃)}"], examples: ["比较水和沙子比热容的大小"]}}
+  - {code: physics.junior.9.13.80, name: 探究不同物质的吸热能力, level: 3, parent: physics.junior.9.13, grade_range: [9, 9], sort_order: 80, summary: 用相同热源加热质量相等的不同物质，比较升高相同温度所用时间或相同时间升高的温度，采用控制变量法与转换法。, detail: {examples: ["水和食用油加热温度随时间图像分析"]}}
+  - {code: physics.junior.9.13.90, name: 热量的计算, level: 3, parent: physics.junior.9.13, grade_range: [9, 9], sort_order: 90, summary: 物体吸收或放出的热量等于比热容、质量和温度变化量的乘积；热平衡时高温物体放热等于低温物体吸热。, detail: {formulas: ["Q=cm\\Delta t", "Q_{吸}=Q_{放}"], examples: ["2 kg 水从 20 ℃ 升到 70 ℃ 吸收多少热量"]}}
+  - {code: physics.junior.9.13.100, name: 比热容的应用, level: 3, parent: physics.junior.9.13, grade_range: [9, 9], sort_order: 100, summary: 水的比热容大，吸放热本领强，故用水做冷却剂、取暖介质，沿海地区昼夜温差小于内陆。, detail: {examples: ["解释海边“海风”与“陆风”的形成"]}}
+
+  # ---------- 第十四章 内能的利用 ----------
+  - {code: physics.junior.9.14.10, name: 热机, level: 3, parent: physics.junior.9.14, grade_range: [9, 9], sort_order: 10, summary: 把燃料燃烧产生的内能转化为机械能的机器叫热机，包括蒸汽机、内燃机、汽轮机、喷气发动机等。, detail: {examples: ["说出热机工作时的能量转化"]}}
+  - {code: physics.junior.9.14.20, name: 汽油机的四冲程, level: 3, parent: physics.junior.9.14, grade_range: [9, 9], sort_order: 20, summary: 内燃机一个工作循环有吸气、压缩、做功、排气四个冲程，曲轴转两周，对外做功一次；压缩冲程机械能转化为内能，做功冲程内能转化为机械能。, detail: {examples: ["飞轮转速 1800 r/min，每秒做功几次"]}}
+  - {code: physics.junior.9.14.30, name: 汽油机与柴油机, level: 3, parent: physics.junior.9.14, grade_range: [9, 9], sort_order: 30, summary: 汽油机用火花塞点火，吸入汽油和空气混合物；柴油机用喷油嘴喷油，靠压缩空气升温点燃（压燃式），压缩比更高、效率更高。, detail: {examples: ["比较汽油机和柴油机的区别"]}}
+  - {code: physics.junior.9.14.40, name: 燃料的热值, level: 3, parent: physics.junior.9.14, grade_range: [9, 9], sort_order: 40, summary: 某种燃料完全燃烧放出的热量与其质量之比叫热值，反映燃料燃烧放热本领，是燃料特性，单位 J/kg，气体燃料常用 J/m³。, detail: {formulas: ["q=\\frac{Q}{m}", "Q=mq", "Q=Vq"], examples: ["完全燃烧 0.5 kg 煤（3×10⁷ J/kg）放出多少热量"]}}
+  - {code: physics.junior.9.14.50, name: 热机效率, level: 3, parent: physics.junior.9.14, grade_range: [9, 9], sort_order: 50, summary: 用来做有用功的那部分能量与燃料完全燃烧放出的能量之比叫热机效率，总小于 1；减少各种热损失可提高效率。, detail: {formulas: ["\\eta=\\frac{W_{有}}{Q_{放}}\\times100\\%"], examples: ["汽车行驶耗油量与牵引力做功求效率"]}}
+  - {code: physics.junior.9.14.60, name: 热学综合计算（炉具效率）, level: 3, parent: physics.junior.9.14, grade_range: [9, 9], sort_order: 60, summary: 炉具效率为水吸收的热量与燃料完全燃烧放出热量之比，联立 Q=cmΔt 与 Q=mq 求解。, detail: {formulas: ["\\eta=\\frac{Q_{吸}}{Q_{放}}=\\frac{cm\\Delta t}{qm_{燃}}"], examples: ["燃气灶烧水的热效率计算"]}}
+  - {code: physics.junior.9.14.70, name: 能量的转化与转移, level: 3, parent: physics.junior.9.14, grade_range: [9, 9], sort_order: 70, summary: 各种形式的能在一定条件下可以相互转化，也可以从一个物体转移到另一个物体，如摩擦生热、发电、光合作用。, detail: {examples: ["水力发电、蓄电池充电的能量转化"]}}
+  - {code: physics.junior.9.14.80, name: 能量守恒定律, level: 3, parent: physics.junior.9.14, grade_range: [9, 9], sort_order: 80, summary: 能量既不会凭空消灭也不会凭空产生，只会从一种形式转化为其他形式，或从一个物体转移到其他物体，转化和转移过程中总量保持不变。, detail: {examples: ["为什么永动机不可能制成"]}}
+  - {code: physics.junior.9.14.90, name: 热机与环境保护, level: 3, parent: physics.junior.9.14, grade_range: [9, 9], sort_order: 90, summary: 热机排放的废气会造成大气污染，噪声和废热也影响环境；改进燃料、提高效率、使用清洁能源可减少污染。, detail: {examples: ["列举减少热机污染的措施"]}}
+
+  # ---------- 第十五章 电流和电路 ----------
+  - {code: physics.junior.9.15.10, name: 摩擦起电与两种电荷, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 10, summary: 摩擦过的物体能吸引轻小物体，这种现象叫摩擦起电；自然界只有正、负两种电荷，丝绸摩擦过的玻璃棒带正电，毛皮摩擦过的橡胶棒带负电。, detail: {examples: ["梳子梳头后吸引纸屑"]}}
+  - {code: physics.junior.9.15.20, name: 电荷间的相互作用与验电器, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 20, summary: 同种电荷相互排斥，异种电荷相互吸引；验电器利用同种电荷相互排斥检验物体是否带电，电荷量单位库仑（C）。, detail: {examples: ["带电体靠近验电器金属球时金属箔张开"]}}
+  - {code: physics.junior.9.15.30, name: 原子结构与摩擦起电实质, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 30, summary: 原子由带正电的原子核和带负电的核外电子构成；摩擦起电的实质是电子转移，得到电子带负电，失去电子带正电，并非创造电荷。, detail: {examples: ["玻璃棒与丝绸摩擦时电子的转移方向"]}}
+  - {code: physics.junior.9.15.40, name: 导体与绝缘体, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 40, summary: 容易导电的物体叫导体（金属、人体、大地、酸碱盐溶液），不容易导电的物体叫绝缘体（橡胶、玻璃、塑料）；条件变化时二者可转化。, detail: {examples: ["判断铅笔芯、陶瓷、盐水哪些是导体"]}}
+  - {code: physics.junior.9.15.50, name: 电流与电路的组成, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 50, summary: 电荷的定向移动形成电流，规定正电荷定向移动的方向为电流方向，电源外部从正极流向负极；电路由电源、用电器、开关、导线组成。, detail: {examples: ["金属导线中电子移动方向与电流方向的关系"]}}
+  - {code: physics.junior.9.15.60, name: 电路图与元件符号, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 60, summary: 用统一符号表示电路元件并连接成的图叫电路图；常见符号有电池、开关、灯泡、电流表、电压表、电阻、滑动变阻器等。, detail: {examples: ["根据实物图画电路图"]}}
+  - {code: physics.junior.9.15.70, name: 通路、断路与短路, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 70, summary: 通路是电路闭合有电流；断路是电路某处断开无电流；短路是电流不经过用电器直接连接电源两极，电流过大会损坏电源甚至引发火灾。, detail: {examples: ["用导线接在灯泡两端，灯泡为何熄灭"]}}
+  - {code: physics.junior.9.15.80, name: 串联电路和并联电路, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 80, summary: 串联电路用电器逐个顺次连接，电流只有一条路径，开关控制整个电路；并联电路各用电器并列连接，有多条路径，干路开关控制全部，支路开关只控制该支路。, detail: {examples: ["家庭中的灯和插座是串联还是并联"]}}
+  - {code: physics.junior.9.15.90, name: 电流及其测量, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 90, summary: 电流表示电流强弱，单位安培（A），测量用电流表，必须串联、电流“正进负出”、不能直接接电源、先试触选量程。, detail: {formulas: ["1\\,\\mathrm{A}=10^3\\,\\mathrm{mA}=10^6\\,\\mu\\mathrm{A}"], examples: ["电流表指针偏转过小时应如何调整"]}}
+  - {code: physics.junior.9.15.100, name: 串联电路的电流规律, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 100, summary: 串联电路中电流处处相等。, detail: {formulas: ["I=I_1=I_2"], examples: ["串联两灯亮度不同，通过它们的电流是否相等"]}}
+  - {code: physics.junior.9.15.110, name: 并联电路的电流规律, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 110, summary: 并联电路中干路电流等于各支路电流之和。, detail: {formulas: ["I=I_1+I_2"], examples: ["干路电流 0.8 A，一支路 0.3 A，求另一支路电流"]}}
+  - {code: physics.junior.9.15.120, name: 电路的连接与设计, level: 3, parent: physics.junior.9.15, grade_range: [9, 9], sort_order: 120, summary: 根据要求判断串并联并设计电路，如“两开关都闭合才工作”为串联、“任一开关闭合即工作”为并联；连接实物时先串后并、开关断开。, detail: {examples: ["设计楼道声控灯与光控开关的电路"]}}
+
+  # ---------- 第十六章 电压 电阻 ----------
+  - {code: physics.junior.9.16.10, name: 电压, level: 3, parent: physics.junior.9.16, grade_range: [9, 9], sort_order: 10, summary: 电压是使电路中形成电流的原因，电源提供电压，单位伏特（V）；一节干电池 1.5 V，家庭电路 220 V，对人体安全电压不高于 36 V。, detail: {formulas: ["1\\,\\mathrm{kV}=10^3\\,\\mathrm{V}=10^6\\,\\mathrm{mV}"], examples: ["水压类比电压"]}}
+  - {code: physics.junior.9.16.20, name: 电压表及其使用, level: 3, parent: physics.junior.9.16, grade_range: [9, 9], sort_order: 20, summary: 电压表并联在被测电路两端，“正进负出”，先试触选量程，可以直接接在电源两极测电源电压；与电流表使用有区别。, detail: {examples: ["读出 0～3 V 量程电压表示数", "判断电压表测哪段电压"]}}
+  - {code: physics.junior.9.16.30, name: 串联电路的电压规律, level: 3, parent: physics.junior.9.16, grade_range: [9, 9], sort_order: 30, summary: 串联电路两端的总电压等于各部分电路两端电压之和。, detail: {formulas: ["U=U_1+U_2"], examples: ["两节干电池串联的总电压"]}}
+  - {code: physics.junior.9.16.40, name: 并联电路的电压规律, level: 3, parent: physics.junior.9.16, grade_range: [9, 9], sort_order: 40, summary: 并联电路各支路两端的电压相等，且等于电源电压。, detail: {formulas: ["U=U_1=U_2"], examples: ["家用电器并联所以额定电压相同"]}}
+  - {code: physics.junior.9.16.50, name: 电阻, level: 3, parent: physics.junior.9.16, grade_range: [9, 9], sort_order: 50, summary: 导体对电流的阻碍作用叫电阻，用 R 表示，单位欧姆（Ω），电阻是导体本身的性质，与是否通电、电压电流无关。, detail: {formulas: ["1\\,\\mathrm{k\\Omega}=10^3\\,\\Omega", "1\\,\\mathrm{M\\Omega}=10^6\\,\\Omega"], examples: ["导体两端电压为 0 时电阻是否为 0"]}}
+  - {code: physics.junior.9.16.60, name: 影响电阻大小的因素, level: 3, parent: physics.junior.9.16, grade_range: [9, 9], sort_order: 60, summary: 导体电阻与材料、长度、横截面积和温度有关：长度越长、横截面积越小电阻越大，多数金属温度升高电阻增大；探究用控制变量法。, detail: {examples: ["比较同种材料粗细、长短不同的电阻丝"]}}
+  - {code: physics.junior.9.16.70, name: 滑动变阻器, level: 3, parent: physics.junior.9.16, grade_range: [9, 9], sort_order: 70, summary: 滑动变阻器靠改变接入电路的电阻丝长度来改变电阻，从而调节电流和电压；接线“一上一下”，闭合开关前滑片置于阻值最大处。, detail: {examples: ["滑片向右移动灯泡变亮，应接哪两个接线柱"]}}
+  - {code: physics.junior.9.16.80, name: 电阻箱与变阻器的应用, level: 3, parent: physics.junior.9.16, grade_range: [9, 9], sort_order: 80, summary: 变阻器可用于调光、调速、调音量等；电阻箱能读出接入阻值，旋盘示数乘倍数相加；变阻器还起保护电路作用。, detail: {examples: ["读出电阻箱示数"]}}
+  - {code: physics.junior.9.16.90, name: 半导体与超导体, level: 3, parent: physics.junior.9.16, grade_range: [9, 9], sort_order: 90, summary: 导电性介于导体和绝缘体之间的材料叫半导体，用于二极管、芯片；某些材料在极低温下电阻变为零叫超导，可用于输电线、磁悬浮。, detail: {examples: ["发光二极管的单向导电性"]}}
+
+  # ---------- 第十七章 欧姆定律 ----------
+  - {code: physics.junior.9.17.10, name: 探究电流与电压、电阻的关系, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 10, summary: 控制变量法：电阻一定时，电流与电压成正比；电压一定时，电流与电阻成反比；用滑动变阻器调节电压或保持电压不变。, detail: {formulas: ["I\\propto U\\ (R\\text{ 一定})", "I\\propto \\frac{1}{R}\\ (U\\text{ 一定})"], examples: ["更换大电阻后滑片应向哪端移动"]}}
+  - {code: physics.junior.9.17.20, name: 欧姆定律, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 20, summary: 导体中的电流跟导体两端的电压成正比，跟导体的电阻成反比，适用于纯电阻电路。, detail: {formulas: ["I=\\frac{U}{R}", "U=IR", "R=\\frac{U}{I}"], examples: ["12 Ω 电阻接在 6 V 电源上，求电流"]}}
+  - {code: physics.junior.9.17.30, name: 欧姆定律的简单计算, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 30, summary: 应用欧姆定律时 I、U、R 必须对应同一导体同一时刻，单位统一为 A、V、Ω；R=U/I 只是测量式，R 不随 U、I 变化。, detail: {examples: ["由 I、R 求 U；由 U、I 求 R"]}}
+  - {code: physics.junior.9.17.40, name: 伏安法测电阻, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 40, summary: 用电压表测电阻两端电压、电流表测通过的电流，由 R=U/I 求电阻，滑动变阻器改变电流，多次测量求平均值以减小误差。, detail: {formulas: ["R=\\frac{U}{I}"], examples: ["画出伏安法测电阻的电路图并处理数据"]}}
+  - {code: physics.junior.9.17.50, name: 测小灯泡的电阻, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 50, summary: 灯丝电阻随温度升高而增大，所以不同电压下测得的小灯泡电阻不同，不能求平均值，其 I-U 图像是弯曲的。, detail: {examples: ["为什么小灯泡电阻不取平均值"]}}
+  - {code: physics.junior.9.17.60, name: 串联电路的总电阻, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 60, summary: 串联电路总电阻等于各电阻之和，相当于增加导体长度；串联电路中电压与电阻成正比（分压）。, detail: {formulas: ["R=R_1+R_2", "\\frac{U_1}{U_2}=\\frac{R_1}{R_2}"], examples: ["5 Ω 与 10 Ω 串联接 6 V 电源，求电流"]}}
+  - {code: physics.junior.9.17.70, name: 并联电路的总电阻, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 70, summary: 并联电路总电阻的倒数等于各支路电阻倒数之和，总电阻小于任一支路电阻；并联电路中电流与电阻成反比（分流）。, detail: {formulas: ["\\frac{1}{R}=\\frac{1}{R_1}+\\frac{1}{R_2}", "R=\\frac{R_1R_2}{R_1+R_2}", "\\frac{I_1}{I_2}=\\frac{R_2}{R_1}"], examples: ["10 Ω 与 15 Ω 并联的总电阻"]}}
+  - {code: physics.junior.9.17.80, name: 欧姆定律在串并联电路中的应用, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 80, summary: 结合串并联电流、电压规律与欧姆定律解多电阻电路，先画等效电路，标出已知量，再按“同一导体、同一状态”列式求解。, detail: {examples: ["开关闭合前后电流表示数变化的计算"]}}
+  - {code: physics.junior.9.17.90, name: 动态电路分析, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 90, summary: 滑动变阻器滑片移动或开关通断引起电路电阻变化，进而分析电流表、电压表示数变化，思路为：电阻→总电流→各部分电压。, detail: {examples: ["滑片右移，各表示数如何变化"]}}
+  - {code: physics.junior.9.17.100, name: 电路故障分析, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 100, summary: 电路故障主要有断路和短路；串联电路电流表无示数说明断路，电压表有示数接近电源电压说明与它并联的部分断路；局部短路则电流变大。, detail: {examples: ["灯不亮，电流表无示数、电压表有示数，故障在哪"]}}
+  - {code: physics.junior.9.17.110, name: I-U 图像与电阻图像分析, level: 3, parent: physics.junior.9.17, grade_range: [9, 9], sort_order: 110, summary: 定值电阻的 I-U 图像是过原点的直线，斜率越大电阻越小；灯丝等非线性电阻图像为曲线；从图像取点代入欧姆定律求电阻和电源电压。, detail: {examples: ["由甲乙两条 I-U 图线比较电阻大小"]}}
+
+  # ---------- 第十八章 电功率 ----------
+  - {code: physics.junior.9.18.10, name: 电能与电能表, level: 3, parent: physics.junior.9.18, grade_range: [9, 9], sort_order: 10, summary: 用电器工作的过程就是电能转化为其他形式能的过程；电能单位焦耳（J）、千瓦时（kW·h），1 kW·h=3.6×10⁶ J，用电能表测量。, detail: {formulas: ["1\\,\\mathrm{kW\\cdot h}=3.6\\times10^6\\,\\mathrm{J}"], examples: ["电能表读数差求本月用电量", "转盘转数与消耗电能"]}}
+  - {code: physics.junior.9.18.20, name: 电功, level: 3, parent: physics.junior.9.18, grade_range: [9, 9], sort_order: 20, summary: 电流所做的功叫电功，等于电压、电流与通电时间的乘积，电流做多少功就消耗多少电能。, detail: {formulas: ["W=UIt", "W=I^2Rt", "W=\\frac{U^2}{R}t"], examples: ["220 V、0.5 A 的灯工作 1 h 消耗的电能"]}}
+  - {code: physics.junior.9.18.30, name: 电功率, level: 3, parent: physics.junior.9.18, grade_range: [9, 9], sort_order: 30, summary: 电功率表示电流做功的快慢，等于电功与时间之比，也等于电压与电流的乘积，单位瓦特（W）。, detail: {formulas: ["P=\\frac{W}{t}", "P=UI", "P=I^2R=\\frac{U^2}{R}"], examples: ["6 V、0.5 A 的灯泡功率"]}}
+  - {code: physics.junior.9.18.40, name: 额定电压与额定功率, level: 3, parent: physics.junior.9.18, grade_range: [9, 9], sort_order: 40, summary: 用电器正常工作时的电压叫额定电压，此时的功率为额定功率；实际电压改变则实际功率改变，灯泡亮度由实际功率决定，电阻 R=U额²/P额。, detail: {formulas: ["R=\\frac{U_{额}^2}{P_{额}}", "P_{实}=\\frac{U_{实}^2}{R}"], examples: ["“220 V 100 W”灯接在 110 V 电路中的实际功率"]}}
+  - {code: physics.junior.9.18.50, name: 测量小灯泡的电功率, level: 3, parent: physics.junior.9.18, grade_range: [9, 9], sort_order: 50, summary: 用电压表测灯泡两端电压、电流表测电流，由 P=UI 求功率，调节滑动变阻器使电压为额定值、略高、略低，比较亮度；功率不能取平均值。, detail: {examples: ["额定电压 2.5 V 的灯泡额定功率测量与读数"]}}
+  - {code: physics.junior.9.18.60, name: 串并联电路中电功率的分配, level: 3, parent: physics.junior.9.18, grade_range: [9, 9], sort_order: 60, summary: 串联电路电功率与电阻成正比，并联电路电功率与电阻成反比；总功率等于各用电器功率之和。, detail: {formulas: ["\\frac{P_1}{P_2}=\\frac{R_1}{R_2}\\ (\\text{串联})", "\\frac{P_1}{P_2}=\\frac{R_2}{R_1}\\ (\\text{并联})"], examples: ["两灯串联后哪盏更亮"]}}
+  - {code: physics.junior.9.18.70, name: 电流的热效应与焦耳定律, level: 3, parent: physics.junior.9.18, grade_range: [9, 9], sort_order: 70, summary: 电流通过导体产生的热量与电流的二次方、导体电阻和通电时间成正比；纯电阻电路中产生的热量等于消耗的电能。, detail: {formulas: ["Q=I^2Rt", "Q=W=UIt=\\frac{U^2}{R}t\\ (\\text{纯电阻})"], examples: ["5 Ω 电阻通过 2 A 电流 1 min 产生的热量"]}}
+  - {code: physics.junior.9.18.80, name: 探究电流热效应的实验, level: 3, parent: physics.junior.9.18, grade_range: [9, 9], sort_order: 80, summary: 用 U 形管液面高度差反映电阻丝产热多少（转换法），探究电热与电阻（串联）、电流（并联分流）的关系，采用控制变量法。, detail: {examples: ["为什么电炉丝热得发红而导线几乎不热"]}}
+  - {code: physics.junior.9.18.90, name: 电热的利用与防止, level: 3, parent: physics.junior.9.18, grade_range: [9, 9], sort_order: 90, summary: 电热水器、电饭锅利用电热；电视机、电脑要散热孔、风扇防止电热危害，电动机线圈发热是能量损耗。, detail: {examples: ["电动机总功率、热功率与机械功率的关系"]}}
+  - {code: physics.junior.9.18.100, name: 多档位用电器与电功率综合计算, level: 3, parent: physics.junior.9.18, grade_range: [9, 9], sort_order: 100, summary: 由 P=U²/R 知电压一定时电阻越小功率越大；电热器通过开关改变接入电阻实现高温、保温等档位，并结合热量与效率综合计算。, detail: {examples: ["电饭锅高温档与保温档电路分析与计算"]}}
+
+  # ---------- 第十九章 生活用电 ----------
+  - {code: physics.junior.9.19.10, name: 家庭电路的组成, level: 3, parent: physics.junior.9.19, grade_range: [9, 9], sort_order: 10, summary: 家庭电路由进户线（火线、零线）、电能表、总开关、保险装置、插座、用电器和开关等组成，用电器并联，开关接在火线上。, detail: {examples: ["画出带开关的灯与三孔插座的家庭电路"]}}
+  - {code: physics.junior.9.19.20, name: 火线、零线与测电笔, level: 3, parent: physics.junior.9.19, grade_range: [9, 9], sort_order: 20, summary: 火线与大地间电压 220 V，零线与大地间电压为 0；测电笔笔尖接触导线，手接触笔尾金属体，氖管发光的是火线。, detail: {examples: ["测电笔使用方法与错误操作"]}}
+  - {code: physics.junior.9.19.30, name: 插座与三线插头, level: 3, parent: physics.junior.9.19, grade_range: [9, 9], sort_order: 30, summary: 三孔插座“左零右火上接地”，三脚插头长脚接用电器金属外壳，使外壳漏电时电流导入大地，防止触电。, detail: {examples: ["为什么金属外壳用电器必须接地"]}}
+  - {code: physics.junior.9.19.40, name: 家庭电路电流过大的原因, level: 3, parent: physics.junior.9.19, grade_range: [9, 9], sort_order: 40, summary: 家庭电路电流过大的原因有两个：短路和用电器总功率过大；电流过大会使导线发热引发火灾。, detail: {formulas: ["I=\\frac{P_{总}}{U}"], examples: ["同时使用多个大功率电器为何会跳闸"]}}
+  - {code: physics.junior.9.19.50, name: 保险丝与空气开关, level: 3, parent: physics.junior.9.19, grade_range: [9, 9], sort_order: 50, summary: 保险丝由电阻大、熔点低的铅锑合金制成，串联在火线上，电流过大时熔断切断电路；空气开关（断路器）可自动跳闸，不可用铜丝代替保险丝。, detail: {examples: ["选择保险丝额定电流的依据"]}}
+  - {code: physics.junior.9.19.60, name: 安全用电, level: 3, parent: physics.junior.9.19, grade_range: [9, 9], sort_order: 60, summary: 触电是一定强度电流通过人体所致，不接触低压带电体、不靠近高压带电体，不用湿手触碰开关，发现有人触电先切断电源，雷雨天防雷击。, detail: {examples: ["单线触电与双线触电的区别"]}}
+
+  # ---------- 第二十章 电与磁 ----------
+  - {code: physics.junior.9.20.10, name: 磁现象与磁极, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 10, summary: 磁体能吸引铁、钴、镍等物质，磁性最强的部分叫磁极（N、S）；同名磁极相互排斥，异名磁极相互吸引；物体被磁化后获得磁性。, detail: {examples: ["如何判断钢棒是否有磁性"]}}
+  - {code: physics.junior.9.20.20, name: 磁场与磁感线, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 20, summary: 磁体周围存在磁场，磁极间的作用通过磁场发生；磁场方向为小磁针 N 极所指方向，磁感线是为描述磁场画出的假想曲线，外部从 N 极到 S 极。, detail: {examples: ["画出条形磁体和蹄形磁体的磁感线"]}}
+  - {code: physics.junior.9.20.30, name: 地磁场, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 30, summary: 地球是个大磁体，地磁北极在地理南极附近，地磁南极在地理北极附近，磁偏角由沈括最早发现；指南针静止时 N 极指向地理北方。, detail: {examples: ["指南针为什么指南北"]}}
+  - {code: physics.junior.9.20.40, name: 电流的磁效应, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 40, summary: 通电导线周围存在磁场，这一现象叫电流的磁效应，由奥斯特发现；磁场方向与电流方向有关。, detail: {examples: ["奥斯特实验中小磁针的偏转"]}}
+  - {code: physics.junior.9.20.50, name: 通电螺线管的磁场, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 50, summary: 通电螺线管外部磁场与条形磁体相似；用安培定则判断：右手四指沿电流方向弯曲，大拇指所指一端为 N 极。, detail: {examples: ["已知电流方向判断螺线管磁极及小磁针指向"]}}
+  - {code: physics.junior.9.20.60, name: 电磁铁, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 60, summary: 带铁芯的通电螺线管叫电磁铁，磁性有无可由通断电控制，强弱与电流大小、线圈匝数有关，磁极方向可由电流方向改变。, detail: {examples: ["探究电磁铁磁性强弱与匝数的关系"]}}
+  - {code: physics.junior.9.20.70, name: 电磁继电器与自动控制, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 70, summary: 电磁继电器是用低电压、弱电流电路控制高电压、强电流电路的开关，核心是电磁铁，用于温度报警、自动控制。, detail: {examples: ["温度自动报警器的工作原理"]}}
+  - {code: physics.junior.9.20.80, name: 磁场对通电导线的作用, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 80, summary: 通电导线在磁场中受力的作用，受力方向与电流方向、磁场方向有关，其中一个改变则力的方向改变，两个同时改变则不变。, detail: {examples: ["如何改变通电导体在磁场中的运动方向"]}}
+  - {code: physics.junior.9.20.90, name: 电动机, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 90, summary: 电动机根据通电线圈在磁场中受力转动的原理制成，换向器使线圈持续转动，将电能转化为机械能。, detail: {examples: ["改变电动机转向或转速的方法"]}}
+  - {code: physics.junior.9.20.100, name: 电磁感应, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 100, summary: 闭合电路的一部分导体在磁场中做切割磁感线运动时，导体中产生感应电流，由法拉第发现；感应电流方向与导体运动方向、磁场方向有关。, detail: {examples: ["判断哪些情况会产生感应电流"]}}
+  - {code: physics.junior.9.20.110, name: 发电机与交流电, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 110, summary: 发电机利用电磁感应原理，将机械能转化为电能；我国电网交流电频率 50 Hz，电流方向每秒改变 100 次。, detail: {examples: ["比较发电机与电动机的原理图"]}}
+  - {code: physics.junior.9.20.120, name: 扬声器与动圈式话筒, level: 3, parent: physics.junior.9.20, grade_range: [9, 9], sort_order: 120, summary: 扬声器利用通电线圈在磁场中受力振动发声（电→声）；动圈式话筒利用电磁感应将声音振动转化为电流（声→电）。, detail: {examples: ["说明话筒与扬声器各用到什么原理"]}}
+
+  # ---------- 第二十一章 信息的传递 ----------
+  - {code: physics.junior.9.21.10, name: 电话与信息传递, level: 3, parent: physics.junior.9.21, grade_range: [9, 9], sort_order: 10, summary: 话筒把声音变成变化的电流，听筒把变化的电流还原成声音；程控交换机负责接通通话双方，电话由模拟信号发展为数字信号。, detail: {examples: ["简单电话的工作过程"]}}
+  - {code: physics.junior.9.21.20, name: 电磁波的产生与传播, level: 3, parent: physics.junior.9.21, grade_range: [9, 9], sort_order: 20, summary: 迅速变化的电流会产生电磁波，电磁波能在真空中传播，不需要介质，光也是电磁波；电磁波可传递信息和能量。, detail: {examples: ["打开收音机时附近的电火花产生杂音"]}}
+  - {code: physics.junior.9.21.30, name: 波长、频率与波速, level: 3, parent: physics.junior.9.21, grade_range: [9, 9], sort_order: 30, summary: 电磁波在真空中波速 c=3×10⁸ m/s，波速等于波长与频率的乘积，频率越高波长越短。, detail: {formulas: ["c=\\lambda f", "c=3\\times10^8\\,\\mathrm{m/s}"], examples: ["频率 100 MHz 的电磁波波长是多少"]}}
+  - {code: physics.junior.9.21.40, name: 广播、电视与移动通信, level: 3, parent: physics.junior.9.21, grade_range: [9, 9], sort_order: 40, summary: 广播电视通过发射和接收电磁波传递信号；手机既是发射台也是接收台，通过基站用电磁波传递信息。, detail: {examples: ["说明手机通话过程中信号怎样传递"]}}
+  - {code: physics.junior.9.21.50, name: 微波通信与卫星通信, level: 3, parent: physics.junior.9.21, grade_range: [9, 9], sort_order: 50, summary: 微波沿直线传播，需每隔约 50 km 设中继站；用三颗同步通信卫星作中继可覆盖全球，通信范围大但有时间延迟。, detail: {examples: ["地球同步卫星相对地面静止的原因"]}}
+  - {code: physics.junior.9.21.60, name: 光纤通信与网络通信, level: 3, parent: physics.junior.9.21, grade_range: [9, 9], sort_order: 60, summary: 光纤通信以激光为载体，在光导纤维中经多次全反射传播，容量大、抗干扰、损耗小；互联网实现全球信息共享。, detail: {examples: ["光纤通信的优点"]}}
+
+  # ---------- 第二十二章 能源与可持续发展 ----------
+  - {code: physics.junior.9.22.10, name: 能源的分类, level: 3, parent: physics.junior.9.22, grade_range: [9, 9], sort_order: 10, summary: 能源按来源分一次能源（煤、石油、风、太阳能）和二次能源（电能）；按能否再生分可再生能源（风能、水能、太阳能）和不可再生能源（化石能源、核能）。, detail: {examples: ["判断电能、天然气、水能的类别"]}}
+  - {code: physics.junior.9.22.20, name: 核能, level: 3, parent: physics.junior.9.22, grade_range: [9, 9], sort_order: 20, summary: 核能由原子核裂变（核电站、原子弹，链式反应可控）或聚变（太阳内部、氢弹）释放；核电站将核能转化为内能再转化为电能。, detail: {examples: ["核裂变与核聚变的区别"]}}
+  - {code: physics.junior.9.22.30, name: 太阳能及其利用, level: 3, parent: physics.junior.9.22, grade_range: [9, 9], sort_order: 30, summary: 太阳能来自太阳内部核聚变，清洁可再生；利用方式有光热转换（热水器）、光电转换（太阳能电池）、光化学转换（光合作用）。, detail: {examples: ["太阳能热水器的能量转化与效率计算"]}}
+  - {code: physics.junior.9.22.40, name: 能源利用与环境, level: 3, parent: physics.junior.9.22, grade_range: [9, 9], sort_order: 40, summary: 化石能源燃烧造成大气污染、温室效应和酸雨；能量转化具有方向性，利用中不断损耗，应开发新能源、提高利用效率。, detail: {examples: ["为什么说能量守恒还要节约能源"]}}
+  - {code: physics.junior.9.22.50, name: 能源与可持续发展, level: 3, parent: physics.junior.9.22, grade_range: [9, 9], sort_order: 50, summary: 可持续发展要求节约能源、开发利用风能、地热、生物质能等新能源，减少污染，保证人类长期稳定的能源供应。, detail: {examples: ["谈谈身边的节能措施"]}}

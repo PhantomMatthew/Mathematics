@@ -1,0 +1,150 @@
+# 本地开发依赖栈（ARCHITECTURE.md §5.6：docker-compose 起中间件，服务可单跑）
+# 只起中间件，业务服务（services/*/cmd）在宿主机以 go run 方式运行调试。
+#
+# 用法（仓库根目录）：
+#   make compose-up     # 等价于 docker compose -f deploy/compose/docker-compose.yml up -d
+#   make compose-down
+#
+# 冒烟测试用的是另一个共享容器 mistake-pg（localhost:55432），与本栈互不影响。
+#
+# 宿主机服务常用环境变量（均有安全缺省，不配则功能自动关闭）：
+#   KAFKA_BROKERS=localhost:9092        事件生产/消费（未配置 = Noop 仅日志）
+#   REDIS_ADDR=localhost:6379           复习提醒延迟队列（本栈 redis；冒烟容器在 56379）
+#   NACOS_ADDR=localhost:8848           服务注册（未配置跳过）
+#   OTEL_EXPORTER_OTLP_ENDPOINT         tracing 导出端点（未配置 noop）
+#   JWT_SECRET                          生产必配（≥32 字节随机值；非 dev 模式下缺失/过短/已知 dev 值拒绝启动）
+#   AUTH_DEV_MODE=true                  显式开发模式：允许 x-user-id 回退（仅本地联调/冒烟，生产勿开）
+#   GATEWAY_TRUSTED_PROXIES             网关可信代理 CIDR 逗号列表（缺省空 = 不采信 X-Forwarded-For）
+
+services:
+  postgres:
+    # pgvector 镜像自带 vector 扩展（迁移文件会 CREATE EXTENSION "vector"）。
+    # pg16 是有意的主版本级浮动 tag（扩展版本随 PG 主版本走，dev 可接受漂移；
+    # 需完全锁定可用 pgvector/pgvector:0.8.x-pg16 形式的 patch tag）。
+    # 无网络拉取 pgvector 镜像时，可改回 postgres:16-alpine，并在应用迁移时
+    # 跳过 vector 扩展与 embedding 列（参考冒烟测试迁移脚本中的 sed 处理，
+    # 将 VECTOR(1024) 降级为 bytea、跳过 idx_gen_problems_embedding 索引）。
+    image: pgvector/pgvector:pg16
+    # image: postgres:16-alpine  # 离线备选（需跳过 vector 相关迁移语句）
+    container_name: mistakes-dev-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      # 业务库；冒烟测试库（mistakes_*）建在共享容器 mistake-pg 上，不用这个。
+      POSTGRES_DB: mistakes
+    ports:
+      # 仅绑回环：默认口令的中间件不对局域网/公网暴露（生产部署见 deploy/PRODUCTION.md）
+      - "127.0.0.1:5432:5432" # 与 Makefile 默认 DATABASE_URL 对齐；端口被占时改成 5433 并同步改 DATABASE_URL
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mistakes"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    # 登录态 / 网关限流 / 知识体系缓存 / 分布式锁（ARCHITECTURE.md §2）
+    # 锁 minor tag（7-alpine 浮动，本机当前解析到 7.4.11）
+    image: redis:7.4-alpine
+    container_name: mistakes-dev-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  nacos:
+    # 注册/配置中心（standalone 单机模式，仅本地开发用；嵌入式 Derby 存储，重启丢数据）
+    # 锁定 patch 版本：此前 :latest 实际解析到 v3.2.4（nacos 不发布 minor 浮动 tag，
+    # 锁 v3.2.4 与本机已拉取镜像一致）
+    image: nacos/nacos-server:v3.2.4
+    container_name: mistakes-dev-nacos
+    environment:
+      MODE: standalone
+      # Nacos 2.2+ 默认开启鉴权时控制台登录需密码；本地开发关闭鉴权省事。
+      NACOS_AUTH_ENABLE: "false"
+      JVM_XMS: 512m
+      JVM_XMX: 512m
+    ports:
+      - "127.0.0.1:8848:8848" # OpenAPI / 控制台（http://localhost:8848/nacos）
+      - "127.0.0.1:9848:9848" # 客户端 gRPC 端口（主端口 + 1000，必须映射）
+      - "127.0.0.1:9849:9849" # 集群 gRPC 端口（standalone 也用得上，建议映射）
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8848/nacos/v1/console/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s # Nacos 启动较慢
+
+  # ------------------------------------------------------------------
+  # Kafka（ARCHITECTURE.md §5.2 事件骨干，KRaft 模式免 ZooKeeper）。
+  # 宿主机 go run 的服务经 localhost:9092 接入（advertised 即 localhost）。
+  # 离线拉取镜像：docker pull docker.m.daocloud.io/apache/kafka:3.9.1
+  #   && docker tag docker.m.daocloud.io/apache/kafka:3.9.1 apache/kafka:3.9.1
+  # ------------------------------------------------------------------
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: mistakes-dev-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports:
+      - "127.0.0.1:9092:9092"
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+    healthcheck:
+      # apache/kafka 镜像的 CLI 不在 PATH，用全路径
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server 127.0.0.1:9092 > /dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s # KRaft 首次格式化存储较慢
+
+  # ------------------------------------------------------------------
+  # PaddleOCR sidecar（ocr-svc 的开源自托管 OCR 供应商，ARCHITECTURE.md §2；
+  # profiles 隔离默认不起）。启用：
+  #   docker compose -f deploy/compose/docker-compose.yml --profile paddleocr up -d paddleocr
+  # 起后重启宿主机 ocr-svc：OCR_PROVIDER=paddleocr PADDLEOCR_ENDPOINT=http://localhost:8900/ocr
+  #   OCR_SIDECAR_TOKEN=dev-sidecar-token（须与下方 environment 一致）
+  # 资源：纯 CPU 可跑、建议 4C8G；首次启动下载模型（数 GB，缓存进 paddleocr-models volume，
+  # 期间 healthz 不可用属正常）。GPU 推理：换 services/ocr/sidecar/Dockerfile 基础镜像为
+  # paddlepaddle/paddle:*-gpu-* tag 并补 deploy.resources 预留。
+  # ------------------------------------------------------------------
+  paddleocr:
+    build:
+      context: ../../services/ocr/sidecar
+    container_name: mistakes-dev-paddleocr
+    profiles: ["paddleocr"]
+    environment:
+      # 共享令牌：ocr-svc 侧须以同名 env 配同一值（dev 缺省值仅供本地，生产必须换强随机值）
+      OCR_SIDECAR_TOKEN: ${OCR_SIDECAR_TOKEN:-dev-sidecar-token}
+    ports:
+      - "127.0.0.1:8900:8900"
+    volumes:
+      - paddleocr-models:/root/.paddlex
+    healthcheck:
+      # 基础镜像未必有 curl，用 python3 urllib 探活
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8900/healthz')\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 120s # 首次模型下载较慢
+
+volumes:
+  pgdata:
+  redisdata:
+  kafkadata:
+  paddleocr-models:

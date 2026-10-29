@@ -1,0 +1,1501 @@
+openapi: 3.0.3
+info:
+  title: 错题整理 API
+  version: 0.1.0-draft
+  description: |
+    草案。配套文档：ARCHITECTURE.md（架构基准 v1.1）、SYNC_PROTOCOL.md（同步协议 v1.0）。
+
+    全局约定：
+    - **数据变更一律走 /sync/push**（离线优先）；本文件中资源类 POST/PATCH/DELETE 仅用于
+      「即时动作」（创建套卷、请求生成、确认 OCR 等必须在线的操作），见 SYNC_PROTOCOL.md §7
+    - 时间字段一律 RFC 3339 带时区偏移；传输字段 snake_case
+    - 列表分页统一 cursor 制：`?cursor=&limit=` → `{items, next_cursor, has_more}`
+    - 错误统一 Error schema；限流 429 + Retry-After
+    - 网关按路径前缀路由到微服务（/sync/**、/mistakes/** → mistake-svc 等），客户端无感知
+servers:
+  - url: https://api.example.com/v1
+security:
+  - bearerAuth: []
+tags:
+  - { name: org,       description: 班级/教师端（org-svc；成员关系 RBAC，非多租户隔离） }
+  - { name: auth,      description: 认证（user-svc） }
+  - { name: users,     description: 用户资料（user-svc） }
+  - { name: uploads,   description: 对象存储直传凭证（mistake-svc） }
+  - { name: sync,      description: 增量同步，报文细节以 SYNC_PROTOCOL.md 为准 }
+  - { name: mistakes,  description: 错题查询与在线动作（mistake-svc） }
+  - { name: review,    description: 复习（review-svc） }
+  - { name: practice,  description: 举一反三练习（practice-svc） }
+  - { name: knowledge, description: 数学知识体系（knowledge-svc） }
+  - { name: stats,     description: 统计分析（stats-svc） }
+  - { name: export,    description: 导出（export-svc） }
+  - { name: notification, description: 推送设备令牌（notification-svc） }
+
+paths:
+  # ========== auth ==========
+  /auth/sms-code:
+    post:
+      tags: [auth]
+      summary: 发送短信验证码
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone: { type: string, pattern: '^1\d{10}$' }
+      responses:
+        '204': { description: 已发送（5 分钟有效，60s 重发间隔） }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: 验证码登录（未注册自动注册；注销超期号码视为放号，注册全新账号）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code, device_id]
+              properties:
+                phone:     { type: string }
+                code:      { type: string, minLength: 4, maxLength: 6 }
+                device_id: { type: string, format: uuid, description: 设备唯一标识，冲突诊断/设备数限制用 }
+                confirm_restore:
+                  type: boolean
+                  default: false
+                  description: 注销冷静期（15 天，服务端可调）内确认恢复原账号。收到 409 ACCOUNT_COOLING 后由用户确认，以同一验证码置 true 重试（冷静期信号不消费验证码）
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: 账号在注销冷静期内（code=ACCOUNT_COOLING，message 含剩余天数），确认恢复后带 confirm_restore=true 重试
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: 刷新令牌（Refresh Token 轮换）
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties: { refresh_token: { type: string } }
+      responses:
+        '200':
+          description: 新令牌对（旧 refresh_token 立即作废）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenPair' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: 登出（吊销 refresh_token，解绑推送 token）
+      responses:
+        '204': { description: 已登出 }
+
+  # ========== notification ==========
+  /notifications/push-token:
+    put:
+      tags: [notification]
+      summary: 注册或更新当前设备的推送令牌
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id, platform, token]
+              properties:
+                device_id: { type: string, format: uuid }
+                platform: { type: string, enum: [ios, android, macos, windows, fcm_ios] }
+                token: { type: string, minLength: 1 }
+      responses:
+        '204': { description: 推送令牌已注册或更新 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [notification]
+      summary: 注销当前设备的推送令牌
+      parameters:
+        - { name: device_id, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: platform, in: query, required: true, schema: { type: string, enum: [ios, android, macos, windows, fcm_ios] } }
+      responses:
+        '204': { description: 推送令牌已注销 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ========== users ==========
+  /users/me:
+    get:
+      tags: [users]
+      summary: 当前用户信息
+      responses:
+        '200':
+          description: 用户资料
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+    patch:
+      tags: [users]
+      summary: 更新资料（昵称/年级/头像）
+      description: |
+        头像两步：① POST /uploads/sts {purpose: avatar, file_ext: jpg|png|webp} 拿到 object_key 与 PUT 凭证，
+        直传（≤1MB，jpeg/png/webp）；② 这里提交 `avatar_key`（=STS 返回的 object_key）。
+        服务端校验 key 归属当前用户（avatars/{user_id}/{uuid}.{ext}）、对象存在、≤1MB、类型/魔数；
+        替换/清除（`avatar_key: ""`）时旧对象 best-effort 删除。
+        `avatar_url` 不再接受写入（400 AVATAR_URL_DEPRECATED）；读取时 `avatar_url` 为 avatar_key 派生的
+        1 小时预签名 GET URL（无 key 的老账号透传遗留 URL）。
+        错误（均 400）：INVALID_AVATAR_KEY / AVATAR_NOT_UPLOADED / AVATAR_TOO_LARGE / AVATAR_BAD_TYPE / AVATAR_URL_DEPRECATED。
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nickname:   { type: string, maxLength: 50 }
+                grade:      { type: integer, minimum: 1, maximum: 12 }
+                avatar_key: { type: string, description: '头像对象 key（avatars/{user_id}/{uuid}.{jpg|png|webp}，来自 /uploads/sts purpose=avatar）；空串=清除头像' }
+                avatar_url: { type: string, deprecated: true, description: '已废弃：提交即 400 AVATAR_URL_DEPRECATED' }
+      responses:
+        '200':
+          description: 更新后资料
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+
+  # ========== uploads ==========
+  /uploads/sts:
+    post:
+      tags: [uploads]
+      summary: 获取对象存储直传凭证
+      description: 凭证按用户隔离路径（{user_id}/{yyyy-mm}/{uuid}），15 分钟有效；purpose=avatar 时 key 为 avatars/{user_id}/{uuid}.{ext}，file_ext 仅 jpg/png/webp，响应额外带 max_bytes（1048576）与 content_type（PUT 时应带该 Content-Type）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [purpose, file_ext]
+              properties:
+                purpose:  { type: string, enum: [mistake_image, note_image, avatar] }
+                file_ext: { type: string, enum: [jpg, png, heic, webp] }
+      responses:
+        '200':
+          description: 直传凭证
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  endpoint:   { type: string }
+                  bucket:     { type: string }
+                  object_key: { type: string }
+                  credential: { type: object, description: 厂商相关的临时凭证结构 }
+                  expires_at: { type: string, format: date-time }
+                  max_bytes:    { type: integer, description: '仅 purpose=avatar：对象大小上限' }
+                  content_type: { type: string, description: '仅 purpose=avatar：上传时应使用的 Content-Type' }
+
+  # ========== sync（细节以 SYNC_PROTOCOL.md 为准，此处仅登记接口） ==========
+  /sync/push:
+    post:
+      tags: [sync]
+      summary: 批量上传本地变更（逐条裁决，≤200 条/批，幂等）
+      parameters:
+        - { name: X-Protocol-Version, in: header, required: true, schema: { type: integer, enum: [1] } }
+        - { name: X-Device-Id, in: header, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SyncPushRequest' }
+      responses:
+        '200':
+          description: 逐条处理结果（整体 200，条目级状态见 results）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncPushResponse' }
+        '410': { $ref: '#/components/responses/CursorExpired' }
+        '413': { $ref: '#/components/responses/BatchTooLarge' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /sync/pull:
+    get:
+      tags: [sync]
+      summary: 拉取增量变更（按 sync_seq 游标，≤500 条/页）
+      parameters:
+        - { name: scope, in: query, required: true, schema: { type: string, enum: [user_data, review_data, practice_data, catalog] } }
+        - { name: cursor, in: query, required: true, schema: { type: integer, format: int64, minimum: 0 } }
+        - { name: limit, in: query, schema: { type: integer, default: 500, maximum: 500 } }
+      responses:
+        '200':
+          description: 增量变更页
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncPullResponse' }
+        '410': { $ref: '#/components/responses/CursorExpired' }
+
+  # ========== mistakes（查询 + 在线动作；增删改走 /sync/push） ==========
+  /mistakes:
+    get:
+      tags: [mistakes]
+      summary: 错题列表（服务端检索场景：全文搜索/复杂筛选时用；常规浏览走本地库）
+      parameters:
+        - { name: subject_id, in: query, schema: { type: integer } }
+        - { name: kp_id, in: query, schema: { type: integer, format: int64 } }
+        - { name: tag_id, in: query, schema: { type: string, format: uuid } }
+        - { name: mastery, in: query, schema: { type: string, enum: [UNMASTERED, REVIEWING, MASTERED] } }
+        - { name: q, in: query, schema: { type: string }, description: 全文检索（tsvector） }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 100 } }
+      responses:
+        '200':
+          description: 错题分页
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/CursorPage' }
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/Mistake' } }
+
+  /mistakes/{id}:
+    get:
+      tags: [mistakes]
+      summary: 错题详情
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: 错题完整内容
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mistake' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /mistakes/{id}/confirm-ocr:
+    post:
+      tags: [mistakes]
+      summary: 确认/修正 OCR 识别结果（在线动作）
+      description: 确认后 mistake-svc 发事件，review-svc 创建复习计划
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:  { $ref: '#/components/schemas/MistakeContent', description: 用户修正后的内容 }
+                kp_ids:   { type: array, items: { type: integer, format: int64 }, description: 确认的知识点（含 AI 推荐被采纳的） }
+                accepted: { type: boolean, description: false = 放弃本次识别结果 }
+      responses:
+        '200':
+          description: 已确认
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mistake' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  # ========== review ==========
+  /review/today:
+    get:
+      tags: [review]
+      summary: 今日复习队列（服务端视图；离线时客户端用本地库自行生成，两者算法一致）
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, default: 50 } }
+      responses:
+        '200':
+          description: 到期复习项
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        plan:    { $ref: '#/components/schemas/ReviewPlan' }
+                        mistake: { $ref: '#/components/schemas/Mistake' }
+                  new_quota: { type: integer, description: 今日新错题配额剩余 }
+
+  /review/logs:
+    post:
+      tags: [review]
+      summary: 提交复习结果（在线时直传；离线走 /sync/push append-only）
+      description: 服务端运行复习算法更新 plan（服务端权威），返回新 plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plan_id, mistake_id, grade]
+              properties:
+                plan_id:     { type: string, format: uuid }
+                mistake_id:  { type: string, format: uuid }
+                grade:       { type: string, enum: [FORGOT, FUZZY, REMEMBERED] }
+                duration_ms: { type: integer }
+      responses:
+        '200':
+          description: 更新后的复习计划
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewPlan' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  # ========== practice ==========
+  /practice/sets:
+    post:
+      tags: [practice]
+      summary: 创建练习套卷（在线动作，异步生成）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source]
+              properties:
+                source:       { type: string, enum: [MANUAL, KP, SMART] }
+                mistake_ids:  { type: array, items: { type: string, format: uuid }, description: source=MANUAL 时必填 }
+                kp_id:        { type: integer, format: int64, description: source=KP 时必填 }
+                per_mistake:  { type: integer, default: 2, minimum: 1, maximum: 5, description: 每道错题生成几道变式 }
+                time_limit_s: { type: integer, description: 计时模式秒数，缺省不限时 }
+      responses:
+        '202':
+          description: 已受理，生成中（完成后推送 + sync 下行）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  set_id: { type: string, format: uuid }
+                  status: { type: string, enum: [GENERATING] }
+        '402': { $ref: '#/components/responses/QuotaExceeded' }
+    get:
+      tags: [practice]
+      summary: 套卷历史列表
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [READY, IN_PROGRESS, FINISHED] } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        '200':
+          description: 套卷分页
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/CursorPage' }
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/PracticeSet' } }
+
+  /practice/sets/{id}:
+    get:
+      tags: [practice]
+      summary: 套卷详情（答题模式）
+      description: |
+        **安全要点**：READY/IN_PROGRESS 状态下返回的题目不含 answer/solution，
+        交卷判分后（FINISHED）才下发完整内容
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: 套卷与题目
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  set:   { $ref: '#/components/schemas/PracticeSet' }
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/PracticeItemView' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /practice/sets/{id}/answers:
+    post:
+      tags: [practice]
+      summary: 交卷（批量提交作答）
+      description: 客观题即时判分；主观题进入 LLM 判分队列，结果经 sync 下行
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [answers]
+              properties:
+                answers:
+                  type: array
+                  items:
+                    type: object
+                    required: [item_id, user_answer]
+                    properties:
+                      item_id:      { type: string, format: uuid }
+                      user_answer:  { type: string }
+                      duration_ms:  { type: integer }
+                      attempt_id:   { type: string, format: uuid, description: 客户端作答 UUID，幂等锚点；重试/双击复用同一 id，服务端去重 }
+      responses:
+        '200':
+          description: 判分概况（主观题 pending）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  graded_auto:   { type: integer }
+                  pending_llm:   { type: integer }
+                  preliminary_score: { type: number }
+
+  /practice/sets/{id}/result:
+    get:
+      tags: [practice]
+      summary: 成绩单（含每题对错、错因对比、完整解答）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: 成绩明细
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  set:    { $ref: '#/components/schemas/PracticeSet' }
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/PracticeResultItem' }
+                  earned: { type: number, description: 可选。已判分作答得分率之和（部分分取 score_ratio，其余全对 1/全错 0）；set.score = earned/total*100。无已判分作答时省略 }
+                  total:  { type: integer, description: 可选。已判分作答数（死信/待判不计） }
+
+  /practice/items/{id}/to-mistake:
+    post:
+      tags: [practice]
+      summary: 答错的变式题一键转为错题（进入复习循环）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201':
+          description: 已创建错题（经 sync 下行到本地）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mistake' }
+
+  /practice/problems/{id}/report:
+    post:
+      tags: [practice]
+      summary: 反馈「题目有误」
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:  { type: string, maxLength: 500 }
+                categories: { type: array, items: { type: string, enum: [WRONG_ANSWER, BAD_STEM, DUPLICATE, OTHER] } }
+      responses:
+        '204': { description: 已记录，进入审核队列 }
+
+  # ========== knowledge ==========
+  /knowledge/tree:
+    get:
+      tags: [knowledge]
+      summary: 知识树（含个人状态染色数据）
+      description: 支持 ETag 缓存；overlay 为当前用户的错题/掌握度聚合计数
+      parameters:
+        - { name: subject_id, in: query, required: true, schema: { type: integer } }
+        - { name: curriculum_id, in: query, required: false, schema: { type: integer }, description: 缺省=用户在该学科选择的教材版本（无选择则全部）；>0 显式指定；-1 强制全部 }
+      responses:
+        '200':
+          description: 树结构
+          headers:
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subject_id: { type: integer }
+                  version:    { type: integer, description: catalog 全局版本号 }
+                  curriculum_id: { type: integer, description: 实际生效的教材版本，0=全部 }
+                  nodes:
+                    type: array
+                    items: { $ref: '#/components/schemas/KnowledgeNode' }
+        '304': { description: 未变更（ETag 命中） }
+
+  /knowledge/curricula:
+    get:
+      tags: [knowledge]
+      summary: 教材版本列表 + 当前用户各学科的选择
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  curricula:
+                    type: array
+                    items: { $ref: '#/components/schemas/Curriculum' }
+                  selections:
+                    type: array
+                    items: { $ref: '#/components/schemas/CurriculumSelection' }
+
+  /knowledge/curricula/selection:
+    put:
+      tags: [knowledge]
+      summary: 设置/清除某学科的教材版本选择（不影响已有错题的知识点关联）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject_id, curriculum_id]
+              properties:
+                subject_id:    { type: integer }
+                curriculum_id: { type: integer, description: 0=清除选择 }
+      responses:
+        '200':
+          description: 更新后的全部选择
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  selections:
+                    type: array
+                    items: { $ref: '#/components/schemas/CurriculumSelection' }
+        '404': { description: 教材版本不存在 }
+        '400': { description: 版本与学科不匹配 }
+        '409': { description: 版本已弃用 }
+
+  /knowledge/points/{id}/mappings:
+    get:
+      tags: [knowledge]
+      summary: 知识点在其他教材版本中的等价/部分对应知识点
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  kp_id: { type: integer, format: int64 }
+                  mappings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kp:       { $ref: '#/components/schemas/KnowledgePoint' }
+                        relation: { type: string, enum: [EQUIVALENT, PARTIAL] }
+                        weight:   { type: number }
+
+  /knowledge/points/{id}:
+    get:
+      tags: [knowledge]
+      summary: 知识点详情（定义/公式/前后置/我的数据）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 详情
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KnowledgePointDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /knowledge/points/{id}/lineage:
+    get:
+      tags: [knowledge]
+      summary: 脉络：前置链溯源 + 后继应用（递归 CTE）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: direction, in: query, schema: { type: string, enum: [prereq, successors, both], default: both } }
+        - { name: max_depth, in: query, schema: { type: integer, default: 6, maximum: 6 } }
+      responses:
+        '200':
+          description: 分层脉络（含我的薄弱标记）
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  root_id: { type: integer, format: int64 }
+                  prereq_chain:
+                    type: array
+                    items: { $ref: '#/components/schemas/LineageNode' }
+                  successors:
+                    type: array
+                    items: { $ref: '#/components/schemas/LineageNode' }
+
+  /knowledge/points/{id}/diagnosis:
+    get:
+      tags: [knowledge]
+      summary: 薄弱前置诊断（「你不是学不会这个，是前面的 XXX 没过关」）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: 诊断结果
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  kp_id: { type: integer, format: int64 }
+                  resolved_kp_id: { type: integer, format: int64, description: 实际用于诊断的知识点（按用户所选教材版本映射后的等价 KP；无映射则等于 kp_id） }
+                  weak_prereqs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kp:               { $ref: '#/components/schemas/KnowledgePoint' }
+                        depth:            { type: integer }
+                        unmastered_count: { type: integer }
+                        total_lapses:     { type: integer }
+                  advice: { type: string, description: 建议从最深层薄弱前置开始补 }
+
+  # ========== stats ==========
+  /stats/overview:
+    get:
+      tags: [stats]
+      summary: 总览卡片（错题总数/掌握率/连续打卡/本周新增）
+      responses:
+        '200':
+          description: 总览
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total_mistakes:    { type: integer }
+                  mastered_count:    { type: integer }
+                  mastery_rate:      { type: number }
+                  streak_days:       { type: integer }
+                  week_new_count:    { type: integer }
+                  week_review_count: { type: integer }
+
+  /stats/weakness:
+    get:
+      tags: [stats]
+      summary: 薄弱知识点雷达图数据（物化视图 mv_kp_weakness）
+      parameters:
+        - { name: subject_id, in: query, required: true, schema: { type: integer } }
+        - { name: top, in: query, schema: { type: integer, default: 8, maximum: 20 } }
+      responses:
+        '200':
+          description: 按薄弱度降序
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        kp:               { $ref: '#/components/schemas/KnowledgePoint' }
+                        mistake_count:    { type: integer }
+                        unmastered_count: { type: integer }
+                        total_lapses:     { type: integer }
+                        weakness_score:   { type: number }
+
+  /stats/trend:
+    get:
+      tags: [stats]
+      summary: 错题/复习趋势
+      parameters:
+        - { name: range, in: query, schema: { type: string, enum: [week, month, quarter], default: week } }
+        - { name: subject_id, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: 按日聚合序列
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  points:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date:          { type: string, format: date }
+                        new_mistakes:  { type: integer }
+                        reviewed:      { type: integer }
+                        mastered:      { type: integer }
+
+  # ========== export ==========
+  /exports:
+    post:
+      tags: [export]
+      summary: 创建 PDF 导出任务（组卷再测/错题本）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type:    { type: string, enum: [WORKBOOK, RETEST_PAPER], description: 错题本（含解答）/ 再测试卷（无答案，附答题区） }
+                filters:
+                  type: object
+                  properties:
+                    subject_id: { type: integer }
+                    kp_ids:     { type: array, items: { type: integer, format: int64 } }
+                    mastery:    { type: array, items: { type: string } }
+                    date_from:  { type: string, format: date }
+                    date_to:    { type: string, format: date }
+                options:
+                  type: object
+                  properties:
+                    include_answers: { type: boolean, default: false }
+                    shuffle:         { type: boolean, default: true }
+      responses:
+        '202':
+          description: 任务已创建
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  export_id: { type: string, format: uuid }
+                  status:    { type: string, enum: [PENDING] }
+    get:
+      tags: [export]
+      summary: 导出历史
+      parameters:
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: 导出记录分页
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/CursorPage' }
+                  - type: object
+                    properties:
+                      items: { type: array, items: { $ref: '#/components/schemas/ExportJob' } }
+
+  /exports/{id}:
+    get:
+      tags: [export]
+      summary: 导出任务状态与下载地址
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: 状态；完成时带 download_url（预签名，1 小时有效）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExportJob' }
+
+  # ========== org（班级/教师端，org-svc）==========
+  # 角色存 DB、按成员关系鉴权：非成员 404，成员但角色不足 403。
+  /orgs:
+    post:
+      tags: [org]
+      summary: 创建学校/机构（创建者成为 ORG_ADMIN）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                org_type: { type: string, enum: [SCHOOL, INSTITUTION] }
+      responses:
+        '200': { description: 组织, content: { application/json: { schema: { $ref: '#/components/schemas/Org' } } } }
+    get:
+      tags: [org]
+      summary: 我所在的组织
+      responses:
+        '200': { description: '{items:[Org]}', content: { application/json: { schema: { $ref: '#/components/schemas/OrgList' } } } }
+  /orgs/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      tags: [org]
+      summary: 组织详情
+      responses:
+        '200': { description: 组织, content: { application/json: { schema: { $ref: '#/components/schemas/Org' } } } }
+    patch:
+      tags: [org]
+      summary: 改名（ORG_ADMIN）
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { name: { type: string } } } } } }
+      responses:
+        '200': { description: 组织, content: { application/json: { schema: { $ref: '#/components/schemas/Org' } } } }
+  /orgs/{id}/members:
+    get:
+      tags: [org]
+      summary: 组织成员（ORG_ADMIN）
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: '{items:[Member]}', content: { application/json: { schema: { $ref: '#/components/schemas/MemberList' } } } }
+  /orgs/{id}/members/{user_id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: user_id, in: path, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [org]
+      summary: 改成员角色（ORG_ADMIN；最后一个管理员不可降级 LAST_ADMIN）
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [role], properties: { role: { type: string, enum: [ORG_ADMIN, TEACHER] } } } } } }
+      responses:
+        '200': { description: 成员, content: { application/json: { schema: { $ref: '#/components/schemas/Member' } } } }
+    delete:
+      tags: [org]
+      summary: 移出组织（ORG_ADMIN）
+      responses:
+        '204': { description: 已移除 }
+  /orgs/{id}/invites:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      tags: [org]
+      summary: 创建组织级教师邀请码（ORG_ADMIN）
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/CreateInviteRequest' } } } }
+      responses:
+        '200': { description: 邀请码, content: { application/json: { schema: { $ref: '#/components/schemas/Invite' } } } }
+    get:
+      tags: [org]
+      summary: 组织邀请码列表（ORG_ADMIN）
+      responses:
+        '200': { description: '{items:[Invite]}', content: { application/json: { schema: { $ref: '#/components/schemas/InviteList' } } } }
+  /orgs/{org_id}/classes:
+    parameters: [ { name: org_id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      tags: [org]
+      summary: 创建班级（ORG_ADMIN 或组织 TEACHER；创建者成为班级 TEACHER）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string }
+                grade: { type: integer }
+                subject_id: { type: integer }
+      responses:
+        '200': { description: 班级, content: { application/json: { schema: { $ref: '#/components/schemas/Class' } } } }
+    get:
+      tags: [org]
+      summary: 组织内班级（ORG_ADMIN 全部；TEACHER 仅自己参与的）
+      parameters: [ { name: include_archived, in: query, schema: { type: boolean } } ]
+      responses:
+        '200': { description: '{items:[Class]}', content: { application/json: { schema: { $ref: '#/components/schemas/ClassList' } } } }
+  /classes:
+    get:
+      tags: [org]
+      summary: 我的班级（教师/学生视角，含 my_role）
+      responses:
+        '200': { description: '{items:[Class]}', content: { application/json: { schema: { $ref: '#/components/schemas/ClassList' } } } }
+  /classes/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    get:
+      tags: [org]
+      summary: 班级详情
+      responses:
+        '200': { description: 班级, content: { application/json: { schema: { $ref: '#/components/schemas/Class' } } } }
+    patch:
+      tags: [org]
+      summary: 修改班级（班级 TEACHER / ORG_ADMIN；allow_mistake_detail 开启教师查看错题内容的班级开关）
+      requestBody: { content: { application/json: { schema: { type: object, properties: { name: { type: string }, grade: { type: integer }, allow_mistake_detail: { type: boolean } } } } } }
+      responses:
+        '200': { description: 班级, content: { application/json: { schema: { $ref: '#/components/schemas/Class' } } } }
+    delete:
+      tags: [org]
+      summary: 归档班级（只读，不可再加入/布置作业），返回班级
+      responses:
+        '200': { description: 班级, content: { application/json: { schema: { $ref: '#/components/schemas/Class' } } } }
+  /classes/{id}/members:
+    get:
+      tags: [org]
+      summary: 班级成员（仅教师/ORG_ADMIN；学生 403，学生读自己的开关/同意时间请用 GET /classes/{id} 的 my_share_mistake_detail / my_stats_consent_at）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: role, in: query, schema: { type: string, enum: [TEACHER, STUDENT] } }
+      responses:
+        '200': { description: '{items:[Member]}', content: { application/json: { schema: { $ref: '#/components/schemas/MemberList' } } } }
+  /classes/{id}/members/{user_id}:
+    delete:
+      tags: [org]
+      summary: 移出班级（教师移学生；移教师需 ORG_ADMIN）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: user_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: 已移除（撤销统计共享） }
+  /classes/{id}/leave:
+    post:
+      tags: [org]
+      summary: 退出班级（撤销统计共享；作业记录匿名化）
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '204': { description: 已退出 }
+  /classes/{id}/me/consent:
+    put:
+      tags: [org]
+      summary: 学生设置是否向老师开放错题明细（仍需班级开关 allow_mistake_detail）
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [share_mistake_detail], properties: { share_mistake_detail: { type: boolean } } } } } }
+      responses:
+        '200': { description: 成员, content: { application/json: { schema: { $ref: '#/components/schemas/Member' } } } }
+  /classes/{id}/invites:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      tags: [org]
+      summary: 创建班级邀请码（班级 TEACHER 仅可发 STUDENT；发 TEACHER 码需 ORG_ADMIN）
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/CreateInviteRequest' } } } }
+      responses:
+        '200': { description: 邀请码, content: { application/json: { schema: { $ref: '#/components/schemas/Invite' } } } }
+    get:
+      tags: [org]
+      summary: 班级邀请码列表（教师）
+      responses:
+        '200': { description: '{items:[Invite]}', content: { application/json: { schema: { $ref: '#/components/schemas/InviteList' } } } }
+  /invites/{id}:
+    delete:
+      tags: [org]
+      summary: 撤销邀请码，返回邀请码
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: 邀请码, content: { application/json: { schema: { $ref: '#/components/schemas/Invite' } } } }
+  /invites/{code}:
+    get:
+      tags: [org]
+      summary: 预览邀请码（加入前展示班级/组织名与状态）
+      parameters: [ { name: code, in: path, required: true, schema: { type: string } } ]
+      responses:
+        '200': { description: 邀请码预览, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /invites/join:
+    post:
+      tags: [org]
+      summary: 凭邀请码加入（STUDENT 码必须 consent=true，即同意向老师共享聚合学习统计）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string }
+                consent: { type: boolean }
+      responses:
+        '200':
+          description: 加入结果
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  org_id: { type: string }
+                  class_id: { type: string, nullable: true }
+                  role: { type: string }
+        '400': { description: CONSENT_REQUIRED / BAD_REQUEST, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '404': { description: INVITE_NOT_FOUND, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '409': { description: 'ALREADY_MEMBER / INVITE_EXPIRED / INVITE_REVOKED / INVITE_EXHAUSTED / CLASS_ARCHIVED / CLASS_FULL / REJOIN_COOLDOWN（退班冷却期内，错误体附加 retry_after_s 并设 Retry-After 头；ORG_REJOIN_COOLDOWN_DAYS，缺省 7）', content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /classes/{id}/stats:
+    get:
+      tags: [org]
+      summary: 班级聚合统计（仅教师/ORG_ADMIN；恒聚合，aggregate_only=true）。在册学生数 < min_cohort（ORG_MIN_COHORT，缺省 5）时 suppressed=true，仅返回班级总量，weak_kps 为空、参与率为 0；否则受影响学生数 < min_cohort 的 KP 被剔除。防差分（均为加性字段）：仅入班满 min_tenure_days（ORG_STATS_MIN_TENURE_DAYS，缺省 7）的学生计入；结果来自按日冻结快照，snapshot_at 为快照时间；计入学生数 < ORG_STATS_ROUND_BELOW（缺省 30）时 students_affected / students_reviewed 取整到 rounding_step（缺省 5）的倍数，counts_rounded=true
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: days, in: query, schema: { type: integer } }
+        - { name: subject_id, in: query, schema: { type: integer } }
+        - { name: top, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: 班级统计（学生数、错题数、未掌握数、复习完成率、weak_kps 薄弱知识点分布）, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /classes/{id}/members/{user_id}/mistakes:
+    get:
+      tags: [org]
+      summary: 学生错题明细（需班级 allow_mistake_detail 且该学生 share_mistake_detail，否则 403 MISTAKE_DETAIL_DISABLED / MISTAKE_DETAIL_NOT_CONSENTED）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: user_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: '{items:[...], next_cursor}', content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /classes/{id}/assignments:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+    post:
+      tags: [org]
+      summary: 布置 KP 练习作业（教师）；同步为每个学生创建练习集，逐生返回派发结果
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, kp_id]
+              properties:
+                title: { type: string }
+                kp_id: { type: integer, format: int64 }
+                per_mistake: { type: integer, minimum: 1, maximum: 5, default: 2 }
+                time_limit_s: { type: integer }
+                due_at: { type: string, format: date-time }
+                student_ids: { type: array, items: { type: string, format: uuid }, description: 缺省 = 全班学生 }
+      responses:
+        '200': { description: 作业（含 students 数组：status/score/fail_code，如 NO_SOURCE_MISTAKES）, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+    get:
+      tags: [org]
+      summary: 班级作业列表（教师）
+      responses:
+        '200': { description: '{items:[Assignment]}', content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /assignments/{id}:
+    get:
+      tags: [org]
+      summary: 作业详情（教师见逐生进度；学生仅见自己那一行）
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: 作业, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /assignments/{id}/redispatch:
+    post:
+      tags: [org]
+      summary: 对派发失败的学生重新派发（教师）
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: 作业, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /assignments/{id}/withdraw:
+    post:
+      tags: [org]
+      summary: 撤回作业（教师）：此后不再发提醒/汇总，不可重新派发（409 ASSIGNMENT_WITHDRAWN），响应含 withdrawn=true
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        '200': { description: 作业, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /me/assignments:
+    get:
+      tags: [org]
+      summary: 我的作业（学生，含 practice_set_id/status/score）
+      responses:
+        '200': { description: '{items:[...]}', content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    BadRequest:
+      description: 参数错误
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: 未认证或令牌失效（code=TOKEN_EXPIRED 时刷新重试）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: 资源不存在
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: 状态冲突（如重复确认 OCR）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    CursorExpired:
+      description: 同步游标过期，需全量重建（SYNC_PROTOCOL.md §8.2）
+      content:
+        application/json:
+          schema:
+            allOf:
+              - { $ref: '#/components/schemas/Error' }
+              - type: object
+                properties:
+                  min_available_seq: { type: integer, format: int64 }
+    BatchTooLarge:
+      description: 批次超限
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    QuotaExceeded:
+      description: 配额超限（如免费用户当日生成次数用尽）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: 限流
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:      { type: string }
+        message:   { type: string }
+        request_id: { type: string, description: 排查用，贯穿 OTel trace_id }
+        retry_after_s: { type: integer, format: int64, description: 仅 409 REJOIN_COOLDOWN：距可重新入班的剩余秒数（同时设 Retry-After 头） }
+
+    CursorPage:
+      type: object
+      properties:
+        next_cursor: { type: string, nullable: true }
+        has_more:    { type: boolean }
+
+    TokenPair:
+      type: object
+      properties:
+        access_token:            { type: string }
+        access_token_ttl_s:      { type: integer, example: 1800 }
+        refresh_token:           { type: string }
+        refresh_token_ttl_s:     { type: integer, example: 2592000 }
+        user: { $ref: '#/components/schemas/User' }
+
+    User:
+      type: object
+      properties:
+        id:         { type: string, format: uuid }
+        phone:      { type: string, description: 脱敏返回 138****1234 }
+        nickname:   { type: string }
+        grade:      { type: integer }
+        avatar_url: { type: string, description: 'avatar_key 派生的 1h 预签名 GET URL（无 key 的老账号为遗留 URL）' }
+        avatar_key: { type: string, description: 头像对象 key，无头像时缺省 }
+        created_at: { type: string, format: date-time }
+
+    MistakeContent:
+      type: object
+      description: 错题内容 JSONB（mistakes.content / generated_problems.content 同构）
+      properties:
+        stem_text:  { type: string }
+        stem_latex: { type: string }
+        images:     { type: array, items: { type: string, format: uri } }
+        options:
+          type: array
+          items:
+            type: object
+            properties:
+              key:  { type: string, example: A }
+              text: { type: string }
+        answer:      { type: string, description: 正确答案 }
+        my_answer:   { type: string, description: 我的错误答案 }
+        analysis:    { type: string }
+        note_images: { type: array, items: { type: string, format: uri } }
+
+    Mistake:
+      type: object
+      properties:
+        id:         { type: string, format: uuid, description: 客户端生成 }
+        subject_id: { type: integer }
+        content:    { $ref: '#/components/schemas/MistakeContent' }
+        mastery:    { type: string, enum: [UNMASTERED, REVIEWING, MASTERED] }
+        ocr_status: { type: string, enum: [NONE, RECOGNIZING, DONE, FAILED] }
+        source:     { type: string }
+        difficulty: { type: integer, minimum: 1, maximum: 5 }
+        tag_ids:    { type: array, items: { type: string, format: uuid } }
+        kp_ids:     { type: array, items: { type: integer, format: int64 } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    ReviewPlan:
+      type: object
+      properties:
+        id:             { type: string, format: uuid }
+        mistake_id:     { type: string, format: uuid }
+        next_review_at: { type: string, format: date-time }
+        interval_days:  { type: number }
+        ease_factor:    { type: number }
+        review_count:   { type: integer }
+        lapse_count:    { type: integer }
+
+    GeneratedProblem:
+      type: object
+      properties:
+        id:               { type: string, format: uuid }
+        mistake_id:       { type: string, format: uuid }
+        content:          { $ref: '#/components/schemas/MistakeContent' }
+        confidence_score: { type: number }
+        verify_method:    { type: string, enum: [CROSS_MODEL, NONE] }
+        ai_generated:     { type: boolean, enum: [true], description: 恒定 true，客户端据此展示「AI 生成」标识 }
+        created_at:       { type: string, format: date-time }
+
+    PracticeSet:
+      type: object
+      properties:
+        id:           { type: string, format: uuid }
+        title:        { type: string }
+        source:       { type: string, enum: [MANUAL, KP, SMART] }
+        subject_id:   { type: integer }
+        status:       { type: string, enum: [GENERATING, READY, IN_PROGRESS, FINISHED] }
+        total_count:  { type: integer }
+        time_limit_s: { type: integer, nullable: true }
+        score:        { type: number, nullable: true, description: '0~100，等权加权得分率 = Σ score_ratio / 已判分数 × 100（部分分按得分率计，不再仅按全对计数）' }
+        created_at:   { type: string, format: date-time }
+        finished_at:  { type: string, format: date-time, nullable: true }
+
+    PracticeItemView:
+      description: 答题视图：判分前不含答案/解析
+      type: object
+      properties:
+        item_id:  { type: string, format: uuid }
+        seq:      { type: integer }
+        problem:
+          type: object
+          properties:
+            id:         { type: string, format: uuid }
+            stem_text:  { type: string }
+            stem_latex: { type: string }
+            images:     { type: array, items: { type: string, format: uri } }
+            options:    { type: array, items: { type: object, properties: { key: { type: string }, text: { type: string } } } }
+
+    PracticeResultItem:
+      type: object
+      properties:
+        item_id:      { type: string, format: uuid }
+        seq:          { type: integer }
+        problem:      { $ref: '#/components/schemas/GeneratedProblem', description: 判分后含完整解答 }
+        user_answer:  { type: string }
+        is_correct:   { type: boolean, nullable: true, description: null=LLM 判分中 }
+        graded_by:    { type: string, enum: [AUTO, LLM] }
+        grading_comment: { type: string, description: 可选判分简评（纯文本）；仅套卷 FINISHED 且作答已判分时提供。无简评、旧记录、客观题或待判分时省略；不经 attempt sync 下行 }
+        score_ratio:  { type: number, minimum: 0, maximum: 1, description: '可选。得分率；已判分即返回（客观题/二值判分/旧记录为 1 或 0），待判分省略。is_correct 恒等于 score_ratio>=0.999（满分）；旧客户端只读 is_correct 即可。部分分仅主观题且学科启用 partial_credit 时出现小数' }
+        rubric:
+          type: array
+          description: 可选。过程分得分点明细（纯文本）；仅部分分判分且套卷 FINISHED 时返回，其余省略；不经 attempt sync 下行
+          items:
+            type: object
+            properties:
+              point:   { type: string }
+              awarded: { type: boolean }
+              reason:  { type: string }
+        duration_ms:  { type: integer }
+        source_mistake_id: { type: string, format: uuid, description: 源头错题，错因对比用 }
+
+    KnowledgePoint:
+      type: object
+      properties:
+        id:          { type: integer, format: int64 }
+        subject_id:  { type: integer }
+        parent_id:   { type: integer, format: int64, nullable: true }
+        name:        { type: string }
+        level:       { type: integer, description: 1章 2节 3知识点 }
+        grade_range: { type: array, items: { type: integer }, example: [9, 9] }
+        curriculum_id: { type: integer, description: 所属教材版本；旧数据可能缺省 }
+
+    Curriculum:
+      type: object
+      properties:
+        id:         { type: integer }
+        subject_id: { type: integer }
+        code:       { type: string, example: junior-rjb }
+        name:       { type: string, example: 人教版初中 }
+        publisher:  { type: string }
+        stage:      { type: string, example: junior }
+        sort_order: { type: integer }
+        deprecated: { type: boolean }
+
+    CurriculumSelection:
+      type: object
+      properties:
+        subject_id:    { type: integer }
+        curriculum_id: { type: integer }
+
+    KnowledgeNode:
+      type: object
+      properties:
+        kp:       { $ref: '#/components/schemas/KnowledgePoint' }
+        children: { type: array, items: { $ref: '#/components/schemas/KnowledgeNode' } }
+        overlay:
+          type: object
+          description: 个人染色数据（知识地图用）
+          properties:
+            mistake_count:    { type: integer }
+            unmastered_count: { type: integer }
+            status:           { type: string, enum: [MASTERED, HAS_MISTAKES, WEAK, UNTOUCHED] }
+
+    KnowledgePointDetail:
+      type: object
+      properties:
+        kp:        { $ref: '#/components/schemas/KnowledgePoint' }
+        summary:   { type: string }
+        formulas:  { type: array, items: { type: string }, description: LaTeX }
+        examples:  { type: array, items: { type: string } }
+        prereqs:   { type: array, items: { $ref: '#/components/schemas/KnowledgePoint' } }
+        successors: { type: array, items: { $ref: '#/components/schemas/KnowledgePoint' } }
+        my_stats:
+          type: object
+          properties:
+            mistake_count:    { type: integer }
+            unmastered_count: { type: integer }
+            status:           { type: string, enum: [MASTERED, HAS_MISTAKES, WEAK, UNTOUCHED] }
+
+    LineageNode:
+      type: object
+      properties:
+        kp:         { $ref: '#/components/schemas/KnowledgePoint' }
+        depth:      { type: integer }
+        edge_type:  { type: string, enum: [PREREQUISITE, RELATED, EXTENDS] }
+        my_status:  { type: string, enum: [MASTERED, HAS_MISTAKES, WEAK, UNTOUCHED] }
+
+    Org:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        org_type: { type: string }
+        my_role: { type: string, enum: [ORG_ADMIN, TEACHER, STUDENT] }
+        created_at: { type: string, format: date-time }
+        archived: { type: boolean, description: 归档组织只读；创建班级/邀请码/改名返回 409 ORG_ARCHIVED }
+    OrgList: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Org' } } } }
+    Class:
+      type: object
+      properties:
+        id: { type: string }
+        org_id: { type: string }
+        org_name: { type: string }
+        name: { type: string }
+        grade: { type: integer }
+        subject_id: { type: integer }
+        allow_mistake_detail: { type: boolean }
+        archived: { type: boolean }
+        my_role: { type: string }
+        student_count: { type: integer }
+        teacher_count: { type: integer }
+        created_at: { type: string, format: date-time }
+        my_share_mistake_detail: { type: boolean, description: 调用者自己的错题内容共享开关（非班级成员为 false） }
+        my_stats_consent_at: { type: string, format: date-time, nullable: true, description: 调用者自己入班同意共享统计的时间（非班级成员或无则 null） }
+    ClassList: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Class' } } } }
+    Member:
+      type: object
+      properties:
+        user_id: { type: string }
+        nickname: { type: string }
+        grade: { type: integer, description: 仅班级成员 }
+        role: { type: string }
+        stats_consent_at: { type: string, format: date-time, nullable: true }
+        share_mistake_detail: { type: boolean }
+        joined_at: { type: string, format: date-time }
+    MemberList: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Member' } } } }
+    CreateInviteRequest:
+      type: object
+      properties:
+        role: { type: string, enum: [STUDENT, TEACHER] }
+        max_uses: { type: integer }
+        expires_in_hours: { type: integer, description: 缺省 168，最大 2160 }
+    Invite:
+      type: object
+      properties:
+        id: { type: string }
+        code: { type: string, description: 8 位大写码 }
+        role: { type: string }
+        status: { type: string, enum: [ACTIVE, EXPIRED, REVOKED, EXHAUSTED] }
+        max_uses: { type: integer }
+        use_count: { type: integer }
+        expires_at: { type: string, format: date-time }
+    InviteList: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Invite' } } } }
+    ExportJob:
+      type: object
+      properties:
+        id:           { type: string, format: uuid }
+        type:         { type: string, enum: [WORKBOOK, RETEST_PAPER] }
+        status:       { type: string, enum: [PENDING, RENDERING, DONE, FAILED] }
+        download_url: { type: string, format: uri, nullable: true }
+        page_count:   { type: integer, nullable: true }
+        created_at:   { type: string, format: date-time }
+
+    # ---- sync（与 SYNC_PROTOCOL.md 对应，若不一致以协议文档为准） ----
+    SyncPushRequest:
+      type: object
+      required: [scope, mutations]
+      properties:
+        scope: { type: string, enum: [user_data, review_data, practice_data, catalog] }
+        mutations:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            required: [mutation_id, entity_type, entity_id, op, base_seq, client_updated_at]
+            properties:
+              mutation_id:       { type: string, format: uuid }
+              entity_type:       { type: string, example: mistake }
+              entity_id:         { type: string, format: uuid }
+              op:                { type: string, enum: [create, update, delete] }
+              base_seq:          { type: integer, format: int64 }
+              client_updated_at: { type: string, format: date-time }
+              payload:           { type: object }
+
+    SyncPushResponse:
+      type: object
+      properties:
+        scope: { type: string }
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              mutation_id:    { type: string, format: uuid }
+              status:         { type: string, enum: [applied, duplicate, conflict, error] }
+              entity_id:      { type: string, format: uuid }
+              sync_seq:       { type: integer, format: int64 }
+              server_version: { type: object, description: status=conflict 时返回 }
+              code:           { type: string, description: status=error 时返回 }
+              message:        { type: string }
+        server_time: { type: string, format: date-time }
+
+    SyncPullResponse:
+      type: object
+      properties:
+        scope: { type: string }
+        changes:
+          type: array
+          items:
+            type: object
+            properties:
+              sync_seq:    { type: integer, format: int64 }
+              entity_type: { type: string }
+              entity_id:   { type: string, format: uuid }
+              op:          { type: string, enum: [upsert, delete] }
+              updated_at:  { type: string, format: date-time }
+              payload:     { type: object, description: op=delete 时缺省 }
+        next_cursor: { type: integer, format: int64 }
+        has_more:    { type: boolean }
+        server_time: { type: string, format: date-time }

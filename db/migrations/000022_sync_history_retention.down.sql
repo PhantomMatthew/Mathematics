@@ -1,0 +1,7 @@
+DROP INDEX idx_practice_attempts_dead_letter;
+DROP INDEX idx_gen_problems_flagged;
+DROP INDEX idx_mistake_tags_tombstone_seq;
+DROP INDEX idx_mistake_kps_tombstone_seq;
+DROP INDEX idx_tags_tombstone_seq;
+DROP INDEX idx_mistakes_tombstone_seq;
+DROP TABLE sync_retention_checkpoints;

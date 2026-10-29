@@ -1,0 +1,25 @@
+# db/migrations 迁移约定
+
+迁移文件命名 `NNNNNN_<name>.up.sql` / `.down.sql`，编号从 000001 起按序递增。
+
+## 应用顺序与 down 迁移的隐式契约
+
+- **up 迁移按文件名字典序重放**。`scripts/devstack.sh` 的 dev 迁移用
+  `schema_migrations` 表（`version text PRIMARY KEY`，取文件名去掉 `.up.sql`）
+  逐版本记录已应用的迁移：新文件对存量 dev 库也会被检出并应用，不再以
+  「表已存在」整体跳过。新增迁移只需放入本目录，无需改脚本。
+- **down 迁移依赖同一字典序契约**：回滚按字典序**逆序**逐个执行 down 文件，
+  每个 down 必须与对应 up 严格互逆（含 `CREATE TYPE` / 枚举值等不可重复对象）。
+  这是隐式契约——没有迁移框架强约束，靠评审把关；不要跨迁移复用对象定义。
+- 迁移脚本要求可单独以 `psql -v ON_ERROR_STOP=1` 应用；devstack 在无 pgvector
+  扩展的镜像上会以 sed 降级（`VECTOR(1024)`→`bytea`）应用，新增迁移若引入
+  vector 相关语句须同步考虑降级路径（见 scripts/devstack.sh 迁移段的醒目注释）。
+
+## 租户预留（toB 化债务，ARCHITECTURE.md §12）
+
+- **新表必须带 `tenant_id text NOT NULL DEFAULT 'default'`**（现阶段恒为
+  `'default'` 常量，不建索引、不做隔离校验——仅占位，避免 toB 化时全表
+  回填）。存量表暂不补列，记入 §12 债务清单，待租户模型定稿后统一迁移。
+- 000023 引入 `curricula`/`kp_mappings`/`user_curricula` 与 `knowledge_points.curriculum_id`（可空，存量按学科回填 `junior-rjb`）；down 迁移会删除这些表与列。
+- JWT claims 已预留 `tid` 字段透传（pkg/auth/jwt.go，现阶段恒空）；
+  同步协议与客户端本地库的租户维度同样缺失，均为既定债务。

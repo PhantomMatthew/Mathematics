@@ -1,0 +1,601 @@
+# AI 草稿：待语文教师审核（ai-draft-pending-teacher-review）
+subject: chinese
+curriculum: junior-rjb
+points:
+  - code: chinese.junior.8
+    name: 八年级
+    level: 1
+    sort_order: 10
+  - code: chinese.junior.8.10
+    name: 字音字形与词语
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 10
+  - code: chinese.junior.8.10.10
+    name: "字音字形辨析（八年级）"
+    level: 3
+    parent: chinese.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "在语境中辨析八年级课文生字的读音与易错字形，掌握形近字与同音别字。"
+    detail:
+      examples:
+        - "“箪食壶浆”读dān"
+  - code: chinese.junior.8.10.20
+    name: "成语与熟语运用"
+    level: 3
+    parent: chinese.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "辨析成语的含义、色彩、对象和语法功能，正确使用成语、谚语、歇后语。"
+    detail:
+      examples:
+        - "“首当其冲”指最先受到冲击"
+    aliases: ["成语运用"]
+  - code: chinese.junior.8.10.30
+    name: "词语辨析与语境运用"
+    level: 3
+    parent: chinese.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "在具体语境中辨析近义词、关联词，选择最恰当的词语填空。"
+    detail:
+      examples:
+        - "“即使……也……”表假设让步"
+    aliases: ["词语辨析"]
+  - code: chinese.junior.8.20
+    name: 标点符号
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 20
+  - code: chinese.junior.8.20.10
+    name: "标点符号综合辨析"
+    level: 3
+    parent: chinese.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "综合辨析各种标点的误用，包括引号内外句末标点、分号层次、顿号与逗号混淆等。"
+    detail:
+      examples:
+        - "“他说：‘走吧。’”句末标点位置"
+    aliases: ["标点误用"]
+  - code: chinese.junior.8.20.20
+    name: "标点的表达作用"
+    level: 3
+    parent: chinese.junior.8.20
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "理解破折号、省略号、问号、感叹号等标点在抒情、表意、语气上的特殊作用。"
+    detail:
+      examples:
+        - "省略号表示欲言又止"
+  - code: chinese.junior.8.30
+    name: 病句与句式
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 30
+  - code: chinese.junior.8.30.10
+    name: "病句类型综合辨析"
+    level: 3
+    parent: chinese.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "综合辨析语序、搭配、残缺、赘余、歧义、不合逻辑（因果、否定、两面）等六类病句。"
+    detail:
+      examples:
+        - "“能否坚持是成功的关键”两面对一面"
+    aliases: ["病句修改"]
+  - code: chinese.junior.8.30.20
+    name: "关联词与复句关系"
+    level: 3
+    parent: chinese.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "识别并列、递进、转折、因果、假设、条件、选择复句，正确使用关联词语。"
+    detail:
+      examples:
+        - "“不但……而且……”表递进"
+    aliases: ["复句"]
+  - code: chinese.junior.8.30.30
+    name: "句式变换与仿写"
+    level: 3
+    parent: chinese.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "掌握长短句、整散句、主动被动句、把字句被字句的转换，并仿写句子。"
+    detail:
+      examples:
+        - "把字句与被字句互换"
+    aliases: ["仿写"]
+  - code: chinese.junior.8.30.40
+    name: "语言得体与表达"
+    level: 3
+    parent: chinese.junior.8.30
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "根据对象、场合、目的调整措辞，做到得体，掌握委婉、简明、连贯的要求。"
+    detail:
+      examples:
+        - "向长辈请教应用敬辞"
+    aliases: ["语言运用"]
+  - code: chinese.junior.8.40
+    name: 修辞手法
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 40
+  - code: chinese.junior.8.40.10
+    name: "修辞手法综合运用"
+    level: 3
+    parent: chinese.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "在新语境中判断并运用比喻、拟人、排比、对比、借代、引用等，分析表达作用。"
+    detail:
+      examples:
+        - "“红领巾”借代少先队员"
+  - code: chinese.junior.8.40.20
+    name: "借代与对比"
+    level: 3
+    parent: chinese.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "借代以相关事物代替本体事物，对比把两种事物对照突出特点，易与比喻混淆。"
+    detail:
+      examples:
+        - "“朱门酒肉臭，路有冻死骨”"
+  - code: chinese.junior.8.40.30
+    name: "引用与互文"
+    level: 3
+    parent: chinese.junior.8.40
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "引用名言增强说服力，互文在上下文互相补充，理解并赏析其效果。"
+    detail:
+      examples:
+        - "“东市买骏马，西市买鞍鞯”"
+  - code: chinese.junior.8.50
+    name: 文学常识与名著导读
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 50
+  - code: chinese.junior.8.50.10
+    name: "八年级课文作家作品常识"
+    level: 3
+    parent: chinese.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "积累八年级课文作者、体裁、时代及其代表作，如鲁迅、杜甫、陶渊明、范仲淹。"
+    detail:
+      examples:
+        - "杜甫“诗圣”"
+    aliases: ["作家作品"]
+  - code: chinese.junior.8.50.20
+    name: "《红星照耀中国》"
+    level: 3
+    parent: chinese.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "斯诺纪实作品，记录对红军和陕北的采访，介绍长征及毛泽东等人物，培养摘录与纪实阅读方法。"
+    detail:
+      examples:
+        - "斯诺访问陕北"
+    aliases: ["红星照耀中国"]
+  - code: chinese.junior.8.50.30
+    name: "《昆虫记》"
+    level: 3
+    parent: chinese.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "法布尔的昆虫学著作，以科学态度和文学笔法记录昆虫习性，兼具科学性与趣味性。"
+    detail:
+      examples:
+        - "蝉、螳螂、蜘蛛"
+    aliases: ["昆虫记"]
+  - code: chinese.junior.8.50.40
+    name: "《傅雷家书》"
+    level: 3
+    parent: chinese.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "傅雷夫妇给儿子傅聪的书信集，谈艺术、修身与亲情，学习家书阅读与批注。"
+    detail:
+      examples:
+        - "“人生的一课”"
+    aliases: ["傅雷家书"]
+  - code: chinese.junior.8.50.50
+    name: "《钢铁是怎样炼成的》"
+    level: 3
+    parent: chinese.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "苏联奥斯特洛夫斯基的长篇小说，讲述保尔·柯察金成长为革命战士的历程，歌颂顽强意志。"
+    detail:
+      examples:
+        - "保尔与冬妮娅"
+    aliases: ["钢铁是怎样炼成的"]
+  - code: chinese.junior.8.50.60
+    name: "名著人物形象分析"
+    level: 3
+    parent: chinese.junior.8.50
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "结合情节、语言、行动概括名著人物性格，并联系主旨评价，做到有依据。"
+    detail:
+      examples:
+        - "概括保尔坚强不屈"
+    aliases: ["名著阅读"]
+  - code: chinese.junior.8.60
+    name: 文言文
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 60
+  - code: chinese.junior.8.60.10
+    name: "文言实词积累（八年级）"
+    level: 3
+    parent: chinese.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "积累八年级文言常见实词、一词多义与词类活用，掌握用推断法判断词义。"
+    detail:
+      examples:
+        - "“余人各复延至其家”的“延”"
+    aliases: ["实词"]
+  - code: chinese.junior.8.60.20
+    name: "词类活用"
+    level: 3
+    parent: chinese.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "识别名词作动词、形容词作动词、使动、意动等词类活用，结合语境辨别。"
+    detail:
+      examples:
+        - "“春风又绿江南岸”类"
+  - code: chinese.junior.8.60.30
+    name: "文言虚词：于、以、乃、则"
+    level: 3
+    parent: chinese.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "掌握“于”“以”“乃”“则”“其”“者”等虚词的多种意义与句中作用。"
+    detail:
+      examples:
+        - "“以”表凭借、因为、来"
+    aliases: ["虚词"]
+  - code: chinese.junior.8.60.40
+    name: "文言特殊句式"
+    level: 3
+    parent: chinese.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "识别判断句、被动句、倒装句（主谓、宾语前置、定语后置、状语后置）和省略句，翻译时调整语序。"
+    detail:
+      examples:
+        - "“何陋之有”宾语前置"
+    aliases: ["判断句", "倒装句"]
+  - code: chinese.junior.8.60.50
+    name: "文言翻译与得分要点"
+    level: 3
+    parent: chinese.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "紧扣关键实词、虚词、句式翻译整句，坚持直译为主、意译为辅，按得分点答题。"
+    detail:
+      examples:
+        - "“徐”译为“慢慢地”"
+  - code: chinese.junior.8.60.60
+    name: "文言文断句"
+    level: 3
+    parent: chinese.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "综合运用虚词、对话标志、结构对称等方法对较长文言段落断句。"
+    detail:
+      examples:
+        - "“也”“矣”常在句末"
+    aliases: ["断句"]
+  - code: chinese.junior.8.60.70
+    name: "《三峡》《答谢中书书》"
+    level: 3
+    parent: chinese.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "山水小品，以简练文字写山水之美，学习抓特点写景和借景抒情。"
+    detail:
+      examples:
+        - "“重岩叠嶂，隐天蔽日”"
+  - code: chinese.junior.8.60.80
+    name: "《桃花源记》《小石潭记》"
+    level: 3
+    parent: chinese.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "理解陶渊明理想社会的寄托，以及柳宗元在山水中抒发贬谪苦闷。"
+    detail:
+      examples:
+        - "“黄发垂髫，并怡然自乐”"
+  - code: chinese.junior.8.60.90
+    name: "《周亚夫军细柳》与史传文"
+    level: 3
+    parent: chinese.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "通过史传选文了解《史记》叙事特点，把握人物形象，并积累史书人物评述。"
+    detail:
+      examples:
+        - "“军细柳”一节写军纪严明"
+  - code: chinese.junior.8.60.100
+    name: "《岳阳楼记》《醉翁亭记》"
+    level: 3
+    parent: chinese.junior.8.60
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "理解“先天下之忧而忧”和与民同乐的思想，学习写景抒情议论结合的手法。"
+    detail:
+      examples:
+        - "“不以物喜，不以己悲”"
+  - code: chinese.junior.8.70
+    name: 古诗词鉴赏
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 70
+  - code: chinese.junior.8.70.10
+    name: "古诗词意象意境（八年级）"
+    level: 3
+    parent: chinese.junior.8.70
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "把握山水、边塞、咏怀类诗歌意象，分析意境、情感和炼字。"
+    detail:
+      examples:
+        - "《使至塞上》孤寂苍凉"
+  - code: chinese.junior.8.70.20
+    name: "诗歌表达技巧"
+    level: 3
+    parent: chinese.junior.8.70
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "识别借景抒情、托物言志、用典、对比、虚实结合等手法，并分析效果。"
+    detail:
+      examples:
+        - "“沉舟侧畔千帆过”以景喻理"
+    aliases: ["表现手法"]
+  - code: chinese.junior.8.70.30
+    name: "诗歌主旨与情感归纳"
+    level: 3
+    parent: chinese.junior.8.70
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "结合作者背景、诗题、注释归纳诗歌思乡、爱国、羁旅、闲适等情感。"
+    detail:
+      examples:
+        - "杜甫《春望》忧国忧民"
+  - code: chinese.junior.8.70.40
+    name: "八年级重点古诗词"
+    level: 3
+    parent: chinese.junior.8.70
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "理解《饮酒》《春望》《雁门太守行》《渡荆门送别》《行路难》等诗词的内容与情感。"
+    detail:
+      examples:
+        - "“长风破浪会有时”"
+  - code: chinese.junior.8.80
+    name: 现代文阅读
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 80
+  - code: chinese.junior.8.80.10
+    name: "小说三要素与情节分析"
+    level: 3
+    parent: chinese.junior.8.80
+    grade_range: [8, 9]
+    sort_order: 10
+    summary: "分析人物、情节、环境，梳理开端发展高潮结局，把握小说主题。"
+    detail:
+      examples:
+        - "《孔乙己》以“笑”贯穿"
+    aliases: ["小说阅读"]
+  - code: chinese.junior.8.80.20
+    name: "小说人物形象与语言"
+    level: 3
+    parent: chinese.junior.8.80
+    grade_range: [8, 9]
+    sort_order: 20
+    summary: "通过肖像、对话、行动、心理分析人物，掌握典型人物与次要人物的作用。"
+    detail:
+      examples:
+        - "孔乙己“穿长衫而站着喝酒”"
+    aliases: ["人物形象"]
+  - code: chinese.junior.8.80.30
+    name: "小说环境与结构"
+    level: 3
+    parent: chinese.junior.8.80
+    grade_range: [8, 9]
+    sort_order: 30
+    summary: "分析自然环境与社会环境的作用，理解伏笔、照应、悬念、倒叙等结构手法。"
+    detail:
+      examples:
+        - "“伏笔”与“照应”配合"
+  - code: chinese.junior.8.80.40
+    name: "说明文阅读方法"
+    level: 3
+    parent: chinese.junior.8.80
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "把握说明顺序（时间、空间、逻辑）、说明方法与语言准确性，概括说明内容。"
+    detail:
+      examples:
+        - "《中国石拱桥》逻辑顺序"
+    aliases: ["说明文"]
+  - code: chinese.junior.8.80.50
+    name: "说明语言的准确性"
+    level: 3
+    parent: chinese.junior.8.80
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "分析说明文中限制性词语、数字、程度副词在保证准确严密方面的作用，并会替换判断。"
+    detail:
+      examples:
+        - "“大约”“几乎”不可删"
+  - code: chinese.junior.8.80.60
+    name: "议论文论证结构"
+    level: 3
+    parent: chinese.junior.8.80
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "分析提出问题、分析问题、解决问题的结构，辨认论证方法及作用。"
+    detail:
+      examples:
+        - "举例论证、对比论证"
+    aliases: ["议论文"]
+  - code: chinese.junior.8.80.70
+    name: "论证方法及作用"
+    level: 3
+    parent: chinese.junior.8.80
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "辨别举例、道理、对比、比喻论证，说明其增强说服力的作用。"
+    detail:
+      examples:
+        - "对比论证突出差异"
+  - code: chinese.junior.8.80.80
+    name: "散文情感与语言赏析"
+    level: 3
+    parent: chinese.junior.8.80
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "通过关键语句把握散文意蕴，赏析其语言风格，理解以小见大和托物言志。"
+    detail:
+      examples:
+        - "《藏羚羊跪拜》"
+    aliases: ["散文"]
+  - code: chinese.junior.8.80.90
+    name: "传记与新闻阅读"
+    level: 3
+    parent: chinese.junior.8.80
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "把握新闻“五要素”与消息结构，分析传记写人事件和评价，概括人物精神。"
+    detail:
+      examples:
+        - "新闻导语、主体、结语"
+    aliases: ["新闻阅读"]
+  - code: chinese.junior.8.90
+    name: 非连续性文本与综合性学习
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 90
+  - code: chinese.junior.8.90.10
+    name: "非连续性文本信息筛选与整合"
+    level: 3
+    parent: chinese.junior.8.90
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "读取图表、材料、链接中的信息，比较、整合并得出结论，注意题干限定条件。"
+    detail:
+      examples:
+        - "从调查表概括趋势"
+  - code: chinese.junior.8.90.20
+    name: "非连续性文本应用与探究"
+    level: 3
+    parent: chinese.junior.8.90
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "依据多则材料回答实际问题，撰写建议、拟标题、概括观点并提出合理方案。"
+    detail:
+      examples:
+        - "根据材料写倡议语"
+  - code: chinese.junior.8.90.30
+    name: "综合性学习：新闻采访与调查"
+    level: 3
+    parent: chinese.junior.8.90
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "学习新闻采访、拟订提纲、整理资料、撰写简报，培养实践与表达能力。"
+    detail:
+      examples:
+        - "采访提纲拟定"
+    aliases: ["新闻采访"]
+  - code: chinese.junior.8.90.40
+    name: "综合性学习：以和为贵与传统文化"
+    level: 3
+    parent: chinese.junior.8.90
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "围绕“以和为贵”“古诗苑”等专题收集资料，撰写调查报告与演讲。"
+    detail:
+      examples:
+        - "撰写简短报告"
+  - code: chinese.junior.8.100
+    name: 写作
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 100
+  - code: chinese.junior.8.100.10
+    name: "说明文写作"
+    level: 3
+    parent: chinese.junior.8.100
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "抓住事物特征，运用恰当说明顺序与方法，语言准确、条理清楚地介绍事物。"
+    detail:
+      examples:
+        - "写“我家的小院”"
+    aliases: ["说明文写作"]
+  - code: chinese.junior.8.100.20
+    name: "议论文写作入门"
+    level: 3
+    parent: chinese.junior.8.100
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "提出明确论点，用事实与道理论据论证，结构为引论、本论、结论。"
+    detail:
+      examples:
+        - "论“坚持”"
+    aliases: ["议论文写作"]
+  - code: chinese.junior.8.100.30
+    name: "记叙文写作提升"
+    level: 3
+    parent: chinese.junior.8.100
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "通过细节、环境、多角度描写，使记叙更有深度，学会以小见大和情感升华。"
+    detail:
+      examples:
+        - "抓住动作细节"
+  - code: chinese.junior.8.100.40
+    name: "应用文写作"
+    level: 3
+    parent: chinese.junior.8.100
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "掌握读后感、演讲稿、倡议书、调查报告、新闻稿的格式与写作要点。"
+    detail:
+      examples:
+        - "倡议书写法"
+    aliases: ["应用文"]
+  - code: chinese.junior.8.100.50
+    name: "写作素材积累与运用"
+    level: 3
+    parent: chinese.junior.8.100
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "积累事例、名言、时事素材，并围绕论点选取与转化运用。"
+    detail:
+      examples:
+        - "“苏轼豁达”可作多主题材料"
+  - code: chinese.junior.8.110
+    name: 默写
+    level: 2
+    parent: chinese.junior.8
+    sort_order: 110
+  - code: chinese.junior.8.110.10
+    name: "八年级古诗文默写"
+    level: 3
+    parent: chinese.junior.8.110
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "默写八年级必背古诗文，注意易错字，如“朝晖夕阴”“先天下之忧而忧”。"
+    detail:
+      examples:
+        - "“浊酒一杯家万里，燕然未勒归无计”"

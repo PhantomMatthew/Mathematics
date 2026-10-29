@@ -1,0 +1,14 @@
+# SwiftPM 构建产物
+.build/
+.swiftpm/
+
+# XcodeGen 生成物（由 project.yml 重新生成，不入库）
+MistakeApp.xcodeproj/
+
+# Xcode 用户态
+xcuserdata/
+DerivedData/
+
+# 证书与描述文件（绝不入库）
+*.p12
+*.mobileprovision

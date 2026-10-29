@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package notification.v1;
+
+option go_package = "github.com/phantommatthew/mathematics/gen/notification/v1;notificationv1";
+
+// notification-svc：推送令牌管理 + 推送发送（正常经 MQ 事件触发，RPC 为补偿通道）
+service NotificationService {
+  rpc RegisterPushToken(RegisterPushTokenRequest) returns (RegisterPushTokenResponse);
+  rpc UnregisterPushToken(UnregisterPushTokenRequest) returns (UnregisterPushTokenResponse);
+
+  // 内部：其他服务的事件补偿通道（mistake.recognized / generation.completed）
+  rpc SendPush(SendPushRequest) returns (SendPushResponse);
+}
+
+message RegisterPushTokenRequest {
+  string device_id = 1;
+  string platform = 2;               // ios / android / macos / windows / fcm_ios（Flutter iOS 的 FCM 令牌）
+  string token = 3;                  // APNs/FCM device token
+}
+
+message RegisterPushTokenResponse {}
+
+message UnregisterPushTokenRequest {
+  string device_id = 1;
+  string platform = 2;
+}
+
+message UnregisterPushTokenResponse {}
+
+message SendPushRequest {
+  string user_id = 1;
+  string title = 2;
+  string body = 3;
+  map<string, string> data = 4;      // 跳转载荷，如 {"route": "/practice/set/xxx"}
+}
+
+message SendPushResponse {
+  int32 delivered = 1;               // 成功送达的设备数
+  int32 failed = 2;
+}

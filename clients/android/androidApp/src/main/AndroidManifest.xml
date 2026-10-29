@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+      cleartext 收紧：main 变体全域禁明文（network_security_config.xml）；
+      仅 debug 变体（src/debug/res/xml/）放行模拟器回环 10.0.2.2 / localhost（协议 §11）。
+      录入走 Photo Picker + STS 直传，无相机直拍，无需 CAMERA 权限。
+      allowBackup=false：错题数据可经 sync 从服务端重建，无需备份；
+      关闭备份是为防 token 与学生数据经 adb backup / 云端备份外泄（targetSdk 35 默认开启）。
+    -->
+    <application
+        android:name=".MistakeApplication"
+        android:label="错题本"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.pdfshare"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/pdf_share_paths" />
+        </provider>
+        <service
+            android:name=".PushMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

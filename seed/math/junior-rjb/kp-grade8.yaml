@@ -1,0 +1,1152 @@
+# AI 起草，待教师审核后方可用于生产环境
+subject: math
+curriculum: junior-rjb
+points:
+  - code: math.junior.8
+    name: 八年级
+    level: 1
+    sort_order: 20
+
+  - code: math.junior.8.1
+    name: 三角形
+    level: 2
+    parent: math.junior.8
+    sort_order: 10
+
+  - code: math.junior.8.1.1
+    name: 三角形的概念与分类
+    level: 3
+    parent: math.junior.8.1
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "由不在同一直线上的三条线段首尾顺次相接组成的图形叫三角形；按角分为锐角、直角、钝角三角形，按边分为不等边、等腰三角形。"
+
+  - code: math.junior.8.1.2
+    name: 三角形的三边关系
+    level: 3
+    parent: math.junior.8.1
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "三角形任意两边之和大于第三边，任意两边之差小于第三边。"
+    detail:
+      formulas:
+        - "a+b>c,\\ |a-b|<c"
+
+  - code: math.junior.8.1.3
+    name: 三角形的高、中线与角平分线
+    level: 3
+    parent: math.junior.8.1
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "三角形的高是顶点到对边所在直线的垂线段；中线连顶点与对边中点；角平分线平分内角并交对边。"
+
+  - code: math.junior.8.1.4
+    name: 三角形的稳定性
+    level: 3
+    parent: math.junior.8.1
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "三角形的三边确定后形状唯一确定，具有稳定性；四边形没有稳定性。"
+
+  - code: math.junior.8.1.5
+    name: 三角形的内角和
+    level: 3
+    parent: math.junior.8.1
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "三角形三个内角的和等于180°，可由平行线的性质证明。"
+    detail:
+      formulas:
+        - "\\angle A+\\angle B+\\angle C=180^\\circ"
+
+  - code: math.junior.8.1.6
+    name: 三角形的外角
+    level: 3
+    parent: math.junior.8.1
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "三角形的一边与另一边的延长线组成的角叫外角，外角等于与它不相邻的两内角之和，且大于任何一个不相邻内角。"
+    detail:
+      formulas:
+        - "\\angle ACD=\\angle A+\\angle B"
+
+  - code: math.junior.8.1.7
+    name: 多边形及其对角线
+    level: 3
+    parent: math.junior.8.1
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "由不在同一直线上的若干线段首尾顺次相接组成的封闭图形叫多边形；n边形从一个顶点可引(n−3)条对角线。"
+    detail:
+      formulas:
+        - "\\frac{n(n-3)}{2}"
+
+  - code: math.junior.8.1.8
+    name: 多边形的内角和
+    level: 3
+    parent: math.junior.8.1
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "n边形的内角和等于(n−2)×180°。"
+    detail:
+      formulas:
+        - "(n-2)\\times180^\\circ"
+
+  - code: math.junior.8.1.9
+    name: 多边形的外角和
+    level: 3
+    parent: math.junior.8.1
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "任意多边形的外角和都等于360°。"
+    detail:
+      formulas:
+        - "360^\\circ"
+
+  - code: math.junior.8.1.10
+    name: 正多边形
+    level: 3
+    parent: math.junior.8.1
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "各边相等、各角相等的多边形叫正多边形，正n边形每个内角为(n−2)×180°/n。"
+    detail:
+      formulas:
+        - "\\frac{(n-2)\\times180^\\circ}{n}"
+
+  - code: math.junior.8.2
+    name: 全等三角形
+    level: 2
+    parent: math.junior.8
+    sort_order: 20
+
+  - code: math.junior.8.2.1
+    name: 全等形与全等三角形的性质
+    level: 3
+    parent: math.junior.8.2
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "能够完全重合的图形叫全等形；全等三角形的对应边相等、对应角相等。"
+    detail:
+      formulas:
+        - "\\triangle ABC\\cong\\triangle DEF"
+
+  - code: math.junior.8.2.2
+    name: 全等三角形判定 SSS
+    level: 3
+    parent: math.junior.8.2
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "三边对应相等的两个三角形全等，简写“边边边”。"
+
+  - code: math.junior.8.2.3
+    name: 全等三角形判定 SAS
+    level: 3
+    parent: math.junior.8.2
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "两边及其夹角对应相等的两个三角形全等，简写“边角边”。"
+
+  - code: math.junior.8.2.4
+    name: 全等三角形判定 ASA
+    level: 3
+    parent: math.junior.8.2
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "两角及其夹边对应相等的两个三角形全等，简写“角边角”。"
+
+  - code: math.junior.8.2.5
+    name: 全等三角形判定 AAS
+    level: 3
+    parent: math.junior.8.2
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "两角及其中一角的对边对应相等的两个三角形全等，简写“角角边”。"
+
+  - code: math.junior.8.2.6
+    name: 直角三角形全等判定 HL
+    level: 3
+    parent: math.junior.8.2
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "斜边和一条直角边对应相等的两个直角三角形全等，简写“斜边、直角边”。"
+
+  - code: math.junior.8.2.7
+    name: 角平分线的性质
+    level: 3
+    parent: math.junior.8.2
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "角平分线上的点到这个角两边的距离相等。"
+
+  - code: math.junior.8.2.8
+    name: 角平分线的判定
+    level: 3
+    parent: math.junior.8.2
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "到角两边距离相等的点在这个角的平分线上。"
+
+  - code: math.junior.8.2.9
+    name: 全等三角形的证明方法综合
+    level: 3
+    parent: math.junior.8.2
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "根据已知条件选择SSS、SAS、ASA、AAS、HL证明三角形全等，再得到线段或角相等。"
+
+  - code: math.junior.8.2.10
+    name: 截长补短与倍长中线
+    level: 3
+    parent: math.junior.8.2
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "通过截取线段、延长线段或倍长中线构造全等三角形，转化线段和差关系。"
+
+  - code: math.junior.8.3
+    name: 轴对称
+    level: 2
+    parent: math.junior.8
+    sort_order: 30
+
+  - code: math.junior.8.3.1
+    name: 轴对称与轴对称图形
+    level: 3
+    parent: math.junior.8.3
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "把一个图形沿一条直线折叠，能与另一个图形重合，称这两个图形成轴对称；一个图形沿直线折叠两侧重合叫轴对称图形。"
+
+  - code: math.junior.8.3.2
+    name: 线段的垂直平分线
+    level: 3
+    parent: math.junior.8.3
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "垂直并且平分一条线段的直线叫垂直平分线，其上的点到线段两端距离相等，反之亦然。"
+
+  - code: math.junior.8.3.3
+    name: 轴对称变换与作图
+    level: 3
+    parent: math.junior.8.3
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "对称轴垂直平分对应点连线；作轴对称图形时先作关键点的对称点再连接。"
+
+  - code: math.junior.8.3.4
+    name: 坐标系中的轴对称
+    level: 3
+    parent: math.junior.8.3
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "点(x,y)关于x轴对称点为(x,−y)，关于y轴对称点为(−x,y)。"
+    detail:
+      formulas:
+        - "(x,y)\\to(x,-y)"
+        - "(x,y)\\to(-x,y)"
+
+  - code: math.junior.8.3.5
+    name: 等腰三角形的性质
+    level: 3
+    parent: math.junior.8.3
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "等腰三角形两底角相等（等边对等角），顶角平分线、底边上的中线、底边上的高互相重合（三线合一）。"
+
+  - code: math.junior.8.3.6
+    name: 等腰三角形的判定
+    level: 3
+    parent: math.junior.8.3
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "有两个角相等的三角形是等腰三角形（等角对等边）。"
+
+  - code: math.junior.8.3.7
+    name: 等边三角形
+    level: 3
+    parent: math.junior.8.3
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "三边相等的三角形叫等边三角形，三个角都是60°；三个角相等或有一个角为60°的等腰三角形是等边三角形。"
+
+  - code: math.junior.8.3.8
+    name: 含30°角的直角三角形
+    level: 3
+    parent: math.junior.8.3
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "直角三角形中，30°角所对的直角边等于斜边的一半。"
+    detail:
+      formulas:
+        - "BC=\\frac{1}{2}AB"
+
+  - code: math.junior.8.3.9
+    name: 最短路径问题
+    level: 3
+    parent: math.junior.8.3
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "利用轴对称把同侧两点转化为异侧，用两点之间线段最短求线段和的最小值（将军饮马）。"
+
+  - code: math.junior.8.4
+    name: 整式的乘法与因式分解
+    level: 2
+    parent: math.junior.8
+    sort_order: 40
+
+  - code: math.junior.8.4.1
+    name: 平方根
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "若 x²=a（a≥0），则 x 叫做 a 的平方根，正数 a 的正平方根记为 √a。"
+    detail:
+      formulas:
+        - "(\\sqrt{a})^2 = a \\ (a \\geq 0)"
+      examples:
+        - "求 √144 的值"
+    aliases: [二次方根, 算术平方根]
+
+  - code: math.junior.8.4.2
+    name: 因式分解
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "把一个多项式化成几个整式的乘积的形式，包括提公因式法与公式法。"
+    detail:
+      formulas:
+        - "a^2 - b^2 = (a+b)(a-b)"
+        - "a^2 \\pm 2ab + b^2 = (a \\pm b)^2"
+      examples:
+        - "分解因式 x² - 5x + 6"
+    aliases: [分解因式]
+
+  - code: math.junior.8.4.3
+    name: 同底数幂的乘法
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "同底数幂相乘，底数不变，指数相加。"
+    detail:
+      formulas:
+        - "a^m\\cdot a^n=a^{m+n}"
+
+  - code: math.junior.8.4.4
+    name: 幂的乘方
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "幂的乘方，底数不变，指数相乘。"
+    detail:
+      formulas:
+        - "(a^m)^n=a^{mn}"
+
+  - code: math.junior.8.4.5
+    name: 积的乘方
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "积的乘方等于把积的每一个因式分别乘方，再把所得的幂相乘。"
+    detail:
+      formulas:
+        - "(ab)^n=a^nb^n"
+
+  - code: math.junior.8.4.6
+    name: 同底数幂的除法
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "同底数幂相除，底数不变，指数相减（a≠0）。"
+    detail:
+      formulas:
+        - "a^m\\div a^n=a^{m-n}"
+
+  - code: math.junior.8.4.7
+    name: 零指数幂与负整数指数幂
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "任何不等于0的数的0次幂等于1；a的−n次幂等于a的n次幂的倒数。"
+    detail:
+      formulas:
+        - "a^0=1\\ (a\\neq0)"
+        - "a^{-n}=\\frac{1}{a^n}"
+
+  - code: math.junior.8.4.8
+    name: 单项式乘单项式
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "系数相乘，同底数幂分别相乘，只在一个单项式中出现的字母连同指数作为积的一个因式。"
+
+  - code: math.junior.8.4.9
+    name: 单项式乘多项式
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "用单项式乘多项式的每一项，再把所得的积相加（分配律）。"
+    detail:
+      formulas:
+        - "m(a+b+c)=ma+mb+mc"
+
+  - code: math.junior.8.4.10
+    name: 多项式乘多项式
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "用一个多项式的每一项乘另一个多项式的每一项，再把所得的积相加。"
+    detail:
+      formulas:
+        - "(a+b)(c+d)=ac+ad+bc+bd"
+
+  - code: math.junior.8.4.11
+    name: 平方差公式
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 110
+    summary: "两数和与这两数差的积等于这两数的平方差。"
+    detail:
+      formulas:
+        - "(a+b)(a-b)=a^2-b^2"
+
+  - code: math.junior.8.4.12
+    name: 完全平方公式
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 120
+    summary: "两数和（差）的平方，等于它们的平方和加（减）它们积的2倍。"
+    detail:
+      formulas:
+        - "(a\\pm b)^2=a^2\\pm2ab+b^2"
+
+  - code: math.junior.8.4.13
+    name: 整式的除法
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 130
+    summary: "单项式除以单项式，系数、同底数幂分别相除；多项式除以单项式，用多项式每一项除以单项式再相加。"
+
+  - code: math.junior.8.4.14
+    name: 整式的混合运算与化简求值
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 140
+    summary: "按先乘方、再乘除、后加减的顺序，灵活运用乘法公式化简后代入求值。"
+
+  - code: math.junior.8.4.15
+    name: 提公因式法
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 150
+    summary: "把多项式各项的公因式提到括号外，把多项式化成公因式与另一个多项式的积。"
+    detail:
+      formulas:
+        - "ma+mb+mc=m(a+b+c)"
+
+  - code: math.junior.8.4.16
+    name: 公式法分解因式
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 160
+    summary: "利用平方差公式和完全平方公式把多项式分解因式。"
+    detail:
+      formulas:
+        - "a^2-b^2=(a+b)(a-b)"
+        - "a^2\\pm2ab+b^2=(a\\pm b)^2"
+
+  - code: math.junior.8.4.17
+    name: 十字相乘法
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 170
+    summary: "把二次三项式x²+(p+q)x+pq分解为(x+p)(x+q)，通过十字交叉验证一次项系数。"
+    detail:
+      formulas:
+        - "x^2+(p+q)x+pq=(x+p)(x+q)"
+
+  - code: math.junior.8.4.18
+    name: 分组分解法
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 180
+    summary: "把多项式适当分组后，分别提公因式或用公式再整体分解。"
+
+  - code: math.junior.8.4.19
+    name: 因式分解的综合运用
+    level: 3
+    parent: math.junior.8.4
+    grade_range: [8, 8]
+    sort_order: 190
+    summary: "分解因式的一般顺序：先提公因式，再用公式或十字相乘，直到每个因式不能再分解，并用于简算与求值。"
+
+  - code: math.junior.8.5
+    name: 分式
+    level: 2
+    parent: math.junior.8
+    sort_order: 50
+
+  - code: math.junior.8.5.1
+    name: 分式的概念
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "形如A/B（A、B为整式，B中含字母）的式子叫分式；分母为0无意义，分子为0且分母不为0时值为0。"
+    detail:
+      formulas:
+        - "\\frac{A}{B}\\ (B\\neq0)"
+
+  - code: math.junior.8.5.2
+    name: 分式的基本性质
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "分式的分子与分母同乘（除以）同一个不为0的整式，分式的值不变。"
+    detail:
+      formulas:
+        - "\\frac{A}{B}=\\frac{A\\cdot C}{B\\cdot C}\\ (C\\neq0)"
+
+  - code: math.junior.8.5.3
+    name: 分式的约分
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "把分式分子分母的公因式约去，化为最简分式，需先分解因式。"
+
+  - code: math.junior.8.5.4
+    name: 分式的通分
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "把几个异分母分式化为与原分式相等的同分母分式，关键是找最简公分母。"
+
+  - code: math.junior.8.5.5
+    name: 分式的乘除
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "分式乘分式，分子乘分子、分母乘分母；除以一个分式等于乘它的倒数。"
+    detail:
+      formulas:
+        - "\\frac{a}{b}\\cdot\\frac{c}{d}=\\frac{ac}{bd}"
+        - "\\frac{a}{b}\\div\\frac{c}{d}=\\frac{ad}{bc}"
+
+  - code: math.junior.8.5.6
+    name: 分式的加减
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "同分母分式相加减，分母不变，分子相加减；异分母分式先通分再加减。"
+    detail:
+      formulas:
+        - "\\frac{a}{c}\\pm\\frac{b}{c}=\\frac{a\\pm b}{c}"
+
+  - code: math.junior.8.5.7
+    name: 分式的混合运算
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "先乘方，再乘除，最后加减，有括号先算括号，结果化为最简分式。"
+
+  - code: math.junior.8.5.8
+    name: 整数指数幂
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "正整数指数幂的运算性质推广到整数指数幂；用10的负整数次幂表示绝对值很小的数。"
+    detail:
+      formulas:
+        - "a^{-n}=\\frac{1}{a^n}"
+        - "a\\times10^{-n}"
+
+  - code: math.junior.8.5.9
+    name: 分式方程及其解法
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "分母中含未知数的方程叫分式方程；方程两边同乘最简公分母化为整式方程，求解后必须检验。"
+
+  - code: math.junior.8.5.10
+    name: 分式方程的增根与无解
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "使最简公分母为0的整式方程的根叫增根，须舍去；含参分式方程无解或有增根时求参数值。"
+
+  - code: math.junior.8.5.11
+    name: 分式方程的应用
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 110
+    summary: "列分式方程解决工程、行程、利润等问题，要检验根是否符合题意。"
+
+  - code: math.junior.8.5.12
+    name: 分式的化简求值
+    level: 3
+    parent: math.junior.8.5
+    grade_range: [8, 8]
+    sort_order: 120
+    summary: "先化简分式，再代入使原式有意义的值求值，注意不能取使分母为0的数。"
+
+  - code: math.junior.8.6
+    name: 二次根式
+    level: 2
+    parent: math.junior.8
+    sort_order: 60
+
+  - code: math.junior.8.6.1
+    name: 二次根式的概念
+    level: 3
+    parent: math.junior.8.6
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "形如√a（a≥0）的式子叫二次根式，被开方数必须非负。"
+    detail:
+      formulas:
+        - "\\sqrt{a}\\ (a\\ge0)"
+
+  - code: math.junior.8.6.2
+    name: 二次根式的性质
+    level: 3
+    parent: math.junior.8.6
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "(√a)²=a（a≥0），√(a²)=|a|，非负性：√a≥0。"
+    detail:
+      formulas:
+        - "(\\sqrt{a})^2=a"
+        - "\\sqrt{a^2}=|a|"
+
+  - code: math.junior.8.6.3
+    name: 二次根式的乘除
+    level: 3
+    parent: math.junior.8.6
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "积的算术平方根等于各因式算术平方根的积，商的算术平方根等于算术平方根的商。"
+    detail:
+      formulas:
+        - "\\sqrt{ab}=\\sqrt{a}\\sqrt{b}"
+        - "\\sqrt{\\frac{a}{b}}=\\frac{\\sqrt{a}}{\\sqrt{b}}"
+
+  - code: math.junior.8.6.4
+    name: 最简二次根式与分母有理化
+    level: 3
+    parent: math.junior.8.6
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "被开方数不含分母和开得尽方的因数（式），叫最简二次根式；把分母中的根号化去叫分母有理化。"
+    detail:
+      formulas:
+        - "\\frac{1}{\\sqrt{a}}=\\frac{\\sqrt{a}}{a}"
+
+  - code: math.junior.8.6.5
+    name: 二次根式的加减
+    level: 3
+    parent: math.junior.8.6
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "先把各根式化为最简二次根式，再合并被开方数相同的二次根式。"
+
+  - code: math.junior.8.6.6
+    name: 二次根式的混合运算
+    level: 3
+    parent: math.junior.8.6
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "运算顺序与实数相同，可用乘法公式简化，结果化为最简。"
+    detail:
+      formulas:
+        - "(\\sqrt{a}+\\sqrt{b})(\\sqrt{a}-\\sqrt{b})=a-b"
+
+  - code: math.junior.8.6.7
+    name: 二次根式的化简求值
+    level: 3
+    parent: math.junior.8.6
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "利用性质、分母有理化和整体代入化简求值。"
+
+  - code: math.junior.8.7
+    name: 勾股定理
+    level: 2
+    parent: math.junior.8
+    sort_order: 70
+
+  - code: math.junior.8.7.1
+    name: 勾股定理
+    level: 3
+    parent: math.junior.8.7
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "直角三角形两直角边的平方和等于斜边的平方。"
+    detail:
+      formulas:
+        - "a^2+b^2=c^2"
+
+  - code: math.junior.8.7.2
+    name: 勾股定理的证明
+    level: 3
+    parent: math.junior.8.7
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "利用拼图面积法（赵爽弦图、总统证法等）证明勾股定理。"
+    detail:
+      formulas:
+        - "(a+b)^2=4\\cdot\\frac{1}{2}ab+c^2"
+
+  - code: math.junior.8.7.3
+    name: 勾股定理的应用
+    level: 3
+    parent: math.junior.8.7
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "已知直角三角形两边求第三边，解决实际中的长度、距离问题。"
+
+  - code: math.junior.8.7.4
+    name: 立体图形表面最短路径
+    level: 3
+    parent: math.junior.8.7
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "把立体图形展开为平面图形，用勾股定理求表面上两点间的最短路径。"
+
+  - code: math.junior.8.7.5
+    name: 勾股定理的逆定理
+    level: 3
+    parent: math.junior.8.7
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "如果三角形三边满足a²+b²=c²，那么这个三角形是直角三角形。"
+    detail:
+      formulas:
+        - "a^2+b^2=c^2\\Rightarrow\\angle C=90^\\circ"
+
+  - code: math.junior.8.7.6
+    name: 勾股数与逆定理的应用
+    level: 3
+    parent: math.junior.8.7
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "满足a²+b²=c²的三个正整数叫勾股数，如3,4,5；用逆定理判断直角三角形。"
+
+  - code: math.junior.8.7.7
+    name: 勾股定理与折叠问题
+    level: 3
+    parent: math.junior.8.7
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "折叠前后对应线段、角相等，设未知数在直角三角形中用勾股定理列方程。"
+
+  - code: math.junior.8.7.8
+    name: 平面直角坐标系中两点间的距离
+    level: 3
+    parent: math.junior.8.7
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "两点A(x₁,y₁)、B(x₂,y₂)间的距离用勾股定理得出。"
+    detail:
+      formulas:
+        - "AB=\\sqrt{(x_1-x_2)^2+(y_1-y_2)^2}"
+
+  - code: math.junior.8.8
+    name: 平行四边形
+    level: 2
+    parent: math.junior.8
+    sort_order: 80
+
+  - code: math.junior.8.8.1
+    name: 平行四边形的定义与边角性质
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "两组对边分别平行的四边形叫平行四边形；对边相等，对角相等，邻角互补。"
+
+  - code: math.junior.8.8.2
+    name: 平行四边形的对角线性质
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "平行四边形的对角线互相平分，是中心对称图形。"
+
+  - code: math.junior.8.8.3
+    name: 平行四边形的判定
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "两组对边分别平行、两组对边分别相等、一组对边平行且相等、对角线互相平分、两组对角分别相等的四边形是平行四边形。"
+
+  - code: math.junior.8.8.4
+    name: 三角形的中位线
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "连接三角形两边中点的线段叫中位线，平行于第三边且等于第三边的一半。"
+    detail:
+      formulas:
+        - "DE\\parallel BC,\\ DE=\\frac{1}{2}BC"
+
+  - code: math.junior.8.8.5
+    name: 平行线间的距离
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "两条平行线中，一条上任意点到另一条的距离相等，叫平行线间的距离。"
+
+  - code: math.junior.8.8.6
+    name: 矩形的性质
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "矩形是有一个角为直角的平行四边形，四个角都是直角，对角线相等。"
+
+  - code: math.junior.8.8.7
+    name: 矩形的判定
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "有三个角是直角、或对角线相等的平行四边形是矩形。"
+
+  - code: math.junior.8.8.8
+    name: 直角三角形斜边上的中线
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "直角三角形斜边上的中线等于斜边的一半。"
+    detail:
+      formulas:
+        - "CD=\\frac{1}{2}AB"
+
+  - code: math.junior.8.8.9
+    name: 菱形的性质
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "菱形是有一组邻边相等的平行四边形，四边都相等，对角线互相垂直且平分一组对角。"
+    detail:
+      formulas:
+        - "S=\\frac{1}{2}ab"
+
+  - code: math.junior.8.8.10
+    name: 菱形的判定
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "四边相等、或对角线互相垂直的平行四边形是菱形。"
+
+  - code: math.junior.8.8.11
+    name: 正方形
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 110
+    summary: "四条边相等、四个角是直角的四边形叫正方形，兼具矩形和菱形的所有性质。"
+
+  - code: math.junior.8.8.12
+    name: 特殊平行四边形的关系与判定
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 120
+    summary: "平行四边形、矩形、菱形、正方形之间的从属关系及判定路径。"
+
+  - code: math.junior.8.8.13
+    name: 中点四边形
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 130
+    summary: "顺次连接任意四边形各边中点得到平行四边形，其形状由对角线的关系决定。"
+
+  - code: math.junior.8.8.14
+    name: 四边形中的折叠与面积问题
+    level: 3
+    parent: math.junior.8.8
+    grade_range: [8, 8]
+    sort_order: 140
+    summary: "利用折叠的对应关系、勾股定理及面积公式解决矩形、菱形、正方形中的计算。"
+
+  - code: math.junior.8.9
+    name: 一次函数
+    level: 2
+    parent: math.junior.8
+    sort_order: 90
+
+  - code: math.junior.8.9.1
+    name: 常量与变量
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "在一个变化过程中，数值发生变化的量叫变量，数值始终不变的量叫常量。"
+
+  - code: math.junior.8.9.2
+    name: 函数的概念
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "在一个变化过程中有两个变量x、y，对于x的每一个值，y都有唯一确定的值，则y是x的函数。"
+    detail:
+      formulas:
+        - "y=f(x)"
+
+  - code: math.junior.8.9.3
+    name: 函数自变量的取值范围
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "使函数解析式有意义且符合实际意义的自变量取值，如分母不为0、被开方数非负。"
+
+  - code: math.junior.8.9.4
+    name: 函数的图象
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "把自变量与对应函数值作为点的坐标，在坐标系中描出的所有点组成函数的图象，用描点法画图。"
+
+  - code: math.junior.8.9.5
+    name: 函数的表示方法
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "函数可用解析式法、列表法、图象法表示，各有特点。"
+
+  - code: math.junior.8.9.6
+    name: 正比例函数
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "形如y=kx（k≠0）的函数叫正比例函数，图象是过原点的直线。"
+    detail:
+      formulas:
+        - "y=kx\\ (k\\neq0)"
+
+  - code: math.junior.8.9.7
+    name: 一次函数的概念
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "形如y=kx+b（k≠0）的函数叫一次函数，b=0时为正比例函数。"
+    detail:
+      formulas:
+        - "y=kx+b\\ (k\\neq0)"
+
+  - code: math.junior.8.9.8
+    name: 一次函数的图象与性质
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "图象是一条直线；k>0时y随x增大而增大，k<0时y随x增大而减小；b决定与y轴交点。"
+
+  - code: math.junior.8.9.9
+    name: 待定系数法求一次函数解析式
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "先设y=kx+b，再由两点坐标（或一点及k等）代入列方程组，求出k、b。"
+
+  - code: math.junior.8.9.10
+    name: 一次函数图象的平移
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "y=kx+b的图象向上（下）平移m个单位得y=kx+b±m，向左（右）平移得x±m。"
+    detail:
+      formulas:
+        - "y=kx+b\\to y=kx+b\\pm m"
+
+  - code: math.junior.8.9.11
+    name: 一次函数与一元一次方程
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 110
+    summary: "方程kx+b=0的解就是函数y=kx+b的图象与x轴交点的横坐标。"
+
+  - code: math.junior.8.9.12
+    name: 一次函数与一元一次不等式
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 120
+    summary: "kx+b>0的解集是图象在x轴上方部分对应的x的取值范围。"
+
+  - code: math.junior.8.9.13
+    name: 一次函数与二元一次方程组
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 130
+    summary: "两个一次函数图象的交点坐标就是对应二元一次方程组的解。"
+
+  - code: math.junior.8.9.14
+    name: 一次函数的实际应用
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 140
+    summary: "建立一次函数模型解决实际问题，注意自变量取值范围与最值。"
+
+  - code: math.junior.8.9.15
+    name: 分段函数与方案选择
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 150
+    summary: "自变量在不同范围内有不同解析式的函数叫分段函数，用于收费、方案比较问题。"
+
+  - code: math.junior.8.9.16
+    name: 一次函数与几何图形综合
+    level: 3
+    parent: math.junior.8.9
+    grade_range: [8, 8]
+    sort_order: 160
+    summary: "结合直线与坐标轴围成图形的面积、动点问题，用一次函数求解。"
+
+  - code: math.junior.8.10
+    name: 数据的分析
+    level: 2
+    parent: math.junior.8
+    sort_order: 100
+
+  - code: math.junior.8.10.1
+    name: 平均数
+    level: 3
+    parent: math.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 10
+    summary: "一组数据的总和除以数据个数得到平均数，反映数据的集中趋势。"
+    detail:
+      formulas:
+        - "\\bar{x}=\\frac{x_1+x_2+\\cdots+x_n}{n}"
+
+  - code: math.junior.8.10.2
+    name: 加权平均数
+    level: 3
+    parent: math.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 20
+    summary: "各数据乘以对应权后求和再除以权的总和，权反映数据的重要程度。"
+    detail:
+      formulas:
+        - "\\bar{x}=\\frac{x_1w_1+\\cdots+x_nw_n}{w_1+\\cdots+w_n}"
+
+  - code: math.junior.8.10.3
+    name: 中位数
+    level: 3
+    parent: math.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 30
+    summary: "将数据按大小排列，位于中间的数（或中间两数的平均数）叫中位数。"
+
+  - code: math.junior.8.10.4
+    name: 众数
+    level: 3
+    parent: math.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 40
+    summary: "一组数据中出现次数最多的数据叫众数。"
+
+  - code: math.junior.8.10.5
+    name: 极差
+    level: 3
+    parent: math.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 50
+    summary: "一组数据中最大值与最小值的差，反映数据波动的范围。"
+    detail:
+      formulas:
+        - "\\text{极差}=x_{\\max}-x_{\\min}"
+
+  - code: math.junior.8.10.6
+    name: 方差
+    level: 3
+    parent: math.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 60
+    summary: "各数据与平均数之差的平方的平均数叫方差，方差越小数据越稳定。"
+    detail:
+      formulas:
+        - "s^2=\\frac{1}{n}\\left[(x_1-\\bar{x})^2+\\cdots+(x_n-\\bar{x})^2\\right]"
+
+  - code: math.junior.8.10.7
+    name: 标准差与数据波动程度
+    level: 3
+    parent: math.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 70
+    summary: "方差的算术平方根叫标准差，与方差一样刻画数据的波动大小。"
+    detail:
+      formulas:
+        - "s=\\sqrt{s^2}"
+
+  - code: math.junior.8.10.8
+    name: 统计量的选择与应用
+    level: 3
+    parent: math.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 80
+    summary: "根据问题选择平均数、中位数、众数或方差，并用样本统计量估计总体。"
+
+  - code: math.junior.8.10.9
+    name: 用频数分布表估计平均数
+    level: 3
+    parent: math.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 90
+    summary: "用各组组中值代表该组数据，按加权平均数估计总体平均数。"
+
+  - code: math.junior.8.10.10
+    name: 统计图表信息综合
+    level: 3
+    parent: math.junior.8.10
+    grade_range: [8, 8]
+    sort_order: 100
+    summary: "综合读取统计图表中的数据，计算各统计量并做出决策。"

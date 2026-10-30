@@ -36,6 +36,9 @@ var publicPrefixes = []string{
 //     aud 不匹配/缺失也仅记日志放行（与 dev 回退对齐）
 func UnaryInterceptor(m *Manager, devMode bool, serviceName string) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+		if info.FullMethod == "/user.v1.UserService/LearnerAuth" {
+			return handler(ctx, req)
+		}
 		for _, p := range publicPrefixes {
 			if strings.HasPrefix(info.FullMethod, p) {
 				return handler(ctx, req)

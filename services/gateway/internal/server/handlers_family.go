@@ -20,19 +20,37 @@ import (
 
 func (s *Server) registerFamilyRoutes() {
 	for pattern, operation := range map[string]string{
-		"GET /family/profile":               "profile.get",
-		"PUT /family/profile":               "profile.enable",
-		"GET /family/children":              "child.list",
-		"POST /family/children":             "child.create",
-		"GET /family/invitations":           "invitation.list",
-		"POST /family/invitations":          "invitation.create",
-		"DELETE /family/invitations/{id}":   "invitation.revoke",
-		"POST /family/invitations/preview":  "invitation.preview",
-		"POST /family/invitations/accept":   "invitation.accept",
-		"GET /family/relationships":         "relationship.list",
-		"PUT /family/relationships/{id}":    "relationship.update",
-		"DELETE /family/relationships/{id}": "relationship.revoke",
-		"GET /family/audit":                 "action.list",
+		"GET /family/profile":                                  "profile.get",
+		"PUT /family/profile":                                  "profile.enable",
+		"GET /family/children":                                 "child.list",
+		"POST /family/children":                                "child.create",
+		"GET /family/invitations":                              "invitation.list",
+		"POST /family/invitations":                             "invitation.create",
+		"DELETE /family/invitations/{id}":                      "invitation.revoke",
+		"POST /family/invitations/preview":                     "invitation.preview",
+		"POST /family/invitations/accept":                      "invitation.accept",
+		"GET /family/relationships":                            "relationship.list",
+		"PUT /family/relationships/{id}":                       "relationship.update",
+		"DELETE /family/relationships/{id}":                    "relationship.revoke",
+		"GET /family/audit":                                    "action.list",
+		"POST /family/handoffs":                                "handoff.create",
+		"DELETE /family/handoffs/{id}":                         "handoff.revoke",
+		"POST /family/credentials/change":                      "credential.change",
+		"GET /family/disputes":                                 "dispute.list",
+		"POST /family/disputes":                                "dispute.create",
+		"GET /family/recovery":                                 "recovery.status",
+		"POST /family/recovery-codes":                          "recovery.generate",
+		"POST /family/recovery-codes/revoke":                   "recovery.revoke",
+		"GET /family/cases/capabilities":                       "case.capabilities",
+		"GET /family/cases":                                    "case.list",
+		"POST /family/cases":                                   "case.create",
+		"GET /family/cases/{id}":                               "case.get",
+		"POST /family/cases/{id}/information":                  "case.submit_info",
+		"POST /family/cases/{id}/appeals":                      "case.appeal",
+		"GET /family/operator/cases":                           "case.operator.list",
+		"POST /family/operator/cases/{id}/accept":              "case.operator.accept",
+		"POST /family/operator/cases/{id}/request-information": "case.operator.request_info",
+		"POST /family/operator/cases/{id}/decision":            "case.operator.decide",
 	} {
 		s.mux.HandleFunc(pattern, s.familyEndpoint(operation))
 	}
@@ -196,6 +214,9 @@ func (s *Server) familyChildContext(r *http.Request, service, child string) cont
 	id, _ := uuid.Parse(child)
 	// Deliberately do not retain the parent's outgoing Authorization metadata.
 	ctx := metadata.NewOutgoingContext(r.Context(), metadata.MD{})
+	if parent, err := s.callerUserID(r); err == nil {
+		ctx = metadata.AppendToOutgoingContext(ctx, "x-family-actor-id", parent)
+	}
 	return s.authMgr.AppendInternalCall(ctx, "gateway-family", service, id)
 }
 

@@ -19,6 +19,9 @@ public final class FamilyWorkspaceModel: ObservableObject {
     ("read_summary", "学习摘要（不含私密笔记）"),
     ("assist_capture", "协助录入（不计独立练习）"),
     ("manage_plans", "安排计划（不能代完成）"),
+    ("read_progress", "学习进展与诊断（聚合）"),
+    ("read_feedback", "反馈摘要"),
+    ("companion_work", "陪伴作答（非独立）"),
   ]
   public let service: any NotebookService
   @Published public var scope = ""
@@ -40,9 +43,33 @@ public final class FamilyWorkspaceModel: ObservableObject {
   private var code = ""
   private var epoch = 0
   private var activeEpoch: Int?
+  private var storage: LearningStore?
+  private let storageDirectory: URL?
+  @Published public private(set) var draftFields: [String: String] = [:]
+  public func durable(_ key: String) -> Bool {
+    ["capture:", "plan:", "companion:", "proposal:"].contains { key.hasPrefix($0) }
+  }
+  public func saveField(_ key: String, _ value: String) {
+    guard durable(key) else { return }
+    draftFields[key] = value
+    do { try persistFields() } catch { self.error = error.localizedDescription }
+  }
+  private func persistFields() throws {
+    try storage?.saveDraft("fields", .object(draftFields.mapValues(JSONValue.string)))
+  }
+  public func purgeDrafts() {
+    do {
+      for key in storage?.drafts.keys.map({ $0 }) ?? [] { try storage?.discardDraft(key) }
+      draftFields = [:]
+      pending = pending.filter { !durable($0.key) }
+    } catch { self.error = error.localizedDescription }
+  }
   public var childID: String { child?.familyText("child_id") ?? "" }
   public var accountID: String { String(scope.split(separator: "|").last ?? "") }
-  public init(service: any NotebookService) { self.service = service }
+  public init(service: any NotebookService, directory: URL? = nil) {
+    self.service = service
+    self.storageDirectory = directory
+  }
   public func can(_ permission: String) -> Bool {
     profile["enabled"] == .bool(true)
       && child?["granted_scopes"]?.familyRows.contains(.string(permission)) == true
@@ -50,6 +77,10 @@ public final class FamilyWorkspaceModel: ObservableObject {
   public func key(_ kind: String) -> String { "\(kind):\(kind == "child" ? "" : childID)" }
   public func locked(_ kind: String) -> Bool { pending[key(kind)] != nil }
   public func abandon(_ target: String) {
+    do { try storage?.discardDraft(target) } catch {
+      self.error = error.localizedDescription
+      return
+    }
     pending.removeValue(forKey: target)
     notice = "已放弃本机重试；服务端可能已保存，请先刷新检查，放弃不会删除服务端数据。"
   }
@@ -62,7 +93,7 @@ public final class FamilyWorkspaceModel: ObservableObject {
       error = "请先登录"
       return
     }
-    if scope != identity {
+    if scope != identity || storage == nil {
       epoch += 1
       scope = identity
       child = nil
@@ -78,6 +109,20 @@ public final class FamilyWorkspaceModel: ObservableObject {
       acknowledged = [:]
       preview = .null
       code = ""
+      do {
+        storage = try LearningStore(scope: "family|\(identity)", directory: storageDirectory)
+        draftFields = [:]
+        for (key, draft) in storage?.drafts ?? [:] {
+          if key == "fields", case .object(let values) = draft.fields {
+            draftFields = values.filter { durable($0.key) }.compactMapValues(\.stringValue)
+          } else if durable(key), let payload = draft.fields["payload"] {
+            pending[key] = payload
+          }
+        }
+      } catch {
+        self.error = error.localizedDescription
+        return
+      }
     }
     await run { try await self.refresh() }
   }
@@ -139,6 +184,17 @@ public final class FamilyWorkspaceModel: ObservableObject {
     } while !cursor.isEmpty
     return .object(["items": .array(items)])
   }
+  public func changeCredentials(currentPassword: String, newPassword: String) async throws {
+    guard !currentPassword.isEmpty, (12...128).contains(newPassword.utf8.count) else {
+      throw NotebookInput.InputError.invalid("当前密码及新密码（12–128 UTF-8 字节）")
+    }
+    let result = try await request("/family/credentials/change", "POST", .object([
+      "current_password":.string(currentPassword), "new_password":.string(newPassword),
+    ]))
+    guard result["status"] == .string("changed") else {
+      throw NotebookInput.InputError.invalid("未确认密码修改，请重新登录检查")
+    }
+  }
   public func refresh() async throws {
     let p = try await request("/family/profile")
     let r = try await collection("/family/relationships")
@@ -181,8 +237,14 @@ public final class FamilyWorkspaceModel: ObservableObject {
       payload = .object(values)
       pending[target] = payload
     }
+    if durable(target) {
+      try storage?.saveDraft(target, .object(["payload": payload]))
+    }
     _ = try await request(path, "POST", payload)
+    try storage?.discardDraft(target)
     pending.removeValue(forKey: target)
+    draftFields = draftFields.filter { !$0.key.hasPrefix("\(target):") }
+    try persistFields()
     acknowledged[target, default: 0] += 1
     notice = "服务端已确认保存"
   }

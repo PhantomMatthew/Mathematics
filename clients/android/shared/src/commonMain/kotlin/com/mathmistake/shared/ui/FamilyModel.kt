@@ -8,6 +8,9 @@ internal val familyPermissions = linkedMapOf(
     "read_summary" to "学习摘要（不含私密笔记）",
     "assist_capture" to "协助录入（不计独立练习）",
     "manage_plans" to "安排计划（不能代完成）",
+    "read_progress" to "学习进展与诊断（聚合）",
+    "read_feedback" to "反馈摘要",
+    "companion_work" to "陪伴作答（非独立）",
 )
 internal fun JsonElement?.familyText(): String = (this as? JsonPrimitive)?.contentOrNull.orEmpty()
 internal fun JsonElement?.familyRows(): List<JsonObject> = (this as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
@@ -18,8 +21,21 @@ internal fun JsonObject.familyItems() = this["items"].familyRows()
 internal class FamilyModel(
     val identity: String,
     private val currentScope: suspend () -> String?,
+    private val storage: LearningStore = LearningStore("family|$identity"),
     private val send: suspend (String, String, JsonObject?) -> JsonObject,
 ) {
+    val draftFields = mutableStateMapOf<String, String>()
+    fun durable(key: String) = listOf("capture:", "plan:", "companion:", "proposal:").any { key.startsWith(it) }
+    fun saveField(key: String, value: String) {
+        if (!durable(key)) return
+        draftFields[key] = value
+        storage.saveDraft("fields", buildJsonObject { draftFields.forEach { (k, v) -> put(k, v) } })
+    }
+    fun purgeDrafts() {
+        storage.drafts.keys.toList().forEach(storage::discardDraft)
+        draftFields.clear()
+        pending.keys.filter(::durable).forEach(pending::remove)
+    }
     var profile by mutableStateOf(JsonObject(emptyMap()))
     var children by mutableStateOf(emptyList<JsonObject>())
     var relationships by mutableStateOf(emptyList<JsonObject>())
@@ -35,6 +51,12 @@ internal class FamilyModel(
     var notice by mutableStateOf("")
     val pending = mutableStateMapOf<String, JsonObject>()
     val acknowledged = mutableStateMapOf<String, Int>()
+    init {
+        storage.drafts.forEach { (key, draft) ->
+            if (key == "fields") draft.fields.filterKeys(::durable).forEach { (k, v) -> draftFields[k] = v.familyText() }
+            else if (durable(key)) (draft.fields["payload"] as? JsonObject)?.let { pending[key] = it }
+        }
+    }
     private var code = ""
     private var epoch = 0
     private var activeEpoch: Int? = null
@@ -45,6 +67,7 @@ internal class FamilyModel(
     fun key(kind: String) = "$kind:${if (kind == "child") "" else childId}"
     fun locked(kind: String) = pending.containsKey(key(kind))
     fun abandon(target: String) {
+        storage.discardDraft(target)
         pending.remove(target)
         notice = "已放弃本机重试；服务端可能已保存，请先刷新检查，放弃不会删除服务端数据。"
     }
@@ -60,6 +83,15 @@ internal class FamilyModel(
         val result = send(path, method, body)
         check(currentScope() == identity && generation == epoch) { "家庭上下文已改变" }
         return result
+    }
+    suspend fun changeCredentials(currentPassword: String, newPassword: String) {
+        require(currentPassword.isNotEmpty() && newPassword.encodeToByteArray().size in 12..128) {
+            "请填写当前密码，新密码须为 12–128 UTF-8 字节"
+        }
+        val result = request("/family/credentials/change", "POST", buildJsonObject {
+            put("current_password",currentPassword); put("new_password",newPassword)
+        })
+        check(result["status"] == JsonPrimitive("changed")) { "未确认密码修改，请重新登录检查" }
     }
     suspend fun run(action: suspend () -> Unit) {
         if (busy) return
@@ -108,7 +140,11 @@ internal class FamilyModel(
         val payload = pending.getOrPut(target) { buildJsonObject {
             put("id", randomUuidV4()); fields.forEach { (k, v) -> put(k, v) }
         } }
+        if (durable(target)) storage.saveDraft(target, buildJsonObject { put("payload", payload) })
         request(path, "POST", payload)
+        storage.discardDraft(target)
+        draftFields.keys.filter { it.startsWith("$target:") }.forEach(draftFields::remove)
+        storage.saveDraft("fields", buildJsonObject { draftFields.forEach { (k, v) -> put(k, v) } })
         pending.remove(target); acknowledged[target] = (acknowledged[target] ?: 0) + 1
         notice = "服务端已确认保存"
     }

@@ -1,4 +1,6 @@
 import 'dart:typed_data';
+import '../api/learner_auth_api.dart';
+import '../api/notebook_image_api.dart';
 
 import 'package:dio/dio.dart';
 import 'package:math_mistakes/data/api/notebook_api.dart';
@@ -16,10 +18,20 @@ import 'package:math_mistakes/data/api/api_client.dart';
 import 'package:math_mistakes/data/api/api_models.dart';
 import 'package:math_mistakes/data/repository/app_repository.dart';
 
-class ApiClientAppGateway implements AppApi, NotebookApi {
+class ApiClientAppGateway
+    implements AppApi, NotebookApi, LearnerAuthApi, NotebookImageApi {
+  @override
+  Future<Uint8List> notebookImage(String reference, String scope) =>
+      _client.notebookImage(reference, scope);
   const ApiClientAppGateway(this._client);
 
   final ApiClient _client;
+  @override
+  Future<Map<String, dynamic>> previewLearnerHandoff(String code) =>
+      _client.previewLearnerHandoff(code);
+  @override
+  Future<TokenPair> learnerLogin(Map<String, dynamic> credentials) =>
+      _client.learnerLogin(credentials);
   @override
   String get notebookEnvironment => _client.notebookEnvironment;
 

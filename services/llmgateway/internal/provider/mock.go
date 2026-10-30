@@ -107,9 +107,12 @@ func NewMock(name string, models []ModelInfo, overrides map[string]string) *Mock
 func (m *MockProvider) Name() string        { return m.name }
 func (m *MockProvider) Models() []ModelInfo { return m.models }
 
-// Chat 按模型 ID 返回罐头响应。输出与请求内容无关、多次调用完全一致（确定性）。
+// Chat 按模型 ID 返回罐头响应；显式版本化学习任务使用其独立结构化契约。
 // token 用量按字节数估算（确定性），便于计量链路联调。
 func (m *MockProvider) Chat(_ context.Context, model string, req ChatRequest) (*ChatResponse, error) {
+	if response, handled, err := m.learningChat(model, req); handled {
+		return response, err
+	}
 	content, ok := m.responses[model]
 	if !ok {
 		// 非幂等错误：路由层不 fallback，直接暴露配置错误

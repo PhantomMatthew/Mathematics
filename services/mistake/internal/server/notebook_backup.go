@@ -14,23 +14,25 @@ import (
 
 // Version 1 is a storage-reference manifest. Asset bytes are packaged by the gateway.
 type notebookBackupManifest struct {
-	FormatVersion     int                        `json:"format_version"`
-	OwnerID           string                     `json:"owner_id"`
-	Subjects          []notebookBackupSubject    `json:"subjects"`
-	KnowledgePoints   []notebookBackupKP         `json:"knowledge_points"`
-	Mistakes          []notebookBackupMistake    `json:"mistakes"`
-	Records           []notebookBackupRecord     `json:"records"`
-	Attempts          []notebookBackupAttempt    `json:"attempts"`
-	Tags              []notebookBackupTag        `json:"tags"`
-	MistakeTags       []notebookBackupTagLink    `json:"mistake_tags"`
-	MistakeKps        []notebookBackupKPLink     `json:"mistake_kps"`
-	Notebooks         []notebookBackupCollection `json:"notebooks"`
-	NotebookMistakes  []notebookBackupMembership `json:"notebook_mistakes"`
-	ReviewPlans       []notebookBackupReviewPlan `json:"review_plans"`
-	ReviewLogs        []notebookBackupReviewLog  `json:"review_logs"`
-	Merges            []notebookBackupMerge      `json:"merges"`
-	StudyPlans        []notebookBackupStudyPlan  `json:"study_plans"`
-	PriorityDocuments []priorityDocument         `json:"priority_documents"`
+	FormatVersion        int                        `json:"format_version"`
+	OwnerID              string                     `json:"owner_id"`
+	Subjects             []notebookBackupSubject    `json:"subjects"`
+	KnowledgePoints      []notebookBackupKP         `json:"knowledge_points"`
+	Mistakes             []notebookBackupMistake    `json:"mistakes"`
+	Records              []notebookBackupRecord     `json:"records"`
+	Attempts             []notebookBackupAttempt    `json:"attempts"`
+	Tags                 []notebookBackupTag        `json:"tags"`
+	MistakeTags          []notebookBackupTagLink    `json:"mistake_tags"`
+	MistakeKps           []notebookBackupKPLink     `json:"mistake_kps"`
+	Notebooks            []notebookBackupCollection `json:"notebooks"`
+	NotebookMistakes     []notebookBackupMembership `json:"notebook_mistakes"`
+	ReviewPlans          []notebookBackupReviewPlan `json:"review_plans"`
+	ReviewLogs           []notebookBackupReviewLog  `json:"review_logs"`
+	Merges               []notebookBackupMerge      `json:"merges"`
+	StudyPlans           []notebookBackupStudyPlan  `json:"study_plans"`
+	PriorityDocuments    []priorityDocument         `json:"priority_documents"`
+	CoordinationAudit    []json.RawMessage          `json:"coordination_audit,omitempty"`
+	CoordinationBoundary string                     `json:"coordination_boundary,omitempty"`
 }
 
 type notebookBackupSubject struct {
@@ -146,9 +148,10 @@ type notebookBackupMerge struct {
 }
 type notebookBackupStudyPlan struct {
 	notebookBackupTimes
-	ID      string          `json:"id"`
-	UserID  string          `json:"user_id"`
-	Payload json.RawMessage `json:"payload"`
+	ID            string          `json:"id"`
+	UserID        string          `json:"user_id"`
+	Payload       json.RawMessage `json:"payload"`
+	CreateRequest json.RawMessage `json:"create_request,omitempty"`
 }
 
 func (s *MistakeServer) notebookBackup(ctx context.Context, tx pgx.Tx, uid uuid.UUID, op string, payload []byte) (json.RawMessage, error) {
@@ -158,6 +161,9 @@ func (s *MistakeServer) notebookBackup(ctx context.Context, tx pgx.Tx, uid uuid.
 			return nil, err
 		}
 		if err := manifest.validate(uid); err != nil {
+			return nil, err
+		}
+		if err := restoreCoordinationAudit(ctx, tx, uid, manifest.CoordinationAudit); err != nil {
 			return nil, err
 		}
 		return s.notebookRestoreManifest(ctx, tx, uid, &manifest)
@@ -180,6 +186,7 @@ func (s *MistakeServer) notebookBackup(ctx context.Context, tx pgx.Tx, uid uuid.
 		 OR id IN (SELECT jsonb_array_elements_text(coalesce(filters->'kp_ids','[]'))::bigint FROM notebooks WHERE user_id=$1)
 		 OR id IN (SELECT (filters->>'kp_id')::bigint FROM notebooks WHERE user_id=$1 AND filters ? 'kp_id')
 		 OR id IN (SELECT jsonb_array_elements_text(coalesce(payload->'request'->'kp_ids','[]'))::bigint FROM notebook_study_plans WHERE user_id=$1)
+		 OR id IN (SELECT jsonb_array_elements_text(coalesce(create_request->'kp_ids','[]'))::bigint FROM notebook_study_plans WHERE user_id=$1)
 		 OR id IN (SELECT (payload->>'kp_id')::bigint FROM priority_learning_documents WHERE user_id=$1 AND kind='material') ORDER BY id`,
 		"mistakes": `SELECT to_jsonb(m)-'search_vector'-'sync_seq' FROM mistakes m WHERE user_id=$1 ORDER BY id`,
 		"records":  `SELECT to_jsonb(r) FROM mistake_learning_records r JOIN mistakes m ON m.id=r.mistake_id WHERE r.user_id=$1 AND m.user_id=$1 ORDER BY r.mistake_id`,
@@ -200,8 +207,14 @@ func (s *MistakeServer) notebookBackup(ctx context.Context, tx pgx.Tx, uid uuid.
 		 JOIN mistakes t ON t.id=nm.target_id WHERE nm.user_id=$1 AND s.user_id=$1 AND t.user_id=$1 ORDER BY nm.source_id`,
 		"study_plans":        `SELECT to_jsonb(p) FROM notebook_study_plans p WHERE user_id=$1 ORDER BY id`,
 		"priority_documents": `SELECT to_jsonb(p) FROM priority_learning_documents p WHERE user_id=$1 ORDER BY id`,
+		"coordination_audit": `SELECT snapshot FROM (
+			SELECT id,to_jsonb(c) AS snapshot FROM learning_coordination c WHERE user_id=$1
+			UNION ALL SELECT a.id,a.snapshot FROM learning_coordination_archives a WHERE a.user_id=$1
+			AND NOT EXISTS(SELECT 1 FROM learning_coordination c WHERE c.user_id=$1 AND c.id=a.id)
+			) audit ORDER BY id`,
 	}
 	result := map[string]any{"format_version": 1, "owner_id": uid.String()}
+	result["coordination_boundary"] = "Coordination audit is portable unverified history only. Restore does not recreate teacher grants, authenticated feedback, parent attribution, or pending plan proposals; explicit new consent and authenticated actors are required."
 	for key, query := range queries {
 		items, err := notebookRows(ctx, tx, "SELECT * FROM ("+query+") notebook_export LIMIT 20001", uid)
 		if err != nil {
@@ -239,7 +252,7 @@ func (b notebookBackupManifest) validate(uid uuid.UUID) error {
 	if b.OwnerID != uid.String() {
 		return status.Error(codes.PermissionDenied, "backup owner must match the authenticated user")
 	}
-	total := len(b.Subjects) + len(b.KnowledgePoints) + len(b.Mistakes) + len(b.Records) + len(b.Attempts) + len(b.Tags) + len(b.Notebooks) + len(b.ReviewPlans) + len(b.ReviewLogs) + len(b.MistakeTags) + len(b.MistakeKps) + len(b.NotebookMistakes) + len(b.Merges) + len(b.StudyPlans) + len(b.PriorityDocuments)
+	total := len(b.Subjects) + len(b.KnowledgePoints) + len(b.Mistakes) + len(b.Records) + len(b.Attempts) + len(b.Tags) + len(b.Notebooks) + len(b.ReviewPlans) + len(b.ReviewLogs) + len(b.MistakeTags) + len(b.MistakeKps) + len(b.NotebookMistakes) + len(b.Merges) + len(b.StudyPlans) + len(b.PriorityDocuments) + len(b.CoordinationAudit)
 	if total > 20000 {
 		return notebookInvalid("backup exceeds 20000 entities/relationships")
 	}
@@ -419,12 +432,33 @@ func (b notebookBackupManifest) validate(uid uuid.UUID) error {
 		if plan.Request.SubjectID < 0 || plan.Request.SubjectID > 32767 || len(plan.Request.KpIDs) > 100 || len(plan.Tasks) > 20000 || len(plan.Unscheduled) > 20000 {
 			return notebookInvalid("invalid study scope")
 		}
+		if plan.TimeZone != "" {
+			if _, err := time.LoadLocation(plan.TimeZone); err != nil || plan.TimeZone == "Local" {
+				return notebookInvalid("invalid study time zone")
+			}
+		}
+		if len(plan.CompletionHistory) > 10000 {
+			return notebookInvalid("oversized study completion history")
+		}
+		for _, event := range plan.CompletionHistory {
+			if !mistakes[event.MistakeID] || event.At.IsZero() {
+				return notebookInvalid("invalid study completion history")
+			}
+		}
 		if plan.Request.NotebookID != "" && books[plan.Request.NotebookID] == "" {
 			return notebookInvalid("foreign study notebook")
 		}
 		for _, task := range plan.Tasks {
 			if !mistakes[task.MistakeID] {
 				return notebookInvalid("foreign study task")
+			}
+			if task.Date != "" {
+				if _, err := time.Parse("2006-01-02", task.Date); err != nil {
+					return notebookInvalid("invalid study task date")
+				}
+			}
+			if task.EstimatedMinutes < 0 || task.EstimatedMinutes > 60 {
+				return notebookInvalid("invalid study task estimate")
 			}
 		}
 		for _, id := range plan.Unscheduled {
@@ -433,5 +467,8 @@ func (b notebookBackupManifest) validate(uid uuid.UUID) error {
 			}
 		}
 	}
-	return b.validatePriority(uid, mistakes)
+	if err := b.validatePriority(uid, mistakes); err != nil {
+		return err
+	}
+	return validateCoordinationBackup(uid, b.CoordinationAudit)
 }

@@ -5,6 +5,30 @@ import Testing
 
 @Suite(.serialized)
 struct NotebookAPITests {
+  @Test func learnerAuthIsPublicAndReturnsStandardTokenShape() async throws {
+    let device = UUID()
+    let api = APIClient(configuration: .init(baseURL: URL(string:"https://stub.local")!,deviceID:device),
+      session:StubURLProtocolSupport.makeSession(),tokenProvider:{"must-not-be-sent"})
+    StubURLProtocol.setHandler(forPath:"/auth/learner/handoff/preview") { request in
+      #expect(request.value(forHTTPHeaderField:"Authorization") == nil)
+      return StubURLProtocolSupport.jsonResponse(request,json:#"{"child_id":"learner","requested_scopes":["read_summary"]}"#)
+    }
+    let preview = try await api.previewLearnerHandoff(code:"one-use")
+    #expect(preview["child_id"] == .string("learner"))
+    StubURLProtocol.setHandler(forPath:"/auth/learner/handoff/accept") { request in
+      #expect(request.value(forHTTPHeaderField:"Authorization") == nil)
+      let body = try JSONCoding.makeDecoder().decode(JSONValue.self,from:StubURLProtocolSupport.bodyData(request)!)
+      #expect(body["device_id"] == .string(device.uuidString.lowercased()))
+      #expect(body["granted_scopes"] == .array([.string("read_summary")]))
+      return StubURLProtocolSupport.jsonResponse(request,json:#"{"access_token":"access","refresh_token":"refresh","access_token_ttl_s":1800,"refresh_token_ttl_s":3600,"user":{"id":"11f11111-1111-4111-8111-111111111111","created_at":"2026-10-29T00:00:00Z"}}"#)
+    }
+    let pair = try await api.learnerLogin(credentials:.object([
+      "code":.string("one-use"),"username":.string("learner_one"),"password":.string("a-private-password"),
+      "confirmed":.bool(true),"granted_scopes":.array([.string("read_summary")]),
+    ]))
+    #expect(pair.refreshToken == "refresh")
+    #expect(pair.user?.createdAt != nil)
+  }
   @Test func scopedReplayChecksActualTokenNotStaleIdentity() async throws {
     let alice = "11f11111-1111-4111-8111-111111111111"
     let bob = "22f22222-2222-4222-8222-222222222222"

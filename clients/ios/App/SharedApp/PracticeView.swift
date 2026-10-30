@@ -442,6 +442,7 @@ final class PracticeResultViewModel: ObservableObject {
 struct PracticeView: View {
     @EnvironmentObject private var env: AppEnvironment
     @State private var vm: PracticeViewModel?
+    var initialSetID: UUID?
 
     var body: some View {
         NavigationStack {
@@ -459,6 +460,7 @@ struct PracticeView: View {
                 let viewModel = PracticeViewModel(service: env.practice, mistakes: env.mistakes)
                 vm = viewModel
                 viewModel.load()
+                if let initialSetID { viewModel.openSet(id: initialSetID) }
             }
             consumePending()
         }

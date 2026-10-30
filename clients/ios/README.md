@@ -229,7 +229,7 @@ iOS / macOS 共用「设置 → 笔记工作区」，错题详情也可直接进
 
 笔记工作区和错题档案均可打开「整卷 / 分步过程 / 逐步反馈 / 迁移与延迟 / 补救学习」：
 多题整卷保留正确题和漏答、来源/共享材料/得分完整度；作答历史追加多步骤文本和图片；
-逐步反馈与复核均明确为本人记录，不提供外部教师投递或教师认证。
+原逐步反馈与复核明确为本人记录；真实教师反馈必须走下述明确共享流程，不代表法律教师认证。
 检查支持迁移、延迟和按不同原错题逐题打开的混合自测；`generating` 需稍后手动刷新，
 延迟到期前不展示问题，揭晓会失去独立证据资格，自由文本自评不等于验证掌握。
 补救路径只展示实际可用解释与已审核前置知识；个人材料标记 `personal_note`，
@@ -250,15 +250,143 @@ iOS / macOS 共用「设置 → 笔记工作区」，错题详情也可直接进
 
 设置提供「家庭与家长」。普通学生可直接预览并主动接受邀请、选择权限、调整或解除本人共享，
 不必开启家长档案。家长开启时主动声明，仅为自我声明 / 双方确认，不是法定监护认证。
-托管孩子是无需手机号的独立学习档案，暂不提供孩子独立登录。多孩子选择始终标注协助对象，
+托管孩子是无需手机号的独立学习档案；未认领时可创建一次性交接码。
+登录页可预览交接、由孩子设置独立用户名/密码及共享权限，或独立登录，复用安全会话。
+家长没有密码重置后门。多孩子选择始终标注协助对象，
 不切换成孩子账号。
+家庭页「修改我自己的独立账号密码」只针对当前登录本人，不依赖孩子或委托选择。
+当前密码、新密码及本地确认使用 SecureField，关闭或成功即清除，只在线发送、不写草稿或队列。
+新密码遵循 12–128 UTF-8 字节契约。修改会撤销全部刷新会话，访问令牌可能暂时有效；
+界面提示到设置退出并用新密码重新登录，不提供家长重置或人工找回。
 
 按授权查看统计摘要、手动文本协助录入、从家长自己的错题复制题目及图片、安排 / 查看计划、
-查看协助操作历史。可使用原录入页先拍照；复制保留原题，不复制已有作答及个人笔记。
+查看协助操作历史。家庭直接打开原有拍照/相册/扫描（平台支持时）与整页裁切、OCR 审核，
+返回后主动选择发送。上传先暂存家长自己的命名空间，复制保留原题，不复制已有作答及个人笔记。
 `PARENT_ASSISTED` 不生成独立作答或掌握证据，没有替孩子完成计划的按钮，也没有屏幕、
 浏览记录或教师权限。
 
-家庭请求使用带账号 / API 环境校验的在线 REST；不使用学习待发送队列。创建档案、录入和计划失败
-仅在当前页面保留冻结载荷及 UUID，手动重试，确认后清空输入；字段不跨页面持久保存。
-邀请码创建时只显示一次、接收码仅留页面内存、不落盘；孩子切换立即清摘要和计划，迟到响应不展示。
+家庭请求使用带账号 / API 环境校验的在线 REST；不使用学习待发送队列。录入、计划、陪伴作答及
+提议字段和失败请求的冻结载荷/UUID 存于独立 `family|API|account` LearningStore，并按孩子隔离；
+重启后仅手动重试，确认或明确放弃才清理。提供本机清理；创建档案的声明请求仅留页面内存。
+邀请码、交接码、密码、同意确认及权限变更不落盘；孩子切换清摘要和计划，迟到响应不展示。
 用户可经确认明确放弃本机重试；服务端可能已保存，须先刷新检查再新增，放弃不删除服务端记录。
+
+## 协调、明确共享及内容治理
+
+家庭保留原三权限，额外 `read_progress/read_feedback/companion_work` 须主动授权，不扩展旧授权。
+陪伴作答记录家长操作人及协助程度，始终非独立，不修改掌握度；学习历史显示来源。
+创建计划仍可用；计划调整带原版本提出，由孩子接受/拒绝。争议举报终止双方共享，不验证法律监护关系。
+家庭进展/反馈/诊断只显示汇总，不暴露私密原始答案或图片。
+
+学习工作区提供今日预算、实际待办和直达复习/练习/作业/检查/计划，真实进展、诊断及不确定性。
+工作量建议可调整；时间、自报完成不等于掌握度，简明模式可折叠证据明细。
+教师共享须主动选定作答、真实班级和教师并重新同意；可读取成员名单，不可用时明确填已确认 UUID。
+只在线授权并可撤销；真实反馈显示 `teacher_review`，教师只能查看已共享作答，不获得全账号权限。
+备份恢复的 `backup_unverified` 仅为审计，不恢复活跃授权。
+
+课程内容提供个人草稿、版本编辑、审核提交、发布内容、来源/许可、覆盖缺口、纠错和历史分页。
+审核/发布/回滚/纠错处理仅在服务端返回 `can_review` 时显示，不可自审自发布。
+作者或配置审核员可撤下，重新发布需重新审核；部署审核身份不是法律教师资格，
+许可声明非自动版权验证，覆盖统计不承诺全教材或全 K12 完整。
+已发布课程进入原补救路径，显示来源/许可，答案需明确揭晓。
+验证为单元测试、模拟器核心构建及应用类型检查；不声称真机摄像/扫描或线上跨账号端到端已验证。
+
+本次最终门禁（仓库根目录；211 tests / 30 suites，四个应用类型检查）：
+```sh
+swift test --package-path clients/ios --quiet
+swift build --package-path clients/ios --triple arm64-apple-ios16.0-simulator --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" --quiet
+for version in 5 6; do
+  xcrun swiftc -typecheck -swift-version "$version" -target arm64-apple-macos14.0 -sdk "$(xcrun --sdk macosx --show-sdk-path)" -I clients/ios/.build/out/Products/Debug -I clients/ios/.build/SwiftMath/.build/out/Products/Debug -I clients/ios/.build/checkouts/GRDB.swift/Sources/GRDBSQLite clients/ios/App/SharedApp/*.swift clients/ios/App/macOS/*.swift
+  xcrun swiftc -typecheck -swift-version "$version" -target arm64-apple-ios16.0-simulator -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -I clients/ios/.build/out/Products/Debug-iphonesimulator -I clients/ios/.build/SwiftMath/.build/out/Products/Debug-iphonesimulator -I clients/ios/.build/checkouts/GRDB.swift/Sources/GRDBSQLite clients/ios/App/SharedApp/*.swift clients/ios/App/iOS/*.swift
+done
+```
+类型检查使用前述已构建的 SwiftMath 模块；现有 `onChange` 弃用提示不是失败。
+
+## 本人可选证据分析与自动周月报（S01 → S02 → S05 → S06）
+
+学习工作区新增本人分析入口，无孩子选择器，不扩大 `read_progress`。
+默认关闭；页面只自动读取偏好，本人确认后才在线以当前 revision 明确开启。
+关闭 / 删除须确认，清除派生报告、建议反馈、订阅和待发分析通知，不删除正常学习记录。
+原分析同意不包含新事件；不采集点击流、注意力、屏幕或系统观察。展示既有记录的实际依据、自报 / 协助 / 未知、
+原因与限制，不改变掌握度。证据和行动可打开既有错题档案、分步作答、自测、
+今日任务及补救学习。反馈说明最多500字，失败后手动重试复用 UUID。
+
+分析、偏好、反馈、订阅和报告均在线明确发送，不进入 `LearningStore` 草稿或离线队列，
+无自动重放。派生内容仅在内存，关闭 / 后台及账号或环境切换失效，并拒绝迟到响应。
+服务器在所选 IANA 时区的完整日历周 / 月结束后生成报告，本机不伪造。
+站内提醒可选，沿用既有通知偏好及免打扰；支持游标分页、报告详情和明确选定报告的 JSON
+文件导出，不属于既有笔记备份。正常进度及每日学习不依赖开启分析。
+
+验证命令为上方「本次最终门禁」的核心测试、模拟器构建和 Swift 5 / 6 × macOS / iOS
+四组应用类型检查。新增核心模拟测试覆盖默认关闭、精确端点 / revision、失败及迟到响应、
+稳定反馈 ID、删除边界、订阅、游标和来源导航。不启动客户端服务或宣称真实 HTTP；
+真机的账号切换、前后台、导出、无障碍及通知 / 免打扰仍须物理设备验收。
+本链核心实际验证：216 tests / 31 suites，零失败；模拟器核心构建通过。
+Swift 5 / 6 × macOS / iOS 四组应用类型检查全部通过（既有弃用提示不计为错误）。
+# 手动学习会话与休息提醒（S04，iOS / macOS）
+
+学习工作区可手动开始会话：目标、学习5–120分钟/休息1–30分钟（默认25/5）、
+本次站内提醒开关和 IANA 时区。可暂停、明确继续、现在休息、跳过休息、
+稍后5分钟、结束、保存设置，以及确认清除本人会话。分析关闭也可使用，
+不会开启分析或报告订阅，不实现 S03 点击流、系统观察或专注推断。
+
+`AppEnvironment` 保存会话，根视图持有前台运行器；切换到练习或其他内部页面
+仍继续，主 Tab、设置导航栈及分析面板提供横幅控制与可读提醒，不要求停留计时页。
+复用登录的 `DeviceID.current`；命令有独立 request UUID 和 revision。
+会话及提醒仅内存保存；明确在线发送，不进 LearningStore、不保存凭据或学习事件历史，
+未知结果先读取而不自动重放。稳定 reminder ID 去重，服务端 null 保持安静。
+
+仅前台明确工作每15秒心跳，失活/后台停止并尽力发送 background 暂停；
+macOS 还接入应用失活及屏幕/系统睡眠生命周期通知，不读取屏幕或其他应用。
+45秒服务器租约处理离线暂停及强杀，不补计缺失间隔；插值受服务端剩余/租约限制，
+检测调度中断/时钟大幅跳变后重新读取。恢复与重启不自动继续，
+旧设备冲突停止循环，不自动抢回；明确继续可接管。时长不是注意力或掌握度。
+休息按墙钟继续，到期仍需本人继续，也可提前继续或结束。
+只用站内提醒，不为此申请通知权限或创建后台服务。
+
+验证：225 Swift tests / 32 suites，核心 iOS Simulator 构建及四次 App typecheck：
+```sh
+cd clients/ios
+swift test --quiet
+swift build --triple arm64-apple-ios16.0-simulator --sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" --quiet
+for version in 5 6; do
+  xcrun swiftc -typecheck -swift-version "$version" -target arm64-apple-macos14.0 -sdk "$(xcrun --sdk macosx --show-sdk-path)" -I .build/out/Products/Debug -I .build/SwiftMath/.build/out/Products/Debug -I .build/checkouts/GRDB.swift/Sources/GRDBSQLite App/SharedApp/*.swift App/macOS/*.swift
+  xcrun swiftc -typecheck -swift-version "$version" -target arm64-apple-ios16.0-simulator -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" -I .build/out/Products/Debug-iphonesimulator -I .build/SwiftMath/.build/out/Products/Debug-iphonesimulator -I .build/checkouts/GRDB.swift/Sources/GRDBSQLite App/SharedApp/*.swift App/iOS/*.swift
+done
+```
+SwiftMath 模块沿用下文既有准备步骤。新核心测试覆盖精确路径/设备/版本/request ID、
+分析关闭、后台与在途心跳串行、离线暂停与冲突、恢复不自动继续、租约与时钟跳变、
+提醒去重、休息到期、账号切换和删除边界。Simulator 构建/类型检查不代表真机验收：
+iPhone/iPad/macOS 物理设备的锁屏、睡眠、强杀、窗口切换、实际免打扰及无障碍仍待人工验证。
+OS 可能挂起网络，后台暂停不保证送达，服务器租约保守兜底；不承诺系统推送。
+
+## 本批新增软件工作流（尚未运行最终验证）
+
+家庭页新增本人当前密码认证的恢复码生成 / 替换 / 撤销，新码只显示一次，
+不进持久化、备份、日志或剪贴板。登录页可用用户名、恢复码和新密码恢复，
+复用 `DeviceID.current`；服务器消费整批码、撤销旧会话，绝不恢复家庭共享。
+家庭争议提供列表、详情、补充事实和一次申诉；能力与实际操作员双重成立才显示
+操作员队列、受理、补充请求和有界决定。不是法律身份核验，不自动恢复权限。
+
+学习页新增本人引导对话与当前本人错题暂定评估。来源明确选择，
+每轮 / 每次评分先展示完整外发载荷，再明确同意；引用、不确定性、模拟 / 降级来源、
+明确揭示答案、纠正及删除均可见。对话最多20轮 / 保留90天，模型调用共享每日40次。
+原始图像使用同账号受保护读取；OCR / 手写能力不作认证，先编辑核对并确认文字，
+用户声明量规与 AI 暂定逐步评分、本人手动决定分开。口述 / 实验 / 实践只做人工检查清单，
+不录音，不认证掌握。敏感内容仅内存，关闭 / 后台 / 账号环境变化清除并拒绝迟到响应。
+
+`MaterialSpeech` 核心层条件编译 AVFoundation，应用使用真实 `AVSpeechSynthesizer`，
+仅明确选择的可见材料 / 对话文本可朗读，慢速默认，可调速与停止；不读隐藏答案或密码。
+不使用麦克风，后台、清除、离开与账号环境变化停止；无合适语音时显示文本回退。
+无新增第三方 Swift 依赖。
+
+材料事件必须另行明确接受 `material-open-v1`，既有分析同意不自动包含。
+仅个人材料确实显示后采集 `material.opened`，不是注意力或掌握证据。
+内存待发最多100条 / 24小时、每批20条，稳定 UUID、原同意 revision 和实际登录设备；
+临时失败保留，同意失效、关闭、删除、账号环境变化及不可恢复4xx丢弃，不影响学习。
+本人事件可分页查看。手动会话不依赖分析；切换任务确认后保持暂停，必须明确继续。
+
+本批未运行测试、构建、类型检查或设备验证。上文历史通过数量不是本批结果。
+父任务最终阶段沿用上文 `swift test`、iOS Simulator 核心构建、
+Swift 5 / 6 × iOS / macOS 应用类型检查命令；还需物理设备语音、无障碍、锁屏、
+睡眠、账号切换、一次性恢复码及敏感内容清除验收。

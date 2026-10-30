@@ -53,17 +53,46 @@ type studyRequest struct {
 }
 
 type studyPlan struct {
-	ID            string       `json:"id"`
-	Name          string       `json:"name"`
-	ExamDate      string       `json:"exam_date"`
-	TimeZone      string       `json:"time_zone"`
-	MinutesPerDay int          `json:"minutes_per_day"`
-	CreatedAt     time.Time    `json:"created_at"`
-	Request       studyRequest `json:"request"`
+	ID                string                `json:"id"`
+	Name              string                `json:"name"`
+	ExamDate          string                `json:"exam_date"`
+	TimeZone          string                `json:"time_zone"`
+	MinutesPerDay     int                   `json:"minutes_per_day"`
+	CreatedAt         time.Time             `json:"created_at"`
+	UpdatedAt         time.Time             `json:"updated_at"`
+	Request           studyRequest          `json:"request"`
+	CompletionHistory []studyTaskCompletion `json:"completion_history,omitempty"`
 	study.Schedule
 }
 
+type studyTaskCompletion struct {
+	TaskID    string    `json:"task_id"`
+	MistakeID string    `json:"mistake_id"`
+	Completed bool      `json:"completed"`
+	At        time.Time `json:"at"`
+}
+
 func (s *MistakeServer) studyOperation(ctx context.Context, uid uuid.UUID, operation string, raw json.RawMessage) (json.RawMessage, error) {
+	if operation == "study.plan.complete" || operation == "study.plan.delete" {
+		if err := coordinationOwner(ctx, uid); err != nil {
+			return nil, err
+		}
+	}
+	actor, delegated, actorErr := coordinationActor(ctx, uid)
+	if actorErr != nil {
+		return nil, actorErr
+	}
+	if delegated && (operation == "study.plan.list" || operation == "study.plan.get") {
+		permissionTx, err := s.pool.Begin(ctx)
+		if err != nil {
+			return nil, notebookDBError(err)
+		}
+		permissionErr := coordinationPermission(ctx, permissionTx, uid, actor, "manage_plans")
+		_ = permissionTx.Rollback(ctx)
+		if permissionErr != nil {
+			return nil, notebookDBError(permissionErr)
+		}
+	}
 	var req studyRequest
 	if err := json.Unmarshal(raw, &req); err != nil {
 		return nil, status.Error(codes.InvalidArgument, "INVALID_STUDY_REQUEST: invalid JSON fields")
@@ -130,21 +159,36 @@ func (s *MistakeServer) studyPlanCreate(ctx context.Context, uid uuid.UUID, req 
 		return nil, status.Error(codes.Internal, "begin study plan")
 	}
 	defer tx.Rollback(ctx)
+	actor, delegated, actorErr := coordinationActor(ctx, uid)
+	if actorErr != nil {
+		return nil, actorErr
+	}
+	if delegated {
+		if err := coordinationPermission(ctx, tx, uid, actor, "manage_plans"); err != nil {
+			return nil, notebookDBError(err)
+		}
+	}
 	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1, 736))", uid.String()); err != nil {
 		return nil, status.Error(codes.Internal, "lock study plans")
 	}
-	var existing []byte
-	err = tx.QueryRow(ctx, "SELECT payload FROM notebook_study_plans WHERE id=$1 AND user_id=$2", id, uid).Scan(&existing)
+	var existing, createRequest []byte
+	var updated time.Time
+	err = tx.QueryRow(ctx, "SELECT payload,COALESCE(create_request,payload->'request'),updated_at FROM notebook_study_plans WHERE id=$1 AND user_id=$2", id, uid).Scan(&existing, &createRequest, &updated)
 	if err == nil {
 		var saved studyPlan
 		if json.Unmarshal(existing, &saved) != nil {
 			return nil, status.Error(codes.Internal, "invalid stored study plan")
 		}
-		a, _ := json.Marshal(saved.Request)
+		var immutable studyRequest
+		if json.Unmarshal(createRequest, &immutable) != nil {
+			return nil, status.Error(codes.Internal, "invalid plan creation request")
+		}
+		a, _ := json.Marshal(immutable)
 		b, _ := json.Marshal(req)
 		if string(a) != string(b) {
 			return nil, status.Error(codes.AlreadyExists, "PLAN_ID_CONFLICT: id belongs to another request")
 		}
+		saved.UpdatedAt = updated
 		return &saved, nil
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
@@ -168,15 +212,18 @@ func (s *MistakeServer) studyPlanCreate(ctx context.Context, uid uuid.UUID, req 
 	}
 	plan := &studyPlan{
 		ID: req.ID, Name: req.Name, ExamDate: req.ExamDate, TimeZone: req.TimeZone,
-		MinutesPerDay: int(req.MinutesPerDay), CreatedAt: now.UTC(), Request: req, Schedule: schedule,
+		MinutesPerDay: int(req.MinutesPerDay), CreatedAt: now.UTC(), UpdatedAt: now.UTC(), Request: req, Schedule: schedule,
 	}
 	payload, _ := json.Marshal(plan)
-	tag, err := tx.Exec(ctx, "INSERT INTO notebook_study_plans(id,user_id,payload) VALUES($1,$2,$3) ON CONFLICT(id) DO NOTHING", id, uid, payload)
+	tag, err := tx.Exec(ctx, "INSERT INTO notebook_study_plans(id,user_id,payload,create_request) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO NOTHING", id, uid, payload, notebookValue(req))
 	if err != nil {
 		return nil, status.Error(codes.Internal, "save study plan")
 	}
 	if tag.RowsAffected() == 0 {
 		return nil, status.Error(codes.AlreadyExists, "PLAN_ID_CONFLICT: use a new plan id")
+	}
+	if err := tx.QueryRow(ctx, `SELECT updated_at FROM notebook_study_plans WHERE id=$1`, id).Scan(&plan.UpdatedAt); err != nil {
+		return nil, notebookDBError(err)
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, status.Error(codes.Internal, "commit study plan")
@@ -250,7 +297,7 @@ func (s *MistakeServer) studyCandidates(ctx context.Context, tx pgx.Tx, uid uuid
 }
 
 func (s *MistakeServer) studyPlanList(ctx context.Context, uid uuid.UUID) (any, error) {
-	rows, err := s.pool.Query(ctx, "SELECT payload FROM notebook_study_plans WHERE user_id=$1 ORDER BY created_at DESC,id LIMIT 100", uid)
+	rows, err := s.pool.Query(ctx, "SELECT payload || jsonb_build_object('updated_at',updated_at) FROM notebook_study_plans WHERE user_id=$1 ORDER BY created_at DESC,id LIMIT 100", uid)
 	if err != nil {
 		return nil, status.Error(codes.Internal, "list study plans")
 	}
@@ -280,7 +327,8 @@ func (s *MistakeServer) studyPlanAction(ctx context.Context, uid uuid.UUID, oper
 	}
 	defer tx.Rollback(ctx)
 	var raw []byte
-	err = tx.QueryRow(ctx, "SELECT payload FROM notebook_study_plans WHERE id=$1 AND user_id=$2 FOR UPDATE", id, uid).Scan(&raw)
+	var updated time.Time
+	err = tx.QueryRow(ctx, "SELECT payload,updated_at FROM notebook_study_plans WHERE id=$1 AND user_id=$2 FOR UPDATE", id, uid).Scan(&raw, &updated)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, status.Error(codes.NotFound, "study plan not found")
 	}
@@ -291,6 +339,7 @@ func (s *MistakeServer) studyPlanAction(ctx context.Context, uid uuid.UUID, oper
 	if json.Unmarshal(raw, &plan) != nil {
 		return nil, status.Error(codes.Internal, "invalid stored study plan")
 	}
+	plan.UpdatedAt = updated
 	switch operation {
 	case "study.plan.get":
 		return &plan, nil
@@ -301,20 +350,29 @@ func (s *MistakeServer) studyPlanAction(ctx context.Context, uid uuid.UUID, oper
 			return nil, status.Error(codes.InvalidArgument, "completed must be true or false")
 		}
 		found := false
+		target := "pending"
+		if *req.Completed {
+			target = "done"
+		}
 		for i := range plan.Tasks {
 			if plan.Tasks[i].ID == req.TaskID {
 				found = true
-				plan.Tasks[i].Status = "pending"
-				if *req.Completed {
-					plan.Tasks[i].Status = "done"
+				if plan.Tasks[i].Status == target {
+					return &plan, nil
 				}
+				if len(plan.CompletionHistory) >= 10000 {
+					return nil, status.Error(codes.ResourceExhausted, "study completion history quota reached")
+				}
+				plan.Tasks[i].Status = target
+				plan.CompletionHistory = append(plan.CompletionHistory, studyTaskCompletion{TaskID: req.TaskID, MistakeID: plan.Tasks[i].MistakeID, Completed: *req.Completed, At: time.Now().UTC()})
 			}
 		}
 		if !found {
 			return nil, status.Error(codes.NotFound, "study task not found")
 		}
+		plan.UpdatedAt = time.Now().UTC()
 		raw, _ = json.Marshal(plan)
-		_, err = tx.Exec(ctx, "UPDATE notebook_study_plans SET payload=$3,updated_at=now() WHERE id=$1 AND user_id=$2", id, uid, raw)
+		err = tx.QueryRow(ctx, "UPDATE notebook_study_plans SET payload=$3,updated_at=clock_timestamp() WHERE id=$1 AND user_id=$2 RETURNING updated_at", id, uid, raw).Scan(&plan.UpdatedAt)
 	}
 	if err != nil || tx.Commit(ctx) != nil {
 		return nil, status.Error(codes.Internal, "save study plan")

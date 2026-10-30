@@ -279,6 +279,64 @@ func TestNotebookBackupRelatedHistorySmoke(t *testing.T) {
 	}
 }
 
+func TestNotebookBackupStudyCatalogMappingOnceSmoke(t *testing.T) {
+	pool := smokePool(t)
+	ctx := context.Background()
+	uid := smokeUser(t, pool)
+	s := server.NewMistakeServer(pool)
+	var subject int16
+	var subjectName, kpName, kpCode string
+	var kp int64
+	if err := pool.QueryRow(ctx, `SELECT s.id,s.name,k.id,k.name,coalesce(k.code,'')
+			FROM subjects s JOIN knowledge_points k ON k.subject_id=s.id ORDER BY k.id LIMIT 1`).
+		Scan(&subject, &subjectName, &kp, &kpName, &kpCode); err != nil {
+		t.Fatal(err)
+	}
+	const oldSubject = 32000
+	const oldKP = 90000001
+	for _, version := range []string{"missing", "null", "current"} {
+		t.Run(version, func(t *testing.T) {
+			id := uuid.NewString()
+			request := map[string]any{"id": id, "subject_id": oldSubject, "kp_ids": []int64{oldKP}, "name": "Current plan"}
+			plan := map[string]any{
+				"id": id, "user_id": uid.String(), "created_at": time.Now().UTC().Format(time.RFC3339Nano),
+				"payload": map[string]any{"id": id, "request": request, "tasks": []any{}, "unscheduled": []any{}},
+			}
+			switch version {
+			case "null":
+				plan["create_request"] = nil
+			case "current":
+				plan["create_request"] = map[string]any{"id": id, "subject_id": oldSubject, "kp_ids": []int64{oldKP}, "name": "Original plan"}
+			}
+			manifest := map[string]any{
+				"format_version": 1, "owner_id": uid.String(),
+				"subjects":         []any{map[string]any{"id": oldSubject, "name": subjectName}},
+				"knowledge_points": []any{map[string]any{"id": oldKP, "subject_id": oldSubject, "name": kpName, "code": kpCode}},
+				"study_plans":      []any{plan},
+			}
+			notebookSmokeCall(t, s, uid, "backup.restore", manifest)
+			notebookSmokeCall(t, s, uid, "backup.restore", manifest)
+			var actualSubject, creationSubject int16
+			var actualKP, creationKP int64
+			var creationName string
+			if err := pool.QueryRow(ctx, `SELECT (payload->'request'->>'subject_id')::smallint,
+					(payload->'request'->'kp_ids'->>0)::bigint,(create_request->>'subject_id')::smallint,
+					(create_request->'kp_ids'->>0)::bigint,create_request->>'name'
+					FROM notebook_study_plans WHERE id=$1 AND user_id=$2`, id, uid).
+				Scan(&actualSubject, &actualKP, &creationSubject, &creationKP, &creationName); err != nil {
+				t.Fatal(err)
+			}
+			wantName := "Current plan"
+			if version == "current" {
+				wantName = "Original plan"
+			}
+			if actualSubject != subject || creationSubject != subject || actualKP != kp || creationKP != kp || creationName != wantName {
+				t.Fatalf("catalog mapping or immutable request changed: %d/%d %d/%d %s",
+					actualSubject, creationSubject, actualKP, creationKP, creationName)
+			}
+		})
+	}
+}
 func TestNotebookBackupRoundtripRollbackSmoke(t *testing.T) {
 	pool := smokePool(t)
 	uid, foreign := smokeUser(t, pool), smokeUser(t, pool)

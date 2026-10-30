@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'learner_login_page.dart';
 import 'package:flutter/services.dart';
 import 'package:math_mistakes/data/api/api_models.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
@@ -61,6 +62,15 @@ class _LoginPageState extends State<LoginPage> {
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 32),
+                    TextButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LearnerLoginPage(),
+                        ),
+                      ),
+                      child: const Text('独立学习账号登录 / 接收托管档案'),
+                    ),
                     TextFormField(
                       key: _phoneFieldKey,
                       controller: _phoneController,

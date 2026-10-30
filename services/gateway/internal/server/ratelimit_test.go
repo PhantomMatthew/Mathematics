@@ -221,6 +221,24 @@ func TestMiddlewareAuthTierKeyedByIP(t *testing.T) {
 	}
 }
 
+func TestLearnerAuthSharesStrictIPBucket(t *testing.T) {
+	for _, path := range []string{"/auth/learner/login", "/auth/learner/handoff/preview", "/auth/learner/handoff/accept"} {
+		t.Run(path, func(t *testing.T) {
+			rl := NewRateLimiter(1000, 1000, 1, 1)
+			h := requestIDMiddleware(rl.middleware(okHandler, nil, false, nil))
+			if rec := do(h, httptest.NewRequest(http.MethodPost, "/auth/login", nil)); rec.Code != http.StatusNoContent {
+				t.Fatal("could not consume authentication bucket")
+			}
+			req := httptest.NewRequest(http.MethodPost, path, nil)
+			req.Header.Set("X-User-Id", "a-different-claimed-user")
+			req.Header.Set("X-Forwarded-For", "203.0.113.57")
+			if rec := do(h, req); rec.Code != http.StatusTooManyRequests {
+				t.Fatalf("learner authentication bypassed strict IP bucket: %d", rec.Code)
+			}
+		})
+	}
+}
+
 // 无可信代理（缺省）：XFF 一律忽略，按 RemoteAddr 计——伪造 XFF 不能换桶。
 func TestMiddlewareNoTrustedProxyIgnoresXFF(t *testing.T) {
 	rl := NewRateLimiter(1000, 1000, 1, 1)

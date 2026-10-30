@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
+import '../api/learner_auth_api.dart';
+import '../api/notebook_image_api.dart';
 import 'package:math_mistakes/data/api/notebook_api.dart';
 
 import 'package:dio/dio.dart';
@@ -269,6 +271,32 @@ List<KnowledgePoint> filterKnowledgePointsByCurriculum(
 }
 
 class AppRepository {
+  Future<Uint8List> notebookImage(String reference, String scope) async {
+    final api = _api;
+    if (notebookScope != scope || api is! NotebookImageApi) {
+      throw StateError('图片服务不可用');
+    }
+    final data = await (api as NotebookImageApi).notebookImage(
+      reference,
+      scope,
+    );
+    if (notebookScope != scope) throw StateError('账号或环境已改变');
+    return data;
+  }
+
+  Future<Map<String, dynamic>> previewLearnerHandoff(String code) async {
+    final api = _api;
+    if (api is! LearnerAuthApi) throw StateError('此环境未配置独立学习账号服务');
+    return (api as LearnerAuthApi).previewLearnerHandoff(code);
+  }
+
+  Future<void> learnerLogin(Map<String, dynamic> credentials) async {
+    final api = _api;
+    if (api is! LearnerAuthApi) throw StateError('此环境未配置独立学习账号服务');
+    final tokens = await (api as LearnerAuthApi).learnerLogin(credentials);
+    await _activateSession(tokens);
+  }
+
   String? _notebookAccountId;
   Future<String> uploadLearningImage(
     Uint8List bytes,

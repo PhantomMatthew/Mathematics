@@ -49,11 +49,11 @@ private fun JsonElement.pretty() = notebookJson.encodeToString(JsonElement.seria
 expect fun NotebookFileControls(text: String, onImport: (String) -> Unit, onError: (String) -> Unit)
 
 @Composable
-fun NotebookWorkspace(state: AppState) {
-    var mistakeId by remember { mutableStateOf(state.notebookMistakeId) }
-    var section by remember { mutableStateOf(if (mistakeId == null) "notebooks" else "record") }
+fun NotebookWorkspace(state: AppState, initialPlanId: String? = null, initialMistakeId: String? = null, onBack: (() -> Unit)? = null) {
+    var mistakeId by remember { mutableStateOf(initialMistakeId ?: state.notebookMistakeId) }
+    var section by remember { mutableStateOf(if (initialPlanId != null) "plans" else if (mistakeId == null) "notebooks" else "record") }
     var notebookId by remember { mutableStateOf<String?>(null) }
-    var planId by remember { mutableStateOf<String?>(null) }
+    var planId by remember { mutableStateOf(initialPlanId) }
     var data by remember { mutableStateOf(JsonObject(emptyMap())) }
     var attempts by remember { mutableStateOf(emptyList<JsonObject>()) }
     var duplicates by remember { mutableStateOf(emptyList<JsonObject>()) }
@@ -226,6 +226,7 @@ fun NotebookWorkspace(state: AppState) {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (onBack != null) OutlinedButton(onClick = onBack) { Text("返回今日收件箱") }
         Heading("笔记与学习工作区")
         Text("持久本机草稿与 REST 待发送队列；不是旧同步协议。服务端备份不包含本机草稿。")
         learningStore?.let { store ->

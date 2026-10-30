@@ -19,6 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	KnowledgeService_Content_FullMethodName           = "/knowledge.v1.KnowledgeService/Content"
 	KnowledgeService_GetSubjectProfile_FullMethodName = "/knowledge.v1.KnowledgeService/GetSubjectProfile"
 	KnowledgeService_GetTree_FullMethodName           = "/knowledge.v1.KnowledgeService/GetTree"
 	KnowledgeService_GetPoint_FullMethodName          = "/knowledge.v1.KnowledgeService/GetPoint"
@@ -38,6 +39,8 @@ const (
 //
 // knowledge-svc：多学科知识体系（ARCHITECTURE.md §10，种子数据规范 SEED_FORMAT.md）
 type KnowledgeServiceClient interface {
+	// Authenticated content contributions, review, publication and correction workflow.
+	Content(ctx context.Context, in *ContentRequest, opts ...grpc.CallOption) (*ContentResponse, error)
 	GetSubjectProfile(ctx context.Context, in *GetSubjectProfileRequest, opts ...grpc.CallOption) (*SubjectProfile, error)
 	GetTree(ctx context.Context, in *GetTreeRequest, opts ...grpc.CallOption) (*GetTreeResponse, error)
 	GetPoint(ctx context.Context, in *GetPointRequest, opts ...grpc.CallOption) (*KnowledgePointDetail, error)
@@ -59,6 +62,16 @@ type knowledgeServiceClient struct {
 
 func NewKnowledgeServiceClient(cc grpc.ClientConnInterface) KnowledgeServiceClient {
 	return &knowledgeServiceClient{cc}
+}
+
+func (c *knowledgeServiceClient) Content(ctx context.Context, in *ContentRequest, opts ...grpc.CallOption) (*ContentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ContentResponse)
+	err := c.cc.Invoke(ctx, KnowledgeService_Content_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *knowledgeServiceClient) GetSubjectProfile(ctx context.Context, in *GetSubjectProfileRequest, opts ...grpc.CallOption) (*SubjectProfile, error) {
@@ -177,6 +190,8 @@ func (c *knowledgeServiceClient) CatalogPull(ctx context.Context, in *CatalogPul
 //
 // knowledge-svc：多学科知识体系（ARCHITECTURE.md §10，种子数据规范 SEED_FORMAT.md）
 type KnowledgeServiceServer interface {
+	// Authenticated content contributions, review, publication and correction workflow.
+	Content(context.Context, *ContentRequest) (*ContentResponse, error)
 	GetSubjectProfile(context.Context, *GetSubjectProfileRequest) (*SubjectProfile, error)
 	GetTree(context.Context, *GetTreeRequest) (*GetTreeResponse, error)
 	GetPoint(context.Context, *GetPointRequest) (*KnowledgePointDetail, error)
@@ -200,6 +215,9 @@ type KnowledgeServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedKnowledgeServiceServer struct{}
 
+func (UnimplementedKnowledgeServiceServer) Content(context.Context, *ContentRequest) (*ContentResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Content not implemented")
+}
 func (UnimplementedKnowledgeServiceServer) GetSubjectProfile(context.Context, *GetSubjectProfileRequest) (*SubjectProfile, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetSubjectProfile not implemented")
 }
@@ -252,6 +270,24 @@ func RegisterKnowledgeServiceServer(s grpc.ServiceRegistrar, srv KnowledgeServic
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&KnowledgeService_ServiceDesc, srv)
+}
+
+func _KnowledgeService_Content_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ContentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KnowledgeServiceServer).Content(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KnowledgeService_Content_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KnowledgeServiceServer).Content(ctx, req.(*ContentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _KnowledgeService_GetSubjectProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -459,6 +495,10 @@ var KnowledgeService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "knowledge.v1.KnowledgeService",
 	HandlerType: (*KnowledgeServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Content",
+			Handler:    _KnowledgeService_Content_Handler,
+		},
 		{
 			MethodName: "GetSubjectProfile",
 			Handler:    _KnowledgeService_GetSubjectProfile_Handler,

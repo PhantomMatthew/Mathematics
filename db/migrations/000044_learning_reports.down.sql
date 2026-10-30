@@ -1,0 +1,6 @@
+DROP TRIGGER learning_analytics_disable ON learning_analytics_preferences;
+DROP FUNCTION erase_optional_learning_reports();
+DROP TABLE learning_report_notifications;
+DROP TABLE learning_reports;
+DROP TABLE learning_report_subscriptions;
+DROP INDEX learning_analytics_feedback_retention;

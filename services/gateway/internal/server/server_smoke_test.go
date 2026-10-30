@@ -68,6 +68,13 @@ type fakeUserSvc struct {
 	lastLoginReq *userv1.LoginRequest
 }
 
+func (f *fakeUserSvc) Family(_ context.Context, req *userv1.FamilyRequest) (*userv1.FamilyResponse, error) {
+	if req.Operation != "session.check" {
+		return nil, status.Error(codes.Unimplemented, "unexpected family operation")
+	}
+	return &userv1.FamilyResponse{Payload: []byte(`{"valid":true}`)}, nil
+}
+
 func (f *fakeUserSvc) Login(ctx context.Context, req *userv1.LoginRequest) (*userv1.LoginResponse, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

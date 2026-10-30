@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:math_mistakes/data/api/notebook_api.dart';
+import 'notebook_image_api.dart';
 import 'package:math_mistakes/config/environment.dart';
 import 'package:math_mistakes/core/models/auth.dart';
 import 'package:math_mistakes/core/models/curriculum.dart';
@@ -30,7 +31,31 @@ final math.Random _random = math.Random();
 
 Future<void> _defaultSleeper(Duration delay) => Future<void>.delayed(delay);
 
-class ApiClient implements SyncApi, NotebookApi {
+class ApiClient implements SyncApi, NotebookApi, NotebookImageApi {
+  @override
+  Future<Uint8List> notebookImage(String reference, String scope) async {
+    final key = reference.startsWith('/uploads/dev/')
+        ? reference.substring('/uploads/dev/'.length)
+        : reference;
+    if (!RegExp(r'^[A-Za-z0-9_-]+/[A-Za-z0-9_./-]+$').hasMatch(key) ||
+        key.contains('..')) {
+      throw const FormatException('仅支持当前账号受保护的图片引用');
+    }
+    final response = await _performRequest(
+      method: 'GET',
+      path: '/uploads/dev/$key',
+      responseType: ResponseType.bytes,
+      retryBudget: 0,
+      expectedNotebookScope: scope,
+    );
+    _ensureSuccess(response);
+    final data = response.data;
+    if (data is! List<int> || data.length > 8 * 1024 * 1024) {
+      throw const FormatException('图片不可用或过大');
+    }
+    return Uint8List.fromList(data);
+  }
+
   @override
   String get notebookEnvironment => _baseUrl;
   @override
@@ -197,6 +222,35 @@ class ApiClient implements SyncApi, NotebookApi {
         'confirm_restore': confirmRestore,
       },
       cancelToken: cancelToken,
+    );
+    _ensureSuccess(response);
+    return _saveTokens(TokenPair.fromJson(_jsonObject(response)));
+  }
+
+  Future<Map<String, dynamic>> previewLearnerHandoff(String code) async {
+    final response = await _performRequest(
+      method: 'POST',
+      path: '/auth/learner/handoff/preview',
+      authenticated: false,
+      data: {'code': code.trim()},
+    );
+    _ensureSuccess(response);
+    return _jsonObject(response);
+  }
+
+  Future<TokenPair> learnerLogin(Map<String, dynamic> credentials) async {
+    final accepting = credentials.containsKey('code');
+    final recovering = credentials.containsKey('new_password');
+    final response = await _performRequest(
+      method: 'POST',
+      path: recovering
+          ? '/auth/learner/recovery'
+          : accepting
+          ? '/auth/learner/handoff/accept'
+          : '/auth/learner/login',
+      authenticated: false,
+      data: {...credentials, 'device_id': deviceId},
+      retryBudget: 0,
     );
     _ensureSuccess(response);
     return _saveTokens(TokenPair.fromJson(_jsonObject(response)));

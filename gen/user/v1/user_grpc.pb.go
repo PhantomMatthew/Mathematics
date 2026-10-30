@@ -27,6 +27,7 @@ const (
 	UserService_GetMe_FullMethodName         = "/user.v1.UserService/GetMe"
 	UserService_UpdateMe_FullMethodName      = "/user.v1.UserService/UpdateMe"
 	UserService_Family_FullMethodName        = "/user.v1.UserService/Family"
+	UserService_LearnerAuth_FullMethodName   = "/user.v1.UserService/LearnerAuth"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -46,6 +47,9 @@ type UserServiceClient interface {
 	// Family profile, consent-based relationships and scoped assistance reservations.
 	// The operation whitelist and strict JSON payloads are validated by user-svc.
 	Family(ctx context.Context, in *FamilyRequest, opts ...grpc.CallOption) (*FamilyResponse, error)
+	// Public, strict JSON: handoff.preview, handoff.accept, login.
+	// Accept/login return the snake_case LoginResponse JSON object in payload.
+	LearnerAuth(ctx context.Context, in *FamilyRequest, opts ...grpc.CallOption) (*FamilyResponse, error)
 }
 
 type userServiceClient struct {
@@ -136,6 +140,16 @@ func (c *userServiceClient) Family(ctx context.Context, in *FamilyRequest, opts 
 	return out, nil
 }
 
+func (c *userServiceClient) LearnerAuth(ctx context.Context, in *FamilyRequest, opts ...grpc.CallOption) (*FamilyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FamilyResponse)
+	err := c.cc.Invoke(ctx, UserService_LearnerAuth_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
@@ -153,6 +167,9 @@ type UserServiceServer interface {
 	// Family profile, consent-based relationships and scoped assistance reservations.
 	// The operation whitelist and strict JSON payloads are validated by user-svc.
 	Family(context.Context, *FamilyRequest) (*FamilyResponse, error)
+	// Public, strict JSON: handoff.preview, handoff.accept, login.
+	// Accept/login return the snake_case LoginResponse JSON object in payload.
+	LearnerAuth(context.Context, *FamilyRequest) (*FamilyResponse, error)
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -186,6 +203,9 @@ func (UnimplementedUserServiceServer) UpdateMe(context.Context, *UpdateMeRequest
 }
 func (UnimplementedUserServiceServer) Family(context.Context, *FamilyRequest) (*FamilyResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Family not implemented")
+}
+func (UnimplementedUserServiceServer) LearnerAuth(context.Context, *FamilyRequest) (*FamilyResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method LearnerAuth not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
 func (UnimplementedUserServiceServer) testEmbeddedByValue()                     {}
@@ -352,6 +372,24 @@ func _UserService_Family_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _UserService_LearnerAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FamilyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServiceServer).LearnerAuth(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: UserService_LearnerAuth_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServiceServer).LearnerAuth(ctx, req.(*FamilyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // UserService_ServiceDesc is the grpc.ServiceDesc for UserService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -390,6 +428,10 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Family",
 			Handler:    _UserService_Family_Handler,
+		},
+		{
+			MethodName: "LearnerAuth",
+			Handler:    _UserService_LearnerAuth_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

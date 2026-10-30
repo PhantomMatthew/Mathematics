@@ -85,6 +85,25 @@ public final class APIClient: @unchecked Sendable {
         guard let token else { return nil }
         return notebookScope(for: token)
     }
+    public func notebookImage(reference:String,scope:String) async throws -> Data {
+        let prefix="/uploads/dev/"
+        let key=reference.hasPrefix(prefix) ? String(reference.dropFirst(prefix.count)) : reference
+        guard key.range(of:#"^[A-Za-z0-9_-]+/[A-Za-z0-9_./-]+$"#,options:.regularExpression) != nil,
+              !key.contains(".."),let token=await tokenProvider(),notebookScope(for:token)==scope else {
+            throw APIError.unauthorized(code:"INVALID_IMAGE_SCOPE")
+        }
+        var request=URLRequest(url:config.baseURL.appendingPathComponent("uploads/dev/\(key)"))
+        request.setValue("Bearer \(token)",forHTTPHeaderField:"Authorization")
+        request.setValue(config.deviceID.uuidString.lowercased(),forHTTPHeaderField:"X-Device-Id")
+        request.setValue(String(config.protocolVersion),forHTTPHeaderField:"X-Protocol-Version")
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        let (data,response)=try await session.data(for:request)
+        guard await notebookScope()==scope else {throw APIError.unauthorized(code:"ACCOUNT_CHANGED")}
+        guard let http=response as? HTTPURLResponse,(200...299).contains(http.statusCode),data.count<=8*1024*1024 else {
+            throw APIError.badRequest(code:nil,message:"原图不可用或过大")
+        }
+        return data
+    }
     private func notebookScope(for token: String) -> String? {
         let parts = token.split(separator: ".")
         guard parts.count == 3 else { return nil }
@@ -146,6 +165,21 @@ public final class APIClient: @unchecked Sendable {
     }
 
     /// 刷新令牌（refresh token 轮换：成功后旧的 refresh_token 立即作废）
+    public func previewLearnerHandoff(code: String) async throws -> JSONValue {
+        try await request(path: "/auth/learner/handoff/preview", method: "POST",
+                          body: JSONValue.object(["code": .string(code)]), authorized: false)
+    }
+    public func learnerLogin(credentials: JSONValue) async throws -> TokenPair {
+        guard case .object(var body) = credentials else {
+            throw APIError.badRequest(code: nil, message: "Invalid credentials")
+        }
+        body["device_id"] = .string(config.deviceID.uuidString.lowercased())
+        return try await request(
+            path: body["new_password"] != nil ? "/auth/learner/recovery" :
+              body["code"] == nil ? "/auth/learner/login" : "/auth/learner/handoff/accept",
+            method: "POST", body: JSONValue.object(body), authorized: false, retryTransientFailures: false)
+    }
+
     public func refresh(refreshToken: String) async throws -> TokenPair {
         struct Body: Encodable {
             let refreshToken: String

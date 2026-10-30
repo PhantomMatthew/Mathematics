@@ -516,6 +516,10 @@ func evidenceObjective(problem evidenceProblem, expected, answer string) (bool, 
 }
 
 func evidenceSourceActive(ctx context.Context, tx pgx.Tx, uid uuid.UUID, c evidenceCheck) (bool, error) {
+	return evidenceSourceValid(ctx, tx, uid, c, true)
+}
+
+func evidenceSourceValid(ctx context.Context, tx pgx.Tx, uid uuid.UUID, c evidenceCheck, rejectExposure bool) (bool, error) {
 	var active bool
 	options := c.Problem.Options
 	if options == nil {
@@ -530,10 +534,10 @@ func evidenceSourceActive(ctx context.Context, tx pgx.Tx, uid uuid.UUID, c evide
 		AND g.mistake_id::text=$3 AND g.status='ACTIVE' AND g.verify_method IN ('CROSS_MODEL','ARBITRATED')
 		AND g.content->>'answer'=$4 AND g.content->>'stem_text'=$5
 		AND coalesce(g.content->'options','[]'::jsonb)=$6::jsonb
-		AND NOT EXISTS(SELECT 1 FROM practice_items i JOIN practice_sets p ON p.id=i.set_id
+		AND (NOT $8 OR NOT EXISTS(SELECT 1 FROM practice_items i JOIN practice_sets p ON p.id=i.set_id
 			WHERE i.problem_id=g.id AND p.user_id=$2 AND p.status IN ('IN_PROGRESS','FINISHED')
-			AND coalesce(p.first_opened_at,p.created_at)<=$7))`,
-		c.ProblemID, uid, c.MistakeID, c.ExpectedAnswer, c.Problem.StemText, optionsJSON, exposureCutoff).Scan(&active)
+			AND coalesce(p.first_opened_at,p.created_at)<=$7)))`,
+		c.ProblemID, uid, c.MistakeID, c.ExpectedAnswer, c.Problem.StemText, optionsJSON, exposureCutoff, rejectExposure).Scan(&active)
 	return active, err
 }
 

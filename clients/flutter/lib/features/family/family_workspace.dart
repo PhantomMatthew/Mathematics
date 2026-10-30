@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
 import 'family_controller.dart';
+import '../capture/image_capture_page.dart';
+import 'family_coordination.dart';
+import 'family_safety_page.dart';
 
 class FamilyWorkspace extends StatefulWidget {
   const FamilyWorkspace({super.key, this.controller});
@@ -17,13 +20,17 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
   final _granted = <String>{};
   bool _declaration = false, _childDeclaration = false, _confirmed = false;
   String _relationship = 'parent';
-  int? _subject;
+  int? get _subject =>
+      int.tryParse(m.drafts['capture:$_child:subject_id'] ?? '');
   String? _source;
   final _seenAcknowledgements = <String, int>{};
+  int _draftGeneration = 0;
   String get _child => m.childId;
   FamilyController get m => _model!;
-  TextEditingController field(String key) =>
-      _fields.putIfAbsent(key, TextEditingController.new);
+  TextEditingController field(String key) => _fields.putIfAbsent(
+    key,
+    () => TextEditingController(text: m.drafts[key]),
+  );
   String text(String key) => field(key).text.trim();
   @override
   void didChangeDependencies() {
@@ -45,7 +52,6 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
         _childDeclaration = false;
         _confirmed = false;
         _granted.clear();
-        _subject = null;
         _source = null;
         _model = FamilyController(
           scope: scope,
@@ -77,6 +83,12 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
         )) {
           _fields[key]!.clear();
         }
+        for (final entry in m.drafts.entries) {
+          _fields.putIfAbsent(
+            entry.key,
+            () => TextEditingController(text: entry.value),
+          );
+        }
         if (entry.key == 'capture:${m.childId}') _source = null;
       }
     }
@@ -103,6 +115,7 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
     enabled: enabled && !m.busy,
     maxLines: lines,
     onChanged: (_) {
+      m.saveField(key, field(key).text);
       if (key == 'code') {
         m.clearPreview();
         _granted.clear();
@@ -273,7 +286,7 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
         mounted &&
         identical(model, _model) &&
         model.valid) {
-      model.abandon(target);
+      await model.abandon(target);
     }
   }
 
@@ -311,6 +324,34 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           if (m.notice.isNotEmpty) Text(m.notice),
+          action(
+            '修改我自己的独立账号密码',
+            () => showDialog<void>(
+              context: context,
+              builder: (_) => FamilyCredentialChangeDialog(model: m),
+            ),
+          ),
+          action(
+            '本人恢复码 / 有界家庭争议与实际操作员处理',
+            () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => FamilySafetyPage(model: m)),
+            ),
+          ),
+          FamilyCoordination(
+            key: ValueKey('${m.scope}|${m.childId}|$_draftGeneration'),
+            model: m,
+          ),
+          action('清除本机家庭草稿与待确认请求', () async {
+            if (await confirm('仅清除本机内容，服务端可能已保存；不会撤销共享或删除服务端记录。')) {
+              await m.purgeDrafts();
+              if (!mounted) return;
+              setState(() => _draftGeneration++);
+              for (final entry in _fields.entries) {
+                if (m.durable(entry.key)) entry.value.clear();
+              }
+            }
+          }),
           ExpansionTile(
             title: const Text('我收到的邀请与共享'),
             initiallyExpanded: true,
@@ -478,7 +519,27 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
               ExpansionTile(
                 title: const Text('协助录入'),
                 children: [
-                  const Text('可先在自己的错题本拍照，再复制题目与图片，不复制已有作答及个人笔记。保留家长原题，不是移动。'),
+                  const Text(
+                    '当前操作者是家长。先拍摄 / 相册 / 整页裁切，在家长命名空间审核 OCR，再选择发送给当前授权孩子。家长原题保留，不复制已有作答及个人笔记。发送必须联网。',
+                  ),
+                  action('拍照 / 相册 / 扫描 → 审核 → 选择发送给孩子', () async {
+                    final model = m;
+                    final child = model.childId;
+                    await Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ImageCapturePage(),
+                      ),
+                    );
+                    if (!mounted ||
+                        !identical(model, _model) ||
+                        !model.valid ||
+                        model.childId != child) {
+                      return;
+                    }
+                    _source = null;
+                    await model.loadSources('');
+                  }, allowed: m.can('assist_capture') && !captureLocked),
                   action(
                     '加载学科',
                     () => m.run(() async {
@@ -502,7 +563,12 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
                     allowed: m.can('assist_capture'),
                   ),
                   DropdownButton<int>(
-                    value: _subject,
+                    value:
+                        m.subjects.any(
+                          (s) => int.tryParse('${s['id']}') == _subject,
+                        )
+                        ? _subject
+                        : null,
                     hint: const Text('选择学科'),
                     items: [
                       for (final s in m.subjects)
@@ -513,7 +579,10 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
                     ],
                     onChanged: !m.can('assist_capture') || captureLocked
                         ? null
-                        : (v) => setState(() => _subject = v),
+                        : (v) {
+                            m.saveField('$captureKey:subject_id', '$v');
+                            setState(() {});
+                          },
                   ),
                   input(
                     '$captureKey:stem',
@@ -646,7 +715,9 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
                 ),
             ],
           ),
-          const Text('失败操作仅在当前页面保留原始内容和请求编号，需手动在线重试；不会后台重放。关闭页面不保存邀请码。'),
+          const Text(
+            '录入、计划、陪伴和提议草稿及失败请求按账号、环境和孩子保存；仅手动在线重试，不后台重放。邀请码、交接码、密码与同意确认不保存。',
+          ),
         ],
       ),
     );

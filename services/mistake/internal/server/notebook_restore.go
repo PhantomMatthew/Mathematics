@@ -332,6 +332,9 @@ func (s *MistakeServer) notebookRestoreManifest(ctx context.Context, tx pgx.Tx, 
 		if request == nil {
 			return nil, notebookInvalid("study request required")
 		}
+		if len(p.CreateRequest) == 0 || string(p.CreateRequest) == "null" {
+			p.CreateRequest = notebookValue(request)
+		}
 		if plan.Request.SubjectID != 0 {
 			subject, ok := subjectMap[int16(plan.Request.SubjectID)]
 			if !ok {
@@ -352,6 +355,25 @@ func (s *MistakeServer) notebookRestoreManifest(ctx context.Context, tx pgx.Tx, 
 		}
 		object["request"] = notebookValue(request)
 		p.Payload = notebookValue(object)
+		var create studyRequest
+		if err := json.Unmarshal(p.CreateRequest, &create); err != nil {
+			return nil, notebookInvalid("invalid immutable study creation request")
+		}
+		if create.SubjectID != 0 {
+			subject, ok := subjectMap[int16(create.SubjectID)]
+			if !ok {
+				return nil, notebookInvalid("unknown creation subject")
+			}
+			create.SubjectID = studyInt(subject)
+		}
+		for i, old := range create.KpIDs {
+			kp, ok := kpMap[old]
+			if !ok {
+				return nil, notebookInvalid("unknown creation knowledge point")
+			}
+			create.KpIDs[i] = kp
+		}
+		p.CreateRequest = notebookValue(create)
 		exists, err := notebookRestoreExisting(ctx, tx, "notebook_study_plans", "id", p.ID, p)
 		if err != nil {
 			return nil, err
@@ -359,8 +381,8 @@ func (s *MistakeServer) notebookRestoreManifest(ctx context.Context, tx pgx.Tx, 
 		if exists {
 			continue
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO notebook_study_plans(id,user_id,payload,created_at,updated_at)
-				VALUES($1,$2,$3,$4,$5)`, p.ID, uid, p.Payload, p.CreatedAt, p.UpdatedAt); err != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO notebook_study_plans(id,user_id,payload,created_at,updated_at,create_request)
+				VALUES($1,$2,$3,$4,$5,$6)`, p.ID, uid, p.Payload, p.CreatedAt, p.UpdatedAt, p.CreateRequest); err != nil {
 			return nil, err
 		}
 	}

@@ -45,6 +45,18 @@ final class AppEnvironment: ObservableObject {
     @Published var pendingPracticeSetID: UUID?
     /// 推送深链请求打开的班级/教师作业页（设置 sheet 内消费）
     @Published var pendingClassRoute: PushRoute?
+    @MainActor @Published var focusSession: FocusSession?
+    @MainActor @Published var focusRevision = 0
+    @MainActor
+    func restoreFocus() async {
+        guard isLoggedIn, let notebook, let scope = await notebook.notebookScope() else { return }
+        if let focusSession, await focusSession.validateScope() { return }
+        let session = FocusSession(deviceID: DeviceID.current.uuidString.lowercased(), send: { path, method, body in
+            try await notebook.scopedNotebookRequest(path: path, method: method, body: body, scope: scope)
+        }, sameAccount: { await notebook.notebookScope() == scope })
+        focusSession = session
+        try? await session.reload()
+    }
     private let sessionRestorer: (@Sendable () async -> Bool)?
 
     init(auth: AuthService, review: ReviewService, mistakes: MistakeService, tags: TagService, knowledge: KnowledgeService, deadLetters: DeadLetterService, capture: CaptureService, practice: PracticeService, stats: StatsService, export: ExportService, pushTokens: PushTokenService, profile: ProfileService, sync: SyncTriggerService, onDeviceOCR: OnDeviceTextRecognizing, org: OrgService = UnavailableOrgService(), isLoggedIn: Bool = false, syncScheduler: SyncScheduler? = nil, signOut: SignOutCoordinator? = nil, sessionRestorer: (@Sendable () async -> Bool)? = nil) {
@@ -89,6 +101,7 @@ final class AppEnvironment: ObservableObject {
     /// 登出完成（手动或会话失效自动登出）：回登录页
     @MainActor
     func didSignOut() {
+        focusSession?.invalidate(); focusSession = nil
         isRestoringSession = false
         syncErrorMessage = nil
         isLoggedIn = false
@@ -140,6 +153,7 @@ final class AppEnvironment: ObservableObject {
 
     @MainActor
     func logout() {
+        focusSession?.invalidate(); focusSession = nil
         guard let signOut else {
             isLoggedIn = false
             return
@@ -163,6 +177,8 @@ enum MainTab: Hashable {
 
 /// 认证：手机号 + 验证码（openapi.yaml /auth/*）
 protocol AuthService: Sendable {
+    func previewLearnerHandoff(code: String) async throws -> JSONValue
+    func learnerLogin(credentials: JSONValue) async throws
     /// 发送短信验证码（60s 重发间隔）
     func sendCode(phone: String) async throws
     /// 验证码登录（未注册自动注册）。
@@ -172,6 +188,12 @@ protocol AuthService: Sendable {
 }
 
 extension AuthService {
+    func previewLearnerHandoff(code: String) async throws -> JSONValue {
+        throw NotebookInput.InputError.invalid("此环境未配置独立学习账号服务")
+    }
+    func learnerLogin(credentials: JSONValue) async throws {
+        throw NotebookInput.InputError.invalid("此环境未配置独立学习账号服务")
+    }
     /// 常规登录入口（不确认恢复，保持既有调用点不变）
     func login(phone: String, code: String) async throws {
         try await login(phone: phone, code: code, confirmRestore: false)

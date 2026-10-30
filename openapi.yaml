@@ -8,6 +8,7 @@ info:
     全局约定：
     - 基础同步实体的变更走 /sync/push；学习工作台与 /learning/** 使用独立鉴权接口。
       客户端可持久化待提交请求，但不代表这些记录已加入旧的增量同步实体集，见 SYNC_PROTOCOL.md §7。
+      家庭／共享授权、分析开关与报告订阅只在线确认，不进入离线授权重放队列。
     - 时间字段一律 RFC 3339 带时区偏移；传输字段 snake_case
     - 列表分页统一 cursor 制：`?cursor=&limit=` → `{items, next_cursor, has_more}`
     - 错误统一 Error schema；限流 429 + Retry-After
@@ -32,6 +33,1031 @@ tags:
   - { name: family, description: 家庭授权与家长协助；监护声明并非法律身份核验，不签发孩子登录令牌 }
 
 paths:
+  /learning/sessions/current:
+    get:
+      tags: [mistakes]
+      summary: 本人当前手动学习会话；默认无会话，读取不维持学习租约
+      description: 不要求开启额外分析，不接受家庭委托；超时仅暂停，不补造学习时间或自动继续。
+      responses:
+        '200':
+          description: 当前或最近结束的会话及站内提醒；无会话时 session 为 null
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LearningSessionView' }
+  /learning/sessions:
+    post:
+      tags: [mistakes]
+      summary: 本人显式开始学习／休息计时
+      description: 每人至多一个可继续会话；device_id 必须匹配登录凭据中的设备。重试沿用会话 ID，不重启已结束会话，不开启额外分析。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, device_id, goal, work_minutes, break_minutes, reminders_enabled, time_zone]
+              properties:
+                id: { type: string, format: uuid }
+                device_id: { type: string, format: uuid }
+                goal: { type: string, maxLength: 200 }
+                work_minutes: { type: integer, minimum: 5, maximum: 120, example: 25 }
+                break_minutes: { type: integer, minimum: 1, maximum: 30, example: 5 }
+                reminders_enabled: { type: boolean }
+                time_zone: { type: string, example: Asia/Shanghai }
+      responses:
+        '200': { description: LearningSessionView；本人主动请求的业务计时，不是专注度或学习效果证明 }
+        '409': { description: 已有可继续会话，或相同 ID 用于不同设置 }
+  /learning/sessions/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [mistakes]
+      summary: 本人会话详情；不刷新前台租约
+      responses:
+        '200': { description: LearningSessionView；核验账号与租约，失效时间不累计 }
+        '404': { description: 会话不存在、已清理或不属于本人 }
+  /learning/sessions/{id}/heartbeat:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 原设备前台确认会话间隔；后台不发送
+      description: 建议每 15 秒发送。仅累计 45 秒租约内有连续确认的工作间隔；过期暂停，重试或读取不重复计时。所有操作与心跳串行，冲突后读取而非自动接管。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [device_id, expected_revision]
+              properties:
+                device_id: { type: string, format: uuid }
+                expected_revision: { type: integer, minimum: 0 }
+      responses:
+        '200': { description: LearningSessionView；可包含稳定 ID 的休息提醒 }
+        '409': { description: 版本、设备租约或会话状态冲突；重新读取，不自动继续 }
+  /learning/sessions/{id}/commands:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 本人暂停、继续、休息、稍后、跳过、结束或调整设置
+      description: 休息结束只提示继续，不自动恢复工作。后台暂停是尽力在线请求，失败由租约超时兜底。原设备之外的继续必须是本人显式接管，不依靠自动心跳。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [request_id, action, expected_revision, device_id]
+              properties:
+                request_id: { type: string, format: uuid, description: 命令重试沿用原 ID 与内容，不是路径中的会话 ID }
+                action: { type: string, enum: [pause, resume, start_break, skip_break, snooze, end, configure, switch_task] }
+                expected_revision: { type: integer, minimum: 0 }
+                device_id: { type: string, format: uuid }
+                reason: { type: string, enum: [manual, background] }
+                goal: { type: string, maxLength: 200, description: 仅 switch_task 必填；保留累计会话时间，重置提醒周期并暂停，需本人继续 }
+                minutes: { type: integer, minimum: 1, maximum: 30, description: snooze 的延后分钟数 }
+                work_minutes: { type: integer, minimum: 5, maximum: 120 }
+                break_minutes: { type: integer, minimum: 1, maximum: 30 }
+                reminders_enabled: { type: boolean }
+                time_zone: { type: string }
+      responses:
+        '200': { description: LearningSessionView；提醒受本会话开关、现有 review 偏好及免打扰控制，同一到期 ID 不重复弹出 }
+        '409': { description: 版本、状态、租约或命令 ID 内容冲突；不静默重放用户决定 }
+  /learning/sessions/data:
+    delete:
+      tags: [mistakes]
+      summary: 本人停止会话并清理计时数据
+      description: 与分析清理独立，不删除错题、作答或报告，不重新开启任何权限。保留有界幂等墓碑，拒绝旧开始／命令重放；注销清理且恢复后不自动开始。
+      responses:
+        '200': { description: 清理后的 LearningSessionView，session 为 null }
+  /learning/tutor/sessions:
+    get:
+      tags: [mistakes]
+      summary: 本人当前仍获准的有界辅导列表
+      responses:
+        '200': { description: '{items}；最多100个会话，仅显示当前来源仍有效的记录' }
+    post:
+      tags: [mistakes]
+      summary: 本人明确选择来源并开启引导式辅导
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TutorCreate' } } } }
+      responses:
+        '200': { description: 本人会话；辅助不作为独立掌握证据 }
+    delete:
+      tags: [mistakes]
+      summary: 本人删除全部辅导内容，不恢复独立作答资格
+      responses:
+        '200': { description: '{deleted:true}；保留有界非内容幂等墓碑与辅助标记' }
+  /learning/tutor/sessions/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [mistakes]
+      summary: 本人读取会话、真实引用及模型来源
+      responses:
+        '200': { description: 会话及消息；引用按当前权限校验，含 uncertainty 和 provenance }
+    delete:
+      tags: [mistakes]
+      summary: 本人删除此会话
+      responses:
+        '200': { description: '{deleted:true}' }
+  /learning/tutor/sessions/{id}/preview:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 查看即将发送给模型的精确文字，不调用模型
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TutorMessage' } } } }
+      responses:
+        '200': { description: '{preview_token,messages,disclosure}；仅明确选择的获准上下文，不自动附加图片或隐藏答案' }
+  /learning/tutor/sessions/{id}/messages:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 确认预览后发送一次引导消息
+      description: 预览令牌绑定当前上下文，外部处理须明确同意。最多20轮、每人每日40次AI预留，超时25秒；未知结果的请求不自动重发，不代执行权限或计划。
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TutorSend' } } } }
+      responses:
+        '200': { description: 更新后的会话；显式 reveal_answer 才进入答案揭示模式，模型结果不是认证结论 }
+        '409': { description: 预览已变更、请求冲突或先前结果不明，须读取状态，不自动重发 }
+  /learning/tutor/sessions/{id}/feedback:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 本人标记或纠正辅导消息
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [message_id, kind, text], properties: { message_id: { type: string, format: uuid }, kind: { type: string, enum: [flag, correction] }, text: { type: string } } } } } }
+      responses:
+        '200': { description: 会话反馈，不自动改变知识、作答或掌握状态 }
+  /learning/assessments:
+    get:
+      tags: [mistakes]
+      summary: 本人当前获准的过程评估列表
+      responses:
+        '200': { description: '{items}；最多100项，90天保留' }
+    post:
+      tags: [mistakes]
+      summary: 为本人获准来源建立过程判卷或人工清单
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [id, source, mode], properties: { id: { type: string, format: uuid }, source: { $ref: '#/components/schemas/AssistedLearningSource' }, mode: { type: string, enum: [handwritten, oral, lab, practical] } } } } } }
+      responses:
+        '200': { description: 评估、已有本人OCR来源或诚实的待人工转写状态；不伪造手写识别置信度 }
+    delete:
+      tags: [mistakes]
+      summary: 本人删除全部评估内容
+      responses:
+        '200': { description: '{deleted:true}' }
+  /learning/assessments/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [mistakes]
+      summary: 本人读取原始转写、校订、评分依据及复核记录
+      responses:
+        '200': { description: 当前来源仍有效的评估；模型暂定成绩与本人决定分离 }
+    delete:
+      tags: [mistakes]
+      summary: 本人删除此评估
+      responses:
+        '200': { description: '{deleted:true}' }
+  /learning/assessments/{id}/transcription:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 本人校对并确认手写转写
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [text, confirmed], properties: { text: { type: string }, confirmed: { type: boolean, enum: [true] } } } } } }
+      responses:
+        '200': { description: 评估及保留原始来源的校订历史 }
+  /learning/assessments/{id}/rubric:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 设置本人声明的步骤评分依据，不伪装专家审核
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [steps, declaration], properties: { declaration: { type: string, enum: [user_declared] }, steps: { type: array, items: { $ref: '#/components/schemas/AssessmentRubricStep' } } } } } } }
+      responses:
+        '200': { description: 有界评分依据与评估，旧评分和旧预览失效 }
+  /learning/assessments/{id}/preview:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 查看过程判卷将发送的精确文字
+      responses:
+        '200': { description: '{preview_token,messages,disclosure}；确认转写和评分依据后才提供' }
+  /learning/assessments/{id}/grade:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 明确同意后获取手写过程的暂定步骤得分
+      description: 不认证掌握或专业能力；口语、实验、实践拒绝自动评分，只保留有真实证据的人工清单。
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [request_id, preview_token, external_consent], properties: { request_id: { type: string, format: uuid }, preview_token: { type: string }, external_consent: { type: boolean, enum: [true] } } } } } }
+      responses:
+        '200': { description: 暂定逐步得分、未评分项和模型来源；不自动写回作答或掌握 }
+  /learning/assessments/{id}/feedback:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 本人纠正或反馈暂定判卷
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [text], properties: { text: { type: string } } } } } }
+      responses:
+        '200': { description: 带反馈的评估 }
+  /learning/assessments/{id}/finalize:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 本人记录人工复核，不冒充专家或教师认证
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [decision, note, steps], properties: { decision: { type: string, enum: [accepted, rejected, revised] }, note: { type: string }, steps: { type: array, items: { type: object, required: [id, points, evidence], properties: { id: { type: string }, points: { type: number, nullable: true }, evidence: { type: string } } } } } } } } }
+      responses:
+        '200': { description: 与模型分数独立的本人决定；expert_verified=false、certified=false }
+  /learning/analytics/preferences:
+    get:
+      tags: [mistakes]
+      summary: 本人可选站内分析设置；默认关闭，不影响既有学习功能
+      responses:
+        '200':
+          description: 分析开关、乐观版本、必要资料事件的独立用途确认及保留期；旧版开启不自动同意新增事件
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LearningAnalyticsPreferences' }
+    put:
+      tags: [mistakes]
+      summary: 本人在线启停额外分析；关闭同时清理派生数据及订阅
+      description: 不接受家庭委托，不离线重放授权。关闭不删除作答、错题、复习或必要审计。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [enabled, expected_revision]
+              properties:
+                enabled: { type: boolean }
+                expected_revision: { type: integer, minimum: 0 }
+                events_policy_version: { type: string, enum: ['', material-open-v1], description: 本人阅读新增用途后明确同意；空字符串撤回资料打开事件，未提供时不升级旧版同意 }
+      responses:
+        '200': { description: 最新分析设置与版本 }
+        '409': { description: 版本已变更，必须重新读取并由本人决定 }
+  /learning/analytics/events:
+    get:
+      tags: [mistakes]
+      summary: 本人分页查看最小资料打开事件
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 50 } }
+        - { name: cursor, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: '{items,next_cursor}；含客户端声明时间、服务端接收时间与时钟异常标记，不表示阅读完成' }
+    post:
+      tags: [mistakes]
+      summary: 本人当前设备有界补传明确同意后的必要资料事件
+      description: 不接受家庭委托。实际 JWT device_id、当前 consent_revision 与 material-open-v1 同意同时有效才接收；20 条/批、1000 条/人、90 天保留。超过 24 小时的补传丢弃；未来时间不用于排序推断，使用服务器接收时间。相同 ID 内容变化返回冲突。关闭、清理、撤回事件同意、删除资料或注销均清理对应事件；核心学习不依赖成功上传。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [device_id, consent_revision, events]
+              properties:
+                device_id: { type: string, format: uuid }
+                consent_revision: { type: integer, minimum: 0 }
+                events:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [id, kind, source_id, occurred_at]
+                    properties:
+                      id: { type: string, format: uuid }
+                      kind: { type: string, enum: [material.opened] }
+                      source_id: { type: string, format: uuid }
+                      occurred_at: { type: string, format: date-time }
+      responses:
+        '200': { description: '{accepted,duplicates,dropped,consent_revision,server_time}；乱序不改变业务学习结果或掌握状态' }
+        '409': { description: 同意已变更或 ID 内容冲突；客户端丢弃过期授权队列，不用新授权重标旧事件 }
+  /learning/analytics:
+    get:
+      tags: [mistakes]
+      summary: 从现有记录生成本人可追溯证据、发现和行动建议
+      description: 关闭时仅返回 disabled 状态。辅助与自报不晋升为独立掌握；不返回原始答案、题面、图片或完整操作轨迹。限额与证据缺失明确标注。
+      parameters:
+        - { name: days, in: query, schema: { type: integer, enum: [7, 30, 90], default: 30 } }
+      responses:
+        '200': { description: '{enabled,status,window_days,evidence,findings,recommendations,uncertainties,mastery_changed:false}；建议含原因、证据引用、action 和反馈状态' }
+  /learning/analytics/data:
+    delete:
+      tags: [mistakes]
+      summary: 本人关闭分析并删除派生分析数据
+      description: 清理分析报告、反馈、订阅及待发送分析通知；不删除核心学习记录，不恢复旧授权。已送达设备的通知无法远程收回。
+      responses:
+        '200': { description: 清理结果；后续分析保持关闭，正常学习功能保留 }
+  /learning/analytics/recommendations/feedback:
+    get:
+      tags: [mistakes]
+      summary: 本人建议反馈分页读取与显式导出
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 50 } }
+        - { name: cursor, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: '{items,next_cursor}；反馈备注不属于原错题备份，清理分析时同步删除' }
+    post:
+      tags: [mistakes]
+      summary: 本人拒绝或纠正真实建议，不修改原作答或掌握状态
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, recommendation_id, response]
+              properties:
+                id: { type: string, format: uuid, description: 重试沿用相同请求 ID 和内容 }
+                recommendation_id: { type: string }
+                response: { type: string, enum: [dismiss, correct] }
+                note: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: 已保存的建议反馈；不自动确认错因或执行计划 }
+        '409': { description: 请求 ID 已用于不同内容 }
+  /learning/reports/subscription:
+    get:
+      tags: [mistakes]
+      summary: 本人周报／月报订阅与时区设置
+      responses:
+        '200': { description: '{weekly,monthly,time_zone,revision,...}；默认不订阅' }
+    put:
+      tags: [mistakes]
+      summary: 本人在线订阅完整自然周／自然月报告
+      description: 要求额外分析已开启；仅向本人提供站内通知，沿用 review 类别偏好与免打扰，每人 24 小时最多一条；不自动给家长共享。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [weekly, monthly, time_zone, expected_revision]
+              properties:
+                weekly: { type: boolean }
+                monthly: { type: boolean }
+                time_zone: { type: string, example: Asia/Shanghai }
+                expected_revision: { type: integer, minimum: 0 }
+      responses:
+        '200': { description: 最新订阅版本及排期；不补发历史报告洪流 }
+        '409': { description: 尚未本人开启分析，或订阅版本冲突 }
+  /learning/reports:
+    get:
+      tags: [mistakes]
+      summary: 本人派生学习报告分页列表，可用于显式导出
+      description: 不属于原错题备份或 catalog 同步；关闭分析、源数据删除及账号注销后的失效结果不可访问。
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 50 } }
+        - { name: cursor, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: '{items,next_cursor}；每项含周期、时区与时间范围，notification 仅在实际站内通知送达后存在；同一批两种报告受 24 小时通知上限影响可延后提醒' }
+  /learning/reports/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [mistakes]
+      summary: 本人报告详情，重新检查当前权限与源记录有效性
+      responses:
+        '200': { description: '{id,period,window_start,window_end,created_at,payload}；payload 为有界证据与建议，不含原始作答' }
+        '404': { description: 报告不存在、不属于本人或已经失效 }
+  /learning/daily:
+    get:
+      tags: [mistakes]
+      summary: 按日期、时区和预算整合实际学习待办；不把安排视为完成
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date } }
+        - { name: time_zone, in: query, schema: { type: string, example: Asia/Shanghai } }
+        - { name: minutes, in: query, schema: { type: integer, minimum: 1, maximum: 240, default: 30 } }
+      responses:
+        '200': { description: '{date,time_zone,budget_minutes,tasks,scheduled_minutes,overflow,uncertainties}；任务含稳定 id/kind/title/reason/estimated_minutes/resource_id/action_path/evidence_basis，来自真实复习、计划、练习、作业与自测记录' }
+  /learning/progress:
+    get:
+      tags: [mistakes]
+      summary: 本人跨学科学情与阶段趋势，区分自报、辅助及客观证据
+      parameters:
+        - { name: days, in: query, schema: { type: integer, enum: [7, 30, 90], default: 30 } }
+        - { name: subject_id, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: 汇总计数、趋势、薄弱知识点及证据说明；不含原始作答或图片，不认证掌握度 }
+  /learning/diagnosis:
+    get:
+      tags: [mistakes]
+      summary: 基于本人已确认知识点、作答证据和已审核先修关系的可解释诊断
+      responses:
+        '200': { description: 实际证据、知识依赖、适龄展示建议与不确定性；不根据时长或家长作答认定掌握 }
+  /learning/plan-proposals:
+    get:
+      tags: [mistakes]
+      summary: 本人待确认及已回应的计划建议
+      responses:
+        '200': { description: '{items}；包含实际提议者、版本与回应状态' }
+    post:
+      tags: [mistakes]
+      summary: 本人提出新计划或现有计划调整
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LearningPlanProposal' }
+      responses:
+        '200': { description: 建议记录；不自动替本人接受或完成任务 }
+  /learning/plan-proposals/{id}/respond:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 仅学习者本人接受或拒绝计划建议，保留既有完成历史
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, base_updated_at]
+              properties:
+                decision: { type: string, enum: [accept, reject] }
+                base_updated_at: { type: string, format: date-time }
+      responses:
+        '200': { description: 已回应建议及相应计划结果；相同回应可重试 }
+        '409': { description: 建议或目标计划版本冲突，不能覆盖学习者后续变更 }
+  /family/children/{child_id}/plan-proposals:
+    parameters:
+      - { name: child_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [family]
+      summary: 按 manage_plans 授权查看建议
+      responses:
+        '200': { description: '{items}' }
+    post:
+      tags: [family]
+      summary: 家长提出计划或调整，学习者本人决定是否接受；记录真实操作者
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LearningPlanProposal' }
+      responses:
+        '200': { description: 计划建议；稳定请求 UUID 及原内容重试，家长没有代回应或代完成入口 }
+  /family/children/{child_id}/companion-works:
+    parameters:
+      - { name: child_id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [family]
+      summary: 按 companion_work 授权陪伴作答，明确阅读、提示或代答等辅助
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, answer, status, assistance, learner_participated]
+              properties:
+                id: { type: string, format: uuid }
+                mistake_id: { type: string, format: uuid }
+                paper_id: { type: string, format: uuid }
+                question_id: { type: string, format: uuid }
+                answer: { type: string }
+                status: { type: string }
+                confidence: { type: integer, minimum: 0, maximum: 100 }
+                duration_seconds: { type: integer, minimum: 0 }
+                steps: { type: array, items: { type: object } }
+                assistance: { type: string, enum: [none, reading, hint, worked_example, dictated] }
+                learner_participated: { type: boolean, enum: [true] }
+      responses:
+        '200': { description: 具有实际家长与学习者归属的不可覆写作答，始终 independent:false，不计作独立客观掌握证据 }
+  /family/children/{child_id}/progress:
+    parameters:
+      - { name: child_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [family]
+      summary: 按 read_progress 授权查看阶段汇总和趋势，不开放原始答案或图片
+      parameters:
+        - { name: days, in: query, schema: { type: integer, enum: [7, 30, 90] } }
+        - { name: subject_id, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: 真实孩子数据的脱离原始作答汇总，包含证据边界 }
+  /family/children/{child_id}/diagnosis:
+    parameters:
+      - { name: child_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [family]
+      summary: 按 read_progress 授权查看可解释诊断，不开放原始作答
+      responses:
+        '200': { description: 聚合证据、建议和不确定性 }
+  /family/children/{child_id}/feedback:
+    parameters:
+      - { name: child_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [family]
+      summary: 按 read_feedback 授权查看反馈摘要与来源，不开放被评阅的完整作答
+      responses:
+        '200': { description: 明确区分真实账号教师评阅、自评及未核验导入；保留实际来源，不认证法定教师资质 }
+  /learning/teacher-shares:
+    get:
+      tags: [mistakes]
+      summary: 学习者本人管理已选作答的教师共享
+      responses:
+        '200': { description: '{items}，包含已撤销共享及版本' }
+    post:
+      tags: [mistakes]
+      summary: 主动向同班的实际教师共享一份选定作答，不授权整个账号
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, work_id, teacher_id, class_id]
+              properties:
+                id: { type: string, format: uuid }
+                work_id: { type: string, format: uuid }
+                teacher_id: { type: string, format: uuid }
+                class_id: { type: string, format: uuid }
+      responses:
+        '200': { description: 共享记录；校验作答所有权、班级实际角色、活跃成员与同意状态 }
+  /learning/teacher-shares/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    delete:
+      tags: [mistakes]
+      summary: 学习者撤销单份作答共享；教师后续访问和反馈均需重新检查
+      responses:
+        '200': { description: 已撤销 }
+  /learning/teacher-reviews:
+    get:
+      tags: [mistakes]
+      summary: 实际教师账号的已授权评阅列表
+      responses:
+        '200': { description: '{items}；不授予任意学生数据的通用访问权' }
+  /learning/teacher-reviews/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [mistakes]
+      summary: 教师读取指定授权作答，每次复核班级、同意及共享有效性
+      responses:
+        '200': { description: 指定共享与作答，不含其他学习记录 }
+  /learning/teacher-reviews/{id}/feedback:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [mistakes]
+      summary: 实际教师追加有身份归属的反馈，学生导入不能伪造此来源
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [feedback_id, comment]
+              properties:
+                feedback_id: { type: string, format: uuid }
+                step_id: { type: string, format: uuid }
+                comment: { type: string }
+                earned_score: { type: number }
+                max_score: { type: number }
+                is_correct: { type: boolean }
+      responses:
+        '200': { description: teacher_review 反馈，记录实际作者、角色和班级；不自动改变掌握度 }
+
+  /auth/learner/recovery:
+    post:
+      tags: [users]
+      security: []
+      summary: 使用本人保存的一次性恢复码找回独立账号
+      description: 统一失败响应与冷却；成功后旧访问凭据和刷新会话失效，全部旧恢复码作废，无家长重置后门。
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false, required: [username, code, new_password, device_id], properties: { username: { type: string }, code: { type: string }, new_password: { type: string, format: password }, device_id: { type: string, format: uuid } } } } } }
+      responses:
+        '200': { description: LoginResponse，新凭据及会话 }
+        '401': { description: 统一恢复失败，不透露账号或恢复码是否存在 }
+  /family/recovery:
+    get:
+      tags: [users]
+      summary: 本人恢复码状态，不返回码或摘要
+      responses:
+        '200': { description: '{available,remaining,generated_at,regenerate_required}' }
+  /family/recovery-codes:
+    post:
+      tags: [users]
+      summary: 本人验证当前密码后重新生成8个恢复码
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RecoveryPassword' } } } }
+      responses:
+        '200': { description: 状态及仅本次返回的 codes；新批次使旧码失效，不存明文、不加入草稿或备份 }
+  /family/recovery-codes/revoke:
+    post:
+      tags: [users]
+      summary: 本人验证当前密码后撤销恢复码
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RecoveryPassword' } } } }
+      responses:
+        '200': { description: 恢复码已撤销 }
+  /family/cases/capabilities:
+    get:
+      tags: [users]
+      summary: 查询真实部署的人工处理能力
+      responses:
+        '200': { description: '{human_review_ready,is_operator,blocked_message,legal_identity_verified:false,shared_access_restored:false,retention_days:365}' }
+  /family/cases:
+    get:
+      tags: [users]
+      summary: 本人参与的争议案件
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: cursor, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: '{items,next_cursor}' }
+    post:
+      tags: [users]
+      summary: 从真实争议报告提交人工处理申请
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyCaseCreate' } } } }
+      responses:
+        '200': { description: 案件；未接入实际处理人员时明确显示阻塞，不宣称身份核验完成 }
+  /family/cases/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [users]
+      summary: 参与者或获准处理人员读取案件及有界审计
+      responses:
+        '200': { description: 案件及 audit；不包含私有错题或原始身份证件 }
+  /family/cases/{id}/information:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [users]
+      summary: 参与者补充最小必要说明
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyCaseMutation' } } } }
+      responses:
+        '200': { description: 当前案件及单调版本，不自动恢复共享 }
+  /family/cases/{id}/appeals:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [users]
+      summary: 参与者针对裁决提交有界申诉
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyCaseMutation' } } } }
+      responses:
+        '200': { description: 申诉后的案件，仍不恢复共享 }
+  /family/operator/cases:
+    get:
+      tags: [users]
+      summary: 显式配置的处理人员读取受限案件队列
+      responses:
+        '200': { description: '{items,next_cursor}；FAMILY_CASE_OPERATOR_IDS 默认无处理人员' }
+  /family/operator/cases/{id}/accept:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [users]
+      summary: 获准人员受理案件
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyCaseAccept' } } } }
+      responses:
+        '200': { description: 已受理案件 }
+  /family/operator/cases/{id}/request-information:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [users]
+      summary: 获准人员请求参与者补充说明
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyCaseRequestInformation' } } } }
+      responses:
+        '200': { description: 待补充案件 }
+  /family/operator/cases/{id}/decision:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [users]
+      summary: 获准人员记录带依据的人工处理决定
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FamilyCaseDecision' } } } }
+      responses:
+        '200': { description: 保留裁决依据与审计，不认证法定监护身份，不自动恢复权限；任何重新共享仍需学习者新授权 }
+  /auth/learner/handoff/preview:
+    post:
+      tags: [auth, family]
+      security: []
+      summary: 预览受管理档案的一次性交接；不自动登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, writeOnly: true }
+      responses:
+        '200': { description: 'id、child_id、nickname、parent_name、requested_scopes、expires_at、verification；15 分钟有效，不是法定监护身份核验' }
+  /auth/learner/handoff/accept:
+    post:
+      tags: [auth, family]
+      security: []
+      summary: 学习者确认交接、设置私有凭据并选择共享；保留原学习档案 UUID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/LearnerCredentials' }
+                - type: object
+                  required: [code, granted_scopes, confirmed]
+                  properties:
+                    code: { type: string, writeOnly: true }
+                    granted_scopes: { $ref: '#/components/schemas/FamilyScopes' }
+                    confirmed: { type: boolean, enum: [true] }
+      responses:
+        '200': { description: '标准 LoginResponse；令牌/刷新令牌/user，no-store。邀请码一次消费，丢失响应后使用已设置的凭据登录，不回放令牌' }
+  /auth/learner/login:
+    post:
+      tags: [auth]
+      security: []
+      summary: 免手机号学习者凭据登录；与其他认证接口共享严格 IP 限流
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LearnerCredentials' }
+      responses:
+        '200': { description: 标准 LoginResponse；Argon2id 私有凭据、既有刷新轮换，no-store }
+        '401': { description: 统一认证失败，不披露用户名是否存在 }
+        '429': { description: 登录失败冷却或认证限流；五次失败冷却 15 分钟 }
+  /family/handoffs:
+    post:
+      tags: [family]
+      summary: 原创建者为尚未接管的受管理档案创建交接；不能作为接管后的登录后门
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [child_id, confirmed]
+              properties:
+                child_id: { type: string, format: uuid }
+                confirmed: { type: boolean, enum: [true] }
+      responses:
+        '200': { description: '{id,code,expires_at,child_id}；码仅本次明文返回，不能持久化进草稿' }
+  /family/handoffs/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    delete:
+      tags: [family]
+      summary: 原创建者撤销未消费交接
+      responses:
+        '200': { description: '{id,status}' }
+  /family/credentials/change:
+    post:
+      tags: [family]
+      summary: 学习者凭当前密码修改私有密码；家长不能代重置
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, new_password]
+              properties:
+                current_password: { type: string, writeOnly: true }
+                new_password: { type: string, minLength: 12, maxLength: 128, writeOnly: true }
+      responses:
+        '200': { description: '{status:"changed"}；撤销所有刷新会话，既有 access JWT 保留正常到期窗口；暂不提供密码找回后门' }
+  /family/disputes:
+    get:
+      tags: [family]
+      summary: 关系参与方查看本人争议记录
+      responses:
+        '200': { description: '{items,next_cursor}；支持 limit/cursor' }
+    post:
+      tags: [family]
+      summary: 参与方报告争议并停止共享；不冒充人工裁决或身份核验
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, relationship_id, reason]
+              properties:
+                id: { type: string, format: uuid }
+                relationship_id: { type: string, format: uuid }
+                reason: { type: string, maxLength: 2000 }
+      responses:
+        '200': { description: 争议记录；撤销授权且禁止家长自行重新激活，后续裁决需外部受控流程 }
+
+  /knowledge/content:
+    get:
+      tags: [knowledge]
+      summary: 已发布讲义／本人贡献／授权审核队列；公开读取不泄露新版草稿
+      parameters:
+        - { name: kp_id, in: query, schema: { type: integer, format: int64 } }
+        - { name: scope, in: query, schema: { type: string, enum: [published, mine, review], default: published } }
+        - { name: cursor, in: query, schema: { type: string, format: uuid } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 50 } }
+      responses:
+        '200': { description: '{items,can_review,has_more,next_cursor,review_authority}；审核者由 KNOWLEDGE_CONTENT_REVIEWER_IDS 配置，不证明法定教师资质' }
+    post:
+      tags: [knowledge]
+      summary: 提交原创或有权分享的讲义草稿；不自动审核、发布或改变教材审核状态
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/ContentContributionFields' }
+                - type: object
+                  required: [id, kp_id]
+                  properties:
+                    id: { type: string, format: uuid }
+                    kp_id: { type: integer, format: int64 }
+      responses:
+        '200': { description: '平铺讲义字段及 id/kp_id/author_id/revision/status/published_revision?/审核与时间字段；同 ID 同原始内容可重试，不覆盖后续编辑' }
+  /knowledge/content/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [knowledge]
+      summary: 作者／授权审核者读取当前版本，其他学习者只能读取最后发布版本
+      responses:
+        '200': { description: 讲义文档；无可见发布版本时返回 404 }
+    put:
+      tags: [knowledge]
+      summary: 作者乐观并发编辑，创建新草稿版本，不覆写历史
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/ContentContributionFields' }
+                - { $ref: '#/components/schemas/ContentRevisionRequest' }
+      responses:
+        '200': { description: 新版本；原发布版本仍可见，直到新版本独立审核发布 }
+        '409': { description: 内容版本冲突，保留原编辑供刷新核对 }
+  /knowledge/content/{id}/submit:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [knowledge]
+      summary: 作者送审当前草稿；审核中不能修改正文
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContentRevisionRequest' }
+      responses:
+        '200': { description: in_review 版本 }
+  /knowledge/content/{id}/review:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [knowledge]
+      summary: 部署授权审核者审核，禁止作者自行批准
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/ContentRevisionRequest' }
+                - type: object
+                  required: [decision, comment]
+                  properties:
+                    decision: { type: string, enum: [approve, request_changes] }
+                    comment: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '200': { description: approved 或 changes_requested，记录真实审核账号及时间 }
+  /knowledge/content/{id}/publish:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [knowledge]
+      summary: 授权审核者发布已批准版本，原作者不能自行发布
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContentRevisionRequest' }
+      responses:
+        '200': { description: published；进入讲义目录及错题补学入口，不等于整套教材通过审核 }
+  /knowledge/content/{id}/rollback:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [knowledge]
+      summary: 审核者将先前已发布讲义恢复为新版本，保留历史及原因
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/ContentRevisionRequest' }
+                - type: object
+                  required: [target_revision, reason]
+                  properties:
+                    target_revision: { type: integer, minimum: 1 }
+                    reason: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '200': { description: 新的 published 版本；不允许回滚到未经发布审核的内容 }
+  /knowledge/content/{id}/withdraw:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [knowledge]
+      summary: 作者或审核者停止公开讲义；保留历史，重新发布需重新审核
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/ContentRevisionRequest' }
+                - type: object
+                  required: [reason]
+                  properties:
+                    reason: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '200': { description: 已停止公开，普通学习者不能继续查询该讲义及其历史 }
+  /knowledge/content/{id}/history:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [knowledge]
+      summary: 分页版本记录；普通学习者仅能看仍公开讲义的已发布版本
+      parameters:
+        - { name: before_revision, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 40, default: 40 } }
+      responses:
+        '200': { description: '{items,limit,has_more,next_before_revision}；历史正文与来源保留，不覆写' }
+  /knowledge/coverage:
+    get:
+      tags: [knowledge]
+      summary: 真实课程／年级内容覆盖矩阵，显式展示缺少审核讲义的知识点数量
+      parameters:
+        - { name: curriculum_id, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: stage, in: query, schema: { type: string, enum: [primary, junior, senior] } }
+      responses:
+        '200': { description: '{items,can_review,coverage_basis,limitations}；items 含课程 metadata、叶子概念／已发布概念／缺口、逐年级 grades 和未分配年级数量，不伪造教师审核或完整 K12 内容' }
+  /knowledge/content/issues:
+    get:
+      tags: [knowledge]
+      summary: 本人纠错记录；授权审核者可处理全部记录
+      responses:
+        '200': { description: '{items,can_review,has_more,next_cursor}；支持 cursor、limit（1–100）' }
+    post:
+      tags: [knowledge]
+      summary: 报告可见讲义或知识点的问题
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, reason]
+              properties:
+                id: { type: string, format: uuid }
+                kp_id: { type: integer, format: int64 }
+                content_id: { type: string, format: uuid }
+                reason: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '200': { description: 纠错记录；至少提供 kp_id 或 content_id，同 ID 同内容可重试 }
+  /knowledge/content/issues/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [knowledge]
+      summary: 授权审核者处理纠错，乐观版本控制防止覆盖
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [base_updated_at, status, response]
+              properties:
+                base_updated_at: { type: string, format: date-time }
+                status: { type: string, enum: [open, resolved, dismissed] }
+                response: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '200': { description: 更新的纠错记录 }
+        '409': { description: 版本冲突 }
+
   # ========== family (online only) ==========
   /family/profile:
     get:
@@ -2095,6 +3121,139 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
 
   schemas:
+    LearningSessionView:
+      type: object
+      properties:
+        session:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string, format: uuid }
+            goal: { type: string }
+            status: { type: string, enum: [working, paused, resting, ended] }
+            device_id: { type: string, format: uuid }
+            revision: { type: integer, minimum: 0 }
+            work_minutes: { type: integer }
+            break_minutes: { type: integer }
+            reminders_enabled: { type: boolean }
+            time_zone: { type: string }
+            work_elapsed_seconds: { type: number, minimum: 0 }
+            work_remaining_seconds: { type: number, minimum: 0 }
+            break_until: { type: string, format: date-time, nullable: true }
+            lease_until: { type: string, format: date-time, nullable: true }
+            pause_reason: { type: string }
+        reminder:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string }
+            kind: { type: string, enum: [break_due, resume_ready] }
+            title: { type: string }
+            reason: { type: string }
+        server_time: { type: string, format: date-time }
+        owner_only: { type: boolean, enum: [true] }
+    AssistedLearningSource:
+      type: object
+      additionalProperties: false
+      required: [kind, id, text]
+      properties:
+        kind: { type: string, enum: [mistake, work, paper, lesson] }
+        id: { type: string, format: uuid }
+        question_id: { type: string, format: uuid }
+        text: { type: string, description: 本人明确选择的当前来源片段，服务端重查权限及内容 }
+    TutorCreate:
+      type: object
+      required: [id, sources, opt_in]
+      properties:
+        id: { type: string, format: uuid }
+        sources: { type: array, items: { $ref: '#/components/schemas/AssistedLearningSource' } }
+        opt_in: { type: boolean, enum: [true] }
+    TutorMessage:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+        reveal_answer: { type: boolean, default: false }
+    TutorSend:
+      allOf:
+        - { $ref: '#/components/schemas/TutorMessage' }
+        - type: object
+          required: [request_id, preview_token, external_consent]
+          properties:
+            request_id: { type: string, format: uuid }
+            preview_token: { type: string }
+            external_consent: { type: boolean, enum: [true] }
+    AssessmentRubricStep:
+      type: object
+      required: [id, criterion, max_points]
+      properties:
+        id: { type: string }
+        criterion: { type: string }
+        max_points: { type: number, minimum: 0 }
+    RecoveryPassword:
+      type: object
+      additionalProperties: false
+      required: [current_password]
+      properties:
+        current_password: { type: string, format: password }
+    FamilyCaseCreate:
+      type: object
+      additionalProperties: false
+      required: [id, request_id, dispute_id, reason]
+      properties:
+        id: { type: string, format: uuid }
+        request_id: { type: string, format: uuid }
+        dispute_id: { type: string, format: uuid }
+        reason: { type: string }
+        external_reference: { type: string, description: 最小外部核验引用，不上传原始身份证件，不代表核验已完成 }
+    FamilyCaseMutation:
+      type: object
+      additionalProperties: false
+      required: [request_id, expected_revision, reason]
+      properties:
+        id: { type: string, format: uuid, description: 可省略，由路径覆盖 }
+        request_id: { type: string, format: uuid }
+        expected_revision: { type: integer, minimum: 1, maximum: 100 }
+        reason: { type: string, minLength: 1, maxLength: 2000 }
+        external_reference: { type: string, pattern: '^[A-Za-z0-9._:-]{0,200}$' }
+    FamilyCaseAccept:
+      type: object
+      additionalProperties: false
+      required: [request_id, expected_revision]
+      properties:
+        id: { type: string, format: uuid, description: 可省略，由路径覆盖 }
+        request_id: { type: string, format: uuid }
+        expected_revision: { type: integer, minimum: 1, maximum: 100 }
+    FamilyCaseRequestInformation:
+      type: object
+      additionalProperties: false
+      required: [request_id, expected_revision, reason]
+      properties:
+        id: { type: string, format: uuid, description: 可省略，由路径覆盖 }
+        request_id: { type: string, format: uuid }
+        expected_revision: { type: integer, minimum: 1, maximum: 100 }
+        reason: { type: string, minLength: 1, maxLength: 2000 }
+    FamilyCaseDecision:
+      type: object
+      additionalProperties: false
+      required: [request_id, expected_revision, reason, decision]
+      properties:
+        id: { type: string, format: uuid, description: 可省略，由路径覆盖 }
+        request_id: { type: string, format: uuid }
+        expected_revision: { type: integer, minimum: 1, maximum: 100 }
+        reason: { type: string, minLength: 1, maxLength: 2000 }
+        external_reference: { type: string, pattern: '^[A-Za-z0-9._:-]{0,200}$' }
+        decision: { type: string, enum: [uphold_restriction, close_no_finding] }
+    LearningAnalyticsPreferences:
+      type: object
+      properties:
+        enabled: { type: boolean, default: false }
+        revision: { type: integer, minimum: 0 }
+        policy_version: { type: string, example: in-app-v1 }
+        retention_days: { type: integer, example: 90 }
+        raw_events_collected: { type: boolean, default: false }
+        semantic_events_enabled: { type: boolean, default: false }
+        events_policy_version: { type: string, enum: ['', material-open-v1] }
     LearningPaperInput:
       type: object
       required: [id, name, subject_id, kind, occurred_on, questions]
@@ -2167,7 +3326,52 @@ components:
     FamilyScopes:
       type: array
       uniqueItems: true
-      items: { type: string, enum: [read_summary, assist_capture, manage_plans] }
+      items: { type: string, enum: [read_summary, assist_capture, manage_plans, read_progress, read_feedback, companion_work] }
+    LearnerCredentials:
+      type: object
+      required: [username, password, device_id]
+      properties:
+        username: { type: string, minLength: 6, maxLength: 40, description: 标准化 ASCII 私有用户名，不代表实名身份 }
+        password: { type: string, minLength: 12, maxLength: 128, writeOnly: true }
+        device_id: { type: string, format: uuid }
+    LearningPlanProposal:
+      type: object
+      required: [id, settings]
+      properties:
+        id: { type: string, format: uuid }
+        plan_id: { type: string, format: uuid, description: 省略时建议新建计划 }
+        base_updated_at: { type: string, format: date-time, description: 调整既有计划时须提供对应版本 }
+        note: { type: string }
+        settings:
+          type: object
+          required: [name, exam_date, time_zone, minutes_per_day]
+          properties:
+            name: { type: string }
+            exam_date: { type: string, format: date }
+            time_zone: { type: string }
+            minutes_per_day: { type: integer }
+            estimated_minutes_per_question: { type: integer }
+            subject_id: { type: integer }
+            notebook_id: { type: string, format: uuid }
+            kp_ids: { type: array, items: { type: integer, format: int64 } }
+    ContentRevisionRequest:
+      type: object
+      required: [base_revision]
+      properties:
+        base_revision: { type: integer, minimum: 1 }
+    ContentContributionFields:
+      type: object
+      required: [title, explanation, source_title, license]
+      properties:
+        title: { type: string, maxLength: 160 }
+        explanation: { type: string, maxLength: 20000 }
+        worked_example: { type: string, maxLength: 20000 }
+        practice_prompt: { type: string, maxLength: 20000 }
+        practice_answer: { type: string, maxLength: 20000 }
+        source_title: { type: string, maxLength: 200 }
+        source_url: { type: string, format: uri, description: 仅 HTTP(S) 来源记录，不自动抓取；禁止嵌入凭据 }
+        license: { type: string, enum: [original, cc_by, cc_by_sa, permission, public_domain, reference_only], description: 权利声明，不是自动版权核验；reference_only 只能记录来源链接，不得含复制正文 }
+        change_note: { type: string, maxLength: 2000 }
     Error:
       type: object
       required: [code, message]

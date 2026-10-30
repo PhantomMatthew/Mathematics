@@ -25,20 +25,37 @@ private fun FamilyPermissions(selected: Set<String>, allowed: Set<String> = fami
 }
 
 @Composable
-fun FamilyWorkspace(state: AppState) {
+fun FamilyWorkspace(state: AppState, onCapture: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     var model by remember { mutableStateOf<FamilyModel?>(null) }
     val subjects by state.subjects.collectAsState()
     LaunchedEffect(state) {
         state.notebookScope()?.let { identity ->
             model = FamilyModel(identity, { state.notebookScope() },
-                { p, m, b -> state.notebookRequest(p, m, b, identity) })
+                send = { p, m, b -> state.notebookRequest(p, m, b, identity) })
             model?.load()
         }
     }
     val m = model
     if (m == null) { Text("请登录并连接在线服务，家庭权限操作不能离线发送"); return }
-    val fields = remember(m.identity) { mutableStateMapOf<String, String>() }
+    var safety by remember(m.identity) { mutableStateOf(false) }
+    if (safety) { FamilySafetyWorkspace(state,m,onBack={safety=false}); return }
+    var capturing by remember(m.identity, m.childId) { mutableStateOf(false) }
+    var importingSheet by remember(m.identity, m.childId) { mutableStateOf(false) }
+    var changingCredentials by remember(m.identity) { mutableStateOf(false) }
+    if (changingCredentials) FamilyCredentialChangeDialog(m) { changingCredentials = false }
+    if (capturing) {
+        Column {
+            Text("操作者：家长 · 目标：${m.child?.get("nickname").familyText()} · 原题留在家长账号，审核后返回选择发送（必须在线）")
+            OutlinedButton(onClick = { capturing = false; scope.launch { m.loadSources("") } }) { Text("返回选择要发送的题目") }
+            if (importingSheet) {
+                OutlinedButton(onClick = { importingSheet = false }) { Text("返回图片录入") }
+                SheetImportScreen(state, onReview = { state.resumeSheetMistake(it, false); importingSheet = false })
+            } else CaptureScreen(state, onCapture, onSheetImport = { importingSheet = true })
+        }
+        return
+    }
+    val fields = remember(m.identity) { mutableStateMapOf<String, String>().apply { putAll(m.draftFields) } }
     var declaration by remember(m.identity) { mutableStateOf(false) }
     var childDeclaration by remember(m.identity) { mutableStateOf(false) }
     var confirmed by remember(m.identity) { mutableStateOf(false) }
@@ -47,7 +64,6 @@ fun FamilyWorkspace(state: AppState) {
     var relationship by remember(m.identity) { mutableStateOf("parent") }
     var code by remember(m.identity) { mutableStateOf("") }
     var createdCode by remember(m.identity) { mutableStateOf<JsonObject?>(null) }
-    var subjectId by remember(m.identity) { mutableStateOf<Int?>(null) }
     var sourceId by remember(m.identity, m.childId) { mutableStateOf("") }
     var revokePath by remember { mutableStateOf<String?>(null) }
     var abandonKey by remember { mutableStateOf<String?>(null) }
@@ -69,8 +85,9 @@ fun FamilyWorkspace(state: AppState) {
     }
     val clipboard = LocalClipboardManager.current
     fun value(key: String) = fields[key].orEmpty().trim()
+    val subjectId = value("capture:${m.childId}:subject_id").toIntOrNull()
     @Composable fun field(key: String, label: String, locked: Boolean = false) {
-        OutlinedTextField(fields[key].orEmpty(), onValueChange = { fields[key] = it }, label = { Text(label) },
+        OutlinedTextField(fields[key].orEmpty(), onValueChange = { fields[key] = it; m.saveField(key, it) }, label = { Text(label) },
             enabled = !m.busy && !locked, modifier = Modifier.fillMaxWidth())
     }
     @Composable fun action(label: String, allowed: Boolean = true, block: suspend () -> Unit) {
@@ -84,6 +101,12 @@ fun FamilyWorkspace(state: AppState) {
         m.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (m.notice.isNotEmpty()) Text(m.notice)
         action("刷新家庭关系") { m.load() }
+        action("修改我自己的独立账号密码") { changingCredentials = true }
+        action("本人恢复码 / 有界家庭争议与实际操作员处理") { safety = true }
+        key(m.identity, m.childId) { FamilyCoordination(m) }
+        action("清除本机家庭草稿与待确认请求（不删除服务端）") {
+            m.purgeDrafts(); fields.keys.filter(m::durable).forEach(fields::remove)
+        }
         Text("我收到的邀请与共享（无需开启家长档案）", style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(code, onValueChange = { code = it; m.clearPreview(); granted = emptySet(); confirmed = false },
             label = { Text("粘贴邀请码（不保存）") }, enabled = !m.busy)
@@ -167,10 +190,14 @@ fun FamilyWorkspace(state: AppState) {
                     Text("不含私密笔记、完整错题正文、屏幕或浏览历史")
                 }
                 Text("协助录入", style = MaterialTheme.typography.titleMedium)
-                Text("可先在自己的错题本拍照，再复制题目与图片，不复制已有作答及个人笔记。保留家长原题，不是移动。")
+                Text("相册 / 图片 / 整页裁切 → 审核 OCR → 返回选择发送给孩子。家长原题保留；发送必须在线，不复制已有作答及个人笔记。")
+                action("相册 / 图片 / 整页裁切并审核", m.can("assist_capture") && !m.locked("capture")) { state.refreshSubjects(); capturing = true }
                 action("加载学科", m.can("assist_capture")) { state.refreshSubjects() }
                 subjects.forEach { subject ->
-                    FilterChip(subjectId == subject.id, onClick = { subjectId = subject.id },
+                    FilterChip(subjectId == subject.id, onClick = {
+                        val key = "capture:${m.childId}:subject_id"
+                        fields[key] = subject.id.toString(); m.saveField(key,subject.id.toString())
+                    },
                         label = { Text(subject.name) }, enabled = m.can("assist_capture") && !m.locked("capture"))
                 }
                 val capture = "capture:${m.childId}"
@@ -227,7 +254,7 @@ fun FamilyWorkspace(state: AppState) {
             Text("${item["actor_name"].familyText()} · ${item["action"].familyText()} · ${item["status"].familyText()}")
             Text("孩子 ${item["child_id"].familyText()} · ${item["created_at"].familyText()}")
         }
-        Text("不含屏幕截图或浏览历史。失败操作仅在当前页面保留原始内容和请求编号，需手动在线重试；不会后台重放。关闭页面不保存邀请码。")
+        Text("不含屏幕截图或浏览历史。录入、计划、陪伴和提议草稿及失败请求按账号、环境和孩子保存；仅手动在线重试，不后台重放。邀请码、交接码、密码与同意确认不保存。")
         OutlinedButton(onClick = { state.navigate(Screen.Settings) }) { Text("返回设置") }
     }
     createdCode?.let { invite ->

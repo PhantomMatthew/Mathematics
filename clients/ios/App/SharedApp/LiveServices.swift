@@ -34,6 +34,14 @@ final class LiveAuthService: AuthService, @unchecked Sendable {
     func sendCode(phone: String) async throws {
         try await client.sendSMSCode(phone: phone)
     }
+    func previewLearnerHandoff(code: String) async throws -> JSONValue {
+        try await client.previewLearnerHandoff(code: code)
+    }
+    func learnerLogin(credentials: JSONValue) async throws {
+        let pair = try await client.learnerLogin(credentials: credentials)
+        try await session.didLogin(pair: pair)
+        await afterLogin?()
+    }
 
     func login(phone: String, code: String, confirmRestore: Bool) async throws {
         let pair = try await client.login(phone: phone, code: code, confirmRestore: confirmRestore)

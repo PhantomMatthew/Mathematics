@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
@@ -128,6 +129,19 @@ func (s *MistakeServer) Notebook(ctx context.Context, req *mistakev1.NotebookReq
 	if len(req.Payload) > notebookPayloadLimit {
 		return nil, status.Error(codes.ResourceExhausted, "BATCH_TOO_LARGE: notebook payload exceeds 3 MiB")
 	}
+	if _, delegated, actorErr := coordinationActor(ctx, uid); actorErr != nil {
+		return nil, actorErr
+	} else if delegated && req.Operation != "learning.plan-proposal.create" && req.Operation != "learning.companion.create" && req.Operation != "study.plan.create" {
+		if strings.HasPrefix(req.Operation, "learning.analytics.") || strings.HasPrefix(req.Operation, "learning.report.") || strings.HasPrefix(req.Operation, "learning.session.") || strings.HasPrefix(req.Operation, "learning.tutor.") || strings.HasPrefix(req.Operation, "learning.assessment.") {
+			return nil, status.Error(codes.PermissionDenied, "optional learning analytics are owner-only")
+		}
+		readOnly := strings.HasSuffix(req.Operation, ".get") || strings.HasSuffix(req.Operation, ".list") ||
+			req.Operation == "study.report" || req.Operation == "study.hints" || req.Operation == "evidence.summary" ||
+			req.Operation == "evidence.remediation" || req.Operation == "notebook.items"
+		if !readOnly {
+			return nil, status.Error(codes.PermissionDenied, "delegated callers cannot perform learner actions")
+		}
+	}
 	var active bool
 	if err = s.pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM users WHERE id=$1 AND deleted_at IS NULL)`, uid).Scan(&active); err != nil {
 		return nil, notebookDBError(err)
@@ -156,6 +170,26 @@ func (s *MistakeServer) Notebook(ctx context.Context, req *mistakev1.NotebookReq
 	}
 	var raw json.RawMessage
 	switch req.Operation {
+	case "learning.tutor.create", "learning.tutor.list", "learning.tutor.get", "learning.tutor.delete", "learning.tutor.delete-all",
+		"learning.tutor.preview", "learning.tutor.send", "learning.tutor.feedback",
+		"learning.assessment.create", "learning.assessment.list", "learning.assessment.get", "learning.assessment.delete", "learning.assessment.delete-all",
+		"learning.assessment.preview", "learning.assessment.transcription", "learning.assessment.rubric", "learning.assessment.grade",
+		"learning.assessment.feedback", "learning.assessment.finalize":
+		raw, err = s.learningAIOperation(ctx, tx, uid, req.Operation, req.Payload, s.learningLLM)
+	case "learning.session.current", "learning.session.start", "learning.session.get",
+		"learning.session.heartbeat", "learning.session.command", "learning.session.delete":
+		raw, err = learningSessionOperation(ctx, tx, uid, req.Operation, req.Payload, time.Now().UTC())
+	case "learning.analytics.preferences.get", "learning.analytics.preferences.update",
+		"learning.analytics.get", "learning.analytics.delete", "learning.analytics.feedback", "learning.analytics.feedback.list",
+		"learning.analytics.events.record", "learning.analytics.events.list",
+		"learning.report.subscription.get", "learning.report.subscription.update",
+		"learning.report.list", "learning.report.get":
+		raw, err = learningAnalyticsOperation(ctx, tx, uid, req.Operation, req.Payload, time.Now().UTC())
+	case "learning.daily.get", "learning.progress.get", "learning.diagnosis.get",
+		"learning.plan-proposal.create", "learning.plan-proposal.list", "learning.plan-proposal.respond",
+		"learning.companion.create", "learning.teacher-share.create", "learning.teacher-share.list", "learning.teacher-share.revoke",
+		"learning.teacher-review.list", "learning.teacher-review.get", "learning.teacher-review.submit", "learning.teacher-review.dispute", "learning.feedback.list":
+		raw, err = s.learningCoordination(ctx, tx, uid, req.Operation, req.Payload)
 	case "paper.list", "paper.get", "paper.create", "paper.update", "paper.delete",
 		"work.list", "work.get", "work.create", "work.feedback", "work.review":
 		raw, err = s.priorityRecords(ctx, tx, uid, req.Operation, req.Payload)

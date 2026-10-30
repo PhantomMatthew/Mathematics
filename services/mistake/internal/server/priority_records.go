@@ -424,6 +424,13 @@ func (s *MistakeServer) priorityRecords(ctx context.Context, tx pgx.Tx, uid uuid
 				return nil, err
 			}
 			items = append(items, priorityView(d))
+			if kind == "work" {
+				view, err := priorityCoordinationView(ctx, tx, uid, d)
+				if err != nil {
+					return nil, err
+				}
+				items[len(items)-1] = view
+			}
 		}
 		return notebookPage(items, q.Limit), nil
 	}
@@ -551,6 +558,9 @@ func (s *MistakeServer) priorityRecords(ctx context.Context, tx pgx.Tx, uid uuid
 		}
 		_, err := tx.Exec(ctx, `DELETE FROM priority_learning_documents WHERE id=$1 AND user_id=$2`, q.ID, uid)
 		return notebookValue(map[string]bool{"deleted": true}), err
+	}
+	if kind == "work" {
+		return priorityCoordinationView(ctx, tx, uid, d)
 	}
 	return priorityView(d), nil
 }

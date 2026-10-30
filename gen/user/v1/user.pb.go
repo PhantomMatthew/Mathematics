@@ -799,7 +799,7 @@ const file_user_v1_user_proto_rawDesc = "" +
 	"\t_nicknameB\b\n" +
 	"\x06_gradeB\r\n" +
 	"\v_avatar_urlB\r\n" +
-	"\v_avatar_key2\xff\x03\n" +
+	"\v_avatar_key2\xbf\x04\n" +
 	"\vUserService\x12H\n" +
 	"\vSendSmsCode\x12\x1b.user.v1.SendSmsCodeRequest\x1a\x1c.user.v1.SendSmsCodeResponse\x126\n" +
 	"\x05Login\x12\x15.user.v1.LoginRequest\x1a\x16.user.v1.LoginResponse\x12D\n" +
@@ -808,7 +808,8 @@ const file_user_v1_user_proto_rawDesc = "" +
 	"\rDeleteAccount\x12\x1d.user.v1.DeleteAccountRequest\x1a\x1e.user.v1.DeleteAccountResponse\x12-\n" +
 	"\x05GetMe\x12\x15.user.v1.GetMeRequest\x1a\r.user.v1.User\x123\n" +
 	"\bUpdateMe\x12\x18.user.v1.UpdateMeRequest\x1a\r.user.v1.User\x129\n" +
-	"\x06Family\x12\x16.user.v1.FamilyRequest\x1a\x17.user.v1.FamilyResponseB:Z8github.com/phantommatthew/mathematics/gen/user/v1;userv1b\x06proto3"
+	"\x06Family\x12\x16.user.v1.FamilyRequest\x1a\x17.user.v1.FamilyResponse\x12>\n" +
+	"\vLearnerAuth\x12\x16.user.v1.FamilyRequest\x1a\x17.user.v1.FamilyResponseB:Z8github.com/phantommatthew/mathematics/gen/user/v1;userv1b\x06proto3"
 
 var (
 	file_user_v1_user_proto_rawDescOnce sync.Once
@@ -851,16 +852,18 @@ var file_user_v1_user_proto_depIdxs = []int32{
 	12, // 7: user.v1.UserService.GetMe:input_type -> user.v1.GetMeRequest
 	13, // 8: user.v1.UserService.UpdateMe:input_type -> user.v1.UpdateMeRequest
 	0,  // 9: user.v1.UserService.Family:input_type -> user.v1.FamilyRequest
-	4,  // 10: user.v1.UserService.SendSmsCode:output_type -> user.v1.SendSmsCodeResponse
-	6,  // 11: user.v1.UserService.Login:output_type -> user.v1.LoginResponse
-	6,  // 12: user.v1.UserService.RefreshToken:output_type -> user.v1.LoginResponse
-	9,  // 13: user.v1.UserService.Logout:output_type -> user.v1.LogoutResponse
-	11, // 14: user.v1.UserService.DeleteAccount:output_type -> user.v1.DeleteAccountResponse
-	2,  // 15: user.v1.UserService.GetMe:output_type -> user.v1.User
-	2,  // 16: user.v1.UserService.UpdateMe:output_type -> user.v1.User
-	1,  // 17: user.v1.UserService.Family:output_type -> user.v1.FamilyResponse
-	10, // [10:18] is the sub-list for method output_type
-	2,  // [2:10] is the sub-list for method input_type
+	0,  // 10: user.v1.UserService.LearnerAuth:input_type -> user.v1.FamilyRequest
+	4,  // 11: user.v1.UserService.SendSmsCode:output_type -> user.v1.SendSmsCodeResponse
+	6,  // 12: user.v1.UserService.Login:output_type -> user.v1.LoginResponse
+	6,  // 13: user.v1.UserService.RefreshToken:output_type -> user.v1.LoginResponse
+	9,  // 14: user.v1.UserService.Logout:output_type -> user.v1.LogoutResponse
+	11, // 15: user.v1.UserService.DeleteAccount:output_type -> user.v1.DeleteAccountResponse
+	2,  // 16: user.v1.UserService.GetMe:output_type -> user.v1.User
+	2,  // 17: user.v1.UserService.UpdateMe:output_type -> user.v1.User
+	1,  // 18: user.v1.UserService.Family:output_type -> user.v1.FamilyResponse
+	1,  // 19: user.v1.UserService.LearnerAuth:output_type -> user.v1.FamilyResponse
+	11, // [11:20] is the sub-list for method output_type
+	2,  // [2:11] is the sub-list for method input_type
 	2,  // [2:2] is the sub-list for extension type_name
 	2,  // [2:2] is the sub-list for extension extendee
 	0,  // [0:2] is the sub-list for field type_name

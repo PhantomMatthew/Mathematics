@@ -1,0 +1,4 @@
+DROP TRIGGER learning_events_consent ON learning_analytics_preferences;
+DROP FUNCTION erase_optional_learning_events();
+DROP TABLE learning_semantic_events;
+ALTER TABLE learning_analytics_preferences DROP COLUMN events_policy_version;

@@ -3,7 +3,7 @@
 #
 #   scripts/devstack.sh up      # 建库迁移+种子 → 编译 → 起全部服务（含 gateway:9080）
 #   scripts/devstack.sh e2e     # 端到端联调脚本（登录→同步→录入→OCR→复习→练习→导出→知识→统计）
-#   scripts/devstack.sh e2e-extra  # 仅跑扩展步骤 9-18（含 K12、错题闭环、优先补齐功能与家庭授权）
+#   scripts/devstack.sh e2e-extra  # 仅跑扩展步骤 9-27（含 K12、分析报告、会话、事件、辅导评估、恢复与案件）
 #   scripts/devstack.sh status  # 端口/进程检查
 #   scripts/devstack.sh down    # 停全部服务
 #
@@ -423,7 +423,7 @@ JSON
     echo "e2e: ALL GREEN"
 }
 
-# ---------- e2e 扩展（9-18）：每步断言 HTTP 状态与关键字段，失败打印响应并退出非 0 ----------
+# ---------- e2e 扩展（9-27）：每步断言 HTTP 状态与关键字段，失败打印响应并退出非 0 ----------
 # 全部使用随机手机号新用户，可重复运行；不依赖步骤 1-8 的状态。
 
 # call TOKEN METHOD PATH [BODY] → 设置 HTTP（状态码）与 BODY（响应体）
@@ -958,6 +958,515 @@ cmd_e2e_extra() {
     call "$PR_TOKEN" GET "/mistakes/$FA_COPY"; expect_http 200
     call "$UT" GET "/family/children/$FA_MANAGED/summary"; expect_http 200
     echo "家庭工作台 ✓（真实孩子数据、最小授权、图片隔离、稳定重试、审计和即时阻止后续访问）"
+
+    step "19. 独立学习账号（免手机号交接/原档案保留/私有密码/家长不能重置）"
+    local LA_CODE LA_TOKEN LA_USERNAME LA_PASSWORD LA_NEW_PASSWORD LA_MID LA_KP LA_REL
+    LA_KP="$(psql_dev "SELECT id FROM knowledge_points WHERE subject_id=$SUBJECT_ID AND level=3 AND NOT deprecated ORDER BY id LIMIT 1")"
+    LA_MID="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$UT" POST "/family/children/$FA_MANAGED/mistakes" "{\"id\":\"$LA_MID\",\"subject_id\":$SUBJECT_ID,\"content\":{\"stem_text\":\"Preserve this learner history\"},\"kp_ids\":[$LA_KP]}"; expect_http 200
+    call "$UT" POST /family/handoffs "{\"child_id\":\"$FA_MANAGED\",\"confirmed\":true}"; expect_http 200
+    LA_CODE="$(echo "$BODY" | jq -er '.code')"
+    call "" POST /auth/learner/handoff/preview "{\"code\":\"$LA_CODE\"}"; expect_http 200
+    expect_json '.child_id == $child and (.requested_scopes | length) == 6' --arg child "$FA_MANAGED"
+    LA_USERNAME="learner$(uuidgen | tr -d '-' | tr 'A-Z' 'a-z' | cut -c1-12)"
+    LA_PASSWORD="Learner-only-$(uuidgen)"
+    call "" POST /auth/learner/handoff/accept "{\"code\":\"$LA_CODE\",\"username\":\"$LA_USERNAME\",\"password\":\"$LA_PASSWORD\",\"device_id\":\"$DEVICE_ID\",\"granted_scopes\":[\"read_summary\",\"read_progress\",\"read_feedback\",\"assist_capture\",\"manage_plans\",\"companion_work\"],\"confirmed\":true}"; expect_http 200
+    expect_json '.user.id == $child and .user.grade == 2 and (.access_token | length) > 0' --arg child "$FA_MANAGED"
+    LA_TOKEN="$(echo "$BODY" | jq -er '.access_token')"
+    call "$LA_TOKEN" GET "/mistakes/$LA_MID"; expect_http 200
+    expect_json '.content.stem_text == "Preserve this learner history"'
+    call "$UT" POST /family/handoffs "{\"child_id\":\"$FA_MANAGED\",\"confirmed\":true}"
+    case "$HTTP" in 403|409) ;; *) die "接管后家长仍可重新交接: $HTTP $BODY" ;; esac
+    call "$UT" POST /family/children "$FA_CHILD_CREATE"; expect_http 409
+    call "" POST /auth/learner/login "{\"username\":\"$LA_USERNAME\",\"password\":\"incorrect-test-password\",\"device_id\":\"$DEVICE_ID\"}"; expect_http 401
+    call "" POST /auth/learner/login "{\"username\":\"$LA_USERNAME\",\"password\":\"$LA_PASSWORD\",\"device_id\":\"$DEVICE_ID\"}"; expect_http 200
+    LA_TOKEN="$(echo "$BODY" | jq -er '.access_token')"
+    LA_NEW_PASSWORD="Private-new-$(uuidgen)"
+    call "$LA_TOKEN" POST /family/credentials/change "{\"current_password\":\"$LA_PASSWORD\",\"new_password\":\"$LA_NEW_PASSWORD\"}"; expect_http 200
+    call "" POST /auth/learner/login "{\"username\":\"$LA_USERNAME\",\"password\":\"$LA_PASSWORD\",\"device_id\":\"$DEVICE_ID\"}"; expect_http 401
+    call "" POST /auth/learner/login "{\"username\":\"$LA_USERNAME\",\"password\":\"$LA_NEW_PASSWORD\",\"device_id\":\"$DEVICE_ID\"}"; expect_http 200
+    LA_TOKEN="$(echo "$BODY" | jq -er '.access_token')"
+    call "$LA_TOKEN" GET /family/relationships; expect_http 200
+    LA_REL="$(echo "$BODY" | jq -er --arg parent "$UID_" '.items[] | select(.parent_id==$parent and .status=="active") | .id')"
+    expect_json 'all(.items[] | select(.status=="active"); .managed_child == false)'
+    echo "独立学习账号 ✓（原 UUID、免手机号凭据、密码更改和接管后的权限隔离）"
+
+    step "20. 内容治理（真实贡献/草稿隔离/授权审核发布/补学接入/回滚下架）"
+    local CG_ID CG_CREATE CG_ISSUE CG_BASE CG_REVIEWER="${DEVSTACK_CONTENT_REVIEWER_ID:-}" CG_TOKEN CG_PHONE CG_SMS CG_EDIT
+    CG_ID="$(uuidgen | tr 'A-Z' 'a-z')"
+    CG_CREATE="{\"id\":\"$CG_ID\",\"kp_id\":$LA_KP,\"title\":\"检查条件再应用规则\",\"explanation\":\"先写出已知条件，再说明所用规则的适用范围。\",\"worked_example\":\"逐项核对条件，解释每一步依据。\",\"practice_prompt\":\"换一个例子说明规则何时适用。\",\"practice_answer\":\"对照已知条件检查每一步。\",\"source_title\":\"原创联调讲义\",\"license\":\"original\"}"
+    call "$PR_TOKEN" POST /knowledge/content "$CG_CREATE"; expect_http 200
+    call "$PR_TOKEN" POST /knowledge/content "$CG_CREATE"; expect_http 200
+    call "$OT" GET "/knowledge/content/$CG_ID"; expect_http 404
+    call "$PR_TOKEN" POST "/knowledge/content/$CG_ID/submit" '{"base_revision":1}'; expect_http 200
+    call "$PR_TOKEN" POST "/knowledge/content/$CG_ID/review" '{"base_revision":1,"decision":"approve","comment":"Self review is not allowed"}'; expect_http 403
+    call "$OT" POST "/knowledge/content/$CG_ID/publish" '{"base_revision":1}'; expect_http 403
+    call "$PR_TOKEN" GET /knowledge/coverage?stage=primary; expect_http 200
+    expect_json '.coverage_basis == "active_leaf_concepts_with_published_lessons" and (.items | length) > 0'
+    if [ -n "$CG_REVIEWER" ]; then
+        [[ "$CG_REVIEWER" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] || die "审核测试 UUID 无效"
+        printf '%s' "${KNOWLEDGE_CONTENT_REVIEWER_IDS:-}" | tr ',' '\n' | grep -Fxq "$CG_REVIEWER" || die "测试审核者没有部署授权"
+        CG_PHONE="$(psql_dev "SELECT phone FROM users WHERE id='$CG_REVIEWER' AND deleted_at IS NULL")"
+        if [ -z "$CG_PHONE" ]; then
+            CG_PHONE="139$(printf '%08d' $(( (RANDOM * 32768 + RANDOM) % 100000000 )))"
+            psql_dev "INSERT INTO users(id,phone,nickname) VALUES('$CG_REVIEWER','$CG_PHONE','Review fixture')" >/dev/null
+        fi
+        call "" POST /auth/sms-code "{\"phone\":\"$CG_PHONE\"}"; expect_http 204
+        CG_SMS="$(psql_dev "SELECT code FROM sms_codes WHERE phone='$CG_PHONE' AND consumed_at IS NULL ORDER BY id DESC LIMIT 1")"
+        call "" POST /auth/login "{\"phone\":\"$CG_PHONE\",\"code\":\"$CG_SMS\",\"device_id\":\"$DEVICE_ID\"}"; expect_http 200
+        expect_json '.user.id == $id' --arg id "$CG_REVIEWER"
+        CG_TOKEN="$(echo "$BODY" | jq -er '.access_token')"
+        call "$CG_TOKEN" POST "/knowledge/content/$CG_ID/review" '{"base_revision":1,"decision":"approve","comment":"Checked the original explanation and source declaration"}'; expect_http 200
+        call "$CG_TOKEN" POST "/knowledge/content/$CG_ID/publish" '{"base_revision":1}'; expect_http 200
+        call "$OT" GET "/knowledge/content/$CG_ID"; expect_http 200
+        expect_json '.status == "published" and .revision == 1'
+        call "$LA_TOKEN" GET "/mistakes/$LA_MID/remediation"; expect_http 200
+        expect_json '[.knowledge_points[].reviewed_lessons[]? | select(.id==$id)] | length == 1' --arg id "$CG_ID"
+        CG_ISSUE="$(uuidgen | tr 'A-Z' 'a-z')"
+        call "$OT" POST /knowledge/content/issues "{\"id\":\"$CG_ISSUE\",\"content_id\":\"$CG_ID\",\"reason\":\"希望补充条件的反例\"}"; expect_http 200
+        CG_BASE="$(echo "$BODY" | jq -er '.updated_at')"
+        call "$CG_TOKEN" PUT "/knowledge/content/issues/$CG_ISSUE" "{\"base_updated_at\":\"$CG_BASE\",\"status\":\"resolved\",\"response\":\"已安排核对与补充\"}"; expect_http 200
+        CG_EDIT="$(printf '%s' "$CG_CREATE" | jq -c '.base_revision=1 | .title="尚未审核的新标题"')"
+        call "$PR_TOKEN" PUT "/knowledge/content/$CG_ID" "$CG_EDIT"; expect_http 200
+        call "$OT" GET "/knowledge/content/$CG_ID"; expect_http 200
+        expect_json '.revision == 1 and .title == "检查条件再应用规则"'
+        call "$CG_TOKEN" POST "/knowledge/content/$CG_ID/rollback" '{"base_revision":2,"target_revision":1,"reason":"恢复上一个审核版本"}'; expect_http 200
+        expect_json '.revision == 3 and .status == "published"'
+        call "$PR_TOKEN" POST "/knowledge/content/$CG_ID/withdraw" '{"base_revision":3,"reason":"重新核查来源授权"}'; expect_http 200
+        call "$OT" GET "/knowledge/content/$CG_ID"; expect_http 404
+        echo "内容治理 ✓（真实授权审核、补学可见、未审核版本隔离、纠错、回滚与停止公开）"
+    else
+        echo "内容贡献与隔离 ✓（未配置 DEVSTACK_CONTENT_REVIEWER_ID，正向审核发布分支未运行）"
+    fi
+
+    step "21. 学习协作（陪伴作答/计划协商/每日任务/学情/真实教师反馈/争议停止共享）"
+    local CO_WORK CO_REQUEST CO_PROPOSAL CO_BASE CO_CLASS CO_INVITE CO_TEACHER CO_SHARE CO_FEEDBACK CO_DISPUTE
+    CO_WORK="$(uuidgen | tr 'A-Z' 'a-z')"
+    CO_REQUEST="{\"id\":\"$CO_WORK\",\"mistake_id\":\"$LA_MID\",\"answer\":\"COMPANION_ANSWER_E2E\",\"status\":\"uncertain\",\"confidence\":40,\"assistance\":\"reading\",\"learner_participated\":true}"
+    call "$UT" POST "/family/children/$FA_MANAGED/companion-works" "$CO_REQUEST"; expect_http 200
+    expect_json '.independent == false'
+    call "$UT" POST "/family/children/$FA_MANAGED/companion-works" "$CO_REQUEST"; expect_http 200
+    call "$LA_TOKEN" GET "/learning/works/$CO_WORK"; expect_http 200
+    expect_json '.independent == false'
+    CO_PROPOSAL="$(uuidgen | tr 'A-Z' 'a-z')"
+    CO_REQUEST="{\"id\":\"$CO_PROPOSAL\",\"settings\":{\"name\":\"共同协商计划\",\"exam_date\":\"$(date -u +%F)\",\"time_zone\":\"UTC\",\"minutes_per_day\":10},\"note\":\"先一起确认时间预算\"}"
+    call "$UT" POST "/family/children/$FA_MANAGED/plan-proposals" "$CO_REQUEST"; expect_http 200
+    CO_BASE="$(echo "$BODY" | jq -er '.updated_at')"
+    call "$UT" POST "/family/children/$FA_MANAGED/plan-proposals" "$CO_REQUEST"; expect_http 200
+    call "$LA_TOKEN" POST "/learning/plan-proposals/$CO_PROPOSAL/respond" "{\"decision\":\"accept\",\"base_updated_at\":\"$CO_BASE\"}"; expect_http 200
+    call "$LA_TOKEN" POST "/learning/plan-proposals/$CO_PROPOSAL/respond" "{\"decision\":\"accept\",\"base_updated_at\":\"$CO_BASE\"}"; expect_http 200
+    call "$LA_TOKEN" GET /study/plans; expect_http 200
+    expect_json '[.items[] | select(.name=="共同协商计划")] | length == 1'
+    call "$LA_TOKEN" GET "/learning/daily?date=$(date -u +%F)&time_zone=UTC&minutes=10"; expect_http 200
+    expect_json '.budget_minutes == 10 and .scheduled_minutes <= 10 and (.tasks | type=="array")'
+    call "$LA_TOKEN" GET /learning/diagnosis; expect_http 200
+    call "$UT" GET "/family/children/$FA_MANAGED/progress?days=30"; expect_http 200
+    [[ "$BODY" != *COMPANION_ANSWER_E2E* ]] || die "学情汇总泄露原始作答"
+    call "$UT" GET "/family/children/$FA_MANAGED/diagnosis"; expect_http 200
+    [[ "$BODY" != *COMPANION_ANSWER_E2E* ]] || die "学情诊断泄露原始作答"
+    call "$TT" GET /users/me; expect_http 200
+    CO_TEACHER="$(echo "$BODY" | jq -er '.id')"
+    call "$TT" POST "/orgs/$ORG_ID/classes" "{\"name\":\"协作反馈班\",\"grade\":2,\"subject_id\":$SUBJECT_ID}"; expect_created
+    CO_CLASS="$(echo "$BODY" | jq -er '.id')"
+    call "$TT" POST "/classes/$CO_CLASS/invites" '{"role":"STUDENT"}'; expect_created
+    CO_INVITE="$(echo "$BODY" | jq -er '.code')"
+    call "$LA_TOKEN" POST /invites/join "{\"code\":\"$CO_INVITE\",\"consent\":true}"; expect_http 200
+    CO_SHARE="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$LA_TOKEN" POST /learning/teacher-shares "{\"id\":\"$CO_SHARE\",\"work_id\":\"$CO_WORK\",\"teacher_id\":\"$CO_TEACHER\",\"class_id\":\"$CO_CLASS\"}"; expect_http 200
+    call "$OT" GET "/learning/teacher-reviews/$CO_SHARE"
+    case "$HTTP" in 403|404) ;; *) die "无关用户读取教师共享: $HTTP $BODY" ;; esac
+    call "$TT" GET "/learning/teacher-reviews/$CO_SHARE"; expect_http 200
+    CO_FEEDBACK="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$TT" POST "/learning/teacher-reviews/$CO_SHARE/feedback" "{\"feedback_id\":\"$CO_FEEDBACK\",\"comment\":\"请进一步解释规则的适用条件\",\"is_correct\":false}"; expect_http 200
+    call "$UT" GET "/family/children/$FA_MANAGED/feedback"; expect_http 200
+    [[ "$BODY" == *请进一步解释规则的适用条件* && "$BODY" != *COMPANION_ANSWER_E2E* ]] || die "家庭教师反馈缺失或泄露原始作答"
+    call "$LA_TOKEN" DELETE "/learning/teacher-shares/$CO_SHARE"; expect_http 200
+    call "$TT" GET "/learning/teacher-reviews/$CO_SHARE"
+    case "$HTTP" in 403|404) ;; *) die "撤销后教师仍可读取原始作答: $HTTP $BODY" ;; esac
+    CO_DISPUTE="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$LA_TOKEN" POST /family/disputes "{\"id\":\"$CO_DISPUTE\",\"relationship_id\":\"$LA_REL\",\"reason\":\"需要人工核实家庭关系，请先停止共享\"}"; expect_http 200
+    call "$UT" GET "/family/children/$FA_MANAGED/progress"; expect_http 403
+    call "$LA_TOKEN" GET "/learning/works/$CO_WORK"; expect_http 200
+    echo "学习协作 ✓（辅助不算独立完成、本人决定计划、按题共享反馈、可撤销且不泄露原始作答）"
+
+    step "22. 站内分析（默认关闭/真实订正复发证据/辅助来源/建议反馈）"
+    local AN_TOKEN="$LA_TOKEN" AN_UID="$FA_MANAGED" AN_MID="$LA_MID"
+    local AN_REV AN_WRONG AN_CORRECT AN_RECUR AN_BODY AN_CORRECT_EVIDENCE AN_RECUR_EVIDENCE AN_RECOMMENDATION AN_FEEDBACK
+    call "$AN_TOKEN" GET /learning/analytics/preferences; expect_http 200
+    expect_json '.enabled == false and .revision == 0 and .raw_events_collected == false'
+    AN_REV="$(echo "$BODY" | jq -er '.revision')"
+    call "$AN_TOKEN" GET /learning/analytics; expect_http 200
+    expect_json '.enabled == false and .status == "disabled" and ((.evidence // []) | length) == 0'
+    call "$AN_TOKEN" PUT /learning/analytics/preferences '{"enabled":true}'; expect_http 400
+    call "$AN_TOKEN" GET /learning/analytics/preferences; expect_http 200
+    expect_json '.enabled == false and .revision == 0'
+    call "$AN_TOKEN" PUT /learning/reports/subscription \
+        '{"weekly":true,"monthly":false,"time_zone":"UTC","expected_revision":0}'; expect_http 409
+    call "$AN_TOKEN" GET /learning/progress; expect_http 200
+    call "$AN_TOKEN" PUT /learning/analytics/preferences "{\"enabled\":true,\"expected_revision\":$AN_REV}"; expect_http 200
+    expect_json '.enabled == true and .raw_events_collected == false'
+    call "$AN_TOKEN" PUT /learning/analytics/preferences "{\"enabled\":false,\"expected_revision\":$AN_REV}"; expect_http 409
+    AN_WRONG="$(uuidgen | tr 'A-Z' 'a-z')"
+    AN_CORRECT="$(uuidgen | tr 'A-Z' 'a-z')"
+    AN_RECUR="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$AN_TOKEN" POST "/mistakes/$AN_MID/attempts" "{\"id\":\"$AN_WRONG\",\"kind\":\"redo\",\"answer\":\"ANALYTICS_PRIVATE_ANSWER_E2E\",\"is_correct\":false,\"independent\":true,\"hints_used\":false}"; expect_http 200
+    call "$AN_TOKEN" POST "/mistakes/$AN_MID/attempts" "{\"id\":\"$AN_CORRECT\",\"kind\":\"correction\",\"answer\":\"ANALYTICS_PRIVATE_ANSWER_E2E\",\"is_correct\":true,\"independent\":true,\"hints_used\":false}"; expect_http 200
+    call "$AN_TOKEN" POST "/mistakes/$AN_MID/attempts" "{\"id\":\"$AN_RECUR\",\"kind\":\"redo\",\"answer\":\"ANALYTICS_PRIVATE_ANSWER_E2E\",\"is_correct\":false,\"independent\":true,\"hints_used\":false}"; expect_http 200
+    call "$AN_TOKEN" GET /learning/analytics?days=30; expect_http 200
+    expect_json '.enabled == true and .status == "ready" and .mastery_changed == false and (.findings | length) > 0'
+    [[ "$BODY" != *ANALYTICS_PRIVATE_ANSWER_E2E* && "$BODY" != *COMPANION_ANSWER_E2E* ]] || die "分析泄露原始作答"
+    AN_BODY="$BODY"
+    AN_CORRECT_EVIDENCE="$(echo "$AN_BODY" | jq -er --arg id "$AN_CORRECT" '.evidence[] | select(.source_id==$id) | .id')"
+    AN_RECUR_EVIDENCE="$(echo "$AN_BODY" | jq -er --arg id "$AN_RECUR" '.evidence[] | select(.source_id==$id) | .id')"
+    expect_json '[.findings[] | select((.evidence_ids | index($correct)) != null and (.evidence_ids | index($recur)) != null)] | length > 0' \
+        --arg correct "$AN_CORRECT_EVIDENCE" --arg recur "$AN_RECUR_EVIDENCE"
+    expect_json '[.evidence[] | select(.source_id==$work and (.evidence_basis | contains("assisted")))] | length > 0' --arg work "$CO_WORK"
+    AN_RECOMMENDATION="$(echo "$AN_BODY" | jq -er --arg id "$AN_MID" '[.recommendations[] | select(.action.id==$id)][0].id')"
+    AN_FEEDBACK="$(uuidgen | tr 'A-Z' 'a-z')"
+    AN_BODY="{\"id\":\"$AN_FEEDBACK\",\"recommendation_id\":\"$AN_RECOMMENDATION\",\"response\":\"dismiss\",\"note\":\"先按个人安排复习\"}"
+    call "$AN_TOKEN" POST /learning/analytics/recommendations/feedback "$AN_BODY"; expect_http 200
+    call "$AN_TOKEN" POST /learning/analytics/recommendations/feedback "$AN_BODY"; expect_http 200
+    call "$AN_TOKEN" POST /learning/analytics/recommendations/feedback \
+        "{\"id\":\"$AN_FEEDBACK\",\"recommendation_id\":\"$AN_RECOMMENDATION\",\"response\":\"correct\",\"note\":\"不同内容不能覆盖原反馈\"}"; expect_http 409
+    call "$AN_TOKEN" GET /learning/analytics?days=30; expect_http 200
+    expect_json '[.recommendations[] | select(.id==$id and .status=="dismissed")] | length == 1' --arg id "$AN_RECOMMENDATION"
+    call "$AN_TOKEN" GET "/mistakes/$AN_MID/attempts"; expect_http 200
+    expect_json '[.items[] | select(.id==$id)] | length == 1' --arg id "$AN_RECUR"
+    echo "站内分析 ✓（默认关闭、真实来源与复发链、辅助不算独立、反馈不改写作答）"
+
+    step "23. 周期报告（真实排期/自然周期/站内通知/源删除/撤回清理）"
+    local AN_SUB_REV AN_WEEKLY AN_MONTHLY AN_START AN_END AN_READY AN_SEQ AN_WINDOW_FILTER
+    AN_WINDOW_FILTER='def epoch:
+        capture("^(?<base>[0-9-]+T[0-9:]+)(?:\\.[0-9]+)?(?<tz>Z|[+-][0-9]{2}:[0-9]{2})$") as $t
+        | ($t.base + "Z" | fromdateiso8601) -
+          (if $t.tz == "Z" then 0 else
+            (($t.tz[1:3] | tonumber)*3600 + ($t.tz[4:6] | tonumber)*60) *
+            (if $t.tz[0:1] == "-" then -1 else 1 end) end);
+        (.window_start | epoch)==($start|tonumber) and (.window_end | epoch)==($end|tonumber)'
+    call "$AN_TOKEN" PUT /notifications/preferences '{"categories":{"review":true,"assignment":true,"system":true}}'; expect_http 200
+    call "$AN_TOKEN" GET /learning/reports/subscription; expect_http 200
+    expect_json '.weekly == false and .monthly == false and .channel == "in_app"'
+    AN_SUB_REV="$(echo "$BODY" | jq -er '.revision')"
+    call "$AN_TOKEN" PUT /learning/reports/subscription \
+        "{\"weekly\":true,\"monthly\":true,\"time_zone\":\"UTC\",\"expected_revision\":$AN_SUB_REV}"; expect_http 200
+    expect_json '.weekly == true and .monthly == true and .time_zone == "UTC"'
+    call "$AN_TOKEN" GET /learning/reports; expect_http 200
+    expect_json '(.items | length) == 0'
+    psql_dev "UPDATE mistake_attempts SET created_at=date_trunc('week',now())-interval '2 days' +
+        CASE id WHEN '$AN_WRONG'::uuid THEN interval '1 minute'
+                WHEN '$AN_CORRECT'::uuid THEN interval '2 minutes' ELSE interval '3 minutes' END
+        WHERE user_id='$AN_UID' AND id IN ('$AN_WRONG','$AN_CORRECT','$AN_RECUR')" >/dev/null
+    psql_dev "UPDATE learning_report_subscriptions
+        SET weekly_next=date_trunc('week',now() AT TIME ZONE time_zone) AT TIME ZONE time_zone,
+            monthly_next=date_trunc('month',now() AT TIME ZONE time_zone) AT TIME ZONE time_zone
+        WHERE user_id='$AN_UID' AND weekly AND monthly" >/dev/null
+    AN_READY=false
+    for _ in $(seq 1 40); do
+        call "$AN_TOKEN" GET /learning/reports; expect_http 200
+        if echo "$BODY" | jq -e '(.items | length)==2 and ([.items[] | select(.notification != null)] | length)==1' >/dev/null; then
+            AN_READY=true; break
+        fi
+        sleep 1
+    done
+    [ "$AN_READY" = true ] || die "周期报告或实际站内通知生成超时: $BODY"
+    expect_json '[.items[].period] | sort == ["monthly","weekly"]'
+    AN_WEEKLY="$(echo "$BODY" | jq -er '.items[] | select(.period=="weekly") | .id')"
+    AN_MONTHLY="$(echo "$BODY" | jq -er '.items[] | select(.period=="monthly") | .id')"
+    AN_START="$(psql_dev "SELECT extract(epoch from (date_trunc('week',now())-interval '7 days'))::bigint")"
+    AN_END="$(psql_dev "SELECT extract(epoch from date_trunc('week',now()))::bigint")"
+    call "$AN_TOKEN" GET "/learning/reports/$AN_WEEKLY"; expect_http 200
+    expect_json "$AN_WINDOW_FILTER" \
+        --arg start "$AN_START" --arg end "$AN_END"
+    expect_json '[.payload.evidence[] | select(.source_id==$id)] | length == 1' --arg id "$AN_CORRECT"
+    [[ "$BODY" != *ANALYTICS_PRIVATE_ANSWER_E2E* ]] || die "周报泄露原始作答"
+    AN_START="$(psql_dev "SELECT extract(epoch from (date_trunc('month',now())-interval '1 month'))::bigint")"
+    AN_END="$(psql_dev "SELECT extract(epoch from date_trunc('month',now()))::bigint")"
+    call "$AN_TOKEN" GET "/learning/reports/$AN_MONTHLY"; expect_http 200
+    expect_json "$AN_WINDOW_FILTER" \
+        --arg start "$AN_START" --arg end "$AN_END"
+    call "$UT" GET "/learning/reports/$AN_WEEKLY"; expect_http 404
+    psql_dev "UPDATE learning_report_subscriptions
+        SET weekly_next=date_trunc('week',now() AT TIME ZONE time_zone) AT TIME ZONE time_zone,
+            monthly_next=date_trunc('month',now() AT TIME ZONE time_zone) AT TIME ZONE time_zone
+        WHERE user_id='$AN_UID'" >/dev/null
+    sleep 2
+    call "$AN_TOKEN" GET /learning/reports; expect_http 200
+    expect_json '(.items | length)==2 and ([.items[] | select(.notification != null)] | length)==1'
+    call "$AN_TOKEN" GET /learning/analytics/recommendations/feedback?limit=20; expect_http 200
+    expect_json '[.items[] | select(.id==$id)] | length == 1' --arg id "$AN_FEEDBACK"
+    call "$AN_TOKEN" GET '/sync/pull?scope=user_data&cursor=0&limit=500'; expect_http 200
+    AN_SEQ="$(echo "$BODY" | jq -er --arg id "$AN_MID" '[.changes[] | select(.entity_type=="mistake" and .entity_id==$id) | .sync_seq | tonumber] | max | select(. > 0)')"
+    call "$AN_TOKEN" POST /sync/push "{\"scope\":\"user_data\",\"mutations\":[{\"mutation_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"entity_type\":\"mistake\",\"entity_id\":\"$AN_MID\",\"op\":\"delete\",\"base_seq\":$AN_SEQ,\"client_updated_at\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"payload\":{}}]}"
+    expect_http 200
+    expect_json '.results[0].status == "applied"'
+    call "$AN_TOKEN" GET "/learning/reports/$AN_WEEKLY"
+    case "$HTTP" in
+        200) expect_json '[.payload.evidence[] | select(.mistake_id==$id)] | length == 0' --arg id "$AN_MID" ;;
+        404) ;;
+        *) die "源记录删除后报告未安全失效: $HTTP $BODY" ;;
+    esac
+    call "$AN_TOKEN" POST "/recycle-bin/mistakes/$AN_MID/restore" '{}'; expect_http 200
+    call "$AN_TOKEN" DELETE /learning/analytics/data '{}'; expect_http 200
+    expect_json '.enabled == false'
+    call "$AN_TOKEN" GET /learning/analytics; expect_http 200
+    expect_json '.status == "disabled"'
+    call "$AN_TOKEN" GET /learning/reports; expect_http 200
+    expect_json '(.items | length) == 0'
+    call "$AN_TOKEN" GET "/learning/reports/$AN_WEEKLY"; expect_http 404
+    call "$AN_TOKEN" GET /learning/analytics/recommendations/feedback; expect_http 200
+    expect_json '(.items | length) == 0'
+    call "$AN_TOKEN" GET /learning/reports/subscription; expect_http 200
+    expect_json '.weekly == false and .monthly == false and .revision > $old' --argjson old "$AN_SUB_REV"
+    call "$AN_TOKEN" GET /learning/analytics/preferences; expect_http 200
+    AN_REV="$(echo "$BODY" | jq -er '.revision')"
+    call "$AN_TOKEN" PUT /learning/analytics/preferences "{\"enabled\":true,\"expected_revision\":$AN_REV}"; expect_http 200
+    AN_REV="$(echo "$BODY" | jq -er '.revision')"
+    call "$AN_TOKEN" PUT /learning/reports/subscription \
+        "{\"weekly\":true,\"monthly\":false,\"time_zone\":\"UTC\",\"expected_revision\":$AN_SUB_REV}"; expect_http 409
+    call "$AN_TOKEN" GET /learning/reports/subscription; expect_http 200
+    expect_json '.weekly == false and .monthly == false'
+    call "$AN_TOKEN" PUT /learning/analytics/preferences "{\"enabled\":false,\"expected_revision\":$AN_REV}"; expect_http 200
+    call "$AN_TOKEN" GET "/mistakes/$AN_MID/attempts"; expect_http 200
+    expect_json '[.items[] | select(.id==$id)] | length == 1' --arg id "$AN_RECUR"
+    echo "周期报告 ✓（真实双周期排期与通知、重复调度不重复、源权限重查、撤回不删业务）"
+
+    step "24. 会话休息提醒（主动开始/前台租约/暂停继续/休息/结束/独立清理）"
+    local SS_ID SS_START SS_REV SS_REQUEST SS_PAUSE SS_ELAPSED
+    SS_ID="$(uuidgen | tr 'A-Z' 'a-z')"
+    SS_START="{\"id\":\"$SS_ID\",\"device_id\":\"$DEVICE_ID\",\"goal\":\"按自己的节奏复习\",\"work_minutes\":25,\"break_minutes\":5,\"reminders_enabled\":true,\"time_zone\":\"UTC\"}"
+    call "$AN_TOKEN" GET /learning/analytics/preferences; expect_http 200
+    expect_json '.enabled == false'
+    call "$AN_TOKEN" GET /learning/sessions/current; expect_http 200
+    expect_json '.session == null and .owner_only == true'
+    call "$AN_TOKEN" POST /learning/sessions "$SS_START"; expect_http 200
+    expect_json '.session.id==$id and .session.status=="working" and .session.work_minutes==25 and .session.break_minutes==5' --arg id "$SS_ID"
+    call "$AN_TOKEN" POST /learning/sessions "$SS_START"; expect_http 200
+    expect_json '.session.id==$id and .session.status=="working"' --arg id "$SS_ID"
+    call "$AN_TOKEN" POST /learning/sessions \
+        "{\"id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"device_id\":\"$DEVICE_ID\",\"goal\":\"不能重叠\",\"work_minutes\":25,\"break_minutes\":5,\"reminders_enabled\":true,\"time_zone\":\"UTC\"}"; expect_http 409
+    call "$UT" GET "/learning/sessions/$SS_ID"; expect_http 404
+    call "$AN_TOKEN" GET "/learning/sessions/$SS_ID"; expect_http 200
+    SS_REV="$(echo "$BODY" | jq -er '.session.revision')"
+    call "$AN_TOKEN" POST "/learning/sessions/$SS_ID/heartbeat" \
+        "{\"device_id\":\"$DEVICE_ID\",\"expected_revision\":$SS_REV}"; expect_http 200
+    expect_json '.session.status=="working" and .session.work_elapsed_seconds>=0 and .session.work_elapsed_seconds<45'
+    SS_REV="$(echo "$BODY" | jq -er '.session.revision')"
+    SS_REQUEST="$(uuidgen | tr 'A-Z' 'a-z')"
+    SS_PAUSE="{\"request_id\":\"$SS_REQUEST\",\"action\":\"pause\",\"expected_revision\":$SS_REV,\"device_id\":\"$DEVICE_ID\",\"reason\":\"background\"}"
+    call "$AN_TOKEN" POST "/learning/sessions/$SS_ID/commands" "$SS_PAUSE"; expect_http 200
+    expect_json '.session.status=="paused"'
+    SS_ELAPSED="$(echo "$BODY" | jq -er '.session.work_elapsed_seconds')"
+    call "$AN_TOKEN" POST "/learning/sessions/$SS_ID/commands" "$SS_PAUSE"; expect_http 200
+    expect_json '.session.status=="paused" and .session.work_elapsed_seconds==$elapsed' --argjson elapsed "$SS_ELAPSED"
+    call "$AN_TOKEN" POST "/learning/sessions/$SS_ID/commands" \
+        "{\"request_id\":\"$SS_REQUEST\",\"action\":\"resume\",\"expected_revision\":$SS_REV,\"device_id\":\"$DEVICE_ID\"}"; expect_http 409
+    call "$AN_TOKEN" GET /learning/sessions/current; expect_http 200
+    expect_json '.session.status=="paused" and .session.work_elapsed_seconds==$elapsed' --argjson elapsed "$SS_ELAPSED"
+    SS_REV="$(echo "$BODY" | jq -er '.session.revision')"
+    call "$AN_TOKEN" POST "/learning/sessions/$SS_ID/commands" \
+        "{\"request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"action\":\"resume\",\"expected_revision\":$SS_REV,\"device_id\":\"$DEVICE_ID\"}"; expect_http 200
+    expect_json '.session.status=="working"'
+    psql_dev "UPDATE learning_sessions SET state=state || jsonb_build_object(
+        'confirmed_at',clock_timestamp()-interval '15 seconds',
+        'work_nanos',(state->>'threshold_nanos')::bigint-15000000000,
+        'cycle_nanos',(state->>'threshold_nanos')::bigint-15000000000,
+        'view',(state->'view') || jsonb_build_object('lease_until',clock_timestamp()+interval '30 seconds'))
+        WHERE id='$SS_ID'" >/dev/null
+    SS_REV="$(echo "$BODY" | jq -er '.session.revision')"
+    call "$AN_TOKEN" POST "/learning/sessions/$SS_ID/heartbeat" \
+        "{\"device_id\":\"$DEVICE_ID\",\"expected_revision\":$SS_REV}"; expect_http 200
+    expect_json '.reminder.kind=="break_due" and .session.work_remaining_seconds==0'
+    SS_REV="$(echo "$BODY" | jq -er '.session.revision')"
+    call "$AN_TOKEN" POST "/learning/sessions/$SS_ID/commands" \
+        "{\"request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"action\":\"start_break\",\"expected_revision\":$SS_REV,\"device_id\":\"$DEVICE_ID\"}"; expect_http 200
+    expect_json '.session.status=="resting" and (.session.break_until | type=="string")'
+    SS_ELAPSED="$(echo "$BODY" | jq -er '.session.work_elapsed_seconds')"
+    call "$AN_TOKEN" GET /learning/sessions/current; expect_http 200
+    expect_json '.session.status=="resting" and .session.work_elapsed_seconds==$elapsed' --argjson elapsed "$SS_ELAPSED"
+    psql_dev "UPDATE learning_sessions SET state=jsonb_set(state,'{view,break_until}',
+        to_jsonb(clock_timestamp()-interval '1 second')) WHERE id='$SS_ID';
+        UPDATE learning_session_owners SET last_alert_at=NULL WHERE user_id='$AN_UID'" >/dev/null
+    call "$AN_TOKEN" GET /learning/sessions/current; expect_http 200
+    expect_json '.session.status=="paused" and .reminder.kind=="resume_ready" and .session.work_elapsed_seconds==$elapsed' --argjson elapsed "$SS_ELAPSED"
+    SS_REV="$(echo "$BODY" | jq -er '.session.revision')"
+    call "$AN_TOKEN" POST "/learning/sessions/$SS_ID/commands" \
+        "{\"request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"action\":\"resume\",\"expected_revision\":$SS_REV,\"device_id\":\"$DEVICE_ID\"}"; expect_http 200
+    SS_ELAPSED="$(echo "$BODY" | jq -er '.session.work_elapsed_seconds')"
+    psql_dev "UPDATE learning_sessions SET state=state || jsonb_build_object(
+        'confirmed_at',clock_timestamp()-interval '60 seconds',
+        'view',(state->'view') || jsonb_build_object('lease_until',clock_timestamp()-interval '15 seconds'))
+        WHERE id='$SS_ID'" >/dev/null
+    call "$AN_TOKEN" GET /learning/sessions/current; expect_http 200
+    expect_json '.session.status=="paused" and .session.work_elapsed_seconds==$elapsed' --argjson elapsed "$SS_ELAPSED"
+    SS_REV="$(echo "$BODY" | jq -er '.session.revision')"
+    call "$AN_TOKEN" POST "/learning/sessions/$SS_ID/commands" \
+        "{\"request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"action\":\"end\",\"expected_revision\":$SS_REV,\"device_id\":\"$DEVICE_ID\"}"; expect_http 200
+    expect_json '.session.status=="ended" and .reminder==null'
+    call "$AN_TOKEN" POST /learning/sessions "$SS_START"; expect_http 200
+    expect_json '.session.status=="ended"'
+    call "$AN_TOKEN" DELETE /learning/sessions/data '{}'; expect_http 200
+    expect_json '.session==null and .reminder==null'
+    call "$AN_TOKEN" POST /learning/sessions "$SS_START"; expect_http 409
+    call "$AN_TOKEN" GET /learning/analytics/preferences; expect_http 200
+    expect_json '.enabled == false'
+    call "$AN_TOKEN" GET "/mistakes/$AN_MID/attempts"; expect_http 200
+    expect_json '[.items[] | select(.id==$id)] | length == 1' --arg id "$AN_RECUR"
+    echo "会话休息提醒 ✓（独立于额外分析、真实设备租约、后台不补时、主动休息与结束、稳定重试和清理）"
+
+    step "25. 必要资料事件（新增用途不自动升级/真实设备/去重/撤回清理）"
+    local SE_MATERIAL SE_ID SE_REV SE_BODY SE_TIME
+    SE_MATERIAL="$(uuidgen | tr 'A-Z' 'a-z')"
+    SE_ID="$(uuidgen | tr 'A-Z' 'a-z')"
+    SE_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    call "$AN_TOKEN" POST /learning/materials \
+        "{\"id\":\"$SE_MATERIAL\",\"kp_id\":$KP_ID,\"title\":\"本人补学材料\",\"explanation\":\"按自己的节奏阅读\",\"worked_example\":\"检查每一步依据\",\"practice_prompt\":\"写下自己的解释\",\"practice_answer\":\"自行核对\",\"source_title\":\"个人原创笔记\"}"; expect_http 200
+    call "$AN_TOKEN" GET /learning/analytics/preferences; expect_http 200
+    SE_REV="$(echo "$BODY" | jq -er '.revision')"
+    call "$AN_TOKEN" PUT /learning/analytics/preferences "{\"enabled\":true,\"expected_revision\":$SE_REV}"; expect_http 200
+    expect_json '.enabled==true and .semantic_events_enabled==false and .raw_events_collected==false'
+    SE_REV="$(echo "$BODY" | jq -er '.revision')"
+    SE_BODY="{\"device_id\":\"$DEVICE_ID\",\"consent_revision\":$SE_REV,\"events\":[{\"id\":\"$SE_ID\",\"kind\":\"material.opened\",\"source_id\":\"$SE_MATERIAL\",\"occurred_at\":\"$SE_TIME\"}]}"
+    call "$AN_TOKEN" POST /learning/analytics/events "$SE_BODY"; expect_http 409
+    call "$AN_TOKEN" PUT /learning/analytics/preferences \
+        "{\"enabled\":true,\"expected_revision\":$SE_REV,\"events_policy_version\":\"material-open-v1\"}"; expect_http 200
+    expect_json '.semantic_events_enabled==true and .events_policy_version=="material-open-v1"'
+    SE_REV="$(echo "$BODY" | jq -er '.revision')"
+    SE_BODY="{\"device_id\":\"$DEVICE_ID\",\"consent_revision\":$SE_REV,\"events\":[{\"id\":\"$SE_ID\",\"kind\":\"material.opened\",\"source_id\":\"$SE_MATERIAL\",\"occurred_at\":\"$SE_TIME\"}]}"
+    call "$AN_TOKEN" POST /learning/analytics/events "$SE_BODY"; expect_http 200
+    expect_json '.accepted==1 and .duplicates==0'
+    call "$AN_TOKEN" POST /learning/analytics/events "$SE_BODY"; expect_http 200
+    expect_json '.accepted==0 and .duplicates==1'
+    call "$AN_TOKEN" POST /learning/analytics/events \
+        "{\"device_id\":\"$DEVICE_ID\",\"consent_revision\":$SE_REV,\"events\":[{\"id\":\"$SE_ID\",\"kind\":\"material.opened\",\"source_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"occurred_at\":\"$SE_TIME\"}]}"; expect_http 409
+    call "$AN_TOKEN" POST /learning/analytics/events \
+        "{\"device_id\":\"$DEVICE_ID\",\"consent_revision\":$SE_REV,\"events\":[{\"id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"kind\":\"material.opened\",\"source_id\":\"$PR_MATERIAL\",\"occurred_at\":\"$SE_TIME\"}]}"; expect_http 404
+    call "$AN_TOKEN" POST /learning/analytics/events \
+        "{\"device_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"consent_revision\":$SE_REV,\"events\":[{\"id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"kind\":\"material.opened\",\"source_id\":\"$SE_MATERIAL\",\"occurred_at\":\"$SE_TIME\"}]}"; expect_http 403
+    call "$AN_TOKEN" GET /learning/analytics/events; expect_http 200
+    expect_json '.items|length==1'
+    call "$AN_TOKEN" PUT /learning/analytics/preferences "{\"enabled\":false,\"expected_revision\":$SE_REV}"; expect_http 200
+    SE_REV="$(echo "$BODY" | jq -er '.revision')"
+    call "$AN_TOKEN" GET /learning/analytics/events; expect_http 200
+    expect_json '.items|length==0'
+    call "$AN_TOKEN" POST /learning/analytics/events "$SE_BODY"; expect_http 409
+    call "$AN_TOKEN" PUT /learning/analytics/preferences "{\"enabled\":true,\"expected_revision\":$SE_REV}"; expect_http 200
+    expect_json '.semantic_events_enabled==false'
+    call "$AN_TOKEN" DELETE /learning/analytics/data '{}'; expect_http 200
+    call "$AN_TOKEN" GET "/learning/materials/$SE_MATERIAL"; expect_http 200
+    echo "必要资料事件 ✓（旧版同意不升级、真实设备、稳定去重与冲突、材料所有权、关闭清理不删业务）"
+
+    # 同一学习者连续请求前，恢复默认限流的突发预算；不自动重发写入。
+    sleep 2
+    step "26. 多轮辅导与过程判卷（精确预览/明确同意/来源/暂定评分/人工复核）"
+    local AI_ID AI_SOURCE AI_PREVIEW AI_REQUEST AI_SEND AI_MESSAGE AS_ID AS_PREVIEW AS_REQUEST AS_PAPER AS_QUESTION AS_IMAGE AS_UPLOAD AS_CODE
+    AI_ID="$(uuidgen | tr 'A-Z' 'a-z')"
+    AI_SOURCE="{\"kind\":\"mistake\",\"id\":\"$AN_MID\",\"text\":\"Preserve this learner history\"}"
+    call "$AN_TOKEN" POST /learning/tutor/sessions "{\"id\":\"$AI_ID\",\"sources\":[$AI_SOURCE],\"opt_in\":false}"; expect_http 409
+    call "$AN_TOKEN" POST /learning/tutor/sessions "{\"id\":\"$AI_ID\",\"sources\":[$AI_SOURCE],\"opt_in\":true}"; expect_http 200
+    expect_json '.mastery_eligible==false and (.messages|length)==0'
+    call "$UT" GET "/learning/tutor/sessions/$AI_ID"; expect_http 404
+    call "$AN_TOKEN" POST "/learning/tutor/sessions/$AI_ID/preview" '{"message":"请先引导我检查已知条件，不直接给答案","reveal_answer":false}'; expect_http 200
+    AI_PREVIEW="$(echo "$BODY" | jq -er '.preview_token')"
+    AI_REQUEST="$(uuidgen | tr 'A-Z' 'a-z')"
+    AI_SEND="$(jq -cn --arg request "$AI_REQUEST" --arg preview "$AI_PREVIEW" \
+        '{request_id:$request,preview_token:$preview,message:"请先引导我检查已知条件，不直接给答案",reveal_answer:false,external_consent:true}')"
+    call "$AN_TOKEN" POST "/learning/tutor/sessions/$AI_ID/messages" "$AI_SEND"; expect_http 200
+    expect_json '.assisted==true and .mastery_eligible==false and (.messages|length)==2 and .messages[-1].provenance.mock==true'
+    AI_MESSAGE="$(echo "$BODY" | jq -er '.messages[-1].id')"
+    call "$AN_TOKEN" POST "/learning/tutor/sessions/$AI_ID/messages" "$AI_SEND"; expect_http 200
+    expect_json '(.messages|length)==2'
+    call "$AN_TOKEN" POST "/learning/tutor/sessions/$AI_ID/feedback" \
+        "{\"message_id\":\"$AI_MESSAGE\",\"kind\":\"correction\",\"text\":\"请说明引用范围和不确定性\"}"; expect_http 200
+    call "$AN_TOKEN" POST /uploads/sts '{"purpose":"mistake_image","file_ext":"png"}'; expect_http 200
+    AS_IMAGE="$(echo "$BODY" | jq -er '.object_key')"
+    AS_UPLOAD="$(echo "$BODY" | jq -er '.credential.url')"
+    AS_CODE="$(curl -sS -o "$TMPD/upload-result" -w '%{http_code}' -X PUT -H 'Content-Type: image/png' -H "Authorization: Bearer $AN_TOKEN" --data-binary @"$TMPD/notebook-original.png" "$AS_UPLOAD")"
+    [[ "$AS_CODE" == 200 ]] || die "本人评估图片上传失败"
+    AS_PAPER="$(uuidgen | tr 'A-Z' 'a-z')"
+    AS_QUESTION="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$AN_TOKEN" POST /learning/papers \
+        "{\"id\":\"$AS_PAPER\",\"name\":\"过程评估联调样例\",\"subject_id\":$SUBJECT_ID,\"kind\":\"homework\",\"occurred_on\":\"$(date -u +%F)\",\"questions\":[{\"id\":\"$AS_QUESTION\",\"number\":\"1\",\"stem_text\":\"Explain the given condition\",\"max_score\":2,\"omitted\":false,\"images\":[\"$AS_IMAGE\"]}]}"; expect_http 200
+    AS_ID="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$AN_TOKEN" POST /learning/assessments \
+        "{\"id\":\"$AS_ID\",\"source\":{\"kind\":\"paper\",\"id\":\"$AS_PAPER\",\"question_id\":\"$AS_QUESTION\",\"text\":\"Explain the given condition\"},\"mode\":\"handwritten\"}"; expect_http 200
+    expect_json '.expert_accuracy_validated==false and .mastery_eligible==false'
+    call "$AN_TOKEN" POST "/learning/assessments/$AS_ID/grade" '{}'; expect_http 409
+    call "$AN_TOKEN" POST "/learning/assessments/$AS_ID/transcription" '{"text":"步骤一：先确认题目给出的条件。","confirmed":true}'; expect_http 200
+    call "$AN_TOKEN" POST "/learning/assessments/$AS_ID/rubric" '{"declaration":"user_declared","steps":[{"id":"basis","criterion":"说明采用哪些已知条件以及依据","max_points":2}]}'; expect_http 200
+    call "$AN_TOKEN" POST "/learning/assessments/$AS_ID/preview" '{}'; expect_http 200
+    AS_PREVIEW="$(echo "$BODY" | jq -er '.preview_token')"
+    AS_REQUEST="$(uuidgen | tr 'A-Z' 'a-z')"
+    call "$AN_TOKEN" POST "/learning/assessments/$AS_ID/grade" \
+        "{\"request_id\":\"$AS_REQUEST\",\"preview_token\":\"$AS_PREVIEW\",\"external_consent\":true}"; expect_http 200
+    expect_json '.grade.provisional==true and .grade.max_points==2 and .grade.total>=0 and .grade.total<=2 and .grade.provenance.mock==true'
+    call "$AN_TOKEN" POST "/learning/assessments/$AS_ID/finalize" \
+        '{"decision":"revised","note":"本人记录，未完成专家审核","steps":[{"id":"basis","points":null,"evidence":"缺少足够过程证据，暂不评分"}]}'; expect_http 200
+    expect_json '.final_decision.certified==false and .final_decision.expert_verified==false and .final_decision.unscored==1'
+    call "$AN_TOKEN" DELETE "/learning/tutor/sessions/$AI_ID"; expect_http 200
+    call "$AN_TOKEN" GET "/learning/tutor/sessions/$AI_ID"; expect_http 404
+    call "$AN_TOKEN" DELETE "/learning/assessments/$AS_ID"; expect_http 200
+    echo "辅导与过程判卷 ✓（真实内部模型调用，MOCK来源明确，精确预览、稳定重试、暂定得分与本人复核分离）"
+
+    sleep 2
+    step "27. 可信恢复与争议案件（旧会话撤销/真实处理权限/裁决申诉不恢复共享）"
+    local RC_CODE RC_OLD RC_PASSWORD CASE_ID CASE_REV CASE_REQUEST CASE_CREATE
+    call "$AN_TOKEN" POST /family/recovery-codes "{\"current_password\":\"$LA_NEW_PASSWORD\"}"; expect_http 200
+    expect_json '(.codes|length)==8 and .remaining==8'
+    RC_CODE="$(echo "$BODY" | jq -er '.codes[0]')"
+    RC_OLD="$AN_TOKEN"
+    RC_PASSWORD="Recovered-private-$(uuidgen)"
+    call "" POST /auth/learner/recovery \
+        "{\"username\":\"$LA_USERNAME\",\"code\":\"$RC_CODE\",\"new_password\":\"$RC_PASSWORD\",\"device_id\":\"$DEVICE_ID\"}"; expect_http 200
+    AN_TOKEN="$(echo "$BODY" | jq -er '.access_token')"
+    call "$RC_OLD" GET "/mistakes/$AN_MID"; expect_http 401
+    HTTP="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: $RC_OLD" \
+        -H "X-Protocol-Version: 1" "$BASE/mistakes/$AN_MID")"
+    LAST="GET /mistakes/$AN_MID (raw JWT)"
+    BODY=""
+    expect_http 401
+    call "$AN_TOKEN" GET "/mistakes/$AN_MID"; expect_http 200
+    call "$AN_TOKEN" GET /family/recovery; expect_http 200
+    expect_json '.remaining==0 and .regenerate_required==true'
+    call "" POST /auth/learner/recovery \
+        "{\"username\":\"$LA_USERNAME\",\"code\":\"$RC_CODE\",\"new_password\":\"$RC_PASSWORD\",\"device_id\":\"$DEVICE_ID\"}"; expect_http 401
+    call "$AN_TOKEN" GET /family/cases/capabilities; expect_http 200
+    expect_json '.legal_identity_verified==false and .shared_access_restored==false'
+    CASE_ID="$(uuidgen | tr 'A-Z' 'a-z')"
+    CASE_REQUEST="$(uuidgen | tr 'A-Z' 'a-z')"
+    CASE_CREATE="{\"id\":\"$CASE_ID\",\"request_id\":\"$CASE_REQUEST\",\"dispute_id\":\"$CO_DISPUTE\",\"reason\":\"申请人工处理，继续停止共享\",\"external_reference\":\"synthetic-e2e-reference\"}"
+    call "$AN_TOKEN" POST /family/cases "$CASE_CREATE"; expect_http 200
+    expect_json '.status=="submitted" and .shared_access_restored==false'
+    call "$AN_TOKEN" POST /family/cases "$CASE_CREATE"; expect_http 200
+    CASE_REV="$(echo "$BODY" | jq -er '.revision')"
+    call "$PR_TOKEN" GET "/family/cases/$CASE_ID"; expect_http 403
+    call "$AN_TOKEN" POST "/family/operator/cases/$CASE_ID/accept" \
+        "{\"request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"expected_revision\":$CASE_REV}"; expect_http 403
+    if [ -n "${CG_TOKEN:-}" ] && printf '%s' "${FAMILY_CASE_OPERATOR_IDS:-}" | tr ',' '\n' | grep -Fxq "$CG_REVIEWER"; then
+        call "$CG_TOKEN" GET /family/cases/capabilities; expect_http 200
+        expect_json '.is_operator==true and .human_review_ready==true'
+        call "$CG_TOKEN" POST "/family/operator/cases/$CASE_ID/accept" \
+            "{\"request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"expected_revision\":$CASE_REV}"; expect_http 200
+        CASE_REV="$(echo "$BODY" | jq -er '.revision')"
+        call "$CG_TOKEN" POST "/family/operator/cases/$CASE_ID/request-information" \
+            "{\"request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"expected_revision\":$CASE_REV,\"reason\":\"请补充最小必要说明，不上传身份证件\"}"; expect_http 200
+        expect_json '.status=="information_requested"'
+        CASE_REV="$(echo "$BODY" | jq -er '.revision')"
+        call "$AN_TOKEN" POST "/family/cases/$CASE_ID/information" \
+            "{\"request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"expected_revision\":$CASE_REV,\"reason\":\"补充本人对争议的说明\",\"external_reference\":\"synthetic-e2e-supplement\"}"; expect_http 200
+        expect_json '.status=="accepted"'
+        CASE_REV="$(echo "$BODY" | jq -er '.revision')"
+        call "$CG_TOKEN" POST "/family/operator/cases/$CASE_ID/decision" \
+            "{\"request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"expected_revision\":$CASE_REV,\"decision\":\"uphold_restriction\",\"reason\":\"测试流程：继续停止共享，不作法定身份判断\",\"external_reference\":\"synthetic-e2e-review\"}"; expect_http 200
+        expect_json '.status=="decided" and .shared_access_restored==false and .legal_identity_verified==false'
+        CASE_REV="$(echo "$BODY" | jq -er '.revision')"
+        call "$AN_TOKEN" POST "/family/cases/$CASE_ID/appeals" \
+            "{\"request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\",\"expected_revision\":$CASE_REV,\"reason\":\"本人请求复核\"}"; expect_http 200
+        expect_json '.status=="appealed" and .shared_access_restored==false'
+        call "$AN_TOKEN" GET "/family/cases/$CASE_ID"; expect_http 200
+        expect_json '(.audit|length)>=4'
+    fi
+    call "$UT" GET "/family/children/$AN_UID/progress"; expect_http 403
+    echo "恢复与案件 ✓（恢复后旧访问凭据失效、恢复码全批作废、案件幂等与参与者隔离、裁决和申诉不恢复共享）"
 
     rm -rf "$TMPD"; trap - EXIT
 }

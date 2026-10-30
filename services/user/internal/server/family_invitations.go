@@ -206,11 +206,14 @@ func (f *familySession) invitation(op string, raw []byte) (any, error) {
 		// Phone-free managed learners cannot manufacture independent mutual consent.
 		var managed bool
 		if err := f.tx.QueryRow(f.ctx, `SELECT EXISTS(SELECT 1 FROM family_managed_children m JOIN users u ON u.id=m.child_id
-			WHERE m.child_id=$1 AND u.phone IS NULL)`, f.actor).Scan(&managed); err != nil {
+			WHERE m.child_id=$1 AND m.claimed_at IS NULL AND u.phone IS NULL)`, f.actor).Scan(&managed); err != nil {
 			return nil, err
 		}
 		if managed {
 			return nil, familyDenied()
+		}
+		if err := f.noDispute(i.parentID, f.actor.String()); err != nil {
+			return nil, err
 		}
 		for _, scope := range scopes {
 			if !sortContains(i.Scopes, scope) {

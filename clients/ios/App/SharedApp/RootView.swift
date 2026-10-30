@@ -16,10 +16,14 @@ struct RootView: View {
             }
         }
         .task { await env.restoreSession() }
+        .task(id: env.isLoggedIn) {
+            if env.isLoggedIn { await env.restoreFocus() }
+        }
     }
 
     private var mainTabs: some View {
         VStack(spacing: 0) {
+            FocusHost()
             if let message = env.syncErrorMessage {
                 HStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle.fill")

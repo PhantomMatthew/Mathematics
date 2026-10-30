@@ -27,6 +27,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	commonv1 "github.com/phantommatthew/mathematics/gen/common/v1"
+	llmgatewayv1 "github.com/phantommatthew/mathematics/gen/llmgateway/v1"
 	mistakev1 "github.com/phantommatthew/mathematics/gen/mistake/v1"
 	"github.com/phantommatthew/mathematics/services/mistake/internal/repo/sqlcdb"
 	"github.com/phantommatthew/mathematics/services/mistake/internal/syncx"
@@ -39,8 +40,14 @@ const (
 
 type MistakeServer struct {
 	mistakev1.UnimplementedMistakeServiceServer
-	pool *pgxpool.Pool
-	pub  *outbox.Publisher
+	pool        *pgxpool.Pool
+	pub         *outbox.Publisher
+	learningLLM llmgatewayv1.LLMGatewayServiceClient
+}
+
+func (s *MistakeServer) WithLearningAI(client llmgatewayv1.LLMGatewayServiceClient) *MistakeServer {
+	s.learningLLM = client
+	return s
 }
 
 func NewMistakeServer(pool *pgxpool.Pool) *MistakeServer {

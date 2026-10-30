@@ -31,17 +31,18 @@ import (
 
 // Server REST 网关。
 type Server struct {
-	up      *upstream.Clients
-	uploads *uploads.Store
-	s3      *storage.S3 // 非 nil = S3 模式（OBJECT_STORAGE=s3），uploads 本地盘仅作回退配置
-	rl      *RateLimiter
-	rlSet   bool // WithRateLimiter 显式设置过（含 nil = 关闭）
-	authMgr *auth.Manager
-	devMode bool         // AUTH_DEV_MODE=true：允许 X-User-Id 回退（本地联调/冒烟）
-	authSet bool         // WithAuth 显式设置过
-	trusted []*net.IPNet // 可信代理 CIDR（GATEWAY_TRUSTED_PROXIES），XFF 采信前提
-	tpSet   bool         // WithTrustedProxies 显式设置过（含 nil = 不信任任何 XFF）
-	mux     *http.ServeMux
+	up            *upstream.Clients
+	uploads       *uploads.Store
+	s3            *storage.S3 // 非 nil = S3 模式（OBJECT_STORAGE=s3），uploads 本地盘仅作回退配置
+	rl            *RateLimiter
+	rlSet         bool // WithRateLimiter 显式设置过（含 nil = 关闭）
+	authMgr       *auth.Manager
+	devMode       bool // AUTH_DEV_MODE=true：允许 X-User-Id 回退（本地联调/冒烟）
+	authSet       bool // WithAuth 显式设置过
+	sessionChecks bool
+	trusted       []*net.IPNet // 可信代理 CIDR（GATEWAY_TRUSTED_PROXIES），XFF 采信前提
+	tpSet         bool         // WithTrustedProxies 显式设置过（含 nil = 不信任任何 XFF）
+	mux           *http.ServeMux
 }
 
 // Option Server 可选依赖。
@@ -71,7 +72,7 @@ func WithTrustedProxies(nets []*net.IPNet) Option {
 
 // New 注册全部路由。
 func New(up *upstream.Clients, store *uploads.Store, opts ...Option) *Server {
-	s := &Server{up: up, uploads: store, mux: http.NewServeMux()}
+	s := &Server{up: up, uploads: store, mux: http.NewServeMux(), sessionChecks: true}
 	for _, opt := range opts {
 		opt(s)
 	}
@@ -98,7 +99,7 @@ func New(up *upstream.Clients, store *uploads.Store, opts ...Option) *Server {
 // 限流在 request_id 内侧（429 错误体要带 request_id）；桶键用验签后身份
 // （ratelimit.go）；业务处理最内侧（上游另有 gRPC 鉴权拦截器二次验签）。
 func (s *Server) Handler() http.Handler {
-	h := protocolVersionMiddleware(s.mux)
+	h := s.sessionMiddleware(protocolVersionMiddleware(s.mux))
 	if s.rl != nil {
 		h = s.rl.middleware(h, s.authMgr, s.devMode, s.trusted)
 	}
@@ -122,6 +123,7 @@ func (s *Server) routes() {
 	s.registerNotebookRoutes()
 	s.registerStudyRoutes()
 	s.registerPriorityLearningRoutes()
+	s.registerLearningCoordinationRoutes()
 	s.registerFamilyRoutes()
 	s.registerCaptureRoutes()
 	// auth（登录类，上游白名单免鉴权）

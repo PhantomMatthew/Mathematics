@@ -53,6 +53,7 @@ dependencies:
   workmanager: 0.9.2
   connectivity_plus: ^7.3.1
   printing: ^5.14.3
+  flutter_tts: ^4.2.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

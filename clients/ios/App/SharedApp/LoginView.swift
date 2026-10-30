@@ -97,11 +97,15 @@ final class LoginViewModel: ObservableObject {
 struct LoginView: View {
     @EnvironmentObject private var env: AppEnvironment
     @State private var vm: LoginViewModel?
+    @State private var learner = false
 
     var body: some View {
         Group {
             if let vm {
-                LoginFormView(vm: vm)
+                VStack {
+                    Button("独立学习账号登录 / 接收托管档案") { learner = true }
+                    LoginFormView(vm: vm)
+                }
             } else {
                 ProgressView()
             }
@@ -113,7 +117,94 @@ struct LoginView: View {
                 }
             }
         }
+        .sheet(isPresented: $learner) {
+            LearnerLoginForm(auth: env.auth) {
+                learner = false
+                env.didLogin()
+            }
+        }
     }
+
+            private struct LearnerLoginForm: View {
+                let auth: any AuthService
+                let onLogin: () -> Void
+                @State private var accepting = false
+                @State private var recovering = false
+                @State private var username = ""
+                @State private var password = ""
+                @State private var code = ""
+                @State private var confirmed = false
+                @State private var scopes: Set<String> = []
+                @State private var preview: JSONValue = .null
+                @State private var busy = false
+                @State private var error = ""
+                private func run(_ action: @escaping @MainActor () async throws -> Void) {
+                    busy = true; error = ""
+                    Task { @MainActor in
+                        defer { busy = false }
+                        do { try await action() } catch { self.error = error.localizedDescription }
+                    }
+                }
+                var body: some View {
+                    Form {
+                        Text("独立学习账号").font(.title)
+                        Text("孩子自己保管密码、控制共享。家长不能重置密码。密码与交接码不保存到草稿。")
+                        Toggle("忘记密码：使用本人保管的恢复码",isOn:$recovering)
+                          .onChange(of:recovering) { _ in accepting = false; code = ""; password = ""; preview = .null }
+                        if recovering {
+                          Text("恢复消费整批码并撤销旧会话，不恢复家庭共享。成功后重新生成恢复码。")
+                          SecureField("本人恢复码",text:$code)
+                        }
+                        if !recovering {
+                        Toggle("首次接收托管档案", isOn: $accepting)
+                        }
+                        if accepting {
+                            TextField("一次性交接码", text: $code)
+                                .onChange(of: code) { _ in preview = .null; scopes = []; confirmed = false }
+                            Button("预览交接对象") {
+                                run { preview = try await auth.previewLearnerHandoff(code: code) }
+                            }
+                            if preview != .null {
+                                Text("\(preview.familyText("nickname")) · 来自 \(preview.familyText("parent_name")) · 到期 \(preview.familyText("expires_at"))")
+                                ForEach(FamilyWorkspaceModel.permissions, id: \.0) { permission in
+                                    if preview["requested_scopes"]?.familyRows.contains(.string(permission.0)) == true {
+                                        Toggle(permission.1, isOn: Binding(get: { scopes.contains(permission.0) }, set: {
+                                            if $0 { scopes.insert(permission.0) } else { scopes.remove(permission.0) }
+                                        }))
+                                    }
+                                }
+                                Toggle("我确认接收档案，仅共享所选权限", isOn: $confirmed)
+                            }
+                        }
+                        TextField("用户名（6–40位 ASCII 字母、数字、_.-）", text: $username)
+                        SecureField(recovering ? "新密码（12–128 UTF-8 字节）" : "密码（12–128 UTF-8 字节）", text: $password)
+                        Text(error).foregroundStyle(.red)
+                        Button(recovering ? "使用恢复码设置新密码并登录" : accepting ? "接收档案并登录" : "独立账号登录") {
+                            run {
+                                let name = username.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                                guard name.range(of: #"^[a-z0-9][a-z0-9_.-]{5,39}$"#, options: .regularExpression) != nil,
+                                    (12...128).contains(password.utf8.count) else {
+                                    throw NotebookInput.InputError.invalid("请检查用户名和密码长度")
+                                }
+                                var values: [String: JSONValue] = ["username": .string(name), "password": .string(password)]
+                                if recovering {
+                                    values.removeValue(forKey:"password")
+                                    values["new_password"] = .string(password); values["code"] = .string(code)
+                                }
+                                if accepting {
+                                    values["code"] = .string(code)
+                                    values["confirmed"] = .bool(true)
+                                    values["granted_scopes"] = .array(scopes.sorted().map(JSONValue.string))
+                                }
+                                try await auth.learnerLogin(credentials: .object(values))
+                                password = ""; code = ""; onLogin()
+                            }
+                        }.disabled(accepting && (preview == .null || !confirmed))
+                    }
+                    .disabled(busy).padding()
+                    .onDisappear { password = ""; code = ""; preview = .null }
+                }
+            }
 }
 
 private struct LoginFormView: View {

@@ -9,6 +9,22 @@ import kotlinx.serialization.json.*
 import kotlin.test.*
 
 class NotebookApiTest {
+    @Test fun analyticsDeletionSendsExplicitEmptyBodyWithoutRetry() = runTest {
+        var calls = 0
+        val api = ApiClient(baseUrl = "http://test", deviceId = "d1", sleeper = {}, engine = MockEngine { request ->
+            calls++
+            assertEquals("/learning/analytics/data", request.url.encodedPath)
+            assertEquals(HttpMethod.Delete, request.method)
+            val body = (request.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+            assertEquals(JsonObject(emptyMap()), Json.parseToJsonElement(body))
+            respond("""{"code":"UNAVAILABLE","message":"retry"}""", HttpStatusCode.ServiceUnavailable,
+                headersOf(HttpHeaders.ContentType, "application/json"))
+        })
+        assertFailsWith<ApiHttpException> {
+            api.notebookRequest("/learning/analytics/data", "DELETE", JsonObject(emptyMap()))
+        }
+        assertEquals(1, calls)
+    }
     @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
     @Test fun scopedReplayRejectsReplacementAccountBeforeHttp() = runTest {
         val bob = "22f22222-2222-4222-8222-222222222222"

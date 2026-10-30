@@ -70,10 +70,12 @@ class NotebookWorkspace extends StatefulWidget {
     this.mistakeId,
     this.request,
     this.store,
+    this.initialPlanId,
   });
   final String? mistakeId;
   final NotebookRequest? request;
   final LearningStore? store;
+  final String? initialPlanId;
 
   @override
   State<NotebookWorkspace> createState() => _NotebookWorkspaceState();
@@ -171,6 +173,10 @@ class _NotebookWorkspaceState extends State<NotebookWorkspace>
         } catch (e) {
           _error = '待发送保留：$e';
         }
+      }
+      if (widget.initialPlanId != null) {
+        _section = 'plans';
+        _planId = widget.initialPlanId;
       }
       await _load();
     } catch (e) {

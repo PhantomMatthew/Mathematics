@@ -1,9 +1,23 @@
 import 'dart:convert';
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'learning_store.dart';
+import 'analytics_session.dart';
+import 'analytics_page.dart';
+import 'focus_page.dart';
+import 'material_speech.dart';
+import 'material_events.dart';
+import 'assisted_learning_page.dart';
+import '../../data/auth/device_id_store.dart';
+import '../../shared/app_controller.dart';
+import 'notebook_workspace.dart';
+import '../family/family_coordination.dart';
+import '../review/review_page.dart';
+import '../practice/practice_answer_page.dart';
+import '../classes/my_assignments_page.dart';
 
 class LearningPage extends StatefulWidget {
   const LearningPage({
@@ -32,6 +46,11 @@ class _LearningPageState extends State<LearningPage>
   bool busy = false;
   bool revealed = false;
   int count = 1;
+  bool canReview = false;
+  MaterialEvents? materialEvents;
+  String lastPath = '';
+  List<Map<String, dynamic>> knownClasses = [], knownTeachers = [];
+  Map<String, dynamic>? pendingShare;
   String get key => 'learning:${widget.mistakeId ?? "all"}';
   String v(String key, [String fallback = '']) => fields[key] ?? fallback;
   String id(String key) => fields.putIfAbsent(key, () => const Uuid().v4());
@@ -42,9 +61,22 @@ class _LearningPageState extends State<LearningPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    SecureDeviceIdStore()
+        .getOrCreate()
+        .then((device) {
+          if (mounted) {
+            materialEvents = MaterialEvents(
+              widget.send,
+              widget.sameAccount,
+              device,
+            );
+          }
+        })
+        .catchError((Object _) {});
     final saved = widget.store.drafts[key]?['fields'] as Map?;
     if (saved != null) {
       fields.addAll(saved.map((k, v) => MapEntry('$k', '$v')));
+      fields.remove('share_confirm');
       count = int.tryParse(v('_count', '1')) ?? 1;
       tab = v('_tab', 'papers');
     }
@@ -55,6 +87,7 @@ class _LearningPageState extends State<LearningPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    materialEvents?.clear();
     super.dispose();
   }
 
@@ -71,8 +104,11 @@ class _LearningPageState extends State<LearningPage>
     });
   }
 
-  Future<void> persist() =>
-      widget.store.saveDraft(key, {...fields, '_count': '$count', '_tab': tab});
+  Future<void> persist() => widget.store.saveDraft(key, {
+    ...Map<String, String>.from(fields)..remove('share_confirm'),
+    '_count': '$count',
+    '_tab': tab,
+  });
   Future<void> run(Future<void> Function() action) async {
     if (busy) return;
     setState(() {
@@ -94,8 +130,511 @@ class _LearningPageState extends State<LearningPage>
   Future<void> load(String path) async {
     if (!await widget.sameAccount()) throw StateError('账号已改变，请重新打开工作区');
     data = await widget.send(path, method: 'GET');
+    lastPath = path;
+    if (data.containsKey('can_review')) {
+      canReview = data['can_review'] == true;
+    }
     revealed = false;
   }
+
+  List<Map<String, dynamic>> rows([String name = 'items']) =>
+      (data[name] as List? ?? [])
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+  Future<void> online(
+    String path,
+    Map<String, dynamic>? body, [
+    String method = 'POST',
+  ]) async {
+    if (!await widget.sameAccount()) throw StateError('账号已改变，请重新打开');
+    data = await widget.send(path, method: method, body: body);
+  }
+
+  Future<void> openTask(Map<String, dynamic> task) async {
+    final resource = '${task['resource_id']}';
+    if (task['kind'] == 'self_check') {
+      tab = 'checks';
+      fields['check_id'] = resource;
+      await load('/learning/checks/$resource');
+      await persist();
+      return;
+    }
+    if (task['kind'] == 'study') {
+      if (mounted) {
+        await Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                NotebookWorkspace(initialPlanId: resource, store: widget.store),
+          ),
+        );
+      }
+      return;
+    }
+    final path = '${task['action_path'] ?? ''}';
+    if (path.startsWith('/learning/')) {
+      final segment = path.split('?').first.split('/');
+      final kind = segment.length > 2 ? segment[2] : '';
+      if (['papers', 'works', 'checks', 'materials'].contains(kind)) {
+        tab = kind;
+        if (segment.length > 3) {
+          fields[{
+                'papers': 'paper_edit_id',
+                'works': 'work_id',
+                'checks': 'check_id',
+                'materials': 'material_edit_id',
+              }[kind]!] =
+              segment[3];
+        }
+      }
+      await load(path);
+    } else {
+      final Widget destination;
+      if (task['kind'] == 'review') {
+        destination = const ReviewPage();
+      } else if (task['kind'] == 'practice') {
+        destination = PracticeAnswerPage(setId: resource);
+      } else if (task['kind'] == 'assignment') {
+        destination = const MyAssignmentsPage();
+      } else {
+        throw StateError('请在笔记工作区打开资源 ${task['resource_id']}（$path）');
+      }
+      if (mounted) {
+        await Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => destination),
+        );
+      }
+    }
+    await persist();
+  }
+
+  List<Widget> daily() => [
+    const Text('今天先做什么？预算是安排建议，不代表掌握度。证据不足与不确定性来自真实记录。'),
+    input(
+      'daily_date',
+      '日期 YYYY-MM-DD',
+      fallback: DateTime.now().toIso8601String().substring(0, 10),
+    ),
+    input('daily_zone', 'IANA 时区', fallback: 'Asia/Shanghai'),
+    input('daily_minutes', '今天可用分钟', fallback: '30'),
+    action(
+      '读取今日收件箱',
+      () => load(
+        '/learning/daily?date=${Uri.encodeQueryComponent(v('daily_date', DateTime.now().toIso8601String().substring(0, 10)))}&time_zone=${Uri.encodeQueryComponent(v('daily_zone', 'Asia/Shanghai'))}&minutes=${number('daily_minutes', 30)}',
+      ),
+    ),
+    if (data.containsKey('budget_minutes'))
+      Text(
+        '预算 ${data['budget_minutes']} 分钟 · 已安排 ${data['scheduled_minutes']} 分钟',
+      ),
+    for (final t in rows('tasks'))
+      Card(
+        child: ListTile(
+          title: Text('${t['title']} · ${t['estimated_minutes']}分钟'),
+          subtitle: Text('${t['reason']}\n依据：${t['evidence_basis']}'),
+          trailing: const Icon(Icons.arrow_forward),
+          onTap: busy ? null : () => run(() => openTask(t)),
+        ),
+      ),
+    if (data['overflow'] is List && (data['overflow'] as List).isNotEmpty)
+      const Text('超出预算的任务保留到下次，不要求赶完。'),
+    choice('progress_days', '进展范围', ['7', '30', '90'], '7'),
+    input('progress_subject', '学科 ID（可选）'),
+    action(
+      '查看真实进展',
+      () => load(
+        '/learning/progress?days=${v('progress_days', '7')}${v('progress_subject').isEmpty ? '' : '&subject_id=${v('progress_subject')}'}',
+      ),
+    ),
+    action('查看诊断与解释性建议', () => load('/learning/diagnosis')),
+    ...familyReport(
+      Map<String, dynamic>.from(data)
+        ..remove('tasks')
+        ..remove('items'),
+    ),
+    action('查看家长计划提议', () => load('/learning/plan-proposals')),
+    for (final p in rows())
+      if (p['settings'] is Map)
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                title: Text(
+                  '${(p['settings'] as Map)['name']} · ${p['state']}',
+                ),
+                subtitle: Text(
+                  '${p['note'] ?? ''}\n提议版本 ${p['updated_at']}\n原计划版本 ${p['base_updated_at'] ?? '新计划'}',
+                ),
+              ),
+              ...familyReport(Map<String, dynamic>.from(p['settings'] as Map)),
+              if (p['state'] == 'pending')
+                Row(
+                  children: [
+                    for (final decision in ['accept', 'reject'])
+                      action(
+                        decision == 'accept' ? '接受此版本' : '拒绝此版本',
+                        () => write(
+                          '/learning/plan-proposals/${p['id']}/respond',
+                          {
+                            'decision': decision,
+                            'base_updated_at': p['updated_at'],
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+  ];
+
+  List<Widget> teacherSharing() => [
+    const Text('仅明确选择的作答共享给实际同班在职教师；不开放整个账号。身份由服务端校验，不把自评或导入反馈标成教师反馈。'),
+    input('share_work', '要共享的作答 UUID', fallback: v('work_id')),
+    input('share_teacher', '教师账号 UUID（从真实班级确认）'),
+    input('share_class', '所在班级 UUID'),
+    action('从我的真实班级选择', () async {
+      if (!await widget.sameAccount()) throw StateError('账号已改变');
+      final result = await widget.send('/classes', method: 'GET');
+      knownClasses = (result['items'] as List? ?? [])
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .where((e) => e['archived'] != true)
+          .toList();
+    }),
+    for (final item in knownClasses)
+      action('选择班级 ${item['name']}', () async {
+        fields['share_class'] = '${item['id']}';
+        fields.remove('share_teacher');
+        fields.remove('share_confirm');
+        knownTeachers = [];
+        final result = await widget.send(
+          '/classes/${item['id']}/members?role=teacher',
+          method: 'GET',
+        );
+        knownTeachers = (result['items'] as List? ?? [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .where((e) => e['role'] == 'teacher')
+            .toList();
+        await persist();
+      }),
+    for (final item in knownTeachers)
+      action('选择班级教师 ${item['nickname'] ?? item['user_id']}', () async {
+        fields['share_teacher'] = '${item['user_id']}';
+        fields.remove('share_confirm');
+        await persist();
+      }),
+    const Text('若成员名单不可见，可填入已从真实班级确认的账号与班级 UUID；仍需服务端校验。'),
+    toggle('share_confirm', '我主动同意仅共享此作答给所选班级教师'),
+    action('明确共享此作答', () async {
+      if (pendingShare == null && !flag('share_confirm')) {
+        throw StateError('请主动确认此次共享');
+      }
+      pendingShare ??= {
+        'id': id('teacher_share_id'),
+        'work_id': v('share_work', v('work_id')),
+        'teacher_id': v('share_teacher'),
+        'class_id': v('share_class'),
+      };
+      await online('/learning/teacher-shares', pendingShare);
+      pendingShare = null;
+      fields.remove('teacher_share_id');
+      fields.remove('share_confirm');
+      await persist();
+    }),
+    if (pendingShare != null) ...[
+      const Text('共享请求尚未确认，重试将发送原 UUID 和原目标。切换目标前请明确放弃；服务端可能已保存。'),
+      action('明确放弃本页待确认共享（不撤销服务端）', () async {
+        pendingShare = null;
+        fields.remove('teacher_share_id');
+        fields.remove('share_confirm');
+        await persist();
+      }),
+    ],
+    action('刷新我的共享', () => load('/learning/teacher-shares')),
+    for (final share in rows())
+      if (share.containsKey('teacher_id'))
+        ListTile(
+          title: Text('作答 ${share['work_id']} → 教师 ${share['teacher_id']}'),
+          subtitle: Text(
+            '班级 ${share['class_id']} · ${share['revoked'] == true ? '已撤销' : '选定作答共享'}',
+          ),
+          trailing: TextButton(
+            onPressed: busy || share['revoked'] == true
+                ? null
+                : () => run(() async {
+                    await online(
+                      '/learning/teacher-shares/${share['id']}',
+                      null,
+                      'DELETE',
+                    );
+                    await load('/learning/teacher-shares');
+                  }),
+            child: const Text('撤销并刷新'),
+          ),
+        ),
+    action('教师：刷新获授权的作答', () => load('/learning/teacher-reviews')),
+    for (final share in rows())
+      if (share.containsKey('teacher_role'))
+        ListTile(
+          title: Text('学生 ${share['learner_id']} · 班级 ${share['class_id']}'),
+          subtitle: Text('真实成员角色 ${share['teacher_role']} · 仅选定作答'),
+          onTap: () => run(() async {
+            fields['teacher_review_id'] = '${share['id']}';
+            await load('/learning/teacher-reviews/${share['id']}');
+            await persist();
+          }),
+        ),
+    if (data['work'] is Map) ...[
+      const Text('学生明确共享的作答'),
+      Text('${(data['work'] as Map)['answer'] ?? ''}'),
+      for (final s
+          in ((data['work'] as Map)['steps'] as List? ?? []).whereType<Map>())
+        Text('${s['id']}: ${s['text'] ?? s['answer'] ?? ''}'),
+    ],
+    for (final f in rows('feedback'))
+      Text(
+        '${f['comment']} · 来源 ${f['source']} · 操作者 ${f['author_id'] ?? f['actor_id']}',
+      ),
+    input('teacher_review_id', '已授权共享 UUID'),
+    input('teacher_step', '步骤 UUID（可选）'),
+    input('teacher_comment', '教师反馈', lines: 3),
+    input('teacher_earned', '得分（可选）'),
+    input('teacher_max', '满分（可选）'),
+    action('教师：发送真实评阅反馈', () async {
+      await write(
+        '/learning/teacher-reviews/${v('teacher_review_id')}/feedback',
+        {
+          'feedback_id': id('teacher_feedback_id'),
+          'comment': v('teacher_comment'),
+          if (v('teacher_step').isNotEmpty) 'step_id': v('teacher_step'),
+          if (v('teacher_earned').isNotEmpty)
+            'earned_score': number('teacher_earned'),
+          if (v('teacher_max').isNotEmpty) 'max_score': number('teacher_max'),
+        },
+      );
+      fields.remove('teacher_feedback_id');
+      await persist();
+      await load('/learning/teacher-reviews/${v('teacher_review_id')}');
+    }),
+  ];
+
+  Map<String, dynamic> contentBody() => {
+    'id': v('content_edit_id').isEmpty
+        ? id('content_new_id')
+        : v('content_edit_id'),
+    'kp_id': number('content_kp_id'),
+    for (final k in [
+      'title',
+      'explanation',
+      'worked_example',
+      'practice_prompt',
+      'practice_answer',
+      'source_title',
+      'license',
+      'change_note',
+    ])
+      k: v('content_$k', k == 'license' ? 'original' : ''),
+    if (v('content_source_url').isNotEmpty)
+      'source_url': v('content_source_url'),
+    if (v('content_edit_id').isNotEmpty)
+      'base_revision': number('content_revision'),
+  };
+  List<Widget> governance() => [
+    const Text('内容治理：只展示实际草稿、审核与发布情况，不保证教材完整或教师资质。许可为作者声明，不代表版权已自动核验。'),
+    input('content_kp_id', '知识点 ID'),
+    choice(
+      'content_scope',
+      '内容范围',
+      canReview ? ['published', 'mine', 'review'] : ['published', 'mine'],
+      'mine',
+    ),
+    action(
+      '读取内容 / 个人草稿',
+      () => load(
+        '/knowledge/content?scope=${v('content_scope', 'mine')}${v('content_kp_id').isEmpty ? '' : '&kp_id=${v('content_kp_id')}'}',
+      ),
+    ),
+    if (canReview)
+      action('审核员：读取待审内容', () => load('/knowledge/content?scope=review')),
+    for (final item in rows())
+      if (item.containsKey('revision') && item['id'] != null)
+        ListTile(
+          title: Text('${item['title']} · ${item['status'] ?? item['state']}'),
+          subtitle: Text('版本 ${item['revision']} · 作者 ${item['author_id']}'),
+          onTap: () => setState(() {
+            fields['content_edit_id'] = '${item['id']}';
+            fields['content_revision'] = '${item['revision']}';
+            fields['content_author_id'] = '${item['author_id'] ?? ''}';
+            for (final k in [
+              'kp_id',
+              'title',
+              'explanation',
+              'worked_example',
+              'practice_prompt',
+              'practice_answer',
+              'source_title',
+              'source_url',
+              'license',
+              'change_note',
+            ]) {
+              fields['content_$k'] = '${item[k] ?? ''}';
+            }
+            persist();
+          }),
+        ),
+    action('开始新草稿（保留已排队请求）', () async {
+      fields.removeWhere(
+        (k, _) =>
+            k.startsWith('content_') &&
+            !['content_kp_id', 'content_scope'].contains(k),
+      );
+      await persist();
+    }),
+    for (final entry in {
+      'title': '标题',
+      'explanation': '解释',
+      'worked_example': '例题讲解',
+      'practice_prompt': '练习题',
+      'practice_answer': '练习参考答案',
+      'source_title': '来源标题',
+      'source_url': '来源 URL（可选）',
+      'change_note': '修改说明',
+    }.entries)
+      input(
+        'content_${entry.key}',
+        entry.value,
+        lines:
+            [
+              'explanation',
+              'worked_example',
+              'practice_prompt',
+            ].contains(entry.key)
+            ? 3
+            : 1,
+      ),
+    choice('content_license', '声明许可', [
+      'original',
+      'cc_by',
+      'cc_by_sa',
+      'permission',
+      'public_domain',
+      'reference_only',
+    ], 'original'),
+    if (v('content_edit_id').isNotEmpty)
+      Text('当前草稿 ${v('content_edit_id')} · 基础版本 ${v('content_revision')}'),
+    action('保存草稿（保留版本冲突）', () async {
+      await write(
+        '/knowledge/content${v('content_edit_id').isEmpty ? '' : '/${v('content_edit_id')}'}',
+        contentBody(),
+        method: v('content_edit_id').isEmpty ? 'POST' : 'PUT',
+      );
+      fields['content_edit_id'] = '${data['id'] ?? v('content_edit_id')}';
+      fields['content_revision'] =
+          '${data['revision'] ?? v('content_revision')}';
+      await persist();
+    }),
+    if (v('content_edit_id').isNotEmpty) ...[
+      action(
+        '提交审核',
+        () => write('/knowledge/content/${v('content_edit_id')}/submit', {
+          'base_revision': number('content_revision'),
+        }),
+      ),
+      action(
+        '查看版本历史',
+        () => load('/knowledge/content/${v('content_edit_id')}/history'),
+      ),
+      if (canReview &&
+          v('content_author_id') != widget.store.scope.split('|').last) ...[
+        input('content_review_comment', '审核说明'),
+        for (final decision in ['approve', 'request_changes'])
+          action(
+            decision == 'approve' ? '审核通过（不可自审）' : '请求修改',
+            () => write('/knowledge/content/${v('content_edit_id')}/review', {
+              'base_revision': number('content_revision'),
+              'decision': decision,
+              'comment': v('content_review_comment'),
+            }),
+          ),
+        action(
+          '发布（不可发布自己的内容）',
+          () => write('/knowledge/content/${v('content_edit_id')}/publish', {
+            'base_revision': number('content_revision'),
+          }),
+        ),
+        input('content_target_revision', '回滚目标版本'),
+        input('content_rollback_reason', '回滚原因'),
+        action(
+          '回滚到指定版本',
+          () => write('/knowledge/content/${v('content_edit_id')}/rollback', {
+            'base_revision': number('content_revision'),
+            'target_revision': number('content_target_revision'),
+            'reason': v('content_rollback_reason'),
+          }),
+        ),
+      ],
+      if (canReview ||
+          v('content_author_id') == widget.store.scope.split('|').last) ...[
+        input('content_withdraw_reason', '撤回公开内容的原因'),
+        action(
+          '撤回公开课程（历史保留，重发须重新审核）',
+          () => write('/knowledge/content/${v('content_edit_id')}/withdraw', {
+            'base_revision': number('content_revision'),
+            'reason': v('content_withdraw_reason'),
+          }),
+        ),
+      ],
+    ],
+    input('coverage_curriculum', '课程 ID（可选）'),
+    input('coverage_stage', '学段（可选）'),
+    action(
+      '读取真实覆盖与缺口',
+      () => load(
+        '/knowledge/coverage?curriculum_id=${Uri.encodeQueryComponent(v('coverage_curriculum'))}&stage=${Uri.encodeQueryComponent(v('coverage_stage'))}',
+      ),
+    ),
+    input('content_issue_reason', '报告内容问题 / 更正原因', lines: 2),
+    action(
+      '报告更正',
+      () => write('/knowledge/content/issues', {
+        'id': id('content_issue_id'),
+        'reason': v('content_issue_reason'),
+        if (v('content_edit_id').isNotEmpty) 'content_id': v('content_edit_id'),
+        if (v('content_edit_id').isEmpty && v('content_kp_id').isNotEmpty)
+          'kp_id': number('content_kp_id'),
+      }),
+    ),
+    action('查看内容问题', () => load('/knowledge/content/issues')),
+    for (final item in rows())
+      if (item.containsKey('reason'))
+        ListTile(
+          title: Text('${item['reason']} · ${item['status']}'),
+          subtitle: Text('${item['response'] ?? ''} · ${item['updated_at']}'),
+          onTap: canReview
+              ? () => setState(() {
+                  fields['issue_id'] = '${item['id']}';
+                  fields['issue_base'] = '${item['updated_at']}';
+                })
+              : null,
+        ),
+    if (canReview) ...[
+      choice('issue_status', '问题处理', ['open', 'resolved', 'dismissed'], 'open'),
+      input('issue_response', '处理答复'),
+      action(
+        '审核员：保存问题处理',
+        () => write('/knowledge/content/issues/${v('issue_id')}', {
+          'base_updated_at': v('issue_base'),
+          'status': v('issue_status', 'open'),
+          'response': v('issue_response'),
+        }, method: 'PUT'),
+      ),
+    ],
+    ...familyReport(data),
+  ];
 
   Future<void> write(
     String path,
@@ -137,6 +676,14 @@ class _LearningPageState extends State<LearningPage>
       } else if (path.endsWith('/complete')) {
         fields['material_completed'] = 'true';
       }
+    } else if (path.startsWith('/knowledge/content') &&
+        !path.startsWith('/knowledge/content/issues') &&
+        data['revision'] != null) {
+      fields['content_edit_id'] = '${data['id'] ?? v('content_edit_id')}';
+      fields['content_revision'] = '${data['revision']}';
+      if (data['author_id'] != null) {
+        fields['content_author_id'] = '${data['author_id']}';
+      }
     }
     await persist();
   }
@@ -156,6 +703,7 @@ class _LearningPageState extends State<LearningPage>
     ),
     onChanged: (value) {
       fields[key] = value;
+      if (key.startsWith('share_')) fields.remove('share_confirm');
       persist();
     },
   );
@@ -423,7 +971,7 @@ class _LearningPageState extends State<LearningPage>
     ),
     for (final item in items)
       action(
-        '打开 ${item['status']} · ${item['created_at'] ?? item['id']}',
+        '打开 ${item['status']} · ${item['created_at'] ?? item['id']} · ${item['independent'] == false ? '非独立 / 协助记录' : '本人记录'}',
         () async {
           fields['work_id'] = '${item['id']}';
           await load('/learning/works/${item['id']}');
@@ -432,6 +980,18 @@ class _LearningPageState extends State<LearningPage>
       ),
     input('work_id', '作答记录 UUID'),
     action('打开作答与逐步反馈', () => load('/learning/works/${v('work_id')}')),
+    if (data['independent'] == false) const Text('此记录非独立作答，不应当作本人自主完成的掌握证据。'),
+    if (rows('restored_coordination_audit').isNotEmpty)
+      Text(
+        '备份协作审计 ${rows('restored_coordination_audit').length} 条：backup_unverified，未认证；不会恢复教师共享、家长授权或自动接受提议。',
+      ),
+    for (final item in rows('coordination_history')) ...[
+      Text(
+        '协作来源 ${item['kind']} · 实际操作者 ${item['operator_id'] ?? item['actor_id']} · 协助 ${item['assistance'] ?? '无'}',
+      ),
+      if (item['kind'] == 'companion')
+        const Text('家长陪伴，independent:false；不是学习者独立作答。'),
+    ],
     for (final step in (data['steps'] as List? ?? []).whereType<Map>()) ...[
       Text('步骤：${step['text'] ?? ''}\n图片：${step['images'] ?? []}'),
       action('为此步骤添加本人反馈', () async {
@@ -601,10 +1161,14 @@ class _LearningPageState extends State<LearningPage>
     for (final kp
         in (data['knowledge_points'] as List? ?? []).whereType<Map>()) ...[
       Text('${kp['name']}\n${kp['summary'] ?? ''}\n${kp['detail'] ?? ''}'),
-      for (final pre in (kp['prerequisites'] as List? ?? []).whereType<Map>())
+      ...reviewedLessons(kp),
+      for (final pre
+          in (kp['prerequisites'] as List? ?? []).whereType<Map>()) ...[
         Text(
           '先修：${pre['name']}\n${pre['summary'] ?? ''}\n${pre['detail'] ?? ''}',
         ),
+        ...reviewedLessons(pre),
+      ],
       for (final material in (kp['materials'] as List? ?? []).whereType<Map>())
         action(
           '学习材料：${material['title']}',
@@ -679,7 +1243,66 @@ class _LearningPageState extends State<LearningPage>
       fields['material_$k'] = '${data[k] ?? ''}';
     }
     await persist();
+    if (!mounted) return;
+    setState(() {});
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted &&
+        tab == 'materials' &&
+        v('material_edit_id') == materialId &&
+        await widget.sameAccount()) {
+      final events = materialEvents;
+      if (events != null) {
+        unawaited(events.opened(materialId).catchError((Object _) {}));
+      }
+    }
   }
+
+  List<Widget> reviewedLessons(Map kp) => [
+    Text(
+      '已发布补学课程：${kp['reviewed_lessons_status'] ?? 'not_loaded'}（配置审核员批准，不代表法定教师资质）',
+    ),
+    for (final lesson
+        in (kp['reviewed_lessons'] as List? ?? []).whereType<Map>())
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              MaterialSpeech(
+                sources: {
+                  '此课程说明': '${lesson['explanation'] ?? ''}',
+                  '此课程例题': '${lesson['worked_example'] ?? ''}',
+                },
+                sameAccount: widget.sameAccount,
+              ),
+              Text('${lesson['title']} · 发布版本 ${lesson['revision']}'),
+              Text(
+                '${lesson['explanation']}\n${lesson['worked_example']}\n练习：${lesson['practice_prompt']}',
+              ),
+              Text(
+                '来源 ${lesson['source_title']} · 许可声明 ${lesson['license']} · ${lesson['source_url'] ?? ''}',
+              ),
+              if (revealed)
+                Text('参考答案：${lesson['practice_answer']}')
+              else
+                action('明确查看此课程参考答案', () async {
+                  revealed = true;
+                }),
+            ],
+          ),
+        ),
+      ),
+    action('查看 / 贡献此知识点内容', () async {
+      tab = 'content';
+      fields['content_kp_id'] = '${kp['kp_id'] ?? kp['id'] ?? ''}';
+      fields['content_scope'] = 'published';
+      await load(
+        '/knowledge/content?scope=published&kp_id=${v('content_kp_id')}',
+      );
+      await persist();
+    }),
+  ];
 
   dynamic safeMaterial(dynamic value) {
     if (value is Map) {
@@ -699,6 +1322,112 @@ class _LearningPageState extends State<LearningPage>
       padding: const EdgeInsets.all(16),
       children: [
         const Text('草稿自动保存在本机；仅当前账号与服务环境可发送。不是旧同步协议，服务端备份不包含本机草稿。'),
+        MaterialSpeech(
+          sources: tab == 'materials' && v('material_edit_id').isNotEmpty
+              ? {
+                  '当前材料说明': v('material_explanation'),
+                  '当前材料例题': v('material_worked_example'),
+                }
+              : {},
+          sameAccount: widget.sameAccount,
+        ),
+        action('本人引导对话 / 暂定分步评估（不保存到草稿）', () async {
+          await Navigator.push<void>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AssistedLearningPage(
+                send: widget.send,
+                sameAccount: widget.sameAccount,
+                mistakeId: widget.mistakeId,
+                loadImage: (reference) => AppScope.repositoryOf(
+                  context,
+                ).notebookImage(reference, widget.store.scope),
+                onAssisted: (kind, source) {
+                  if ((kind == 'mistake' && source == v('mistake_id')) ||
+                      (kind == 'work' && source == v('work_id')) ||
+                      (kind == 'paper' && source == v('work_paper'))) {
+                    fields['work_independent'] = 'false';
+                    fields['work_hints'] = 'true';
+                    fields['check_independent'] = 'false';
+                    fields['check_hints'] = 'true';
+                    persist();
+                  }
+                },
+              ),
+            ),
+          );
+        }),
+        action('学习会话与休息提醒（无需开启分析）', () async {
+          final controller = AppScope.controllerOf(context);
+          await controller.restoreFocus();
+          if (!context.mounted) return;
+          final session = controller.focusSession;
+          if (session == null) {
+            throw StateError(controller.focusError ?? '会话服务不可用');
+          }
+          await Navigator.push<void>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => FocusPage(session: session, managed: true),
+            ),
+          );
+        }),
+        action('本人可选分析 / 周月报（在线，不进入草稿队列）', () async {
+          final source = await Navigator.push<(String, String?)>(
+            context,
+            MaterialPageRoute<(String, String?)>(
+              builder: (_) => AnalyticsPage(
+                session: AnalyticsSession(
+                  widget.send,
+                  widget.sameAccount,
+                  materialEvents: materialEvents,
+                ),
+                openSource: (kind, sourceId) async {
+                  analyticsSourcePath(kind, sourceId);
+                  if (!await widget.sameAccount()) {
+                    throw StateError('账号已改变');
+                  }
+                  if (context.mounted) {
+                    Navigator.pop(context, (kind, sourceId));
+                  }
+                },
+              ),
+            ),
+          );
+          if (source == null || !context.mounted) return;
+          final (kind, sourceId) = source;
+          if (kind == 'mistake') {
+            await Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => NotebookWorkspace(
+                  mistakeId: sourceId,
+                  request: widget.send,
+                  store: widget.store,
+                ),
+              ),
+            );
+            return;
+          }
+          if (kind == 'work') {
+            tab = 'works';
+            fields['work_id'] = sourceId!;
+          }
+          if (kind == 'check') {
+            tab = 'checks';
+            fields['check_id'] = sourceId!;
+          }
+          if (kind == 'daily') tab = 'daily';
+          if (kind == 'remediation') {
+            tab = 'materials';
+            fields['mistake_id'] = sourceId!;
+          }
+          await load(
+            kind == 'daily'
+                ? '/learning/daily?date=${Uri.encodeQueryComponent(v('daily_date', DateTime.now().toIso8601String().substring(0, 10)))}&time_zone=${Uri.encodeQueryComponent(v('daily_zone', 'Asia/Shanghai'))}&minutes=${number('daily_minutes', 30)}'
+                : analyticsSourcePath(kind, sourceId),
+          );
+        }),
         Wrap(
           spacing: 8,
           children: [
@@ -707,6 +1436,9 @@ class _LearningPageState extends State<LearningPage>
               'works': '分步作答与反馈',
               'checks': '迁移/延迟检查',
               'materials': '补救与学习材料',
+              'daily': '今日 / 进展 / 提议',
+              'sharing': '明确教师共享',
+              'content': '内容草稿与治理',
             }.entries)
               ChoiceChip(
                 label: Text(e.value),
@@ -734,6 +1466,7 @@ class _LearningPageState extends State<LearningPage>
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         action('明确保存草稿', persist),
+        toggle('compact_mode', '简明显示（折叠服务端证据明细）', true),
         action('丢弃当前学习草稿（不删除待发送历史）', () async {
           await widget.store.discardDraft(key);
           fields.clear();
@@ -758,17 +1491,33 @@ class _LearningPageState extends State<LearningPage>
           'works' => work(),
           'checks' => checks(),
           'materials' => materials(),
+          'daily' => daily(),
+          'sharing' => teacherSharing(),
+          'content' => governance(),
           _ => paper(),
         },
         if ('${data['next_cursor'] ?? ''}'.isNotEmpty)
           action(
             '读取列表下一页',
             () => load(
-              '/learning/$tab?cursor=${Uri.encodeQueryComponent('${data['next_cursor']}')}'
-              '${tab == 'works' && v('mistake_id').isNotEmpty ? '&mistake_id=${Uri.encodeQueryComponent(v('mistake_id'))}' : ''}',
+              Uri.parse(lastPath)
+                  .replace(
+                    queryParameters: {
+                      ...Uri.parse(lastPath).queryParameters,
+                      'cursor': '${data['next_cursor']}',
+                    },
+                  )
+                  .toString(),
             ),
           ),
-        if (data.isNotEmpty) ...[
+        if (data['next_before_revision'] != null)
+          action(
+            '读取更早版本',
+            () => load(
+              '/knowledge/content/${v('content_edit_id')}/history?before_revision=${data['next_before_revision']}',
+            ),
+          ),
+        if (data.isNotEmpty && !flag('compact_mode', true)) ...[
           const Divider(),
           const Text('服务端记录 / 评分来源 / 缺题与证据明细（原样展示，不推断认证）'),
           SelectableText(

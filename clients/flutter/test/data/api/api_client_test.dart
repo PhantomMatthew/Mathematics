@@ -57,6 +57,44 @@ ApiClient _client(
 
 void main() {
   group('authentication', () {
+    test(
+      'learner preview is public and acceptance reuses secure token lifecycle',
+      () async {
+        final store = MemoryTokenStore();
+        final adapter = StubHttpClientAdapter((request) {
+          expect(request.header('Authorization'), isNull);
+          if (request.uri.path.endsWith('/preview')) {
+            expect(request.jsonBody, {'code': 'one-use'});
+            return jsonResponse({
+              'child_id': 'learner',
+              'requested_scopes': ['read_summary'],
+              'expires_at': '2026-10-30T00:00:00Z',
+            });
+          }
+          expect(request.uri.path, '/auth/learner/handoff/accept');
+          expect(request.jsonBody['password'], 'a-private-password');
+          expect(request.jsonBody['device_id'], 'device-1');
+          expect(request.jsonBody['granted_scopes'], ['read_summary']);
+          return jsonResponse(_newTokenJson());
+        });
+        final api = _client(adapter, tokenStore: store);
+        expect(
+          (await api.previewLearnerHandoff('one-use'))['child_id'],
+          'learner',
+        );
+        expect(await store.load(), isNull);
+        await api.learnerLogin({
+          'code': 'one-use',
+          'username': 'learner_one',
+          'password': 'a-private-password',
+          'confirmed': true,
+          'granted_scopes': ['read_summary'],
+        });
+        expect((await store.load())!.refreshToken, 'new_refresh');
+        await api.clearLocalCredentials();
+        expect(await store.load(), isNull);
+      },
+    );
     test('401 refresh rotates tokens and retries once', () async {
       final store = MemoryTokenStore(_oldTokens);
       final seenAuth = <String?>[];

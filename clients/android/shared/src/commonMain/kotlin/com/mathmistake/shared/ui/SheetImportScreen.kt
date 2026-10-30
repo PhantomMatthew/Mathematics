@@ -36,7 +36,7 @@ internal data class SheetCrop(
 
 @OptIn(ExperimentalEncodingApi::class)
 @Composable
-fun SheetImportScreen(state: AppState) {
+fun SheetImportScreen(state: AppState, onReview: (com.mathmistake.shared.model.Mistake) -> Unit = { state.resumeSheetMistake(it) }) {
     var original by remember { mutableStateOf<ByteArray?>(null) }
     var extension by remember { mutableStateOf("jpg") }
     val regions = remember { mutableStateListOf<SheetCrop>() }
@@ -118,7 +118,7 @@ fun SheetImportScreen(state: AppState) {
                         }, label = { Text("$key（0–1）") }, enabled = !busy && !hasImported)
                     }
                     region.imported?.let { mistake ->
-                        OutlinedButton(onClick = { state.resumeSheetMistake(mistake) }) { Text("已导入：原有 OCR 编辑与确认") }
+                        OutlinedButton(onClick = { onReview(mistake) }) { Text("已导入：原有 OCR 编辑与确认") }
                     }
                 }
             }

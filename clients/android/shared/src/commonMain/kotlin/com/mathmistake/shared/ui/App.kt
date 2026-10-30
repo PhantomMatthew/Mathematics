@@ -61,6 +61,8 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
     val screen by state.screen.collectAsState()
     val error by state.error.collectAsState()
     val busy by state.busy.collectAsState()
+    val focusControls by state.focusControls.collectAsState()
+    val focusSession by state.focusSession.collectAsState()
 
     MaterialTheme {
         // BoxWithConstraints 判断宽屏（MPP 安全；calculateWindowSizeClass 为 Android 专用）
@@ -68,12 +70,15 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
             val wide = isWideLayout(maxWidth.value)
             Column(Modifier.fillMaxSize().padding(16.dp)) {
                 if (screen != Screen.Login) NavBar(state, screen)
+                FocusHost(state)
                 error?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(8.dp))
                 }
                 if (busy) CircularProgressIndicator()
-                when (screen) {
+                if (focusControls && focusSession != null && screen != Screen.Login) {
+                    FocusWorkspace(focusSession!!, state, onBack = { state.focusControls.value = false })
+                } else when (screen) {
                     Screen.Login -> LoginScreen(state)
                     // 错题/练习宽屏双栏；其余单栏屏宽屏下限制最大宽度居中，窄屏行为不变
                     Screen.TodayReview -> ConstrainedWidth(wide) { TodayReviewScreen(state) }
@@ -84,7 +89,7 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
                     Screen.Stats -> ConstrainedWidth(wide) { StatsScreen(state) }
                     Screen.Export -> ConstrainedWidth(wide) { ExportScreen(state, onOpenUrl) }
                     Screen.Settings -> ConstrainedWidth(wide) { SettingsScreen(state) }
-                    Screen.Family -> ConstrainedWidth(wide) { FamilyWorkspace(state) }
+                    Screen.Family -> ConstrainedWidth(wide) { FamilyWorkspace(state, onCapture) }
                     Screen.Profile -> ConstrainedWidth(wide) { ProfileScreen(state) }
                     Screen.Curricula -> ConstrainedWidth(wide) { CurriculaScreen(state) }
                     Screen.Notifications -> ConstrainedWidth(wide) { NotificationSettingsScreen(state) }
@@ -105,9 +110,10 @@ private fun NavBar(state: AppState, current: Screen) {
     ) {
         for (s in listOf(Screen.TodayReview, Screen.Mistakes, Screen.Capture, Screen.Practice, Screen.Knowledge, Screen.Stats, Screen.Export, Screen.Classes, Screen.Settings)) {
             if (s == current) {
-                Button(onClick = {}) { Text(s.label) }
+                Button(onClick = { state.focusControls.value = false }) { Text(s.label) }
             } else {
                 OutlinedButton(onClick = {
+                    state.focusControls.value = false
                     state.navigate(s)
                     if (s == Screen.TodayReview) state.refreshToday()
                     if (s == Screen.Mistakes) { state.refreshMistakes(); state.refreshTags() }
@@ -159,6 +165,14 @@ private fun SettingsScreen(state: AppState) {
 
 @Composable
 private fun LoginScreen(state: AppState) {
+    var learner by remember { mutableStateOf(false) }
+    if (learner) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            OutlinedButton(onClick = { learner = false }) { Text("返回手机号登录") }
+            LearnerLogin(state)
+        }
+        return
+    }
     var phone by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     val coolingRestore by state.coolingRestore.collectAsState()
@@ -181,6 +195,7 @@ private fun LoginScreen(state: AppState) {
         Button(onClick = { state.login(phone, code) }, enabled = phone.isNotBlank() && code.length in 4..6) {
             Text("登录 / 注册")
         }
+        OutlinedButton(onClick = { learner = true }) { Text("独立学习账号登录 / 接收托管档案") }
         Text("未注册自动注册（POST /auth/sms-code → /auth/login）", style = MaterialTheme.typography.bodySmall)
     }
     // 注销冷静期恢复确认：message 为服务端原文（含剩余天数）；取消仅关弹窗，验证码输入保留
@@ -992,7 +1007,7 @@ private fun TagManagerDialog(state: AppState, tags: List<Tag>, mistakes: List<Mi
  *   平台拿到字节后回调 AppState.onCaptureImage。
  */
 @Composable
-private fun CaptureScreen(state: AppState, onCapture: () -> Unit) {
+internal fun CaptureScreen(state: AppState, onCapture: () -> Unit, onSheetImport: () -> Unit = { state.navigate(Screen.SheetImport) }) {
     val capture by state.captureMistake.collectAsState()
     val busy by state.busy.collectAsState()
     val subjects by state.subjects.collectAsState()
@@ -1009,7 +1024,7 @@ private fun CaptureScreen(state: AppState, onCapture: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text("录入错题", style = MaterialTheme.typography.headlineSmall)
-        OutlinedButton(onClick = { state.navigate(Screen.SheetImport) }, enabled = !busy) {
+        OutlinedButton(onClick = onSheetImport, enabled = !busy) {
             Text("整页试卷导入 / 人工多题裁切（在线）")
         }
         Spacer(Modifier.height(16.dp))

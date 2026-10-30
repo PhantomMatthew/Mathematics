@@ -97,6 +97,33 @@ class AppState(
     // SQLite 读写为阻塞 IO：默认调度器用 IO（Dispatchers.Default 是 CPU 池，阻塞调用会占满线程）
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) {
+    val installationDeviceId get() = repo.installationDeviceId
+    suspend fun notebookImage(reference:String,identity:String)=repo.notebookImage(reference,identity)
+    val focusForeground = MutableStateFlow(false)
+    val focusSession = MutableStateFlow<FocusSession?>(null)
+    val focusControls = MutableStateFlow(false)
+    suspend fun restoreFocus() {
+        val currentScope = notebookScope() ?: return
+        if (focusSession.value?.validateScope() == true) return
+        val session = FocusSession(installationDeviceId,
+            send = { p, m, b -> notebookRequest(p, m, b, currentScope) },
+            sameAccount = { notebookScope() == currentScope })
+        if (!focusForeground.value) session.suspendLocal()
+        focusSession.value = session
+        runCatching { session.reload() }
+    }
+    fun setFocusForeground(value: Boolean) {
+        if (!value) focusSession.value?.let { session ->
+            session.suspendLocal()
+            scope.launch(Dispatchers.Main.immediate) { runCatching { session.background() } }
+        }
+        focusForeground.value = value
+    }
+    fun closeFocusSession(session: FocusSession) {
+        session.suspendLocal()
+        if (focusSession.value === session) focusSession.value = null
+        scope.launch(Dispatchers.Main.immediate) { session.background(); session.invalidate() }
+    }
     var notebookMistakeId: String? = null
         private set
     suspend fun notebookScope(): String? = repo.notebookScope()
@@ -112,10 +139,10 @@ class AppState(
     ): kotlinx.serialization.json.JsonObject = repo.notebookRequest(path, method, body, expectedScope)
     suspend fun captureSheetMistake(id: String, crop: ByteArray, original: ByteArray, originalExt: String, subjectId: Int): Mistake =
         repo.captureSheetMistake(id, crop, original, originalExt, subjectId)
-    fun resumeSheetMistake(mistake: Mistake) {
+    fun resumeSheetMistake(mistake: Mistake, navigateToCapture: Boolean = true) {
         _captureMistake.value = mistake
         _ocrPreview.value = null
-        navigate(Screen.Capture)
+        if (navigateToCapture) navigate(Screen.Capture)
     }
     private val _screen = MutableStateFlow(Screen.Login)
     val screen: StateFlow<Screen> = _screen
@@ -379,6 +406,13 @@ class AppState(
             _coolingRestore.value = CoolingRestorePrompt(phone, code, e.message ?: "")
         }
     }
+    suspend fun previewLearnerHandoff(code: String) = repo.previewLearnerHandoff(code)
+    fun learnerLogin(credentials: kotlinx.serialization.json.JsonObject) = run("独立学习账号登录失败") {
+        _token.value = repo.learnerLogin(credentials)
+        _coolingRestore.value = null
+        navigate(Screen.TodayReview)
+        refreshToday(); refreshMistakes(); refreshTags(); consumePendingPush()
+    }
 
     /** 确认恢复已注销账号：用同一手机号+验证码带 confirm_restore=true 重试登录。 */
     fun confirmRestoreLogin() {
@@ -563,12 +597,14 @@ class AppState(
      * 单项失败不中断），随后清内存 UI 态（防新账号看到旧账号列表残留），最后跳登录页。
      */
     fun logout() = run("登出失败") {
+        focusSession.value?.invalidate(); focusSession.value = null; focusControls.value = false
         repo.logout()
         resetSessionState()
         navigate(Screen.Login)
     }
 
     fun deleteAccount() = run("注销失败，请重试") {
+        focusSession.value?.invalidate(); focusSession.value = null; focusControls.value = false
         repo.deleteAccount()
         resetSessionState()
         navigate(Screen.Login)

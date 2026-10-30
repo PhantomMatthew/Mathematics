@@ -21,7 +21,7 @@ import (
 	"github.com/phantommatthew/mathematics/pkg/auth"
 )
 
-var familyScopes = []string{"assist_capture", "manage_plans", "read_summary"}
+var familyScopes = []string{"assist_capture", "manage_plans", "read_summary", "read_progress", "read_feedback", "companion_work"}
 
 // Family mutations, quotas, cycle checks and account deletion share one lock.
 // This deliberately favors simple serializable consent decisions over throughput.
@@ -96,7 +96,7 @@ func familyDecode(raw []byte, target any) error {
 }
 
 func familyValidateScopes(scopes []string) ([]string, error) {
-	if scopes == nil || len(scopes) > 3 {
+	if scopes == nil || len(scopes) > len(familyScopes) {
 		return nil, familyInvalid("FAMILY_INVALID_SCOPES")
 	}
 	result := append([]string{}, scopes...)
@@ -138,15 +138,42 @@ func (s *UserServer) Family(ctx context.Context, req *userv1.FamilyRequest) (*us
 		return nil, status.Error(codes.Internal, "family transaction unavailable")
 	}
 	defer tx.Rollback(ctx)
+	// Learner tokens use the existing token lifecycle, whose tenant claim is empty.
+	// Resolve their immutable account tenant; never accept an explicit mismatch.
+	var boundTenant string
+	e := tx.QueryRow(ctx, `SELECT tenant_id FROM family_learner_credentials WHERE child_id=$1`, claims.UserID).Scan(&boundTenant)
+	if e != nil && !errors.Is(e, pgx.ErrNoRows) {
+		return nil, status.Error(codes.Internal, "family account unavailable")
+	}
+	if e == nil {
+		if claims.TenantID != "" && claims.TenantID != boundTenant {
+			return nil, familyDenied()
+		}
+		tenant = boundTenant
+	}
 	f := &familySession{ctx: ctx, tx: tx, actor: claims.UserID, tenant: tenant}
-	if _, err = tx.Exec(ctx, familyLockSQL); err != nil {
-		return nil, status.Error(codes.Internal, "family lock unavailable")
+	// Read-only session validation must not queue behind unrelated family mutations.
+	if req.Operation != "session.check" {
+		if _, err = tx.Exec(ctx, familyLockSQL); err != nil {
+			return nil, status.Error(codes.Internal, "family lock unavailable")
+		}
 	}
 	if err := f.active(claims.UserID.String()); err != nil {
 		return nil, err
 	}
+	if err := s.recoverySession(f, claims); err != nil {
+		return nil, err
+	}
 	var result any
 	switch req.Operation {
+	case "session.check":
+		err = familyDecode(req.Payload, &struct{}{})
+		result = map[string]bool{"valid": true}
+	case "recovery.generate", "recovery.status", "recovery.revoke":
+		result, err = s.recoveryManage(f, claims, req.Operation, req.Payload)
+	case "case.capabilities", "case.create", "case.list", "case.get", "case.submit_info", "case.appeal",
+		"case.operator.list", "case.operator.accept", "case.operator.request_info", "case.operator.decide":
+		result, err = s.familyCase(f, claims, req.Operation, req.Payload)
 	case "profile.get", "profile.enable":
 		result, err = f.profile(req.Operation, req.Payload)
 	case "child.create":
@@ -159,6 +186,14 @@ func (s *UserServer) Family(ctx context.Context, req *userv1.FamilyRequest) (*us
 		result, err = f.invitation(req.Operation, req.Payload)
 	case "action.begin", "action.finish", "action.list":
 		result, err = f.action(req.Operation, req.Payload)
+	case "handoff.create", "handoff.revoke":
+		result, err = f.handoff(req.Operation, req.Payload)
+	case "dispute.create", "dispute.list":
+		result, err = f.dispute(req.Operation, req.Payload)
+	case "credential.change":
+		result, err = s.changeLearnerCredential(f, req.Payload)
+	case "credential.recover":
+		return nil, status.Error(codes.Unimplemented, "LEARNER_RECOVERY_UNSUPPORTED")
 	default:
 		return nil, familyInvalid("FAMILY_UNKNOWN_OPERATION")
 	}
@@ -308,6 +343,7 @@ func (f *familySession) createChild(raw []byte) (any, error) {
 		}
 		var unclaimed bool
 		if err := f.tx.QueryRow(f.ctx, `SELECT phone IS NULL AND deleted_at IS NULL
+			AND NOT EXISTS(SELECT 1 FROM family_managed_children WHERE child_id=users.id AND claimed_at IS NOT NULL)
 			AND NOT EXISTS(SELECT 1 FROM refresh_tokens WHERE user_id=users.id)
 			FROM users WHERE id=$1 FOR SHARE`, p.ID).Scan(&unclaimed); err != nil || !unclaimed {
 			return nil, familyConflict()
@@ -318,6 +354,9 @@ func (f *familySession) createChild(raw []byte) (any, error) {
 		}
 		if r.Status == "active" {
 			return r, nil
+		}
+		if err := f.noDispute(f.actor.String(), p.ID); err != nil {
+			return nil, err
 		}
 		if err := f.capacity(f.actor.String()); err != nil {
 			return nil, err
@@ -462,6 +501,9 @@ func (f *familySession) changeRelationship(op string, raw []byte) (any, error) {
 		return nil, err
 	}
 	if op == "relationship.revoke" {
+		if err := f.revokeHandoffs(r.ChildID); err != nil {
+			return nil, err
+		}
 		_, err = f.tx.Exec(f.ctx, `UPDATE family_relationships SET status='revoked',updated_at=CASE WHEN status='active' THEN clock_timestamp() ELSE updated_at END WHERE id=$1`, id)
 		return map[string]string{"id": id, "status": "revoked"}, err
 	}
@@ -477,7 +519,7 @@ func (f *familySession) changeRelationship(op string, raw []byte) (any, error) {
 		}
 		var unclaimed bool
 		if err := f.tx.QueryRow(f.ctx, `SELECT EXISTS(SELECT 1 FROM family_managed_children m JOIN users u ON u.id=m.child_id
-			WHERE m.child_id=$1 AND m.creator_id=$2 AND m.tenant_id=$3 AND u.phone IS NULL AND u.deleted_at IS NULL
+			WHERE m.child_id=$1 AND m.creator_id=$2 AND m.tenant_id=$3 AND m.claimed_at IS NULL AND u.phone IS NULL AND u.deleted_at IS NULL
 			AND NOT EXISTS(SELECT 1 FROM refresh_tokens WHERE user_id=u.id))`,
 			r.ChildID, f.actor, f.tenant).Scan(&unclaimed); err != nil {
 			return nil, err
@@ -504,6 +546,8 @@ func revokeFamilyForDeletedUser(ctx context.Context, tx pgx.Tx, id uuid.UUID) er
 		`UPDATE family_profiles SET enabled=false,updated_at=clock_timestamp() WHERE user_id=$1`,
 		`UPDATE family_relationships SET status='revoked',updated_at=clock_timestamp() WHERE (parent_id=$1 OR child_id=$1) AND status='active'`,
 		`UPDATE family_invitations SET status='revoked' WHERE parent_id=$1 AND status='pending'`,
+		`UPDATE family_handoffs SET status='revoked' WHERE (creator_id=$1 OR child_id=$1) AND status='pending'`,
+		`DELETE FROM family_recovery_codes WHERE child_id=$1`,
 	} {
 		if _, err := tx.Exec(ctx, q, id); err != nil {
 			return err

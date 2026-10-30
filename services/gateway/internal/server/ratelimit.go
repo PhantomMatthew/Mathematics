@@ -36,9 +36,13 @@ const (
 
 // authTierPaths 登录类端点（上游鉴权白名单），按 IP 走认证档。
 var authTierPaths = map[string]bool{
-	"/auth/sms-code": true,
-	"/auth/login":    true,
-	"/auth/refresh":  true,
+	"/auth/sms-code":                true,
+	"/auth/login":                   true,
+	"/auth/refresh":                 true,
+	"/auth/learner/login":           true,
+	"/auth/learner/recovery":        true,
+	"/auth/learner/handoff/preview": true,
+	"/auth/learner/handoff/accept":  true,
 }
 
 // bucket 单键令牌桶。

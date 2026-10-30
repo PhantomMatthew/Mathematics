@@ -1,4 +1,6 @@
 package com.mathmistake.shared.net
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 import com.mathmistake.shared.auth.TokenStore
 import com.mathmistake.shared.currentEpochSec
@@ -150,7 +152,7 @@ class StsUploadHostNotAllowedException(host: String) :
  */
 class ApiClient(
     private val baseUrl: String = defaultBaseUrl,
-    private val deviceId: String,
+    val deviceId: String,
     private val tokenStore: TokenStore? = null,
     engine: HttpClientEngine? = null, // 单测注入 MockEngine
     private val sleeper: suspend (Long) -> Unit = { delay(it) }, // 单测注入虚拟时间
@@ -180,6 +182,18 @@ class ApiClient(
     }
 
     val notebookEnvironment: String get() = baseUrl
+    suspend fun notebookImage(reference:String,expectedScope:String):ByteArray {
+        val key=reference.removePrefix("/uploads/dev/")
+        require(Regex("[A-Za-z0-9_-]+/[A-Za-z0-9_./-]+").matches(key) && !key.contains(".."))
+        val response=authed(retries=0,retry429=false){ token ->
+            check("$baseUrl|${notebookAccount(token)}"==expectedScope) {"账号或环境已改变"}
+            client.get("$baseUrl/uploads/dev/$key"){syncHeaders(token)}
+        }
+        check(response.status.isSuccess()) {"受保护原图不可用"}
+        val bytes:ByteArray=response.body()
+        require(bytes.size<=8*1024*1024) {"原图过大"}
+        return bytes
+    }
     fun notebookAccount(token: String?): String? = runCatching {
         val payload = token!!.split('.')[1].replace('-', '+').replace('_', '/')
         val padded = payload + "=".repeat((4 - payload.length % 4) % 4)
@@ -195,7 +209,7 @@ class ApiClient(
             when (method) {
                 "POST" -> client.post("$baseUrl$path") { syncHeaders(token); if (body != null) setBody(body) }
                 "PUT" -> client.put("$baseUrl$path") { syncHeaders(token); if (body != null) setBody(body) }
-                "DELETE" -> client.delete("$baseUrl$path") { syncHeaders(token) }
+                "DELETE" -> client.delete("$baseUrl$path") { syncHeaders(token); if (body != null) setBody(body) }
                 else -> client.get("$baseUrl$path") { syncHeaders(token) }
             }
         }
@@ -367,6 +381,25 @@ class ApiClient(
             throw ApiHttpException(resp.status.value, err.code, err.message)
         }
         return saveTokens(resp.requireOk())
+    }
+
+    suspend fun previewLearnerHandoff(code: String): JsonObject {
+        return client.post("$baseUrl/auth/learner/handoff/preview") {
+            syncHeaders(null)
+            setBody(buildJsonObject { put("code", code.trim()) })
+        }.requireOk()
+    }
+    suspend fun learnerLogin(credentials: JsonObject): TokenPair {
+        val route = if (credentials.containsKey("new_password")) "recovery"
+            else if (credentials.containsKey("code")) "handoff/accept" else "login"
+        val response = client.post("$baseUrl/auth/learner/$route") {
+            syncHeaders(null)
+            setBody(buildJsonObject {
+                credentials.forEach { (k, v) -> put(k, v) }
+                put("device_id", deviceId)
+            })
+        }
+        return saveTokens(response.requireOk())
     }
 
     suspend fun refresh(refreshToken: String): TokenPair {

@@ -6,6 +6,8 @@ option go_package = "github.com/phantommatthew/mathematics/gen/knowledge/v1;know
 
 // knowledge-svc：多学科知识体系（ARCHITECTURE.md §10，种子数据规范 SEED_FORMAT.md）
 service KnowledgeService {
+  // Authenticated content contributions, review, publication and correction workflow.
+  rpc Content(ContentRequest) returns (ContentResponse);
   rpc GetSubjectProfile(GetSubjectProfileRequest) returns (SubjectProfile);
   rpc GetTree(GetTreeRequest) returns (GetTreeResponse);
   rpc GetPoint(GetPointRequest) returns (KnowledgePointDetail);
@@ -21,6 +23,15 @@ service KnowledgeService {
 
   // 同步（scope=catalog，仅下行，全局版本号制）
   rpc CatalogPull(CatalogPullRequest) returns (CatalogPullResponse);
+}
+
+message ContentRequest {
+  string operation = 1;
+  bytes payload = 2;
+}
+
+message ContentResponse {
+  bytes payload = 1;
 }
 
 message GetSubjectProfileRequest {

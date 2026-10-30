@@ -104,6 +104,9 @@ func (s *Server) notebookEndpoint(operation string) http.HandlerFunc {
 			writeRPCError(w, r, err)
 			return
 		}
+		if operation == "evidence.remediation" {
+			s.remediationReviewedContent(r, resp)
+		}
 		writeJSON(w, http.StatusOK, json.RawMessage(resp.Payload))
 	}
 }

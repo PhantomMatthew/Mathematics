@@ -56,7 +56,7 @@ devstack-up:
 devstack-e2e:
 	scripts/devstack.sh e2e
 
-## 仅跑扩展 e2e 步骤 9-18（含 K12、错题闭环、优先学习功能与家庭授权，调试用）
+## 仅跑扩展 e2e 步骤 9-27（含 K12、家庭、分析报告、会话、事件、辅导评估、恢复与案件，调试用）
 devstack-e2e-extra:
 	scripts/devstack.sh e2e-extra
 

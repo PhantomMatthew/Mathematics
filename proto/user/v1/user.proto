@@ -19,6 +19,9 @@ service UserService {
   // Family profile, consent-based relationships and scoped assistance reservations.
   // The operation whitelist and strict JSON payloads are validated by user-svc.
   rpc Family(FamilyRequest) returns (FamilyResponse);
+  // Public, strict JSON: handoff.preview, handoff.accept, login.
+  // Accept/login return the snake_case LoginResponse JSON object in payload.
+  rpc LearnerAuth(FamilyRequest) returns (FamilyResponse);
 }
 
 message FamilyRequest {

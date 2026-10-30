@@ -110,6 +110,7 @@ struct SettingsView: View {
                 Text("账号将停用，成功后清空本机登录凭据、错题和同步缓存。恢复账号须遵循服务端冷静期规则。")
             }
         }
+        .safeAreaInset(edge: .top) { FocusBanner() }
     }
 
     private func consumeClassRoute() {

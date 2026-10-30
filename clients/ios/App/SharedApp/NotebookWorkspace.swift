@@ -331,6 +331,7 @@ struct NotebookWorkspace: View {
   @StateObject private var model = NotebookWorkspaceModel()
   var mistakeID: String?
   var providedStore: LearningStore?
+  var initialPlanID: String?
   @State private var initialized = false
   @State private var confirmation = ""
   @State private var pendingAction: (() -> Void)?
@@ -404,6 +405,7 @@ struct NotebookWorkspace: View {
       model.service = env.notebook
       model.mistakeID = mistakeID
       if mistakeID != nil { model.section = "record" }
+      if let initialPlanID { model.section = "plans"; model.planID = initialPlanID }
       await model.initialize(store: providedStore)
     }
     .onChange(of: scenePhase) { phase in

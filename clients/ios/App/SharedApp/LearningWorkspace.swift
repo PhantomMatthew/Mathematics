@@ -15,12 +15,21 @@ private final class LearningWorkspaceModel: ObservableObject {
   @Published var busy = false
   @Published var error: String?
   @Published var revealed = false
+  @Published var canReview = false
+  @Published var materialOpen: String?
+  var lastPath = ""
+  let materialEvents: MaterialEvents
   init(store: LearningStore, service: any NotebookService, mistakeID: String?) {
     self.store = store
     self.service = service
+    self.materialEvents = MaterialEvents(deviceID: DeviceID.current.uuidString.lowercased(),
+      send: { path, method, body in
+        try await service.scopedNotebookRequest(path:path,method:method,body:body,scope:store.scope)
+      },sameAccount:{await service.notebookScope()==store.scope})
     key = "learning:\(mistakeID ?? "all")"
     if let saved = store.drafts[key]?.fields, case .object(let values) = saved {
       fields = values.mapValues { $0.stringValue ?? "" }
+      fields.removeValue(forKey:"share_confirm")
       count = Int(fields["_count"] ?? "1") ?? 1
       tab = fields["_tab"] ?? "papers"
     }
@@ -44,6 +53,7 @@ private final class LearningWorkspaceModel: ObservableObject {
   func optionalNumber(_ key: String) throws -> JSONValue { try v(key).isEmpty ? .null : n(key) }
   func save() throws {
     var values = fields
+    values.removeValue(forKey: "share_confirm")
     values["_count"] = "\(count)"
     values["_tab"] = tab
     try store.saveDraft(key, .object(values.mapValues(JSONValue.string)))
@@ -53,6 +63,7 @@ private final class LearningWorkspaceModel: ObservableObject {
       get: { self.v(key, fallback) },
       set: {
         self.fields[key] = $0
+        if key.hasPrefix("share_") { self.fields.removeValue(forKey:"share_confirm") }
         do { try self.save() } catch { self.error = error.localizedDescription }
       })
   }
@@ -77,7 +88,14 @@ private final class LearningWorkspaceModel: ObservableObject {
     try await checkAccount()
     data = try await service.scopedNotebookRequest(
       path: path, method: "GET", body: nil, scope: store.scope)
+    lastPath = path
+    if data["can_review"] != nil { canReview = data["can_review"] == .bool(true) }
     revealed = false
+  }
+  func online(_ path: String, _ method: String = "POST", _ body: [String: JSONValue] = [:]) async throws {
+    try await checkAccount()
+    data = try await service.scopedNotebookRequest(path: path, method: method,
+      body: method == "DELETE" ? nil : .object(body), scope: store.scope)
   }
   func replay() async throws {
     try store.prepareAutomaticRetry()
@@ -103,6 +121,12 @@ private final class LearningWorkspaceModel: ObservableObject {
       throw NotebookInput.InputError.invalid("请先处理前序失败/冲突；请求仍保留")
     }
     data = result ?? .object([:])
+    if path.hasPrefix("/knowledge/content"), !path.hasPrefix("/knowledge/content/issues"),
+       data["revision"] != nil {
+      fields["content_edit_id"] = data.familyText("id")
+      fields["content_revision"] = data.familyText("revision")
+      if data["author_id"] != nil { fields["content_author_id"] = data.familyText("author_id") }
+    }
     if path.hasPrefix("/learning/papers") {
       fields["paper_edit_id"] = data["id"]?.stringValue ?? v("paper_edit_id")
       fields["paper_base"] = data["updated_at"]?.stringValue ?? v("paper_base")
@@ -227,6 +251,7 @@ private final class LearningWorkspaceModel: ObservableObject {
     }
     fields["material_completed"] = data["completed"] == .bool(true) ? "true" : "false"
     try save()
+    materialOpen = "\(materialID)|\(UUID().uuidString)"
   }
 }
 
@@ -235,6 +260,12 @@ struct LearningWorkspace: View {
   @EnvironmentObject private var env: AppEnvironment
   @Environment(\.scenePhase) private var scenePhase
   @State private var selectingImage = false
+  @State private var knownClasses: [JSONValue] = []
+  @State private var knownTeachers: [JSONValue] = []
+  @State private var pendingShare: [String: JSONValue]?
+  @State private var analytics: AnalyticsSession?
+  @State private var focus: FocusSession?
+  @State private var analyticsMistakeID: String?
   init(store: LearningStore, service: any NotebookService, mistakeID: String?) {
     _model = StateObject(
       wrappedValue: LearningWorkspaceModel(store: store, service: service, mistakeID: mistakeID))
@@ -268,15 +299,55 @@ struct LearningWorkspace: View {
     Button(label) { model.run(f) }.disabled(model.busy)
   }
   private var items: [JSONValue] { model.data["items"]?.notebookItems ?? [] }
-  var body: some View {
-    Form {
+  private var workspaceSections: some View {
+    Group {
       Section {
+        NavigationLink("本人引导对话 / 暂定分步评估（不保存草稿）") {
+          AssistedLearningView(send: { path, method, body in
+            try await model.service.scopedNotebookRequest(path:path,method:method,body:body,scope:model.store.scope)
+          },sameAccount:{ await model.service.notebookScope() == model.store.scope },mistakeID:model.v("mistake_id"),
+            loadImage:{try await model.service.notebookImage(reference:$0,scope:model.store.scope)},
+            onAssisted:{kind,source in
+              if (kind=="mistake" && source==model.v("mistake_id")) ||
+                (kind=="work" && source==model.v("work_id")) || (kind=="paper" && source==model.v("work_paper")){
+                model.fields["work_independent"]="false";model.fields["work_hints"]="true"
+                model.fields["check_independent"]="false";model.fields["check_hints"]="true"
+                try? model.save()
+              }
+            })
+        }
+        MaterialSpeechView(sources: model.tab == "materials" ? [
+          "当前材料说明": model.v("material_explanation"),
+          "当前材料例题": model.v("material_worked_example")
+        ] : [:], sameAccount: { await model.service.notebookScope() == model.store.scope })
+        .task(id:model.materialOpen) {
+          guard let open = model.materialOpen,model.tab == "materials",scenePhase == .active else{return}
+          await Task.yield()
+          guard !Task.isCancelled,open == model.materialOpen,
+                await model.service.notebookScope() == model.store.scope else{return}
+          await model.materialEvents.opened(String(open.split(separator:"|")[0]))
+        }
         Text("本机持久草稿与独立 REST 待发送队列。仅当前账号与环境可发送；服务端备份不包含本机草稿。")
+        Button("学习会话与休息提醒（无需开启分析）") {
+          Task { @MainActor in
+            await env.restoreFocus()
+            focus = env.focusSession
+          }
+        }
+        Button("本人可选分析 / 周月报（在线，不进入草稿队列）") {
+          analytics = AnalyticsSession(send: { path, method, body in
+            try await model.service.scopedNotebookRequest(path: path, method: method, body: body, scope: model.store.scope)
+          }, sameAccount: { await model.service.notebookScope() == model.store.scope })
+          analytics?.materialEvents = model.materialEvents
+        }
         Picker("学习流程", selection: $model.tab) {
           Text("整卷/作业").tag("papers")
           Text("分步与反馈").tag("works")
           Text("迁移/延迟").tag("checks")
           Text("补救与材料").tag("materials")
+          Text("今日 / 进展 / 提议").tag("daily")
+          Text("明确教师共享").tag("sharing")
+          Text("内容草稿与治理").tag("content")
         }
         if model.busy {
           ProgressView()
@@ -284,6 +355,7 @@ struct LearningWorkspace: View {
         }
         if let error = model.error { Text(error).foregroundStyle(.red) }
         action("明确保存草稿") { try model.save() }
+        toggle("compact_mode","简明显示（折叠服务端证据明细）",true)
         action("丢弃当前学习草稿（不删除待发送历史）") {
           try model.store.discardDraft(model.key)
           model.fields = [:]
@@ -303,26 +375,352 @@ struct LearningWorkspace: View {
       case "works": work
       case "checks": checks
       case "materials": materials
+      case "daily": daily
+      case "sharing": teacherSharing
+      case "content": governance
       default: paper
       }
-      if let cursor = model.data["next_cursor"]?.stringValue, !cursor.isEmpty {
-        action("读取列表下一页") {
-          var path =
-            "/learning/\(model.tab)?cursor=\(cursor.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")"
-          if model.tab == "works", !model.v("mistake_id").isEmpty {
-            path +=
-              "&mistake_id=\(model.v("mistake_id").addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")"
+    }
+  }
+
+      private var daily: some View {
+        Group {
+          Section("今日收件箱") {
+            Text("预算用于安排，不是掌握度。证据不足与不确定性来自真实记录。")
+            input("daily_date", "日期 YYYY-MM-DD", Date().ISO8601Format().prefix(10).description)
+            input("daily_zone", "IANA 时区", "Asia/Shanghai")
+            input("daily_minutes", "今天可用分钟", "30")
+            action("读取今日收件箱") {
+              let date = model.v("daily_date", Date().ISO8601Format().prefix(10).description)
+              let zone = model.v("daily_zone", "Asia/Shanghai").addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+              try await model.load("/learning/daily?date=\(date)&time_zone=\(zone)&minutes=\(model.v("daily_minutes","30"))")
+            }
+            if model.data["budget_minutes"] != nil {
+              Text("预算 \(model.data.familyText("budget_minutes")) 分钟 · 已安排 \(model.data.familyText("scheduled_minutes")) 分钟")
+            }
+            ForEach(Array((model.data["tasks"]?.familyRows ?? []).enumerated()), id: \.offset) { _, task in
+              VStack(alignment: .leading) {
+                Text("\(task.familyText("title")) · \(task.familyText("estimated_minutes"))分钟").font(.headline)
+                Text(task.familyText("reason"))
+                Text("依据 \(task["evidence_basis"]?.pretty ?? "")").font(.caption)
+                taskNavigation(task)
+              }
+            }
+            ReportFacts(value: model.data["uncertainties"] ?? .null)
+            if !(model.data["overflow"]?.familyRows ?? []).isEmpty { Text("超出预算的任务保留到下次，不要求赶完。") }
           }
-          try await model.load(path)
+          Section("进展与诊断") {
+            choice("progress_days", "范围", ["7","30","90"], "7")
+            input("progress_subject", "学科 ID（可选）")
+            action("查看真实进展") {
+              try await model.load("/learning/progress?days=\(model.v("progress_days","7"))\(model.v("progress_subject").isEmpty ? "" : "&subject_id=\(model.v("progress_subject"))")")
+            }
+            action("查看诊断与解释性建议") { try await model.load("/learning/diagnosis") }
+            ReportFacts(value: model.data)
+          }
+          Section("家长计划提议（由我决定）") {
+            action("刷新提议") { try await model.load("/learning/plan-proposals") }
+            ForEach(Array(items.enumerated()), id: \.offset) { _, p in
+              if p["settings"] != nil {
+                Text("\(p["settings"]?.familyText("name") ?? "") · \(p.familyText("state"))")
+                Text("提议版本 \(p.familyText("updated_at")) · 原计划版本 \(p.familyText("base_updated_at"))")
+                Text(p.familyText("note"))
+                ReportFacts(value: p["settings"] ?? .null)
+                if p.familyText("state") == "pending" {
+                  ForEach(["accept","reject"], id: \.self) { decision in
+                    action(decision == "accept" ? "接受此版本" : "拒绝此版本") {
+                      try await model.write("/learning/plan-proposals/\(p.familyText("id"))/respond",
+                        ["decision": .string(decision), "base_updated_at": p["updated_at"] ?? .null])
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
-      if model.data != .object([:]) {
+      @ViewBuilder private func taskNavigation(_ task: JSONValue) -> some View {
+        switch task.familyText("kind") {
+        case "review": NavigationLink("打开复习工作区") { TodayReviewView() }
+        case "practice": NavigationLink("打开此练习") { PracticeView(initialSetID:UUID(uuidString:task.familyText("resource_id"))) }
+        case "assignment": NavigationLink("打开班级作业") { ClassesView() }
+        case "study": NavigationLink("打开此学习计划") { NotebookWorkspace(providedStore:model.store,initialPlanID:task.familyText("resource_id")) }
+        default:
+          action("打开实际学习资源") {
+            let id = task.familyText("resource_id")
+            if task.familyText("kind") == "self_check" {
+              model.tab = "checks"; model.fields["check_id"] = id
+              try await model.load("/learning/checks/\(id)")
+            } else {
+              try await model.load("/study/plans/\(id)")
+            }
+          }
+        }
+      }
+      private var teacherSharing: some View {
+        Group {
+          Section("主动选择单次作答共享") {
+            Text("仅共享给实际同班在职教师，不开放整个账号。由服务端校验，不把自评或导入反馈标成教师反馈。")
+            input("share_work", "要共享的作答 UUID", model.v("work_id"))
+            input("share_teacher", "教师账号 UUID（从真实班级确认）")
+            input("share_class", "班级 UUID")
+            action("从我的真实班级选择") {
+              try await model.load("/classes")
+              knownClasses = (model.data["items"]?.familyRows ?? []).filter { $0["archived"] != .bool(true) }
+            }
+            ForEach(Array(knownClasses.enumerated()), id: \.offset) { _, item in
+              action("选择班级 \(item.familyText("name"))") {
+                model.fields["share_class"] = item.familyText("id")
+                model.fields.removeValue(forKey:"share_teacher"); model.fields.removeValue(forKey:"share_confirm")
+                knownTeachers = []
+                try await model.load("/classes/\(item.familyText("id"))/members?role=teacher")
+                knownTeachers = (model.data["items"]?.familyRows ?? []).filter { $0.familyText("role") == "teacher" }
+                try model.save()
+              }
+            }
+            ForEach(Array(knownTeachers.enumerated()), id: \.offset) { _, item in
+              action("选择班级教师 \(item.familyText("nickname"))") {
+                model.fields["share_teacher"] = item.familyText("user_id")
+                model.fields.removeValue(forKey:"share_confirm"); try model.save()
+              }
+            }
+            Text("若成员名单不可见，可填入已从真实班级确认的账号与班级 UUID；仍需服务端校验。")
+            toggle("share_confirm", "我主动同意仅共享此作答给所选班级教师")
+            action("明确共享此作答") {
+              guard pendingShare != nil || model.b("share_confirm") == .bool(true) else { throw NotebookInput.InputError.invalid("主动确认共享") }
+              if pendingShare == nil { pendingShare = [
+                "id": model.id("teacher_share_id"), "work_id": model.s("share_work",model.v("work_id")),
+                "teacher_id": model.s("share_teacher"), "class_id": model.s("share_class"),
+              ] }
+              try await model.online("/learning/teacher-shares", "POST", pendingShare!)
+              pendingShare = nil
+              model.fields.removeValue(forKey: "teacher_share_id"); model.fields.removeValue(forKey: "share_confirm"); try model.save()
+            }
+            if pendingShare != nil {
+              Text("请求未确认，重试发送原 UUID 与原目标。服务端可能已保存。")
+              action("明确放弃本页待确认共享（不撤销服务端）") {
+                pendingShare = nil; model.fields.removeValue(forKey:"teacher_share_id"); model.fields.removeValue(forKey:"share_confirm"); try model.save()
+              }
+            }
+            action("刷新我的共享") { try await model.load("/learning/teacher-shares") }
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+              if item["teacher_id"] != nil {
+                Text("作答 \(item.familyText("work_id")) → 教师 \(item.familyText("teacher_id")) · 班级 \(item.familyText("class_id"))")
+                if item["revoked"] != .bool(true) {
+                  action("撤销并刷新") {
+                    try await model.online("/learning/teacher-shares/\(item.familyText("id"))", "DELETE")
+                    try await model.load("/learning/teacher-shares")
+                  }
+                } else { Text("已撤销") }
+              }
+            }
+          }
+          Section("教师：仅获授权的作答") {
+            action("刷新获授权的作答") { try await model.load("/learning/teacher-reviews") }
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+              if item["teacher_role"] != nil {
+                action("学生 \(item.familyText("learner_id")) · 班级 \(item.familyText("class_id")) · \(item.familyText("teacher_role"))") {
+                  model.fields["teacher_review_id"] = item.familyText("id")
+                  try await model.load("/learning/teacher-reviews/\(item.familyText("id"))"); try model.save()
+                }
+              }
+            }
+            if let work = model.data["work"] {
+              Text("学生明确共享的作答：\(work.familyText("answer"))")
+              ForEach(Array((work["steps"]?.familyRows ?? []).enumerated()), id: \.offset) { _, step in
+                Text("\(step.familyText("id")): \(step.familyText("text"))")
+              }
+            }
+            ForEach(Array((model.data["feedback"]?.familyRows ?? []).enumerated()), id: \.offset) { _, f in
+              Text("\(f.familyText("comment")) · 来源 \(f.familyText("source")) · 操作者 \(f.familyText("author_id"))")
+            }
+            input("teacher_review_id", "已授权共享 UUID")
+            input("teacher_step", "步骤 UUID（可选）")
+            input("teacher_comment", "教师反馈")
+            input("teacher_earned", "得分（可选）"); input("teacher_max", "满分（可选）")
+            action("教师：发送真实评阅反馈") {
+              var body: [String: JSONValue] = ["feedback_id":model.id("teacher_feedback_id"),"comment":model.s("teacher_comment")]
+              if !model.v("teacher_step").isEmpty { body["step_id"] = model.s("teacher_step") }
+              if !model.v("teacher_earned").isEmpty { body["earned_score"] = try model.n("teacher_earned") }
+              if !model.v("teacher_max").isEmpty { body["max_score"] = try model.n("teacher_max") }
+              try await model.write("/learning/teacher-reviews/\(model.v("teacher_review_id"))/feedback", body)
+              model.fields.removeValue(forKey: "teacher_feedback_id"); try model.save()
+              try await model.load("/learning/teacher-reviews/\(model.v("teacher_review_id"))")
+            }
+          }
+        }
+      }
+      private func contentBody() throws -> [String: JSONValue] {
+        var body: [String: JSONValue] = [
+          "id":model.v("content_edit_id").isEmpty ? model.id("content_new_id") : model.s("content_edit_id"),
+          "kp_id":try model.n("content_kp_id"),
+        ]
+        for key in ["title","explanation","worked_example","practice_prompt","practice_answer","source_title","license","change_note"] {
+          body[key] = model.s("content_\(key)", key == "license" ? "original" : "")
+        }
+        if !model.v("content_source_url").isEmpty { body["source_url"] = model.s("content_source_url") }
+        if !model.v("content_edit_id").isEmpty { body["base_revision"] = try model.n("content_revision") }
+        return body
+      }
+      private var governance: some View {
+        Group {
+          Section("内容草稿 / 审核 / 真实覆盖") {
+            Text("只展示实际草稿、审核与发布情况，不保证教材完整或教师资质。许可为作者声明，不代表版权已自动核验。")
+            input("content_kp_id", "知识点 ID")
+            choice("content_scope", "内容范围", model.canReview ? ["published","mine","review"] : ["published","mine"], "mine")
+            action("读取内容 / 个人草稿") {
+              try await model.load("/knowledge/content?scope=\(model.v("content_scope","mine"))\(model.v("content_kp_id").isEmpty ? "" : "&kp_id=\(model.v("content_kp_id"))")")
+            }
+            if model.canReview { action("审核员：读取待审内容") { try await model.load("/knowledge/content?scope=review") } }
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+              if item["revision"] != nil, item["id"] != nil {
+                action("\(item.familyText("title")) · \(item.familyText("status")) · 版本 \(item.familyText("revision"))") {
+                  model.fields["content_edit_id"] = item.familyText("id"); model.fields["content_revision"] = item.familyText("revision")
+                  model.fields["content_author_id"] = item.familyText("author_id")
+                  for key in ["kp_id","title","explanation","worked_example","practice_prompt","practice_answer","source_title","source_url","license","change_note"] {
+                    model.fields["content_\(key)"] = item.familyText(key)
+                  }
+                  try model.save()
+                }
+              }
+            }
+            action("开始新草稿（保留已排队请求）") {
+              model.fields = model.fields.filter { !$0.key.hasPrefix("content_") || ["content_kp_id","content_scope"].contains($0.key) }; try model.save()
+            }
+            ForEach(["title","explanation","worked_example","practice_prompt","practice_answer","source_title","source_url","change_note"], id: \.self) { key in
+              input("content_\(key)", ["title":"标题","explanation":"解释","worked_example":"例题讲解","practice_prompt":"练习题","practice_answer":"练习参考答案","source_title":"来源标题","source_url":"来源 URL（可选）","change_note":"修改说明"][key]!)
+            }
+            choice("content_license", "声明许可", ["original","cc_by","cc_by_sa","permission","public_domain","reference_only"], "original")
+            Text("当前草稿 \(model.v("content_edit_id")) · 基础版本 \(model.v("content_revision"))")
+            action("保存草稿（保留版本冲突）") {
+              let edit = model.v("content_edit_id")
+              try await model.write("/knowledge/content\(edit.isEmpty ? "" : "/\(edit)")", try contentBody(), edit.isEmpty ? "POST" : "PUT")
+              model.fields["content_edit_id"] = model.data.familyText("id")
+              model.fields["content_revision"] = model.data.familyText("revision"); try model.save()
+            }
+          }
+          if !model.v("content_edit_id").isEmpty {
+            Section("版本工作流") {
+              action("提交审核") { try await model.write("/knowledge/content/\(model.v("content_edit_id"))/submit", ["base_revision":try model.n("content_revision")]) }
+              action("查看版本历史") { try await model.load("/knowledge/content/\(model.v("content_edit_id"))/history") }
+              if model.canReview && model.v("content_author_id") != String(model.store.scope.split(separator:"|").last ?? "") {
+                input("content_review_comment","审核说明")
+                ForEach(["approve","request_changes"], id: \.self) { decision in
+                  action(decision == "approve" ? "审核通过（不可自审）" : "请求修改") {
+                    try await model.write("/knowledge/content/\(model.v("content_edit_id"))/review", ["base_revision":try model.n("content_revision"),"decision":.string(decision),"comment":model.s("content_review_comment")])
+                  }
+                }
+                action("发布（不可发布自己的内容）") { try await model.write("/knowledge/content/\(model.v("content_edit_id"))/publish", ["base_revision":try model.n("content_revision")]) }
+                input("content_target_revision","回滚目标版本"); input("content_rollback_reason","回滚原因")
+                action("回滚到指定版本") { try await model.write("/knowledge/content/\(model.v("content_edit_id"))/rollback", ["base_revision":try model.n("content_revision"),"target_revision":try model.n("content_target_revision"),"reason":model.s("content_rollback_reason")]) }
+              }
+              if model.canReview || model.v("content_author_id") == String(model.store.scope.split(separator:"|").last ?? "") {
+                input("content_withdraw_reason","撤回公开内容的原因")
+                action("撤回公开课程（历史保留，重发须重新审核）") {
+                  try await model.write("/knowledge/content/\(model.v("content_edit_id"))/withdraw",
+                    ["base_revision":try model.n("content_revision"),"reason":model.s("content_withdraw_reason")])
+                }
+              }
+            }
+          }
+          Section("覆盖与更正") {
+            input("coverage_curriculum","课程 ID（可选）"); input("coverage_stage","学段（可选）")
+            action("读取真实覆盖与缺口") { try await model.load("/knowledge/coverage?curriculum_id=\(model.v("coverage_curriculum"))&stage=\(model.v("coverage_stage"))") }
+            input("content_issue_reason","内容问题 / 更正原因")
+            action("报告更正") {
+              var body: [String: JSONValue] = ["id":model.id("content_issue_id"),"reason":model.s("content_issue_reason")]
+              if !model.v("content_edit_id").isEmpty { body["content_id"] = model.s("content_edit_id") }
+              if model.v("content_edit_id").isEmpty, !model.v("content_kp_id").isEmpty { body["kp_id"] = try model.n("content_kp_id") }
+              try await model.write("/knowledge/content/issues",body)
+              model.fields.removeValue(forKey:"content_issue_id"); try model.save()
+            }
+            action("查看内容问题") { try await model.load("/knowledge/content/issues") }
+            ForEach(Array(items.enumerated()), id: \.offset) { _, issue in
+              if issue["reason"] != nil {
+                Text("\(issue.familyText("reason")) · \(issue.familyText("status")) · \(issue.familyText("response"))")
+                if model.canReview {
+                  action("选择处理此问题（版本 \(issue.familyText("updated_at"))）") {
+                    model.fields["issue_id"] = issue.familyText("id"); model.fields["issue_base"] = issue.familyText("updated_at"); try model.save()
+                  }
+                }
+              }
+            }
+            if model.canReview {
+              choice("issue_status","问题处理",["open","resolved","dismissed"],"open")
+              input("issue_response","处理答复")
+              action("审核员：保存问题处理") {
+                try await model.write("/knowledge/content/issues/\(model.v("issue_id"))", ["base_updated_at":model.s("issue_base"),"status":model.s("issue_status","open"),"response":model.s("issue_response")], "PUT")
+              }
+            }
+            ReportFacts(value:model.data)
+          }
+        }
+      }
+  var body: some View {
+    Form {
+      workspaceSections
+      if let cursor = model.data["next_cursor"]?.stringValue, !cursor.isEmpty {
+        action("读取列表下一页") {
+          var components = URLComponents(string: model.lastPath)!
+          components.queryItems = (components.queryItems ?? []).filter { $0.name != "cursor" } + [URLQueryItem(name:"cursor",value:cursor)]
+          try await model.load(components.string!)
+        }
+      }
+      if let before = model.data["next_before_revision"]?.intValue {
+        action("读取更早版本") { try await model.load("/knowledge/content/\(model.v("content_edit_id"))/history?before_revision=\(before)") }
+      }
+      if model.data != .object([:]), model.b("compact_mode",true) == .bool(false) {
         Section("服务端记录 / 评分来源 / 缺题与证据明细") {
           Text(safeDisplay(model.data).pretty).textSelection(.enabled)
         }
       }
     }
     .navigationTitle("整卷 · 过程 · 检查 · 学习")
+    .sheet(isPresented: Binding(get: { focus != nil }, set: { if !$0 { focus = nil } })) {
+      if let focus {
+        NavigationStack {
+          FocusView(session: focus)
+            .toolbar { Button("返回学习（会话继续）") { self.focus = nil } }
+        }
+      }
+    }
+    .sheet(isPresented: Binding(get: { analytics != nil }, set: {
+      if !$0 { analytics?.invalidate(); analytics = nil }
+    })) {
+      if let analytics {
+        NavigationStack {
+          AnalyticsView(session: analytics, openSource: { kind, id in
+            let path = try AnalyticsSession.sourcePath(kind: kind, id: id)
+            if kind == "mistake" {
+              analytics.invalidate()
+              self.analytics = nil
+              analyticsMistakeID = id
+              return
+            }
+            switch kind {
+            case "work": model.tab = "works"; model.fields["work_id"] = id
+            case "check": model.tab = "checks"; model.fields["check_id"] = id
+            case "daily": model.tab = "daily"
+            default: model.tab = "materials"; model.fields["mistake_id"] = id
+            }
+            if kind == "daily" {
+              let date = model.v("daily_date", Date().ISO8601Format().prefix(10).description)
+              let zone = model.v("daily_zone", "Asia/Shanghai").addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+              try await model.load("/learning/daily?date=\(date)&time_zone=\(zone)&minutes=\(model.v("daily_minutes","30"))")
+            } else {
+              try await model.load(path)
+            }
+            self.analytics = nil
+          })
+          .toolbar { Button("关闭") { analytics.invalidate(); self.analytics = nil } }
+        }
+      }
+    }
+    .navigationDestination(isPresented: Binding(get: { analyticsMistakeID != nil }, set: {
+      if !$0 { analyticsMistakeID = nil }
+    })) {
+      NotebookWorkspace(mistakeID: analyticsMistakeID, providedStore: model.store)
+    }
     .task { model.run { try await model.replay() } }
     .onChange(of: model.tab) { _ in
       model.data = .object([:])
@@ -467,7 +865,7 @@ struct LearningWorkspace: View {
               + (model.v("mistake_id").isEmpty ? "" : "?mistake_id=\(model.v("mistake_id"))"))
         }
         ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-          action("打开 \(item["status"]?.display ?? "") · \(item["created_at"]?.display ?? "")") {
+          action("打开 \(item["status"]?.display ?? "") · \(item["created_at"]?.display ?? "") · \(item["independent"] == .bool(false) ? "非独立 / 协助记录" : "本人记录")") {
             model.fields["work_id"] = item["id"]?.stringValue
             try await model.load("/learning/works/\(model.v("work_id"))")
             try model.save()
@@ -475,6 +873,14 @@ struct LearningWorkspace: View {
         }
         input("work_id", "作答 UUID")
         action("打开作答与逐步反馈") { try await model.load("/learning/works/\(model.v("work_id"))") }
+        if model.data["independent"] == .bool(false) { Text("此记录非独立作答，不应当作本人自主完成的掌握证据。") }
+        if let audit = model.data["restored_coordination_audit"]?.familyRows, !audit.isEmpty {
+          Text("备份协作审计 \(audit.count) 条：backup_unverified，未认证；不会恢复教师共享、家长授权或自动接受提议。")
+        }
+        ForEach(Array((model.data["coordination_history"]?.familyRows ?? []).enumerated()), id: \.offset) { _, item in
+          Text("协作来源 \(item.familyText("kind")) · 实际操作者 \(item.familyText("actor_id")) · 协助 \(item.familyText("assistance"))")
+          if item.familyText("kind") == "companion" { Text("家长陪伴，independent:false；不是学习者独立作答。") }
+        }
         ForEach(Array((model.data["steps"]?.notebookItems ?? []).enumerated()), id: \.offset) {
           _, step in
           Text("步骤：\(step["text"]?.display ?? "")\n图片：\(step["images"]?.pretty ?? "[]")")
@@ -625,6 +1031,27 @@ struct LearningWorkspace: View {
       action("读取原题学习证据") { try await model.load("/mistakes/\(model.v("mistake_id"))/evidence") }
     }
   }
+  private func reviewedLessons(_ kp: JSONValue) -> some View {
+    Group {
+      Text("已发布补学课程：\(kp.familyText("reviewed_lessons_status"))（配置审核员批准，不代表法定教师资质）")
+      ForEach(Array((kp["reviewed_lessons"]?.familyRows ?? []).enumerated()), id: \.offset) { _, lesson in
+        Text("\(lesson.familyText("title")) · 发布版本 \(lesson.familyText("revision"))").font(.headline)
+        Text("\(lesson.familyText("explanation"))\n\(lesson.familyText("worked_example"))\n练习：\(lesson.familyText("practice_prompt"))")
+        MaterialSpeechView(sources:["此课程说明":lesson.familyText("explanation"),"此课程例题":lesson.familyText("worked_example")],
+          sameAccount:{await model.service.notebookScope()==model.store.scope})
+        Text("来源 \(lesson.familyText("source_title")) · 许可声明 \(lesson.familyText("license")) · \(lesson.familyText("source_url"))").font(.caption)
+        if model.revealed { Text("参考答案：\(lesson.familyText("practice_answer"))") }
+        else { action("明确查看此课程参考答案") { model.revealed = true } }
+      }
+      action("查看 / 贡献此知识点内容") {
+        model.fields["content_kp_id"] = kp.familyText("kp_id").isEmpty ? kp.familyText("id") : kp.familyText("kp_id")
+        model.fields["content_scope"] = "published"
+        model.tab = "content"
+        try await model.load("/knowledge/content?scope=published&kp_id=\(model.v("content_kp_id"))")
+        try model.save()
+      }
+    }
+  }
   private var materials: some View {
     Group {
       Section("补救路径与实际可用解释，不编造缺失课程") {
@@ -638,11 +1065,13 @@ struct LearningWorkspace: View {
           Text(
             "\(kp["name"]?.display ?? "")\n\(kp["summary"]?.display ?? "")\n\(kp["detail"]?.display ?? "")"
           )
+          reviewedLessons(kp)
           ForEach(Array((kp["prerequisites"]?.notebookItems ?? []).enumerated()), id: \.offset) {
             _, pre in
             Text(
               "先修：\(pre["name"]?.display ?? "")\n\(pre["summary"]?.display ?? "")\n\(pre["detail"]?.display ?? "")"
             )
+            reviewedLessons(pre)
           }
           ForEach(Array((kp["materials"]?.notebookItems ?? []).enumerated()), id: \.offset) {
             _, item in

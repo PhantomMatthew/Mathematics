@@ -63,6 +63,9 @@ func main() {
 	if s3 != nil {
 		userSrv.WithAvatarStore(s3, "")
 	}
+	retentionCtx, stopRetention := context.WithCancel(context.Background())
+	defer stopRetention()
+	go userSrv.RunAccountGovernanceRetention(retentionCtx)
 
 	grpcx.ServeWithOptions(addr, func(gs *grpc.Server) {
 		userv1.RegisterUserServiceServer(gs, userSrv)

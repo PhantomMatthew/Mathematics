@@ -4,6 +4,7 @@ import (
 	"context"
 	"net"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"google.golang.org/grpc"
@@ -15,7 +16,18 @@ import (
 
 	mistakev1 "github.com/phantommatthew/mathematics/gen/mistake/v1"
 	"github.com/phantommatthew/mathematics/pkg/auth"
+	"github.com/phantommatthew/mathematics/services/mistake/internal/server"
 )
+
+func TestLearningMaintenanceStopsWithServiceContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	select {
+	case <-server.StartLearningReports(ctx, nil):
+	case <-time.After(time.Second):
+		t.Fatal("learning maintenance worker leaked after service shutdown")
+	}
+}
 
 // 内部方法闸门冒烟：按 main 的真实拦截器链（UnaryInterceptor + RequireInternalMethods）
 // 验证——用户 access token 调内部方法拒绝；aud 正确的 internal 令牌放行（到达 handler，

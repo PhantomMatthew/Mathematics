@@ -1,6 +1,7 @@
 package com.mathmistake.desktop
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -58,6 +59,22 @@ fun main() {
         }
 
         Window(onCloseRequest = ::exitApplication, title = "错题本") {
+            DisposableEffect(window) {
+                val listener = object : java.awt.event.WindowAdapter() {
+                    override fun windowGainedFocus(e: java.awt.event.WindowEvent) { graph.appState.setFocusForeground(true) }
+                    override fun windowLostFocus(e: java.awt.event.WindowEvent) { graph.appState.setFocusForeground(false) }
+                    override fun windowIconified(e: java.awt.event.WindowEvent) { graph.appState.setFocusForeground(false) }
+                    override fun windowClosing(e: java.awt.event.WindowEvent) { graph.appState.setFocusForeground(false) }
+                }
+                window.addWindowFocusListener(listener)
+                window.addWindowListener(listener)
+                graph.appState.setFocusForeground(window.isFocused)
+                onDispose {
+                    graph.appState.setFocusForeground(false)
+                    window.removeWindowFocusListener(listener)
+                    window.removeWindowListener(listener)
+                }
+            }
             val captureScope = rememberCoroutineScope()
             // 桌面无相机：录入降级为文件选择导入图片，复用同一 STS/OCR 上传管线（ARCHITECTURE.md §4.4）
             App(graph.appState, onCapture = {

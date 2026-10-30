@@ -56,6 +56,11 @@ func main() {
 	// 消费 mistake.recognized（ocr-svc 回写识别结果）；ctx 取消时优雅退出
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	reportsDone := server.StartLearningReports(ctx, pool)
+	defer func() {
+		stop()
+		<-reportsDone
+	}()
 	consumer := eventbus.NewConsumerFromEnv("mistake-svc")
 	handler := server.NewRecognizedConsumer(pool)
 	go func() {
@@ -80,9 +85,18 @@ func main() {
 		log.Fatalf("auth config: %v", err)
 	}
 	authInterceptor := auth.UnaryInterceptor(authMgr, devMode, "mistake")
+	llmAddress := os.Getenv("LLM_GATEWAY_ADDR")
+	if llmAddress == "" {
+		llmAddress = "localhost:9100"
+	}
+	llmClient, llmConnection, err := server.NewLearningModelClient(llmAddress, authMgr)
+	if err != nil {
+		log.Fatalf("learning model client: %v", err)
+	}
+	defer llmConnection.Close()
 
 	grpcx.ServeWithOptions(addr, func(gs *grpc.Server) {
-		mistakev1.RegisterMistakeServiceServer(gs, server.NewMistakeServer(pool))
+		mistakev1.RegisterMistakeServiceServer(gs, server.NewMistakeServer(pool).WithLearningAI(llmClient))
 	}, []grpc.UnaryServerInterceptor{
 		authInterceptor,
 		auth.RequireInternalMethods(devMode, internalOnlyMethods...),

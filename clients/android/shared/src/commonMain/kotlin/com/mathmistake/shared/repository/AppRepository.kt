@@ -88,6 +88,7 @@ class AppRepository(
     private val nowEpochSec: () -> Long = { currentEpochSec() },
     private val beforeLogout: suspend () -> Unit = {},
 ) {
+    val installationDeviceId get() = api.deviceId
     suspend fun notebookScope(): String? = tokenStore.load()?.let { tokens ->
         (tokens.user?.id ?: api.notebookAccount(tokens.accessToken))?.let { "${api.notebookEnvironment}|$it" }
     }
@@ -107,6 +108,12 @@ class AppRepository(
         path: String, method: String = "GET", body: kotlinx.serialization.json.JsonElement? = null,
         expectedScope: String? = null,
     ): kotlinx.serialization.json.JsonObject = api.notebookRequest(path, method, body, expectedScope)
+    suspend fun notebookImage(reference:String,identity:String):ByteArray {
+        check(notebookScope()==identity) {"账号或环境已改变"}
+        val bytes=api.notebookImage(reference,identity)
+        check(notebookScope()==identity) {"账号或环境已改变"}
+        return bytes
+    }
 
     /**
      * 启动登录态恢复（对齐 iOS AppEnvironment.live）：
@@ -134,6 +141,12 @@ class AppRepository(
         val tokens = api.login(phone, code, confirmRestore)
         scheduler.onAppStart()
         return tokens
+    }
+    suspend fun previewLearnerHandoff(code: String) = api.previewLearnerHandoff(code)
+    suspend fun learnerLogin(credentials: kotlinx.serialization.json.JsonObject): TokenPair {
+        val pair = api.learnerLogin(credentials)
+        scheduler.onAppStart()
+        return pair
     }
 
     /**

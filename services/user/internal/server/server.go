@@ -43,12 +43,13 @@ var phoneRe = regexp.MustCompile(`^1\d{10}$`)
 
 type UserServer struct {
 	userv1.UnimplementedUserServiceServer
-	pool        *pgxpool.Pool
-	authMgr     *auth.Manager
-	sms         sms.Sender
-	coolingDays int
-	avatars     AvatarStore
-	publicBase  string
+	pool          *pgxpool.Pool
+	authMgr       *auth.Manager
+	sms           sms.Sender
+	coolingDays   int
+	avatars       AvatarStore
+	publicBase    string
+	caseOperators map[uuid.UUID]bool
 }
 
 // NewUserServer 构造函数注入短信下发实现；nil 时回退 LogSender（验证码掩码日志，测试用）。
@@ -66,7 +67,8 @@ func NewUserServer(pool *pgxpool.Pool, authMgr *auth.Manager, smsSender sms.Send
 	if publicBase == "" {
 		publicBase = "http://localhost:9080"
 	}
-	return &UserServer{pool: pool, authMgr: authMgr, sms: smsSender, coolingDays: cooling, publicBase: publicBase}
+	return &UserServer{pool: pool, authMgr: authMgr, sms: smsSender, coolingDays: cooling, publicBase: publicBase,
+		caseOperators: configuredCaseOperators()}
 }
 
 // ================= SendSmsCode =================
@@ -216,6 +218,26 @@ func (s *UserServer) coolingRemaining(deletedAt time.Time) time.Duration {
 // ================= RefreshToken（轮换） =================
 
 func (s *UserServer) RefreshToken(ctx context.Context, req *userv1.RefreshTokenRequest) (*userv1.LoginResponse, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return nil, status.Error(codes.Internal, "refresh transaction unavailable")
+	}
+	defer tx.Rollback(ctx)
+	// Serialize rotation with credential changes and account/consent deletion.
+	if _, err := tx.Exec(ctx, familyLockSQL); err != nil {
+		return nil, status.Error(codes.Internal, "refresh lock unavailable")
+	}
+	result, err := s.refreshToken(ctx, req, sqlcdb.New(tx))
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, status.Error(codes.Internal, "refresh commit failure")
+	}
+	return result, nil
+}
+
+func (s *UserServer) refreshToken(ctx context.Context, req *userv1.RefreshTokenRequest, q *sqlcdb.Queries) (*userv1.LoginResponse, error) {
 	claims, err := s.authMgr.Parse(req.RefreshToken, auth.TokenRefresh)
 	if err != nil {
 		return nil, status.Error(codes.Unauthenticated, "TOKEN_EXPIRED or invalid: "+err.Error())
@@ -224,8 +246,6 @@ func (s *UserServer) RefreshToken(ctx context.Context, req *userv1.RefreshTokenR
 	if err != nil {
 		return nil, status.Error(codes.Unauthenticated, "TOKEN_INVALID: missing jti")
 	}
-	q := sqlcdb.New(s.pool)
-
 	// 轮换原子化（防并发窗口）：先消费——仅未吊销且未过期才置位，
 	// 影响行数=1 是继续签发的唯一凭证；并发下同 token 必只有一方胜出，
 	// 落败方进入下方错误分类（分类只是提示，安全语义由原子 UPDATE 保证）。
@@ -259,6 +279,9 @@ func (s *UserServer) RefreshToken(ctx context.Context, req *userv1.RefreshTokenR
 // ================= Logout =================
 
 func (s *UserServer) Logout(ctx context.Context, _ *userv1.LogoutRequest) (*userv1.LogoutResponse, error) {
+	if err := s.checkRecoveryAccess(ctx); err != nil {
+		return nil, err
+	}
 	claims, ok := auth.ClaimsFromContext(ctx)
 	if !ok {
 		return nil, status.Error(codes.Unauthenticated, "missing authenticated user")
@@ -289,6 +312,9 @@ func (s *UserServer) Logout(ctx context.Context, _ *userv1.LogoutRequest) (*user
 // deleted_at）被拒；Login 走冷静期/放号状态机（见 Login，迁移 000015）。
 // 定期物理清除不做，留给运营任务（ARCHITECTURE.md §11.1）。
 func (s *UserServer) DeleteAccount(ctx context.Context, _ *userv1.DeleteAccountRequest) (*userv1.DeleteAccountResponse, error) {
+	if err := s.checkRecoveryAccess(ctx); err != nil {
+		return nil, err
+	}
 	claims, ok := auth.ClaimsFromContext(ctx)
 	if !ok {
 		return nil, status.Error(codes.Unauthenticated, "missing authenticated user")
@@ -360,6 +386,9 @@ func (s *UserServer) restoreDeletedUser(ctx context.Context, id uuid.UUID) (sqlc
 // ================= GetMe / UpdateMe =================
 
 func (s *UserServer) GetMe(ctx context.Context, _ *userv1.GetMeRequest) (*userv1.User, error) {
+	if err := s.checkRecoveryAccess(ctx); err != nil {
+		return nil, err
+	}
 	uid, err := auth.UserIDFromContext(ctx)
 	if err != nil {
 		return nil, err
@@ -375,6 +404,9 @@ func (s *UserServer) GetMe(ctx context.Context, _ *userv1.GetMeRequest) (*userv1
 }
 
 func (s *UserServer) UpdateMe(ctx context.Context, req *userv1.UpdateMeRequest) (*userv1.User, error) {
+	if err := s.checkRecoveryAccess(ctx); err != nil {
+		return nil, err
+	}
 	uid, err := auth.UserIDFromContext(ctx)
 	if err != nil {
 		return nil, err

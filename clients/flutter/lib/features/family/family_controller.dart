@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'dart:convert';
 import 'package:uuid/uuid.dart';
+import '../notebook/learning_store.dart';
 
 typedef FamilyRequest =
     Future<Map<String, dynamic>> Function(
@@ -12,6 +14,9 @@ const familyScopes = {
   'read_summary': '学习摘要（不含私密笔记）',
   'assist_capture': '协助录入（不计独立练习）',
   'manage_plans': '安排计划（不能代完成）',
+  'read_progress': '学习进展与诊断（聚合）',
+  'read_feedback': '反馈摘要',
+  'companion_work': '陪伴作答（非独立）',
 };
 
 List<Map<String, dynamic>> familyItems(Map<String, dynamic> data) =>
@@ -26,10 +31,51 @@ class FamilyController extends ChangeNotifier {
     required this.scope,
     required this.currentScope,
     required this.send,
+    this.storage,
   });
   final String scope;
   final String? Function() currentScope;
   final FamilyRequest send;
+  LearningStore? storage;
+  final drafts = <String, String>{};
+  bool _restored = false;
+  bool durable(String key) =>
+      ['capture:', 'plan:', 'companion:', 'proposal:'].any(key.startsWith);
+  Future<void> restore() async {
+    if (_restored) return;
+    final store = storage ??= await LearningStore.open('family|$scope');
+    if (!valid) return;
+    for (final entry in store.drafts.entries) {
+      final fields = Map<String, dynamic>.from(entry.value['fields'] as Map);
+      if (entry.key == 'fields') {
+        drafts.addAll(
+          fields.map((k, v) => MapEntry(k, '$v'))
+            ..removeWhere((k, _) => !durable(k)),
+        );
+      } else if (durable(entry.key) && fields['payload'] is Map) {
+        pending[entry.key] = Map<String, dynamic>.from(
+          fields['payload'] as Map,
+        );
+      }
+    }
+    _restored = true;
+  }
+
+  Future<void> saveField(String key, String value) async {
+    if (!valid || !durable(key)) return;
+    drafts[key] = value;
+    await storage?.saveDraft('fields', drafts);
+  }
+
+  Future<void> purgeDrafts() async {
+    for (final key in storage?.drafts.keys.toList() ?? <String>[]) {
+      await storage!.discardDraft(key);
+    }
+    drafts.clear();
+    pending.removeWhere((k, _) => durable(k));
+    notifyListeners();
+  }
+
   Map<String, dynamic> profile = {}, summary = {}, preview = {};
   List<Map<String, dynamic>> children = [],
       relationships = [],
@@ -55,10 +101,12 @@ class FamilyController extends ChangeNotifier {
       (child?['granted_scopes'] as List? ?? []).contains(permission);
   String key(String kind) => '$kind:${kind == 'child' ? '' : childId}';
   bool locked(String kind) => pending.containsKey(key(kind));
-  void abandon(String target) {
+  Future<void> abandon(String target) async {
     pending.remove(target);
+    final write = storage?.discardDraft(target);
     notice = '已放弃本机重试；服务端可能已保存，请先刷新检查，放弃不会删除服务端数据。';
     notifyListeners();
+    await write;
   }
 
   Future<Map<String, dynamic>> request(
@@ -74,6 +122,23 @@ class FamilyController extends ChangeNotifier {
     final value = await send(path, method: method, body: body);
     if (!valid || generation != _epoch) throw StateError('家庭上下文已改变');
     return value;
+  }
+
+  Future<void> changeCredentials(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    if (currentPassword.isEmpty ||
+        utf8.encode(newPassword).length < 12 ||
+        utf8.encode(newPassword).length > 128) {
+      throw const FormatException('请填写当前密码，新密码须为 12–128 UTF-8 字节');
+    }
+    final result = await request(
+      '/family/credentials/change',
+      method: 'POST',
+      body: {'current_password': currentPassword, 'new_password': newPassword},
+    );
+    if (result['status'] != 'changed') throw StateError('未确认密码修改，请重新登录检查');
   }
 
   Future<void> run(Future<void> Function() action) async {
@@ -97,7 +162,10 @@ class FamilyController extends ChangeNotifier {
     }
   }
 
-  Future<void> load() => run(refresh);
+  Future<void> load() => run(() async {
+    await restore();
+    await refresh();
+  });
   Future<Map<String, dynamic>> collection(String path) async {
     final items = <Map<String, dynamic>>[];
     final seen = <String>{};
@@ -168,10 +236,18 @@ class FamilyController extends ChangeNotifier {
     final k = key(kind);
     final payload = pending.putIfAbsent(
       k,
-      () => {'id': const Uuid().v4(), ...fields},
+      () => Map<String, dynamic>.from(
+        jsonDecode(jsonEncode({'id': const Uuid().v4(), ...fields})) as Map,
+      ),
     );
+    if (durable(k)) {
+      await storage?.saveDraft(k, {'payload': payload});
+    }
     await request(path, method: 'POST', body: payload);
+    await storage?.discardDraft(k);
     pending.remove(k);
+    drafts.removeWhere((name, _) => name.startsWith('$k:'));
+    await storage?.saveDraft('fields', drafts);
     acknowledged[k] = (acknowledged[k] ?? 0) + 1;
     notice = '服务端已确认保存';
   }

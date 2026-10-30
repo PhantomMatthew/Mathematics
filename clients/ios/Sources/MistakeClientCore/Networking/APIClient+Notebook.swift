@@ -1,12 +1,16 @@
 import Foundation
 
 public protocol NotebookService: Sendable {
+  func notebookImage(reference:String,scope:String) async throws -> Data
   func notebookScope() async -> String?
   func scopedNotebookRequest(path: String, method: String, body: JSONValue?, scope: String)
     async throws -> JSONValue
   func notebookRequest(path: String, method: String, body: JSONValue?) async throws -> JSONValue
 }
 extension NotebookService {
+  public func notebookImage(reference:String,scope:String) async throws -> Data {
+    throw NotebookInput.InputError.invalid("当前环境不支持受保护原图读取")
+  }
   public func notebookScope() async -> String? { nil }
   public func scopedNotebookRequest(path: String, method: String, body: JSONValue?, scope: String)
     async throws -> JSONValue

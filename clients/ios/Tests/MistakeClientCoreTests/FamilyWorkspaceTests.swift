@@ -32,6 +32,7 @@ private actor FamilyStub: NotebookService {
       return await withCheckedContinuation { suspended = $0 }
     }
     if method == "POST", fail { throw NotebookInput.InputError.invalid("offline") }
+    if path == "/family/credentials/change" { return .object(["status":.string("changed")]) }
     if path == "/family/profile" { return .object(["enabled": .bool(false)]) }
     if path.hasSuffix("/preview") {
       return .object([
@@ -44,6 +45,85 @@ private actor FamilyStub: NotebookService {
 
 @MainActor
 struct FamilyWorkspaceTests {
+  @Test func selfCredentialChangeIsScopedOnlineOnlyAndNeverDraftsSecrets() async throws {
+    let root = URL(fileURLWithPath:FileManager.default.currentDirectoryPath)
+      .appendingPathComponent(".family-credentials-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at:root) }
+    let service = FamilyStub()
+    let model = FamilyWorkspaceModel(service:service,directory:root)
+    await model.initialize(); model.select(child("not-the-password-target"))
+    let baseline = await service.calls.count
+    do {
+      try await model.changeCredentials(currentPassword:"old-password",newPassword:String(repeating:"界",count:43))
+      Issue.record("Oversized UTF-8 password must fail")
+    } catch {}
+    #expect(await service.calls.count == baseline)
+    await service.setFailure(true)
+    do {
+      try await model.changeCredentials(currentPassword:"old-password",newPassword:"next-private-password")
+      Issue.record("Offline request must fail")
+    } catch {}
+    #expect(model.pending.isEmpty); #expect(model.draftFields.isEmpty)
+    #expect(try LearningStore(scope:"family|env|parent",directory:root).pending.isEmpty)
+    #expect(try LearningStore(scope:"family|env|parent",directory:root).drafts.isEmpty)
+    await service.setFailure(false)
+    try await model.changeCredentials(currentPassword:"old-password",newPassword:"next-private-password")
+    let call = await service.calls.last
+    #expect(call?.0 == "/family/credentials/change"); #expect(call?.1 == "POST")
+    #expect(call?.2 == .object(["current_password":.string("old-password"),"new_password":.string("next-private-password")]))
+    let beforeSwitch = await service.calls.count
+    await service.setIdentity("env|another")
+    do {
+      try await model.changeCredentials(currentPassword:"old-password",newPassword:"next-private-password")
+      Issue.record("Changed account must not send")
+    } catch {}
+    #expect(await service.calls.count == beforeSwitch)
+  }
+  @Test func durableFamilyDraftsRequireExplicitRetryAndIsolateAccountEnvironmentChild() async throws {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+      .appendingPathComponent(".family-drafts-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: root) }
+    let service = FamilyStub()
+    let first = FamilyWorkspaceModel(service: service, directory: root)
+    await first.initialize()
+    first.select(child("a"))
+    first.saveField("capture:a:stem", "unsent text")
+    first.saveField("proposal:a:name", "plan")
+    first.saveField("code", "not persisted")
+    first.saveField("password", "not persisted")
+    await service.setFailure(true)
+    await first.run {
+      try await first.stableWrite("capture", path: "/family/children/a/mistakes", fields: [
+        "subject_id": .int(1), "content": .object(["stem_text": .string("immutable")]),
+      ])
+    }
+    let payload = first.pending["capture:a"]
+    let restored = FamilyWorkspaceModel(service: service, directory: root)
+    await restored.initialize()
+    #expect(restored.draftFields["capture:a:stem"] == "unsent text")
+    #expect(restored.draftFields["proposal:a:name"] == "plan")
+    #expect(restored.draftFields["code"] == nil)
+    #expect(restored.pending["capture:a"] == payload)
+    #expect(try LearningStore(scope: "family|env|parent", directory: root).pending.isEmpty)
+    restored.select(child("b")); #expect(!restored.locked("capture"))
+    restored.select(child("a"))
+    await service.setIdentity("env|another")
+    let before = await service.calls.count
+    await restored.run {
+      try await restored.stableWrite("capture", path: "/family/children/a/mistakes", fields: ["subject_id": .int(2)])
+    }
+    #expect(await service.calls.count == before)
+    let other = FamilyWorkspaceModel(service: service, directory: root)
+    await other.initialize(); #expect(other.pending.isEmpty); #expect(other.draftFields.isEmpty)
+    await service.setIdentity("other-env|parent")
+    await other.initialize(); #expect(other.draftFields.isEmpty)
+    await service.setIdentity("env|parent"); await service.setFailure(false)
+    try await restored.stableWrite("capture", path: "/family/children/a/mistakes", fields: ["subject_id": .int(2)])
+    #expect(await service.calls.last?.2 == payload)
+    restored.purgeDrafts()
+    let clean = FamilyWorkspaceModel(service: service, directory: root)
+    await clean.initialize(); #expect(clean.pending.isEmpty); #expect(clean.draftFields.isEmpty)
+  }
   @Test func historyFollowsCursorPagesRatherThanTruncating() async throws {
     let service = FamilyStub()
     let model = FamilyWorkspaceModel(service: service)

@@ -2,6 +2,7 @@ package com.mathmistake.shared.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 /**
  * REST/同步协议数据模型，字段与 openapi.yaml / SYNC_PROTOCOL.md 对齐。
@@ -70,6 +71,24 @@ data class MistakeContent(
     @SerialName("my_answer") val myAnswer: String = "",
     val analysis: String = "",
     @SerialName("note_images") val noteImages: List<String> = emptyList(),
+    @SerialName("code_blocks") val codeBlocks: List<ProblemCodeBlock> = emptyList(),
+    @SerialName("answer_type") val answerType: String = "",
+    @SerialName("part_prompt_text") val partPromptText: String = "",
+    @SerialName("part_prompt_latex") val partPromptLatex: String = "",
+    val rubric: List<ProblemRubricItem> = emptyList(),
+)
+
+@Serializable
+data class ProblemCodeBlock(
+    val language: String = "",
+    val source: String = "",
+    val caption: String = "",
+)
+
+@Serializable
+data class ProblemRubricItem(
+    val point: String = "",
+    val score: Double = 0.0,
 )
 
 @Serializable
@@ -89,6 +108,7 @@ data class Mistake(
     val difficulty: Int = 0,
     @SerialName("tag_ids") val tagIds: List<String> = emptyList(),
     @SerialName("kp_ids") val kpIds: List<Long> = emptyList(),
+    val provenance: JsonObject = JsonObject(emptyMap()),
     @SerialName("created_at") val createdAt: String = "",
     @SerialName("updated_at") val updatedAt: String = "",
     /** 归档时间（RFC3339）；null = 未归档。上行用 `archived` 布尔，缺省 = 不改（SYNC_PROTOCOL §7.1）。 */
@@ -227,6 +247,7 @@ object PracticeSource {
     const val MANUAL = "MANUAL"
     const val KP = "KP"
     const val SMART = "SMART"
+    const val BANK = "BANK"
 }
 
 @Serializable
@@ -252,6 +273,10 @@ data class PracticeProblemView(
     @SerialName("stem_latex") val stemLatex: String = "",
     val images: List<String> = emptyList(),
     val options: List<ChoiceOption> = emptyList(),
+    @SerialName("code_blocks") val codeBlocks: List<ProblemCodeBlock> = emptyList(),
+    @SerialName("answer_type") val answerType: String = "",
+    @SerialName("part_prompt_text") val partPromptText: String = "",
+    @SerialName("part_prompt_latex") val partPromptLatex: String = "",
 )
 
 @Serializable
@@ -259,6 +284,10 @@ data class PracticeItemView(
     @SerialName("item_id") val itemId: String,
     val seq: Int = 0,
     val problem: PracticeProblemView = PracticeProblemView(),
+    @SerialName("part_label") val partLabel: String = "",
+    @SerialName("max_score") val maxScore: Double = 0.0,
+    @SerialName("group_seq") val groupSeq: Int = 0,
+    @SerialName("bank_content_id") val bankContentId: String = "",
 )
 
 /** generated_problems 实体：判分后（FINISHED）经成绩单下发，content 含完整解答。 */
@@ -290,7 +319,14 @@ data class PracticeResultItem(
     @SerialName("score_ratio") val scoreRatio: Double? = null,
     /** 过程分得分点（仅 FINISHED 套卷的部分得分题返回）。 */
     val rubric: List<RubricPoint> = emptyList(),
+    @SerialName("part_label") val partLabel: String = "",
+    @SerialName("max_score") val maxScore: Double = 0.0,
+    val provisional: Boolean = false,
+    val review: AttemptReview? = null,
+    @SerialName("attempt_id") val attemptId: String = "",
 ) {
+    val effectiveScoreRatio: Double? get() = review?.scoreRatio ?: scoreRatio
+
     fun visibleGradingComment(finished: Boolean): String? =
         gradingComment.takeIf { finished && isCorrect != null && it.isNotBlank() }
 }
@@ -317,11 +353,21 @@ object PracticeReportCategory {
 /** POST /practice/sets 请求体：MANUAL 必填 mistake_ids，KP 必填 kp_id。 */
 @Serializable
 data class CreatePracticeSetRequest(
-    val source: String, // MANUAL | KP | SMART
+    val source: String, // MANUAL | KP | SMART | BANK
     @SerialName("mistake_ids") val mistakeIds: List<String>? = null,
     @SerialName("kp_id") val kpId: Long? = null,
     @SerialName("per_mistake") val perMistake: Int = 2, // 每道错题生成几道变式，1-5
     @SerialName("time_limit_s") val timeLimitS: Int? = null,
+    @SerialName("bank_paper_id") val bankPaperId: String? = null,
+    @SerialName("bank_paper_revision") val bankPaperRevision: Int? = null,
+    @SerialName("bank_problems") val bankProblems: List<BankProblemRef>? = null,
+    @SerialName("bank_request_id") val bankRequestId: String? = null,
+)
+
+@Serializable
+data class BankProblemRef(
+    @SerialName("content_id") val contentId: String,
+    val revision: Int,
 )
 
 /** POST /practice/sets 202 受理响应：异步生成，轮询 GET /practice/sets/{id}。 */
@@ -381,6 +427,8 @@ data class PracticeSetResult(
     val earned: Double? = null,
     /** 已判分作答数。 */
     val total: Int? = null,
+    /** 全卷加权满分。 */
+    @SerialName("max_total") val maxTotal: Double? = null,
 )
 
 // ========== catalog（仅下行，全局版本号游标，协议 §5.3）==========

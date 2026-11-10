@@ -100,11 +100,14 @@ func main() {
 		practicev1.RegisterPracticeOpsServiceServer(gs, server.NewOpsServer(pool))
 		practicev1.RegisterPracticeServiceServer(gs, server.NewPracticeServer(pool, mistakeClient,
 			server.WithSubjectProvider(knowledgeClient),
+			server.WithContentSnapshotter(knowledgeClient),
 			server.WithDailyGenerateLimit(int32(envInt("PRACTICE_DAILY_GENERATE_LIMIT", 3))),
 			server.WithReviewDueProvider(reviewClient)))
 	}, []grpc.UnaryServerInterceptor{
 		authInterceptor,
-		auth.RequireInternalMethods(devMode, server.OpsMethods...),
+		auth.RequireInternalMethods(devMode, append(server.OpsMethods,
+			"/practice.v1.PracticeService/DescribeBankPaper",
+			"/practice.v1.PracticeService/ReviewAttempt")...),
 	},
 		grpcx.WithServiceName("practice"), grpcx.WithNacos())
 }

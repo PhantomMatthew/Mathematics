@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package knowledge.v1;
 
+import "google/protobuf/timestamp.proto";
+
 option go_package = "github.com/phantommatthew/mathematics/gen/knowledge/v1;knowledgev1";
 
 // knowledge-svc：多学科知识体系（ARCHITECTURE.md §10，种子数据规范 SEED_FORMAT.md）
@@ -23,6 +25,16 @@ service KnowledgeService {
 
   // 同步（scope=catalog，仅下行，全局版本号制）
   rpc CatalogPull(CatalogPullRequest) returns (CatalogPullResponse);
+
+  // 竞赛轨道（受 COMPETITION_ENABLED_STAGES 部署开关与用户年级约束）
+  rpc ListCompetitionTracks(ListCompetitionTracksRequest) returns (ListCompetitionTracksResponse);
+  rpc SetCompetitionEnrollment(SetCompetitionEnrollmentRequest) returns (SetCompetitionEnrollmentResponse);
+  rpc GetCompetitionTree(GetCompetitionTreeRequest) returns (GetCompetitionTreeResponse);
+  rpc ListCompetitionTags(ListCompetitionTagsRequest) returns (ListCompetitionTagsResponse);
+  // 仅限内部（mistake-svc）：竞赛标签镜像，含已弃用与 disabled
+  rpc MirrorCompetitionTags(MirrorCompetitionTagsRequest) returns (MirrorCompetitionTagsResponse);
+  // 仅限内部（practice-svc）：以学生身份取已发布题目/试卷快照
+  rpc GetContentSnapshot(GetContentSnapshotRequest) returns (GetContentSnapshotResponse);
 }
 
 message ContentRequest {
@@ -229,4 +241,161 @@ message CatalogPullResponse {
   bool full_snapshot = 2;              // true = 全量替换（大版本升级）
   bytes payload = 3;                   // JSON 编码的 subjects + knowledge_points + knowledge_edges
   string etag = 4;
+}
+
+// ---- 竞赛轨道 ----
+message CompetitionLevel {
+  string code = 1;                     // junior-league
+  string name = 2;
+  int32 sort_order = 3;
+  repeated string stages = 4;          // primary / junior / senior
+}
+
+message CompetitionTrack {
+  int32 id = 1;
+  int32 subject_id = 2;
+  string code = 3;                     // math-olympiad
+  string name = 4;
+  repeated CompetitionLevel levels = 5;
+  int32 sort_order = 6;
+  string version = 7;
+  string review_status = 8;            // draft / unreviewed / reviewed
+  bool joined = 9;                     // 当前用户是否已加入
+}
+
+message CompetitionAccess {
+  bool allowed = 1;
+  string reason = 2;                   // COMPETITION_DISABLED / COMPETITION_STAGE_DISABLED
+}
+
+message ListCompetitionTracksRequest {
+  int32 subject_id = 1;                // 0 = 全部学科
+}
+
+message ListCompetitionTracksResponse {
+  repeated CompetitionTrack tracks = 1; // access.allowed=false 时为空
+  CompetitionAccess access = 2;
+}
+
+message SetCompetitionEnrollmentRequest {
+  int32 track_id = 1;
+  bool joined = 2;                     // false = 退出
+}
+
+message SetCompetitionEnrollmentResponse {
+  CompetitionTrack track = 1;
+}
+
+message CompetitionNode {
+  int64 id = 1;
+  string code = 2;                     // math.comp.matholympiad.1.1.1
+  int32 subject_id = 3;
+  int32 track_id = 4;
+  optional int64 parent_id = 5;
+  string name = 6;
+  int32 level = 7;                     // 1章 2节 3知识点
+  int32 sort_order = 8;
+  string competition_level = 9;        // 仅第 3 级节点
+  string summary = 10;
+}
+
+message CompetitionEdge {
+  int64 id = 1;
+  int64 from_kp = 2;
+  int64 to_kp = 3;
+  string type = 4;                     // PREREQUISITE / RELATED / EXTENDS
+  float weight = 5;
+  string from_name = 6;
+  string to_name = 7;
+  bool crosses_curriculum = 8;         // 一端为课内知识点
+}
+
+message GetCompetitionTreeRequest {
+  int32 track_id = 1;
+}
+
+message GetCompetitionTreeResponse {
+  CompetitionTrack track = 1;
+  repeated CompetitionNode nodes = 2;  // 按 level, sort_order 平铺，parent_id 组树
+  repeated CompetitionEdge edges = 3;
+}
+
+message CompetitionTag {
+  int32 id = 1;
+  string code = 2;                     // contest.math.cmo / topic.math.algebra
+  string facet = 3;                    // contest / topic
+  int32 subject_id = 4;
+  int32 track_id = 5;                  // 0 = 未关联轨道
+  string name = 6;
+  string organizer = 7;
+  repeated string stages = 8;
+  repeated int32 whitelist_years = 9;
+  string visibility = 10;              // visible / hidden / disabled
+  string origin = 11;                  // seed / proposal
+  int32 sort_order = 12;
+  bool deprecated = 13;
+  google.protobuf.Timestamp updated_at = 14;
+}
+
+message ListCompetitionTagsRequest {
+  int32 subject_id = 1;                // 0 = 全部学科
+  string facet = 2;                    // 空 = 全部
+  string cursor = 3;
+  int32 limit = 4;                     // 默认 50，上限 200
+}
+
+message ListCompetitionTagsResponse {
+  repeated CompetitionTag tags = 1;
+  string next_cursor = 2;              // 空 = 已到末页
+}
+
+message MirrorCompetitionTagsRequest {
+  google.protobuf.Timestamp after_updated_at = 1; // 缺省 = 从头开始
+  int32 after_id = 2;
+  int32 limit = 3;                     // 默认 200，上限 500
+}
+
+message MirrorCompetitionTagsResponse {
+  repeated CompetitionTag tags = 1;
+  bool has_more = 2;
+}
+
+// ---- 题库内容快照（内部） ----
+message ContentItemRef {
+  string content_id = 1;               // UUID
+  int32 revision = 2;
+}
+
+message GetContentSnapshotRequest {
+  string paper_id = 1;                 // 与 problems 二选一
+  int32 paper_revision = 2;
+  repeated ContentItemRef problems = 3;
+  bool metadata_only = 4;              // 只返回元数据，跳过学段检查
+}
+
+message ContentPaperSection {
+  string title = 1;
+  repeated ContentItemRef items = 2;
+}
+
+message ContentPaperSnapshot {
+  string title = 1;
+  int32 duration_minutes = 2;
+  double total_score = 3;
+  repeated ContentPaperSection sections = 4;
+}
+
+message ContentProblemSnapshot {
+  string content_id = 1;
+  int32 revision = 2;
+  bytes body = 3;                      // JSON 编码的题目内容体（含答案与评分细则）
+  repeated string tag_codes = 4;
+  repeated int64 kp_ids = 5;
+  repeated int32 track_ids = 6;
+}
+
+message GetContentSnapshotResponse {
+  int32 subject_id = 1;
+  ContentPaperSnapshot paper = 2;      // 按题目列表取快照时为空
+  repeated ContentProblemSnapshot problems = 3;
 }

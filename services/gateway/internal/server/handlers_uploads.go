@@ -39,16 +39,19 @@ func (s *Server) handleUploadSTS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch body.Purpose {
-	case "mistake_image", "note_image", "avatar":
+	case "mistake_image", "note_image", "avatar", "content_image":
 	default:
-		writeError(w, r, http.StatusBadRequest, "BAD_REQUEST", "purpose 必须是 mistake_image/note_image/avatar")
+		writeError(w, r, http.StatusBadRequest, "BAD_REQUEST", "purpose 必须是 mistake_image/note_image/avatar/content_image")
 		return
 	}
 	// 头像：avatars/<user_id>/<uuid>.<jpg|png|webp>，≤1MB（PATCH /users/me 时由 user-svc 经 Stat 复核）
 	var key string
-	if body.Purpose == "avatar" {
+	switch body.Purpose {
+	case "avatar":
 		key, err = storage.NewAvatarKey(userID, body.FileExt)
-	} else {
+	case "content_image":
+		key, err = uploads.NewContentObjectKey(userID, body.FileExt)
+	default:
 		key, err = uploads.NewObjectKey(userID, body.FileExt)
 	}
 	if err != nil {
@@ -134,6 +137,10 @@ func (s *Server) handleUploadGet(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	key := r.PathValue("key")
+	if strings.HasPrefix(key, "content/") {
+		writeError(w, r, http.StatusNotFound, "NOT_FOUND", "content images are not served from /uploads/dev")
+		return
+	}
 	if s.s3 != nil {
 		s.proxyUploadGet(w, r, userID, key)
 		return

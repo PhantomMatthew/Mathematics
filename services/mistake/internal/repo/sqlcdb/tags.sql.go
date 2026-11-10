@@ -63,7 +63,7 @@ func (q *Queries) GetProcessedMutation(ctx context.Context, mutationID uuid.UUID
 }
 
 const getTagForUpdate = `-- name: GetTagForUpdate :one
-SELECT id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at FROM tags
+SELECT id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at, vocab_code, stages FROM tags
 WHERE id = $1 AND user_id = $2
 FOR UPDATE
 `
@@ -87,12 +87,14 @@ func (q *Queries) GetTagForUpdate(ctx context.Context, arg GetTagForUpdateParams
 		&i.UpdatedAt,
 		&i.SyncSeq,
 		&i.DeletedAt,
+		&i.VocabCode,
+		&i.Stages,
 	)
 	return i, err
 }
 
 const getUsableTag = `-- name: GetUsableTag :one
-SELECT id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at FROM tags
+SELECT id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at, vocab_code, stages FROM tags
 WHERE id = $1 AND deleted_at IS NULL AND (user_id = $2 OR user_id IS NULL)
 `
 
@@ -115,6 +117,8 @@ func (q *Queries) GetUsableTag(ctx context.Context, arg GetUsableTagParams) (Tag
 		&i.UpdatedAt,
 		&i.SyncSeq,
 		&i.DeletedAt,
+		&i.VocabCode,
+		&i.Stages,
 	)
 	return i, err
 }
@@ -139,7 +143,7 @@ func (q *Queries) InsertProcessedMutation(ctx context.Context, arg InsertProcess
 const insertTag = `-- name: InsertTag :one
 INSERT INTO tags (id, user_id, name, type, sort_order)
 VALUES ($1, $2, $3, $4, $5)
-RETURNING id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at
+RETURNING id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at, vocab_code, stages
 `
 
 type InsertTagParams struct {
@@ -169,6 +173,8 @@ func (q *Queries) InsertTag(ctx context.Context, arg InsertTagParams) (Tag, erro
 		&i.UpdatedAt,
 		&i.SyncSeq,
 		&i.DeletedAt,
+		&i.VocabCode,
+		&i.Stages,
 	)
 	return i, err
 }
@@ -249,8 +255,8 @@ func (q *Queries) LockUserTags(ctx context.Context, dollar_1 string) error {
 }
 
 const pullTagChanges = `-- name: PullTagChanges :many
-SELECT id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at FROM (
-    SELECT DISTINCT ON (id) id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at
+SELECT id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at, vocab_code, stages FROM (
+    SELECT DISTINCT ON (id) id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at, vocab_code, stages
     FROM tags
     WHERE (user_id = $1 OR user_id IS NULL) AND sync_seq > $2
     ORDER BY id, sync_seq DESC
@@ -286,6 +292,8 @@ func (q *Queries) PullTagChanges(ctx context.Context, arg PullTagChangesParams) 
 			&i.UpdatedAt,
 			&i.SyncSeq,
 			&i.DeletedAt,
+			&i.VocabCode,
+			&i.Stages,
 		); err != nil {
 			return nil, err
 		}
@@ -326,7 +334,7 @@ func (q *Queries) SoftDeleteTag(ctx context.Context, arg SoftDeleteTagParams) (S
 const updateTagByPush = `-- name: UpdateTagByPush :one
 UPDATE tags SET name = $3, sort_order = $4, deleted_at = NULL
 WHERE id = $1 AND user_id = $2
-RETURNING id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at
+RETURNING id, user_id, name, type, sort_order, created_at, updated_at, sync_seq, deleted_at, vocab_code, stages
 `
 
 type UpdateTagByPushParams struct {
@@ -355,6 +363,8 @@ func (q *Queries) UpdateTagByPush(ctx context.Context, arg UpdateTagByPushParams
 		&i.UpdatedAt,
 		&i.SyncSeq,
 		&i.DeletedAt,
+		&i.VocabCode,
+		&i.Stages,
 	)
 	return i, err
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:math_mistakes/core/models/practice.dart';
+import 'package:math_mistakes/features/competition/competition_page.dart';
 import 'package:math_mistakes/data/repository/practice_repository.dart';
 import 'package:math_mistakes/features/practice/practice_answer_page.dart';
 import 'package:math_mistakes/features/practice/practice_create_page.dart';
@@ -43,6 +44,13 @@ class _PracticeHomePageState extends State<PracticeHomePage> {
       appBar: AppBar(
         title: const Text('举一反三'),
         actions: [
+          IconButton(
+            tooltip: '竞赛题库',
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(builder: (_) => const CompetitionPage()),
+            ),
+            icon: const Icon(Icons.emoji_events_outlined),
+          ),
           IconButton(
             key: const ValueKey('refreshPracticeSetsButton'),
             tooltip: '刷新',

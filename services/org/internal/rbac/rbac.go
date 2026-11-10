@@ -32,6 +32,7 @@ const (
 	ClassMembers                // 班级成员列表
 	ClassStats                  // 班级聚合统计
 	AssignManage                // 布置作业 / 查看全班作业进度 / 重新派发
+	AnswerReview                // 查看已分享的作答并评分
 	AssignViewOwn               // 查看自己的作业
 	MistakeDetail               // 查看某学生错题内容（还需班级开关 + 学生同意，由调用方另校验）
 	ClassLeave                  // 自己退班
@@ -51,7 +52,7 @@ func Allowed(a Actor, act Action) bool {
 		return admin || a.OrgRole == Teacher
 	case ClassView:
 		return admin || classMember
-	case ClassManage, ClassMembers, ClassStats, AssignManage, MistakeDetail:
+	case ClassManage, ClassMembers, ClassStats, AssignManage, AnswerReview, MistakeDetail:
 		return admin || classTeacher
 	case AssignViewOwn, ClassLeave:
 		return classMember

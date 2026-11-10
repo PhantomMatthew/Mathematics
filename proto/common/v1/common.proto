@@ -32,6 +32,22 @@ message ProblemContent {
   string my_answer = 6;
   string analysis = 7;
   repeated string note_images = 8;
+  repeated CodeBlock code_blocks = 9;
+  string answer_type = 10;
+  string part_prompt_text = 11;
+  string part_prompt_latex = 12;
+  repeated RubricItem rubric = 13;
+}
+
+message CodeBlock {
+  string language = 1;
+  string source = 2;
+  string caption = 3;
+}
+
+message RubricItem {
+  string point = 1;
+  double score = 2;
 }
 
 message Option {

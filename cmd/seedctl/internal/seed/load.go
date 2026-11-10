@@ -18,15 +18,18 @@ type Dataset struct {
 	Edges     []Edge
 	Curricula []Curriculum // 来自各教材目录的 meta.yaml；无 meta 的版本由 kp 文件头合成（Synthesized=true）
 	Mappings  []Mapping    // 来自各教材目录的 mappings.yaml
+	Tracks    []Track      // 来自各竞赛轨道目录的 meta.yaml（track 字段）
+	Tags      []CompetitionTag
 	Coverage  *CoverageManifest
 }
 
-// Load 加载 dir 下全部 kp-*.yaml / edges*.yaml / meta.yaml / mappings*.yaml
+// Load 加载 dir 下全部 kp-*.yaml / edges*.yaml / meta.yaml / mappings*.yaml / tags*.yaml
 // （仅解析与回填，不做 §6 校验，校验见 Validate）。
 func Load(dir string) (*Dataset, error) {
 	ds := &Dataset{}
 	type dirInfo struct {
 		meta     *Curriculum
+		track    *Track
 		subjects map[string]bool
 		curs     map[string]bool // kp 文件头声明的 curriculum
 	}
@@ -62,11 +65,29 @@ func Load(dir string) (*Dataset, error) {
 			if err := unmarshalFile(path, &m); err != nil {
 				return err
 			}
+			var t Track
+			if err := unmarshalFile(path, &t); err != nil {
+				return err
+			}
+			if m.Code != "" && t.Code != "" {
+				return fmt.Errorf("%s: meta.yaml 不能同时声明 curriculum 与 track", path)
+			}
+			if t.Code != "" {
+				t.Dir = filepath.Dir(path)
+				info(path).track = &t
+				return nil
+			}
 			if m.Code == "" {
 				return nil // 非教材 meta（无 curriculum 字段）忽略
 			}
 			m.Dir = filepath.Dir(path)
 			info(path).meta = &m
+		case strings.HasPrefix(base, "tags") && strings.HasSuffix(base, ".yaml"):
+			var f tagsFile
+			if err := unmarshalFile(path, &f); err != nil {
+				return err
+			}
+			ds.Tags = append(ds.Tags, f.Tags...)
 		case strings.HasPrefix(base, "mappings") && strings.HasSuffix(base, ".yaml"):
 			var f mappingsFile
 			if err := unmarshalFile(path, &f); err != nil {
@@ -87,6 +108,7 @@ func Load(dir string) (*Dataset, error) {
 			for _, p := range f.Points {
 				p.Subject = f.Subject
 				p.Curriculum = f.Curriculum
+				p.Track = f.Track
 				ds.Points = append(ds.Points, p)
 			}
 		case strings.HasPrefix(base, "edges") && strings.HasSuffix(base, ".yaml"):
@@ -113,6 +135,15 @@ func Load(dir string) (*Dataset, error) {
 	owner := map[string]int{} // 目录 → ds.Curricula 下标（mappings 归属）
 	for _, k := range dirKeys {
 		di := dirs[k]
+		if di.track != nil {
+			t := *di.track
+			if t.Subject == "" && len(di.subjects) == 1 {
+				for sub := range di.subjects {
+					t.Subject = sub
+				}
+			}
+			ds.Tracks = append(ds.Tracks, t)
+		}
 		if di.meta != nil {
 			c := *di.meta
 			if c.Subject == "" && len(di.subjects) == 1 {

@@ -73,8 +73,9 @@ func main() {
 			}
 			os.Exit(1)
 		}
-		fmt.Printf("OK: %d points, %d edges, %d curricula, %d mappings, %d warnings\n",
-			result.PointCount, result.EdgeCount, result.CurriculumCount, result.MappingCount, len(result.Warnings))
+		fmt.Printf("OK: %d points, %d edges, %d curricula, %d mappings, %d tracks, %d tags, %d warnings\n",
+			result.PointCount, result.EdgeCount, result.CurriculumCount, result.MappingCount,
+			result.TrackCount, result.TagCount, len(result.Warnings))
 	case "diff", "apply":
 		// 种子先过 §6 校验：脏数据不做 diff（结果不可信），更不导入
 		result, err := seed.Validate(dir)
@@ -128,6 +129,9 @@ func main() {
 		fmt.Printf("教材版本：新增 %d、更新 %d\n", sum.CurriculaAdded, sum.CurriculaUpdated)
 		fmt.Printf("跨版本映射：新增 %d、更新 %d、删除 %d、跳过 %d\n",
 			sum.MappingsAdded, sum.MappingsUpdated, sum.MappingsDeleted, sum.MappingsSkipped)
+		fmt.Printf("竞赛轨道：新增 %d、更新 %d\n", sum.TracksAdded, sum.TracksUpdated)
+		fmt.Printf("竞赛标签：新增 %d、更新 %d、弃用 %d、跳过 %d（不推进 catalog 版本）\n",
+			sum.TagsAdded, sum.TagsUpdated, sum.TagsDeprecated, sum.TagsSkipped)
 		if sum.VersionBumped {
 			fmt.Printf("catalog 版本推进到 %d（客户端 catalog 域将重同步）\n", sum.Version)
 			fmt.Printf("catalog 变更日志 %d 条（增量 diff 下发；裁剪 %d 条，保留最近 %d 个版本）\n",

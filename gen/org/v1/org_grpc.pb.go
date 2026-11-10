@@ -8,6 +8,7 @@ package orgv1
 
 import (
 	context "context"
+	v1 "github.com/phantommatthew/mathematics/gen/practice/v1"
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
@@ -19,39 +20,42 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	OrgService_CreateOrg_FullMethodName            = "/org.v1.OrgService/CreateOrg"
-	OrgService_ListMyOrgs_FullMethodName           = "/org.v1.OrgService/ListMyOrgs"
-	OrgService_GetOrg_FullMethodName               = "/org.v1.OrgService/GetOrg"
-	OrgService_UpdateOrg_FullMethodName            = "/org.v1.OrgService/UpdateOrg"
-	OrgService_ListOrgMembers_FullMethodName       = "/org.v1.OrgService/ListOrgMembers"
-	OrgService_UpdateOrgMemberRole_FullMethodName  = "/org.v1.OrgService/UpdateOrgMemberRole"
-	OrgService_RemoveOrgMember_FullMethodName      = "/org.v1.OrgService/RemoveOrgMember"
-	OrgService_CreateClass_FullMethodName          = "/org.v1.OrgService/CreateClass"
-	OrgService_ListOrgClasses_FullMethodName       = "/org.v1.OrgService/ListOrgClasses"
-	OrgService_ListMyClasses_FullMethodName        = "/org.v1.OrgService/ListMyClasses"
-	OrgService_GetClass_FullMethodName             = "/org.v1.OrgService/GetClass"
-	OrgService_UpdateClass_FullMethodName          = "/org.v1.OrgService/UpdateClass"
-	OrgService_ArchiveClass_FullMethodName         = "/org.v1.OrgService/ArchiveClass"
-	OrgService_ListClassMembers_FullMethodName     = "/org.v1.OrgService/ListClassMembers"
-	OrgService_RemoveClassMember_FullMethodName    = "/org.v1.OrgService/RemoveClassMember"
-	OrgService_LeaveClass_FullMethodName           = "/org.v1.OrgService/LeaveClass"
-	OrgService_SetMyDetailConsent_FullMethodName   = "/org.v1.OrgService/SetMyDetailConsent"
-	OrgService_CreateInvite_FullMethodName         = "/org.v1.OrgService/CreateInvite"
-	OrgService_ListInvites_FullMethodName          = "/org.v1.OrgService/ListInvites"
-	OrgService_RevokeInvite_FullMethodName         = "/org.v1.OrgService/RevokeInvite"
-	OrgService_PreviewInvite_FullMethodName        = "/org.v1.OrgService/PreviewInvite"
-	OrgService_JoinByInvite_FullMethodName         = "/org.v1.OrgService/JoinByInvite"
-	OrgService_GetClassStats_FullMethodName        = "/org.v1.OrgService/GetClassStats"
-	OrgService_ListMemberMistakes_FullMethodName   = "/org.v1.OrgService/ListMemberMistakes"
-	OrgService_CreateAssignment_FullMethodName     = "/org.v1.OrgService/CreateAssignment"
-	OrgService_ListAssignments_FullMethodName      = "/org.v1.OrgService/ListAssignments"
-	OrgService_GetAssignment_FullMethodName        = "/org.v1.OrgService/GetAssignment"
-	OrgService_RedispatchAssignment_FullMethodName = "/org.v1.OrgService/RedispatchAssignment"
-	OrgService_WithdrawAssignment_FullMethodName   = "/org.v1.OrgService/WithdrawAssignment"
-	OrgService_UpdateAssignment_FullMethodName     = "/org.v1.OrgService/UpdateAssignment"
-	OrgService_NudgeAssignment_FullMethodName      = "/org.v1.OrgService/NudgeAssignment"
-	OrgService_ListMyAssignments_FullMethodName    = "/org.v1.OrgService/ListMyAssignments"
-	OrgService_PurgeUserMemberships_FullMethodName = "/org.v1.OrgService/PurgeUserMemberships"
+	OrgService_CreateOrg_FullMethodName                = "/org.v1.OrgService/CreateOrg"
+	OrgService_ListMyOrgs_FullMethodName               = "/org.v1.OrgService/ListMyOrgs"
+	OrgService_GetOrg_FullMethodName                   = "/org.v1.OrgService/GetOrg"
+	OrgService_UpdateOrg_FullMethodName                = "/org.v1.OrgService/UpdateOrg"
+	OrgService_ListOrgMembers_FullMethodName           = "/org.v1.OrgService/ListOrgMembers"
+	OrgService_UpdateOrgMemberRole_FullMethodName      = "/org.v1.OrgService/UpdateOrgMemberRole"
+	OrgService_RemoveOrgMember_FullMethodName          = "/org.v1.OrgService/RemoveOrgMember"
+	OrgService_CreateClass_FullMethodName              = "/org.v1.OrgService/CreateClass"
+	OrgService_ListOrgClasses_FullMethodName           = "/org.v1.OrgService/ListOrgClasses"
+	OrgService_ListMyClasses_FullMethodName            = "/org.v1.OrgService/ListMyClasses"
+	OrgService_GetClass_FullMethodName                 = "/org.v1.OrgService/GetClass"
+	OrgService_UpdateClass_FullMethodName              = "/org.v1.OrgService/UpdateClass"
+	OrgService_ArchiveClass_FullMethodName             = "/org.v1.OrgService/ArchiveClass"
+	OrgService_ListClassMembers_FullMethodName         = "/org.v1.OrgService/ListClassMembers"
+	OrgService_RemoveClassMember_FullMethodName        = "/org.v1.OrgService/RemoveClassMember"
+	OrgService_LeaveClass_FullMethodName               = "/org.v1.OrgService/LeaveClass"
+	OrgService_SetMyDetailConsent_FullMethodName       = "/org.v1.OrgService/SetMyDetailConsent"
+	OrgService_CreateInvite_FullMethodName             = "/org.v1.OrgService/CreateInvite"
+	OrgService_ListInvites_FullMethodName              = "/org.v1.OrgService/ListInvites"
+	OrgService_RevokeInvite_FullMethodName             = "/org.v1.OrgService/RevokeInvite"
+	OrgService_PreviewInvite_FullMethodName            = "/org.v1.OrgService/PreviewInvite"
+	OrgService_JoinByInvite_FullMethodName             = "/org.v1.OrgService/JoinByInvite"
+	OrgService_GetClassStats_FullMethodName            = "/org.v1.OrgService/GetClassStats"
+	OrgService_ListMemberMistakes_FullMethodName       = "/org.v1.OrgService/ListMemberMistakes"
+	OrgService_CreateAssignment_FullMethodName         = "/org.v1.OrgService/CreateAssignment"
+	OrgService_ListAssignments_FullMethodName          = "/org.v1.OrgService/ListAssignments"
+	OrgService_GetAssignment_FullMethodName            = "/org.v1.OrgService/GetAssignment"
+	OrgService_RedispatchAssignment_FullMethodName     = "/org.v1.OrgService/RedispatchAssignment"
+	OrgService_WithdrawAssignment_FullMethodName       = "/org.v1.OrgService/WithdrawAssignment"
+	OrgService_UpdateAssignment_FullMethodName         = "/org.v1.OrgService/UpdateAssignment"
+	OrgService_NudgeAssignment_FullMethodName          = "/org.v1.OrgService/NudgeAssignment"
+	OrgService_ListMyAssignments_FullMethodName        = "/org.v1.OrgService/ListMyAssignments"
+	OrgService_SetAssignmentAnswerShare_FullMethodName = "/org.v1.OrgService/SetAssignmentAnswerShare"
+	OrgService_ListAssignmentAnswers_FullMethodName    = "/org.v1.OrgService/ListAssignmentAnswers"
+	OrgService_ReviewAssignmentAnswer_FullMethodName   = "/org.v1.OrgService/ReviewAssignmentAnswer"
+	OrgService_PurgeUserMemberships_FullMethodName     = "/org.v1.OrgService/PurgeUserMemberships"
 )
 
 // OrgServiceClient is the client API for OrgService service.
@@ -100,6 +104,9 @@ type OrgServiceClient interface {
 	UpdateAssignment(ctx context.Context, in *UpdateAssignmentRequest, opts ...grpc.CallOption) (*Assignment, error)
 	NudgeAssignment(ctx context.Context, in *NudgeAssignmentRequest, opts ...grpc.CallOption) (*NudgeAssignmentResponse, error)
 	ListMyAssignments(ctx context.Context, in *ListMyAssignmentsRequest, opts ...grpc.CallOption) (*ListMyAssignmentsResponse, error)
+	SetAssignmentAnswerShare(ctx context.Context, in *SetAssignmentAnswerShareRequest, opts ...grpc.CallOption) (*Assignment, error)
+	ListAssignmentAnswers(ctx context.Context, in *ListAssignmentAnswersRequest, opts ...grpc.CallOption) (*v1.GetResultResponse, error)
+	ReviewAssignmentAnswer(ctx context.Context, in *ReviewAssignmentAnswerRequest, opts ...grpc.CallOption) (*v1.ReviewAttemptResponse, error)
 	// 内部：user-svc 注销账号后的成员关系清理/匿名化（user.deleted 事件的同步补偿通道，仅 internal 令牌）
 	PurgeUserMemberships(ctx context.Context, in *PurgeUserMembershipsRequest, opts ...grpc.CallOption) (*PurgeUserMembershipsResponse, error)
 }
@@ -432,6 +439,36 @@ func (c *orgServiceClient) ListMyAssignments(ctx context.Context, in *ListMyAssi
 	return out, nil
 }
 
+func (c *orgServiceClient) SetAssignmentAnswerShare(ctx context.Context, in *SetAssignmentAnswerShareRequest, opts ...grpc.CallOption) (*Assignment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Assignment)
+	err := c.cc.Invoke(ctx, OrgService_SetAssignmentAnswerShare_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *orgServiceClient) ListAssignmentAnswers(ctx context.Context, in *ListAssignmentAnswersRequest, opts ...grpc.CallOption) (*v1.GetResultResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.GetResultResponse)
+	err := c.cc.Invoke(ctx, OrgService_ListAssignmentAnswers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *orgServiceClient) ReviewAssignmentAnswer(ctx context.Context, in *ReviewAssignmentAnswerRequest, opts ...grpc.CallOption) (*v1.ReviewAttemptResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(v1.ReviewAttemptResponse)
+	err := c.cc.Invoke(ctx, OrgService_ReviewAssignmentAnswer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *orgServiceClient) PurgeUserMemberships(ctx context.Context, in *PurgeUserMembershipsRequest, opts ...grpc.CallOption) (*PurgeUserMembershipsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(PurgeUserMembershipsResponse)
@@ -488,6 +525,9 @@ type OrgServiceServer interface {
 	UpdateAssignment(context.Context, *UpdateAssignmentRequest) (*Assignment, error)
 	NudgeAssignment(context.Context, *NudgeAssignmentRequest) (*NudgeAssignmentResponse, error)
 	ListMyAssignments(context.Context, *ListMyAssignmentsRequest) (*ListMyAssignmentsResponse, error)
+	SetAssignmentAnswerShare(context.Context, *SetAssignmentAnswerShareRequest) (*Assignment, error)
+	ListAssignmentAnswers(context.Context, *ListAssignmentAnswersRequest) (*v1.GetResultResponse, error)
+	ReviewAssignmentAnswer(context.Context, *ReviewAssignmentAnswerRequest) (*v1.ReviewAttemptResponse, error)
 	// 内部：user-svc 注销账号后的成员关系清理/匿名化（user.deleted 事件的同步补偿通道，仅 internal 令牌）
 	PurgeUserMemberships(context.Context, *PurgeUserMembershipsRequest) (*PurgeUserMembershipsResponse, error)
 	mustEmbedUnimplementedOrgServiceServer()
@@ -595,6 +635,15 @@ func (UnimplementedOrgServiceServer) NudgeAssignment(context.Context, *NudgeAssi
 }
 func (UnimplementedOrgServiceServer) ListMyAssignments(context.Context, *ListMyAssignmentsRequest) (*ListMyAssignmentsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListMyAssignments not implemented")
+}
+func (UnimplementedOrgServiceServer) SetAssignmentAnswerShare(context.Context, *SetAssignmentAnswerShareRequest) (*Assignment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetAssignmentAnswerShare not implemented")
+}
+func (UnimplementedOrgServiceServer) ListAssignmentAnswers(context.Context, *ListAssignmentAnswersRequest) (*v1.GetResultResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListAssignmentAnswers not implemented")
+}
+func (UnimplementedOrgServiceServer) ReviewAssignmentAnswer(context.Context, *ReviewAssignmentAnswerRequest) (*v1.ReviewAttemptResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReviewAssignmentAnswer not implemented")
 }
 func (UnimplementedOrgServiceServer) PurgeUserMemberships(context.Context, *PurgeUserMembershipsRequest) (*PurgeUserMembershipsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method PurgeUserMemberships not implemented")
@@ -1196,6 +1245,60 @@ func _OrgService_ListMyAssignments_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _OrgService_SetAssignmentAnswerShare_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetAssignmentAnswerShareRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrgServiceServer).SetAssignmentAnswerShare(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrgService_SetAssignmentAnswerShare_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrgServiceServer).SetAssignmentAnswerShare(ctx, req.(*SetAssignmentAnswerShareRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrgService_ListAssignmentAnswers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAssignmentAnswersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrgServiceServer).ListAssignmentAnswers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrgService_ListAssignmentAnswers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrgServiceServer).ListAssignmentAnswers(ctx, req.(*ListAssignmentAnswersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _OrgService_ReviewAssignmentAnswer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReviewAssignmentAnswerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(OrgServiceServer).ReviewAssignmentAnswer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: OrgService_ReviewAssignmentAnswer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(OrgServiceServer).ReviewAssignmentAnswer(ctx, req.(*ReviewAssignmentAnswerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _OrgService_PurgeUserMemberships_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(PurgeUserMembershipsRequest)
 	if err := dec(in); err != nil {
@@ -1348,6 +1451,18 @@ var OrgService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListMyAssignments",
 			Handler:    _OrgService_ListMyAssignments_Handler,
+		},
+		{
+			MethodName: "SetAssignmentAnswerShare",
+			Handler:    _OrgService_SetAssignmentAnswerShare_Handler,
+		},
+		{
+			MethodName: "ListAssignmentAnswers",
+			Handler:    _OrgService_ListAssignmentAnswers_Handler,
+		},
+		{
+			MethodName: "ReviewAssignmentAnswer",
+			Handler:    _OrgService_ReviewAssignmentAnswer_Handler,
 		},
 		{
 			MethodName: "PurgeUserMemberships",

@@ -313,7 +313,7 @@ func learningSessionStartOperation(ctx context.Context, tx pgx.Tx, uid uuid.UUID
 	return learningSessionResponse(ctx, tx, uid, s, now)
 }
 
-func (req learningSessionCommand) validate() error {
+func (req *learningSessionCommand) validate() error {
 	if _, err := notebookUUID(req.ID); err != nil {
 		return err
 	}

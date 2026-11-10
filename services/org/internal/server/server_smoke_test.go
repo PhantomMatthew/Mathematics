@@ -17,6 +17,7 @@ import (
 	commonv1 "github.com/phantommatthew/mathematics/gen/common/v1"
 	mistakev1 "github.com/phantommatthew/mathematics/gen/mistake/v1"
 	orgv1 "github.com/phantommatthew/mathematics/gen/org/v1"
+	practicev1 "github.com/phantommatthew/mathematics/gen/practice/v1"
 	"github.com/phantommatthew/mathematics/pkg/auth"
 	"github.com/phantommatthew/mathematics/pkg/eventbus"
 	"github.com/phantommatthew/mathematics/services/org/internal/clients"
@@ -29,6 +30,18 @@ type fakePractice struct {
 	noSource map[uuid.UUID]bool
 }
 
+func (f *fakePractice) CreateBankSet(context.Context, uuid.UUID, uuid.UUID, int32, uuid.UUID, *int32) (string, error) {
+	return "", status.Error(codes.Unimplemented, "bank practice")
+}
+func (f *fakePractice) DescribeBankPaper(context.Context, uuid.UUID, uuid.UUID, int32) (*practicev1.DescribeBankPaperResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "bank paper")
+}
+func (f *fakePractice) GetStudentResult(context.Context, uuid.UUID, uuid.UUID) (*practicev1.GetResultResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "result")
+}
+func (f *fakePractice) ReviewAttempt(context.Context, uuid.UUID, uuid.UUID, uuid.UUID, uuid.UUID, float64, string, int32) (*practicev1.ReviewAttemptResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "review")
+}
 func (f *fakePractice) CreateKPSet(ctx context.Context, student uuid.UUID, kpID int64, per int32, tl *int32) (string, error) {
 	if f.noSource[student] {
 		return "", status.Error(codes.FailedPrecondition, "没有符合条件的错题")

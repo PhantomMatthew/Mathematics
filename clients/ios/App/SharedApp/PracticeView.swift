@@ -542,6 +542,13 @@ private struct PracticeSetListView: View {
         }
         .refreshable { await vm.refresh() }
         .toolbar {
+            ToolbarItem(placement: .secondaryAction) {
+                NavigationLink {
+                    CompetitionWorkspace()
+                } label: {
+                    Label("竞赛题库", systemImage: "trophy")
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     vm.showCreateSheet = true
@@ -652,6 +659,7 @@ private struct CreatePracticeSheet: View {
             }
         case .kp: return knowledgePoints.contains { $0.id == selectedKpID }
         case .smart: return true
+        case .bank: return false // BANK 由竞赛题库专用入口创建，不走普通组卷表单
         }
     }
 
@@ -865,7 +873,7 @@ private struct PracticeSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let seq = item.seq {
-                    Text("第 \(seq) 题")
+                    Text("第 \(seq) 题 \(item.partLabel ?? "") · \(item.maxScore ?? 0, format: .number) 分")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -876,6 +884,23 @@ private struct PracticeSessionView: View {
 
                 if let latex = item.problem?.stemLatex, !latex.isEmpty {
                     MathFormulaView(latex: latex)
+                }
+                if let prompt = item.problem?.partPromptText, !prompt.isEmpty {
+                    Text(prompt).font(.headline)
+                }
+                if let latex = item.problem?.partPromptLatex, !latex.isEmpty {
+                    MathFormulaView(latex: latex)
+                }
+                ForEach(item.problem?.images ?? [], id: \.self) { reference in
+                    ProtectedImageView(reference: reference)
+                }
+                ForEach(item.problem?.codeBlocks ?? [], id: \.self) { block in
+                    Text(block.source ?? "")
+                        .font(.system(.body, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                        .background(Color.secondary.opacity(0.08))
                 }
 
                 if let options = item.problem?.options, !options.isEmpty {
@@ -1087,7 +1112,7 @@ private struct PracticeResultRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("第 \(item.seq ?? 0) 题")
+                Text("第 \(item.seq ?? 0) 题 \(item.partLabel ?? "") · \(item.maxScore ?? 0, format: .number) 分")
                     .font(.subheadline.bold())
                 Spacer()
                 verdictBadge
@@ -1098,6 +1123,21 @@ private struct PracticeResultRow: View {
 
             if let latex = item.problem?.content?.stemLatex, !latex.isEmpty {
                 MathFormulaView(latex: latex)
+            }
+            if let prompt = item.problem?.content?.partPromptText, !prompt.isEmpty {
+                Text("小问：\(prompt)")
+            }
+            ForEach(item.problem?.content?.codeBlocks ?? [], id: \.self) { block in
+                Text(block.source ?? "")
+                    .font(.system(.caption, design: .monospaced))
+                    .textSelection(.enabled)
+            }
+            if item.provisional == true {
+                Text("暂定得分，可能仍需人工复核").font(.caption).foregroundStyle(.orange)
+            }
+            if let review = item.review {
+                Text("教师评分：\(review.scoreRatio * 100, format: .number)％ · \(review.comment ?? "")")
+                    .font(.caption)
             }
 
             HStack(alignment: .top, spacing: 8) {

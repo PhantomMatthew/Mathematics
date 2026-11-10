@@ -41,9 +41,11 @@ class ApiClient implements SyncApi, NotebookApi, NotebookImageApi {
         key.contains('..')) {
       throw const FormatException('仅支持当前账号受保护的图片引用');
     }
+    final contentImage = key.startsWith('content/');
     final response = await _performRequest(
       method: 'GET',
-      path: '/uploads/dev/$key',
+      path: contentImage ? '/knowledge/content/images' : '/uploads/dev/$key',
+      queryParameters: contentImage ? {'key': key} : null,
       responseType: ResponseType.bytes,
       retryBudget: 0,
       expectedNotebookScope: scope,
@@ -1150,6 +1152,7 @@ class ApiClient implements SyncApi, NotebookApi, NotebookImageApi {
         if (status.isNotEmpty) 'status': status,
         if (cursor.isNotEmpty) 'cursor': cursor,
         'limit': limit,
+        'include_bank': true,
       },
       cancelToken: cancelToken,
     );

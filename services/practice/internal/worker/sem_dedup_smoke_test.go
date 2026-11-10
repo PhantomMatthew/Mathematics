@@ -76,7 +76,7 @@ func TestSemanticDedupSmoke(t *testing.T) {
 	content := []byte(`{"stem_text":"变式","answer":"42"}`)
 	mkProblem := func(emb *pgvector.Vector) uuid.UUID {
 		row, err := q.InsertGeneratedProblem(ctx, sqlcdb.InsertGeneratedProblemParams{
-			TaskID: taskID, UserID: uid, MistakeID: mistakeID,
+			TaskID: pgtype.UUID{Bytes: taskID, Valid: true}, UserID: uid, MistakeID: pgtype.UUID{Bytes: mistakeID, Valid: true},
 			Content:   content,
 			Simhash:   pgtype.Int8{Int64: 123, Valid: true},
 			Embedding: emb,
@@ -97,7 +97,7 @@ func TestSemanticDedupSmoke(t *testing.T) {
 	near := unitVec(0)
 	near[1] = 0.01
 	row, err := q.FindSimilarProblem(ctx, sqlcdb.FindSimilarProblemParams{
-		MistakeID: mistakeID, Embedding: pgvector.NewVector(near),
+		MistakeID: pgtype.UUID{Bytes: mistakeID, Valid: true}, Embedding: pgvector.NewVector(near),
 	})
 	if err != nil {
 		t.Fatalf("find similar (near): %v", err)
@@ -111,7 +111,7 @@ func TestSemanticDedupSmoke(t *testing.T) {
 
 	// 正交向量 → 相似度 ≈ 0，低于阈值（不判重）
 	row, err = q.FindSimilarProblem(ctx, sqlcdb.FindSimilarProblemParams{
-		MistakeID: mistakeID, Embedding: pgvector.NewVector(unitVec(511)),
+		MistakeID: pgtype.UUID{Bytes: mistakeID, Valid: true}, Embedding: pgvector.NewVector(unitVec(511)),
 	})
 	if err != nil {
 		t.Fatalf("find similar (far): %v", err)
@@ -122,7 +122,7 @@ func TestSemanticDedupSmoke(t *testing.T) {
 
 	// 不同 mistake_id 隔离：查不到候选（ErrNoRows）
 	other, err := q.FindSimilarProblem(ctx, sqlcdb.FindSimilarProblemParams{
-		MistakeID: uuid.New(), Embedding: pgvector.NewVector(near),
+		MistakeID: pgtype.UUID{Bytes: uuid.New(), Valid: true}, Embedding: pgvector.NewVector(near),
 	})
 	if err == nil {
 		t.Fatalf("其他错题不应有语义候选, got %+v", other)

@@ -170,6 +170,7 @@ enum MainTab: Hashable {
     case mistakes
     case capture
     case practice
+    case competition
     case knowledge
     case stats
     case export

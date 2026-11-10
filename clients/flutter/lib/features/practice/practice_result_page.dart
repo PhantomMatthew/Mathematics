@@ -104,12 +104,12 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
               result.set.score == null ? '暂未出分' : '得分 ${result.set.score}',
             ),
             subtitle: Text(
-              '${result.set.status} · 待判 $pending 题'
+              '${result.set.status} · 已判 ${total ?? 0} 题 · 待判 $pending 题'
               '${pending == 0 ? '' : '（pending_llm=$pending）'}',
             ),
-            trailing: earned != null && total != null && total > 0
+            trailing: earned != null
                 ? Text(
-                    '得分比例 ${formatScoreNumber(earned)}/$total',
+                    '${result.set.source == PracticeSource.bank ? '得分' : '得分比例'} ${formatScoreNumber(earned)}/${formatScoreNumber(result.maxTotal ?? total?.toDouble() ?? 0)}',
                     key: const ValueKey('practiceScoreRatioText'),
                   )
                 : null,
@@ -159,7 +159,8 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
                   Icon(statusIcon, size: 18, color: statusColor),
                   const SizedBox(width: 6),
                   Text(
-                    '第 ${item.seq} 题 · $status',
+                    '第 ${item.seq} 题${item.partLabel.isEmpty ? '' : ' ${item.partLabel}'} · $status'
+                    '${item.maxScore <= 0 ? '' : ' · ${formatScoreNumber((item.effectiveScoreRatio ?? 0) * item.maxScore)}/${formatScoreNumber(item.maxScore)} 分'}',
                     key: ValueKey('practiceOutcome_${item.itemId}'),
                     style: TextStyle(color: statusColor),
                   ),
@@ -203,9 +204,24 @@ class _PracticeResultPageState extends State<PracticeResultPage> {
               const SizedBox(height: 8),
               MathFormula(item.problem.content.stemLatex),
             ],
+            if (item.problem.content.partPromptText.isNotEmpty)
+              Text('小问：${item.problem.content.partPromptText}'),
+            for (final block in item.problem.content.codeBlocks)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: SelectableText(
+                  block.source,
+                  style: const TextStyle(fontFamily: 'monospace'),
+                ),
+              ),
             const SizedBox(height: 8),
             Text('我的答案：${item.userAnswer}'),
             Text('判分方式：${item.gradedBy.isEmpty ? '待定' : item.gradedBy}'),
+            if (item.provisional) const Text('暂定得分，可能仍需人工复核'),
+            if (item.review != null)
+              Text(
+                '教师评分：${(item.review!.scoreRatio * 100).round()}% · ${item.review!.comment}',
+              ),
             Text('耗时：${item.durationMs} ms'),
             if (finished) ...[
               const SizedBox(height: 8),
@@ -347,7 +363,7 @@ String outcomeLabel(PracticeResultItem item) {
     case PracticeOutcome.wrong:
       return '答错';
     case PracticeOutcome.partial:
-      final percent = (item.scoreRatio! * 100).round().clamp(1, 99);
+      final percent = (item.effectiveScoreRatio! * 100).round().clamp(1, 99);
       return '部分正确（得分 $percent%）';
   }
 }

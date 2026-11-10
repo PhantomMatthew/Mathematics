@@ -66,6 +66,7 @@ type PracticeServer struct {
 	mistake            MistakeClient
 	review             ReviewDueProvider
 	subjects           subjectprofile.Provider
+	snapshots          ContentSnapshotter
 	dailyGenerateLimit int32
 }
 
@@ -112,6 +113,12 @@ func (s *PracticeServer) CreatePracticeSet(ctx context.Context, req *practicev1.
 	}
 	if req.GetCheckRequestId() != "" {
 		return s.createCheckPracticeSet(ctx, uid, req)
+	}
+	if req.Source == practicev1.PracticeSource_BANK || req.GetBankRequestId() != "" || req.GetBankPaperId() != "" || len(req.GetBankProblems()) > 0 {
+		if req.Source != practicev1.PracticeSource_BANK {
+			return nil, status.Error(codes.InvalidArgument, "unknown source")
+		}
+		return s.createBankPracticeSet(ctx, uid, req)
 	}
 
 	// 生成配额：每次组卷消耗一次（§9.5），在跨服务取数前拦截
@@ -357,7 +364,11 @@ func (s *PracticeServer) GetPracticeSet(ctx context.Context, req *practicev1.Get
 			ProblemId: it.ProblemID.String(),
 			// 安全约束：判分前剥离答案与解析（openapi.yaml /practice/sets/{id} 注释）
 			Problem:         sanitizeContent(it.Content, finished),
-			SourceMistakeId: it.SourceMistakeID.String(),
+			SourceMistakeId: uuidText(it.SourceMistakeID),
+			PartLabel:       it.PartLabel.String,
+			MaxScore:        storedMax(it.MaxScore),
+			GroupSeq:        int32(it.GroupSeq.Int16),
+			BankContentId:   uuidText(it.BankContentID),
 		})
 	}
 	return resp, nil
@@ -389,9 +400,31 @@ func sanitizeContent(raw []byte, reveal bool) *commonv1.ProblemContent {
 			}
 		}
 	}
+	if blocks, ok := c["code_blocks"].([]any); ok {
+		for _, block := range blocks {
+			if fields, ok := block.(map[string]any); ok {
+				pc.CodeBlocks = append(pc.CodeBlocks, &commonv1.CodeBlock{
+					Language: strOf(fields, "language"), Source: strOf(fields, "source"), Caption: strOf(fields, "caption"),
+				})
+			}
+		}
+	}
+	pc.AnswerType = strOf(c, "answer_type")
+	pc.PartPromptText = strOf(c, "part_prompt_text")
+	pc.PartPromptLatex = strOf(c, "part_prompt_latex")
 	if reveal {
 		pc.Answer = strOf(c, "answer")
 		pc.Analysis = strOf(c, "analysis")
+		if rubric, ok := c["rubric"].([]any); ok {
+			for _, item := range rubric {
+				fields, ok := item.(map[string]any)
+				if !ok {
+					continue
+				}
+				score, _ := fields["score"].(float64)
+				pc.Rubric = append(pc.Rubric, &commonv1.RubricItem{Point: strOf(fields, "point"), Score: score})
+			}
+		}
 	}
 	return pc
 }
@@ -444,13 +477,13 @@ func (s *PracticeServer) ListPracticeSets(ctx context.Context, req *practicev1.L
 			return nil, status.Error(codes.InvalidArgument, "invalid cursor")
 		}
 		rows, err = q.ListPracticeSetsBefore(ctx, sqlcdb.ListPracticeSetsBeforeParams{
-			UserID: uid, Column2: ts, Column3: id, Limit: limit + 1, // 多取 1 条判 has_more
+			UserID: uid, CreatedAt: ts, ID: id, IncludeBank: req.IncludeBank, Lim: limit + 1, // 多取 1 条判 has_more
 		})
 		if err != nil {
 			return nil, status.Errorf(codes.Internal, "list sets: %v", err)
 		}
 	} else {
-		rows, err = q.ListPracticeSets(ctx, sqlcdb.ListPracticeSetsParams{UserID: uid, Limit: limit + 1})
+		rows, err = q.ListPracticeSets(ctx, sqlcdb.ListPracticeSetsParams{UserID: uid, IncludeBank: req.IncludeBank, Lim: limit + 1})
 		if err != nil {
 			return nil, status.Errorf(codes.Internal, "list sets: %v", err)
 		}
@@ -592,8 +625,12 @@ func (s *PracticeServer) SubmitAnswers(ctx context.Context, req *practicev1.Subm
 				}
 			}
 		}
-		if grading.CanAutoGrade(profile, stdAnswer, optionKeys) {
+		answerType := strOf(content, "answer_type")
+		if grading.CanAutoGradePart(answerType, profile, stdAnswer, optionKeys) {
 			correct := grading.EqualFor(profile, ans.UserAnswer, stdAnswer, len(optionKeys) > 0)
+			if answerType == "program_output" {
+				correct = grading.EqualProgramOutput(ans.UserAnswer, stdAnswer)
+			}
 			if err := q.UpdateAttemptGrading(ctx, sqlcdb.UpdateAttemptGradingParams{
 				ID:        attemptID,
 				IsCorrect: pgtype.Bool{Bool: correct, Valid: true},
@@ -601,15 +638,17 @@ func (s *PracticeServer) SubmitAnswers(ctx context.Context, req *practicev1.Subm
 			}); err != nil {
 				return nil, status.Errorf(codes.Internal, "grade attempt: %v", err)
 			}
-			// 判分落库与事件同事务（§5.3 outbox），relay 异步投递 Kafka
-			e, err := eventbus.NewEvent(eventbus.TopicPracticeGraded, practiceGradedPayload{
-				UserID: uid, MistakeID: item.SourceMistakeID, IsCorrect: correct, AttemptID: attemptID,
-			})
-			if err != nil {
-				return nil, status.Errorf(codes.Internal, "build graded event: %v", err)
-			}
-			if err := (outbox.Publisher{}).PublishTx(ctx, tx, eventbus.TopicPracticeGraded, uid.String(), e); err != nil {
-				return nil, status.Errorf(codes.Internal, "publish graded event: %v", err)
+			if item.SourceMistakeID.Valid {
+				// 判分落库与事件同事务（§5.3 outbox），relay 异步投递 Kafka
+				e, err := eventbus.NewEvent(eventbus.TopicPracticeGraded, practiceGradedPayload{
+					UserID: uid, MistakeID: item.SourceMistakeID.Bytes, IsCorrect: correct, AttemptID: attemptID,
+				})
+				if err != nil {
+					return nil, status.Errorf(codes.Internal, "build graded event: %v", err)
+				}
+				if err := (outbox.Publisher{}).PublishTx(ctx, tx, eventbus.TopicPracticeGraded, uid.String(), e); err != nil {
+					return nil, status.Errorf(codes.Internal, "publish graded event: %v", err)
+				}
 			}
 			gradedAuto++
 		} else {
@@ -623,8 +662,12 @@ func (s *PracticeServer) SubmitAnswers(ctx context.Context, req *practicev1.Subm
 		return nil, status.Errorf(codes.Internal, "count attempts: %v", err)
 	}
 	var score float64
-	if counts.Graded > 0 {
-		score = counts.Earned / float64(counts.Graded) * 100
+	denom := counts.Weight
+	if denom <= 0 && counts.Graded > 0 {
+		denom = float64(counts.Graded)
+	}
+	if denom > 0 {
+		score = counts.Earned / denom * 100
 	}
 	if pendingLLM == 0 && counts.Graded > 0 {
 		if err := q.FinishPracticeSet(ctx, sqlcdb.FinishPracticeSetParams{
@@ -685,7 +728,20 @@ func (s *PracticeServer) GetResult(ctx context.Context, req *practicev1.GetResul
 		byItem[a.ItemID] = a
 	}
 
-	resp := &practicev1.GetResultResponse{Set: setToProto(set)}
+	reviews, err := q.ListSetAttemptReviews(ctx, sqlcdb.ListSetAttemptReviewsParams{SetID: id, UserID: uid})
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "list reviews: %v", err)
+	}
+	byAttempt := make(map[uuid.UUID]sqlcdb.ListSetAttemptReviewsRow, len(reviews))
+	for _, review := range reviews {
+		byAttempt[review.AttemptID] = review
+	}
+	maxTotal, err := q.SumSetMaxScore(ctx, id)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "sum max score: %v", err)
+	}
+
+	resp := &practicev1.GetResultResponse{Set: setToProto(set), MaxTotal: &maxTotal}
 	var earned float64
 	var graded int32
 	// 脱敏与 GetPracticeSet 对齐：未交卷（非 FINISHED）不泄答案/解析——
@@ -696,17 +752,28 @@ func (s *PracticeServer) GetResult(ctx context.Context, req *practicev1.GetResul
 			ItemId:            it.ItemID.String(),
 			Seq:               int32(it.Seq),
 			Problem:           sanitizeContent(it.Content, reveal),
-			SourceMistakeId:   it.SourceMistakeID.String(),
-			AiGeneratedNotice: true,
+			SourceMistakeId:   uuidText(it.SourceMistakeID),
+			AiGeneratedNotice: !it.BankContentID.Valid,
+			PartLabel:         it.PartLabel.String,
+			MaxScore:          storedMax(it.MaxScore),
 		}
 		if a, ok := byItem[it.ItemID]; ok {
+			ri.AttemptId = a.ID.String()
 			ri.UserAnswer = a.UserAnswer.String
+			ri.Provisional = a.Provisional
 			if a.IsCorrect.Valid {
 				ri.IsCorrect = &a.IsCorrect.Bool
-				// 得分率：部分分取存储值；客观题/二值判分/旧记录全对=1、全错=0
+				// 得分率：人工评分优先，其次作答得分率，再按对错折算。
 				ratio := effectiveRatio(a)
+				if review, ok := byAttempt[a.ID]; ok {
+					ratio = review.ScoreRatio
+					ri.Review = &practicev1.AttemptReview{
+						AttemptId: review.AttemptID.String(), ReviewerId: review.ReviewerID.String(),
+						ScoreRatio: review.ScoreRatio, Comment: review.Comment, Version: review.Version,
+					}
+				}
 				ri.ScoreRatio = &ratio
-				earned += ratio
+				earned += ratio * itemWeight(it.MaxScore)
 				graded++
 				if reveal {
 					ri.GradingComment = a.GradingComment.String
@@ -798,9 +865,12 @@ func (s *PracticeServer) ConvertItemToMistake(ctx context.Context, req *practice
 		return nil, status.Error(codes.NotFound, "practice item not found")
 	}
 	problem := rows[0]
+	if problem.VerifyMethod.String == "BANK" || !problem.MistakeID.Valid {
+		return s.convertBankItem(ctx, uid, itemID, problem)
+	}
 
 	// 源错题：复制 kp_ids 与学科（错题已删时按 FailedPrecondition 拒绝，知识点不能瞎填）
-	src, err := s.mistake.GetMistake(ctx, problem.MistakeID)
+	src, err := s.mistake.GetMistake(ctx, problem.MistakeID.Bytes)
 	if err != nil {
 		return nil, status.Errorf(codes.FailedPrecondition, "get source mistake: %v", err)
 	}
@@ -855,6 +925,8 @@ func sourceToProto(s string) practicev1.PracticeSource {
 		return practicev1.PracticeSource_KP
 	case "SMART":
 		return practicev1.PracticeSource_SMART
+	case "BANK":
+		return practicev1.PracticeSource_BANK
 	}
 	return practicev1.PracticeSource_PRACTICE_SOURCE_UNSPECIFIED
 }

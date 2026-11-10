@@ -215,3 +215,23 @@ mappings:
   校验：from/to 均存在且为 level 3、不得自映射、两端属不同 curriculum 且同学科、`from` 属本目录版本、relation ∈ EQUIVALENT|PARTIAL、weight ∈ (0,1]（缺省 1.0）、A→B 与 B→A 视为重复。apply 幂等 upsert，被 --prune 删除的知识点其映射一并清理
 - catalog 全局版本号（库内自增）与 Git tag 对应：`seed/math-junior-rjb/v3` → apply 后记录映射，便于回溯「某版客户端数据对应哪份种子」
 - 首批目标：**初中数学（人教版）**，约 300~500 个 level 3 知识点 + 800~1200 条 PREREQUISITE 边，排期建议 2~3 人周（含 LLM 辅助）
+
+
+## 10. 竞赛轨道与受控标签
+
+`seed/competition/<subject>/<track>/` 存放 `meta.yaml`、`kp-framework.yaml` 和 `edges.yaml`，`seed/competition/tags.yaml` 统一维护赛事与专题词表。轨道节点与课内知识点分开同步为 `competition_track` / `competition_node` / `competition_edge`，不混入普通知识树。
+
+```yaml
+track: math-olympiad
+name: 数学竞赛知识框架（待审核）
+version: 0.1.0-draft
+review_status: draft
+levels:
+  - {code: junior-league, name: 初中数学联赛, sort_order: 20, stages: [junior]}
+```
+
+- 五科轨道代码分别为 `math-olympiad`、`physics-olympiad`、`chemistry-olympiad`、`biology-olympiad`、`information-olympiad`。节点仍分三级，第三级必须声明 `competition_level`；等级及学段须在 meta 中定义。竞赛边可引用课内知识点，并标记 `crosses_curriculum`。
+- 标签 code 形如 `contest.math.cmo` / `topic.math.algebra`，facet 与 code 前缀必须一致。`organizer` 只说明主办方，不表示合作或授权；`whitelist_years` 为空表示未登记任何年份的真题授权，不能用空数组暗示全部年份可用。
+- 轨道和标签支持 diff/apply；prune 轨道只弃用，不删除历史关联。已被内容提议引用的标签不能经 prune 静默消失。
+- `review_status=draft/unreviewed` 是默认状态，只有真实审核人、非草稿版本和审核时间齐全才可标 `reviewed`。竞赛等级是内容组织位置，不冒充官方分级或考纲。
+- 题库正文不在种子中伪造为已审核内容。运营授权包由 `contentctl validate/import` 导入待审修订，教练与学生投稿另走独立审核发布。

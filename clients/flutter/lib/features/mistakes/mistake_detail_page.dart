@@ -201,6 +201,15 @@ class _MistakeDetailPageState extends State<MistakeDetailPage> {
               label: const Text('编辑标签'),
             ),
           ),
+          if (_mistake.provenance.isNotEmpty)
+            _DetailSection(
+              title: '题库出处',
+              rows: [
+                for (final entry in _mistake.provenance.entries)
+                  if (entry.value != null && '${entry.value}'.isNotEmpty)
+                    (_provenanceLabel(entry.key), '${entry.value}'),
+              ],
+            ),
           _DetailSection(
             title: '其他信息',
             rows: [
@@ -395,6 +404,20 @@ class _MistakeDetailPageState extends State<MistakeDetailPage> {
     }
     return value.toLocal().toIso8601String().replaceFirst('T', ' ');
   }
+}
+
+String _provenanceLabel(String key) {
+  return switch (key) {
+    'bank_content_id' => '题库内容 ID',
+    'bank_revision' => '题库修订',
+    'part_label' => '小问',
+    'contest_code' => '赛事代码',
+    'year' => '年份',
+    'round' => '轮次',
+    'problem_number' => '题号',
+    'source_title' => '来源',
+    _ => key,
+  };
 }
 
 class _DetailSection extends StatelessWidget {

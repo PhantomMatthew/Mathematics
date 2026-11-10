@@ -90,6 +90,7 @@ func TestWriteRPCErrorBusinessCodesPassthrough(t *testing.T) {
 	}{
 		{codes.InvalidArgument, "VALIDATION_FAILED: 参数错误", 400, "VALIDATION_FAILED", "参数错误"},
 		{codes.FailedPrecondition, "ACCOUNT_COOLING: 注销冷静期内", 409, "ACCOUNT_COOLING", "注销冷静期内"},
+		{codes.FailedPrecondition, "ASSIGNMENT_ANSWER_SHARE_REQUIRED: 学生尚未同意分享答案", 412, "ASSIGNMENT_ANSWER_SHARE_REQUIRED", "学生尚未同意分享答案"},
 		{codes.ResourceExhausted, "QUOTA_EXCEEDED: 今日次数用尽", 402, "QUOTA_EXCEEDED", "今日次数用尽"},
 	}
 	for _, tc := range cases {

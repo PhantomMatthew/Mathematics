@@ -17,6 +17,36 @@ func EqualFor(profile subjectprofile.Profile, a, b string, hasOptions bool) bool
 	return strings.TrimSpace(a) == strings.TrimSpace(b)
 }
 
+// CanAutoGradePart 按小问类型决定能否程序判分。choice、numeric、program_output 恒可判，proof 恒不可判。
+func CanAutoGradePart(answerType string, profile subjectprofile.Profile, answer string, optionKeys []string) bool {
+	switch answerType {
+	case "choice", "numeric", "program_output":
+		return true
+	case "proof":
+		return false
+	default:
+		return CanAutoGrade(profile, answer, optionKeys)
+	}
+}
+
+// EqualProgramOutput 比较程序输出：去掉每行行尾空白，再去掉末尾空行。
+func EqualProgramOutput(a, b string) bool {
+	return normalizeProgramOutput(a) == normalizeProgramOutput(b)
+}
+
+func normalizeProgramOutput(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	s = strings.ReplaceAll(s, "\r", "\n")
+	lines := strings.Split(s, "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimRightFunc(line, unicode.IsSpace)
+	}
+	for len(lines) > 0 && lines[len(lines)-1] == "" {
+		lines = lines[:len(lines)-1]
+	}
+	return strings.Join(lines, "\n")
+}
+
 func CanAutoGrade(profile subjectprofile.Profile, answer string, optionKeys []string) bool {
 	if profile.Comparison == subjectprofile.MathComparison {
 		return IsObjective(answer)

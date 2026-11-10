@@ -12,27 +12,41 @@ import (
 // POST /practice/sets → practice.CreatePracticeSet（在线动作，异步生成）；202 {set_id, status}。
 func (s *Server) handleCreatePracticeSet(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Source     string   `json:"source"`
-		MistakeIDs []string `json:"mistake_ids"`
-		KpID       int64    `json:"kp_id"`
-		PerMistake int32    `json:"per_mistake"`
-		TimeLimitS *int32   `json:"time_limit_s"`
+		Source            string   `json:"source"`
+		MistakeIDs        []string `json:"mistake_ids"`
+		KpID              int64    `json:"kp_id"`
+		PerMistake        int32    `json:"per_mistake"`
+		TimeLimitS        *int32   `json:"time_limit_s"`
+		BankPaperID       string   `json:"bank_paper_id"`
+		BankPaperRevision int32    `json:"bank_paper_revision"`
+		BankRequestID     string   `json:"bank_request_id"`
+		BankProblems      []struct {
+			ContentID string `json:"content_id"`
+			Revision  int32  `json:"revision"`
+		} `json:"bank_problems"`
 	}
 	if !decodeJSON(w, r, &body) {
 		return
 	}
 	source, known := practicev1.PracticeSource_value[body.Source]
 	if !known || source == int32(practicev1.PracticeSource_PRACTICE_SOURCE_UNSPECIFIED) {
-		writeError(w, r, http.StatusBadRequest, "BAD_REQUEST", "source 必须是 MANUAL/KP/SMART")
+		writeError(w, r, http.StatusBadRequest, "BAD_REQUEST", "source 必须是 MANUAL/KP/SMART/BANK")
 		return
 	}
-	resp, err := s.up.Practice.CreatePracticeSet(upstream.Context(r), &practicev1.CreatePracticeSetRequest{
-		Source:     practicev1.PracticeSource(source),
-		MistakeIds: body.MistakeIDs,
-		KpId:       body.KpID,
-		PerMistake: body.PerMistake,
-		TimeLimitS: body.TimeLimitS,
-	})
+	req := &practicev1.CreatePracticeSetRequest{
+		Source:            practicev1.PracticeSource(source),
+		MistakeIds:        body.MistakeIDs,
+		KpId:              body.KpID,
+		PerMistake:        body.PerMistake,
+		TimeLimitS:        body.TimeLimitS,
+		BankPaperId:       body.BankPaperID,
+		BankPaperRevision: body.BankPaperRevision,
+		BankRequestId:     body.BankRequestID,
+	}
+	for _, problem := range body.BankProblems {
+		req.BankProblems = append(req.BankProblems, &practicev1.BankProblemRef{ContentId: problem.ContentID, Revision: problem.Revision})
+	}
+	resp, err := s.up.Practice.CreatePracticeSet(upstream.Context(r), req)
 	if err != nil {
 		writeRPCError(w, r, err)
 		return
@@ -47,8 +61,10 @@ func (s *Server) handleListPracticeSets(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
+	includeBank := r.URL.Query().Get("include_bank")
 	req := &practicev1.ListPracticeSetsRequest{
-		Page: &commonv1.PageRequest{Cursor: r.URL.Query().Get("cursor"), Limit: limit},
+		Page:        &commonv1.PageRequest{Cursor: r.URL.Query().Get("cursor"), Limit: limit},
+		IncludeBank: includeBank == "true" || includeBank == "1",
 	}
 	if st := r.URL.Query().Get("status"); st != "" {
 		req.Status = practicev1.PracticeSetStatus(practicev1.PracticeSetStatus_value[st])
@@ -131,11 +147,12 @@ func (s *Server) handleGetPracticeResult(w http.ResponseWriter, r *http.Request)
 		items = append(items, practiceResultItemDTO(it))
 	}
 	writeJSON(w, http.StatusOK, struct {
-		Set    restPracticeSet          `json:"set"`
-		Items  []restPracticeResultItem `json:"items"`
-		Earned *float64                 `json:"earned,omitempty"` // 已判分作答得分率之和；total 为已判分作答数
-		Total  *int32                   `json:"total,omitempty"`
-	}{Set: practiceSetDTO(resp.Set), Items: items, Earned: resp.Earned, Total: resp.Total})
+		Set      restPracticeSet          `json:"set"`
+		Items    []restPracticeResultItem `json:"items"`
+		Earned   *float64                 `json:"earned,omitempty"` // 已判分作答得分率之和；total 为已判分作答数
+		Total    *int32                   `json:"total,omitempty"`
+		MaxTotal *float64                 `json:"max_total,omitempty"`
+	}{Set: practiceSetDTO(resp.Set), Items: items, Earned: resp.Earned, Total: resp.Total, MaxTotal: resp.MaxTotal})
 }
 
 // POST /practice/items/{id}/to-mistake → practice.ConvertItemToMistake。

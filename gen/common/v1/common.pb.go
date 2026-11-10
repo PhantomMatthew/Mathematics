@@ -293,17 +293,22 @@ func (x *PageResponse) GetHasMore() bool {
 
 // 错题内容（与 mistakes.content / generated_problems.content JSONB 同构）
 type ProblemContent struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	StemText      string                 `protobuf:"bytes,1,opt,name=stem_text,json=stemText,proto3" json:"stem_text,omitempty"`
-	StemLatex     string                 `protobuf:"bytes,2,opt,name=stem_latex,json=stemLatex,proto3" json:"stem_latex,omitempty"`
-	Images        []string               `protobuf:"bytes,3,rep,name=images,proto3" json:"images,omitempty"`
-	Options       []*Option              `protobuf:"bytes,4,rep,name=options,proto3" json:"options,omitempty"`
-	Answer        string                 `protobuf:"bytes,5,opt,name=answer,proto3" json:"answer,omitempty"`
-	MyAnswer      string                 `protobuf:"bytes,6,opt,name=my_answer,json=myAnswer,proto3" json:"my_answer,omitempty"`
-	Analysis      string                 `protobuf:"bytes,7,opt,name=analysis,proto3" json:"analysis,omitempty"`
-	NoteImages    []string               `protobuf:"bytes,8,rep,name=note_images,json=noteImages,proto3" json:"note_images,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	StemText        string                 `protobuf:"bytes,1,opt,name=stem_text,json=stemText,proto3" json:"stem_text,omitempty"`
+	StemLatex       string                 `protobuf:"bytes,2,opt,name=stem_latex,json=stemLatex,proto3" json:"stem_latex,omitempty"`
+	Images          []string               `protobuf:"bytes,3,rep,name=images,proto3" json:"images,omitempty"`
+	Options         []*Option              `protobuf:"bytes,4,rep,name=options,proto3" json:"options,omitempty"`
+	Answer          string                 `protobuf:"bytes,5,opt,name=answer,proto3" json:"answer,omitempty"`
+	MyAnswer        string                 `protobuf:"bytes,6,opt,name=my_answer,json=myAnswer,proto3" json:"my_answer,omitempty"`
+	Analysis        string                 `protobuf:"bytes,7,opt,name=analysis,proto3" json:"analysis,omitempty"`
+	NoteImages      []string               `protobuf:"bytes,8,rep,name=note_images,json=noteImages,proto3" json:"note_images,omitempty"`
+	CodeBlocks      []*CodeBlock           `protobuf:"bytes,9,rep,name=code_blocks,json=codeBlocks,proto3" json:"code_blocks,omitempty"`
+	AnswerType      string                 `protobuf:"bytes,10,opt,name=answer_type,json=answerType,proto3" json:"answer_type,omitempty"`
+	PartPromptText  string                 `protobuf:"bytes,11,opt,name=part_prompt_text,json=partPromptText,proto3" json:"part_prompt_text,omitempty"`
+	PartPromptLatex string                 `protobuf:"bytes,12,opt,name=part_prompt_latex,json=partPromptLatex,proto3" json:"part_prompt_latex,omitempty"`
+	Rubric          []*RubricItem          `protobuf:"bytes,13,rep,name=rubric,proto3" json:"rubric,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ProblemContent) Reset() {
@@ -392,6 +397,153 @@ func (x *ProblemContent) GetNoteImages() []string {
 	return nil
 }
 
+func (x *ProblemContent) GetCodeBlocks() []*CodeBlock {
+	if x != nil {
+		return x.CodeBlocks
+	}
+	return nil
+}
+
+func (x *ProblemContent) GetAnswerType() string {
+	if x != nil {
+		return x.AnswerType
+	}
+	return ""
+}
+
+func (x *ProblemContent) GetPartPromptText() string {
+	if x != nil {
+		return x.PartPromptText
+	}
+	return ""
+}
+
+func (x *ProblemContent) GetPartPromptLatex() string {
+	if x != nil {
+		return x.PartPromptLatex
+	}
+	return ""
+}
+
+func (x *ProblemContent) GetRubric() []*RubricItem {
+	if x != nil {
+		return x.Rubric
+	}
+	return nil
+}
+
+type CodeBlock struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Language      string                 `protobuf:"bytes,1,opt,name=language,proto3" json:"language,omitempty"`
+	Source        string                 `protobuf:"bytes,2,opt,name=source,proto3" json:"source,omitempty"`
+	Caption       string                 `protobuf:"bytes,3,opt,name=caption,proto3" json:"caption,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CodeBlock) Reset() {
+	*x = CodeBlock{}
+	mi := &file_common_v1_common_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CodeBlock) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CodeBlock) ProtoMessage() {}
+
+func (x *CodeBlock) ProtoReflect() protoreflect.Message {
+	mi := &file_common_v1_common_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CodeBlock.ProtoReflect.Descriptor instead.
+func (*CodeBlock) Descriptor() ([]byte, []int) {
+	return file_common_v1_common_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CodeBlock) GetLanguage() string {
+	if x != nil {
+		return x.Language
+	}
+	return ""
+}
+
+func (x *CodeBlock) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+func (x *CodeBlock) GetCaption() string {
+	if x != nil {
+		return x.Caption
+	}
+	return ""
+}
+
+type RubricItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Point         string                 `protobuf:"bytes,1,opt,name=point,proto3" json:"point,omitempty"`
+	Score         float64                `protobuf:"fixed64,2,opt,name=score,proto3" json:"score,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RubricItem) Reset() {
+	*x = RubricItem{}
+	mi := &file_common_v1_common_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RubricItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RubricItem) ProtoMessage() {}
+
+func (x *RubricItem) ProtoReflect() protoreflect.Message {
+	mi := &file_common_v1_common_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RubricItem.ProtoReflect.Descriptor instead.
+func (*RubricItem) Descriptor() ([]byte, []int) {
+	return file_common_v1_common_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *RubricItem) GetPoint() string {
+	if x != nil {
+		return x.Point
+	}
+	return ""
+}
+
+func (x *RubricItem) GetScore() float64 {
+	if x != nil {
+		return x.Score
+	}
+	return 0
+}
+
 type Option struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
@@ -402,7 +554,7 @@ type Option struct {
 
 func (x *Option) Reset() {
 	*x = Option{}
-	mi := &file_common_v1_common_proto_msgTypes[4]
+	mi := &file_common_v1_common_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -414,7 +566,7 @@ func (x *Option) String() string {
 func (*Option) ProtoMessage() {}
 
 func (x *Option) ProtoReflect() protoreflect.Message {
-	mi := &file_common_v1_common_proto_msgTypes[4]
+	mi := &file_common_v1_common_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -427,7 +579,7 @@ func (x *Option) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Option.ProtoReflect.Descriptor instead.
 func (*Option) Descriptor() ([]byte, []int) {
-	return file_common_v1_common_proto_rawDescGZIP(), []int{4}
+	return file_common_v1_common_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Option) GetKey() string {
@@ -460,7 +612,7 @@ const file_common_v1_common_proto_rawDesc = "" +
 	"\fPageResponse\x12\x1f\n" +
 	"\vnext_cursor\x18\x01 \x01(\tR\n" +
 	"nextCursor\x12\x19\n" +
-	"\bhas_more\x18\x02 \x01(\bR\ahasMore\"\x83\x02\n" +
+	"\bhas_more\x18\x02 \x01(\bR\ahasMore\"\xe0\x03\n" +
 	"\x0eProblemContent\x12\x1b\n" +
 	"\tstem_text\x18\x01 \x01(\tR\bstemText\x12\x1d\n" +
 	"\n" +
@@ -471,7 +623,23 @@ const file_common_v1_common_proto_rawDesc = "" +
 	"\tmy_answer\x18\x06 \x01(\tR\bmyAnswer\x12\x1a\n" +
 	"\banalysis\x18\a \x01(\tR\banalysis\x12\x1f\n" +
 	"\vnote_images\x18\b \x03(\tR\n" +
-	"noteImages\".\n" +
+	"noteImages\x125\n" +
+	"\vcode_blocks\x18\t \x03(\v2\x14.common.v1.CodeBlockR\n" +
+	"codeBlocks\x12\x1f\n" +
+	"\vanswer_type\x18\n" +
+	" \x01(\tR\n" +
+	"answerType\x12(\n" +
+	"\x10part_prompt_text\x18\v \x01(\tR\x0epartPromptText\x12*\n" +
+	"\x11part_prompt_latex\x18\f \x01(\tR\x0fpartPromptLatex\x12-\n" +
+	"\x06rubric\x18\r \x03(\v2\x15.common.v1.RubricItemR\x06rubric\"Y\n" +
+	"\tCodeBlock\x12\x1a\n" +
+	"\blanguage\x18\x01 \x01(\tR\blanguage\x12\x16\n" +
+	"\x06source\x18\x02 \x01(\tR\x06source\x12\x18\n" +
+	"\acaption\x18\x03 \x01(\tR\acaption\"8\n" +
+	"\n" +
+	"RubricItem\x12\x14\n" +
+	"\x05point\x18\x01 \x01(\tR\x05point\x12\x14\n" +
+	"\x05score\x18\x02 \x01(\x01R\x05score\".\n" +
 	"\x06Option\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text*\\\n" +
@@ -502,7 +670,7 @@ func file_common_v1_common_proto_rawDescGZIP() []byte {
 }
 
 var file_common_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_common_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_common_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_common_v1_common_proto_goTypes = []any{
 	(MasteryStatus)(0),     // 0: common.v1.MasteryStatus
 	(ReviewGrade)(0),       // 1: common.v1.ReviewGrade
@@ -510,15 +678,19 @@ var file_common_v1_common_proto_goTypes = []any{
 	(*PageRequest)(nil),    // 3: common.v1.PageRequest
 	(*PageResponse)(nil),   // 4: common.v1.PageResponse
 	(*ProblemContent)(nil), // 5: common.v1.ProblemContent
-	(*Option)(nil),         // 6: common.v1.Option
+	(*CodeBlock)(nil),      // 6: common.v1.CodeBlock
+	(*RubricItem)(nil),     // 7: common.v1.RubricItem
+	(*Option)(nil),         // 8: common.v1.Option
 }
 var file_common_v1_common_proto_depIdxs = []int32{
-	6, // 0: common.v1.ProblemContent.options:type_name -> common.v1.Option
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	8, // 0: common.v1.ProblemContent.options:type_name -> common.v1.Option
+	6, // 1: common.v1.ProblemContent.code_blocks:type_name -> common.v1.CodeBlock
+	7, // 2: common.v1.ProblemContent.rubric:type_name -> common.v1.RubricItem
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_common_v1_common_proto_init() }
@@ -532,7 +704,7 @@ func file_common_v1_common_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_common_v1_common_proto_rawDesc), len(file_common_v1_common_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

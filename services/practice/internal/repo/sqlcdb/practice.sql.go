@@ -16,10 +16,13 @@ import (
 const countSetAttemptsGraded = `-- name: CountSetAttemptsGraded :one
 SELECT count(*) FILTER (WHERE a.is_correct = true)::bigint AS correct,
        count(*) FILTER (WHERE a.is_correct IS NOT NULL)::bigint AS graded,
-       COALESCE(sum(COALESCE(a.score_ratio, CASE WHEN a.is_correct THEN 1.0 ELSE 0.0 END))
-                FILTER (WHERE a.is_correct IS NOT NULL), 0)::float8 AS earned
+       COALESCE(sum(
+           COALESCE(i.max_score, 1) * COALESCE(rev.score_ratio, a.score_ratio, CASE WHEN a.is_correct THEN 1.0 ELSE 0.0 END)
+       ) FILTER (WHERE a.is_correct IS NOT NULL), 0)::float8 AS earned,
+       COALESCE(sum(COALESCE(i.max_score, 1)) FILTER (WHERE a.is_correct IS NOT NULL), 0)::float8 AS weight
 FROM practice_attempts a
 JOIN practice_items i ON i.id = a.item_id
+LEFT JOIN practice_attempt_reviews rev ON rev.attempt_id = a.id
 WHERE i.set_id = $1 AND a.user_id = $2
 `
 
@@ -32,14 +35,21 @@ type CountSetAttemptsGradedRow struct {
 	Correct int64   `json:"correct"`
 	Graded  int64   `json:"graded"`
 	Earned  float64 `json:"earned"`
+	Weight  float64 `json:"weight"`
 }
 
 // 算分：分母只计已判分作答（死信未判定不计入，避免拉低/卡死分数）
-// earned = 得分率之和：部分分作答取 score_ratio，其余（客观题/二值判分/旧记录）全对=1、全错=0
+// 权重 w = COALESCE(max_score, 1)。有效得分率优先取人工评分、作答得分率，再按对错折算。
+// earned = Σ(w × 有效得分率)，weight = Σw，都只计已判分条目。
 func (q *Queries) CountSetAttemptsGraded(ctx context.Context, arg CountSetAttemptsGradedParams) (CountSetAttemptsGradedRow, error) {
 	row := q.db.QueryRow(ctx, countSetAttemptsGraded, arg.SetID, arg.UserID)
 	var i CountSetAttemptsGradedRow
-	err := row.Scan(&i.Correct, &i.Graded, &i.Earned)
+	err := row.Scan(
+		&i.Correct,
+		&i.Graded,
+		&i.Earned,
+		&i.Weight,
+	)
 	return i, err
 }
 
@@ -87,8 +97,35 @@ func (q *Queries) FinishPracticeSet(ctx context.Context, arg FinishPracticeSetPa
 	return err
 }
 
+const getAttemptForReview = `-- name: GetAttemptForReview :one
+SELECT a.id, a.user_id, i.set_id, s.status::text AS set_status
+FROM practice_attempts a
+JOIN practice_items i ON i.id = a.item_id
+JOIN practice_sets s ON s.id = i.set_id
+WHERE a.id = $1
+`
+
+type GetAttemptForReviewRow struct {
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"user_id"`
+	SetID     uuid.UUID `json:"set_id"`
+	SetStatus string    `json:"set_status"`
+}
+
+func (q *Queries) GetAttemptForReview(ctx context.Context, id uuid.UUID) (GetAttemptForReviewRow, error) {
+	row := q.db.QueryRow(ctx, getAttemptForReview, id)
+	var i GetAttemptForReviewRow
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.SetID,
+		&i.SetStatus,
+	)
+	return i, err
+}
+
 const getPracticeSet = `-- name: GetPracticeSet :one
-SELECT id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq FROM practice_sets WHERE id = $1 AND user_id = $2
+SELECT id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq, check_request_id, check_request_payload, first_opened_at, bank_paper_id, bank_paper_revision, bank_request_id, bank_request_payload FROM practice_sets WHERE id = $1 AND user_id = $2
 `
 
 type GetPracticeSetParams struct {
@@ -112,26 +149,75 @@ func (q *Queries) GetPracticeSet(ctx context.Context, arg GetPracticeSetParams) 
 		&i.CreatedAt,
 		&i.FinishedAt,
 		&i.SyncSeq,
+		&i.CheckRequestID,
+		&i.CheckRequestPayload,
+		&i.FirstOpenedAt,
+		&i.BankPaperID,
+		&i.BankPaperRevision,
+		&i.BankRequestID,
+		&i.BankRequestPayload,
+	)
+	return i, err
+}
+
+const getPracticeSetByBankRequest = `-- name: GetPracticeSetByBankRequest :one
+SELECT id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq, check_request_id, check_request_payload, first_opened_at, bank_paper_id, bank_paper_revision, bank_request_id, bank_request_payload FROM practice_sets WHERE user_id = $1 AND bank_request_id = $2
+`
+
+type GetPracticeSetByBankRequestParams struct {
+	UserID        uuid.UUID   `json:"user_id"`
+	BankRequestID pgtype.UUID `json:"bank_request_id"`
+}
+
+func (q *Queries) GetPracticeSetByBankRequest(ctx context.Context, arg GetPracticeSetByBankRequestParams) (PracticeSet, error) {
+	row := q.db.QueryRow(ctx, getPracticeSetByBankRequest, arg.UserID, arg.BankRequestID)
+	var i PracticeSet
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Title,
+		&i.Source,
+		&i.SubjectID,
+		&i.Status,
+		&i.TotalCount,
+		&i.TimeLimitS,
+		&i.Score,
+		&i.CreatedAt,
+		&i.FinishedAt,
+		&i.SyncSeq,
+		&i.CheckRequestID,
+		&i.CheckRequestPayload,
+		&i.FirstOpenedAt,
+		&i.BankPaperID,
+		&i.BankPaperRevision,
+		&i.BankRequestID,
+		&i.BankRequestPayload,
 	)
 	return i, err
 }
 
 const getSetItem = `-- name: GetSetItem :one
 SELECT i.id AS item_id, i.set_id, i.seq, i.mistake_id AS source_mistake_id,
-       p.id AS problem_id, p.content, p.subject_id
+       p.id AS problem_id, p.content, p.subject_id,
+       i.part_label, i.max_score, i.group_seq, p.bank_content_id, p.verify_method
 FROM practice_items i
 JOIN generated_problems p ON p.id = i.problem_id
 WHERE i.id = $1
 `
 
 type GetSetItemRow struct {
-	ItemID          uuid.UUID   `json:"item_id"`
-	SetID           uuid.UUID   `json:"set_id"`
-	Seq             int16       `json:"seq"`
-	SourceMistakeID uuid.UUID   `json:"source_mistake_id"`
-	ProblemID       uuid.UUID   `json:"problem_id"`
-	Content         []byte      `json:"content"`
-	SubjectID       pgtype.Int2 `json:"subject_id"`
+	ItemID          uuid.UUID     `json:"item_id"`
+	SetID           uuid.UUID     `json:"set_id"`
+	Seq             int16         `json:"seq"`
+	SourceMistakeID pgtype.UUID   `json:"source_mistake_id"`
+	ProblemID       uuid.UUID     `json:"problem_id"`
+	Content         []byte        `json:"content"`
+	SubjectID       pgtype.Int2   `json:"subject_id"`
+	PartLabel       pgtype.Text   `json:"part_label"`
+	MaxScore        pgtype.Float4 `json:"max_score"`
+	GroupSeq        pgtype.Int2   `json:"group_seq"`
+	BankContentID   pgtype.UUID   `json:"bank_content_id"`
+	VerifyMethod    pgtype.Text   `json:"verify_method"`
 }
 
 func (q *Queries) GetSetItem(ctx context.Context, id uuid.UUID) (GetSetItemRow, error) {
@@ -145,13 +231,18 @@ func (q *Queries) GetSetItem(ctx context.Context, id uuid.UUID) (GetSetItemRow, 
 		&i.ProblemID,
 		&i.Content,
 		&i.SubjectID,
+		&i.PartLabel,
+		&i.MaxScore,
+		&i.GroupSeq,
+		&i.BankContentID,
+		&i.VerifyMethod,
 	)
 	return i, err
 }
 
 const gradeAttemptIfPending = `-- name: GradeAttemptIfPending :execrows
 UPDATE practice_attempts SET is_correct = $2, graded_by = $3, grading_comment = $4,
-    score_ratio = $5, rubric = $6
+    score_ratio = $5, rubric = $6, provisional = $7
 WHERE id = $1 AND is_correct IS NULL
 `
 
@@ -162,6 +253,7 @@ type GradeAttemptIfPendingParams struct {
 	GradingComment pgtype.Text   `json:"grading_comment"`
 	ScoreRatio     pgtype.Float8 `json:"score_ratio"`
 	Rubric         []byte        `json:"rubric"`
+	Provisional    bool          `json:"provisional"`
 }
 
 // 并发安全回写：仅当仍未判分时生效（0 行 = 已被其他实例判过，跳过发事件）
@@ -174,6 +266,7 @@ func (q *Queries) GradeAttemptIfPending(ctx context.Context, arg GradeAttemptIfP
 		arg.GradingComment,
 		arg.ScoreRatio,
 		arg.Rubric,
+		arg.Provisional,
 	)
 	if err != nil {
 		return 0, err
@@ -186,7 +279,7 @@ const insertAttempt = `-- name: InsertAttempt :one
 INSERT INTO practice_attempts (id, item_id, problem_id, user_id, user_answer, duration_ms)
 VALUES ($1, $2, $3, $4, $5, $6)
 ON CONFLICT (id) DO NOTHING
-RETURNING id, item_id, problem_id, user_id, user_answer, is_correct, graded_by, duration_ms, reported, attempted_at, sync_seq, grade_retry_count, grade_last_error, mastery_backfill_at, grading_comment, score_ratio, rubric
+RETURNING id, item_id, problem_id, user_id, user_answer, is_correct, graded_by, duration_ms, reported, attempted_at, sync_seq, grade_retry_count, grade_last_error, mastery_backfill_at, grading_comment, score_ratio, rubric, provisional
 `
 
 type InsertAttemptParams struct {
@@ -230,8 +323,163 @@ func (q *Queries) InsertAttempt(ctx context.Context, arg InsertAttemptParams) (P
 		&i.GradingComment,
 		&i.ScoreRatio,
 		&i.Rubric,
+		&i.Provisional,
 	)
 	return i, err
+}
+
+const insertAttemptReview = `-- name: InsertAttemptReview :one
+INSERT INTO practice_attempt_reviews (attempt_id, reviewer_id, score_ratio, comment, version)
+VALUES ($1, $2, $3, $4, 1)
+RETURNING attempt_id, reviewer_id, score_ratio, comment, version
+`
+
+type InsertAttemptReviewParams struct {
+	AttemptID  uuid.UUID `json:"attempt_id"`
+	ReviewerID uuid.UUID `json:"reviewer_id"`
+	ScoreRatio float64   `json:"score_ratio"`
+	Comment    string    `json:"comment"`
+}
+
+type InsertAttemptReviewRow struct {
+	AttemptID  uuid.UUID `json:"attempt_id"`
+	ReviewerID uuid.UUID `json:"reviewer_id"`
+	ScoreRatio float64   `json:"score_ratio"`
+	Comment    string    `json:"comment"`
+	Version    int32     `json:"version"`
+}
+
+func (q *Queries) InsertAttemptReview(ctx context.Context, arg InsertAttemptReviewParams) (InsertAttemptReviewRow, error) {
+	row := q.db.QueryRow(ctx, insertAttemptReview,
+		arg.AttemptID,
+		arg.ReviewerID,
+		arg.ScoreRatio,
+		arg.Comment,
+	)
+	var i InsertAttemptReviewRow
+	err := row.Scan(
+		&i.AttemptID,
+		&i.ReviewerID,
+		&i.ScoreRatio,
+		&i.Comment,
+		&i.Version,
+	)
+	return i, err
+}
+
+const insertBankPracticeItem = `-- name: InsertBankPracticeItem :exec
+INSERT INTO practice_items (set_id, problem_id, seq, max_score, part_label, group_seq)
+VALUES ($1, $2, $3, $4, $5, $6)
+`
+
+type InsertBankPracticeItemParams struct {
+	SetID     uuid.UUID     `json:"set_id"`
+	ProblemID uuid.UUID     `json:"problem_id"`
+	Seq       int16         `json:"seq"`
+	MaxScore  pgtype.Float4 `json:"max_score"`
+	PartLabel pgtype.Text   `json:"part_label"`
+	GroupSeq  pgtype.Int2   `json:"group_seq"`
+}
+
+func (q *Queries) InsertBankPracticeItem(ctx context.Context, arg InsertBankPracticeItemParams) error {
+	_, err := q.db.Exec(ctx, insertBankPracticeItem,
+		arg.SetID,
+		arg.ProblemID,
+		arg.Seq,
+		arg.MaxScore,
+		arg.PartLabel,
+		arg.GroupSeq,
+	)
+	return err
+}
+
+const insertBankPracticeSet = `-- name: InsertBankPracticeSet :one
+INSERT INTO practice_sets (
+    user_id, title, source, subject_id, status, total_count, time_limit_s,
+    bank_paper_id, bank_paper_revision, bank_request_id, bank_request_payload)
+VALUES (
+    $1, $2, 'BANK', $3, 'READY', $4,
+    $5, $6, $7,
+    $8, $9)
+RETURNING id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq, check_request_id, check_request_payload, first_opened_at, bank_paper_id, bank_paper_revision, bank_request_id, bank_request_payload
+`
+
+type InsertBankPracticeSetParams struct {
+	UserID             uuid.UUID   `json:"user_id"`
+	Title              pgtype.Text `json:"title"`
+	SubjectID          pgtype.Int2 `json:"subject_id"`
+	TotalCount         int16       `json:"total_count"`
+	TimeLimitS         pgtype.Int4 `json:"time_limit_s"`
+	BankPaperID        pgtype.UUID `json:"bank_paper_id"`
+	BankPaperRevision  pgtype.Int4 `json:"bank_paper_revision"`
+	BankRequestID      pgtype.UUID `json:"bank_request_id"`
+	BankRequestPayload []byte      `json:"bank_request_payload"`
+}
+
+func (q *Queries) InsertBankPracticeSet(ctx context.Context, arg InsertBankPracticeSetParams) (PracticeSet, error) {
+	row := q.db.QueryRow(ctx, insertBankPracticeSet,
+		arg.UserID,
+		arg.Title,
+		arg.SubjectID,
+		arg.TotalCount,
+		arg.TimeLimitS,
+		arg.BankPaperID,
+		arg.BankPaperRevision,
+		arg.BankRequestID,
+		arg.BankRequestPayload,
+	)
+	var i PracticeSet
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Title,
+		&i.Source,
+		&i.SubjectID,
+		&i.Status,
+		&i.TotalCount,
+		&i.TimeLimitS,
+		&i.Score,
+		&i.CreatedAt,
+		&i.FinishedAt,
+		&i.SyncSeq,
+		&i.CheckRequestID,
+		&i.CheckRequestPayload,
+		&i.FirstOpenedAt,
+		&i.BankPaperID,
+		&i.BankPaperRevision,
+		&i.BankRequestID,
+		&i.BankRequestPayload,
+	)
+	return i, err
+}
+
+const insertBankProblem = `-- name: InsertBankProblem :one
+INSERT INTO generated_problems (user_id, subject_id, content, verify_method, status, bank_content_id, bank_revision, bank_meta)
+VALUES ($1, $3, $2, 'BANK', 'ACTIVE', $4, $5, $6)
+RETURNING id
+`
+
+type InsertBankProblemParams struct {
+	UserID        uuid.UUID   `json:"user_id"`
+	Content       []byte      `json:"content"`
+	SubjectID     pgtype.Int2 `json:"subject_id"`
+	BankContentID pgtype.UUID `json:"bank_content_id"`
+	BankRevision  pgtype.Int4 `json:"bank_revision"`
+	BankMeta      []byte      `json:"bank_meta"`
+}
+
+func (q *Queries) InsertBankProblem(ctx context.Context, arg InsertBankProblemParams) (uuid.UUID, error) {
+	row := q.db.QueryRow(ctx, insertBankProblem,
+		arg.UserID,
+		arg.Content,
+		arg.SubjectID,
+		arg.BankContentID,
+		arg.BankRevision,
+		arg.BankMeta,
+	)
+	var id uuid.UUID
+	err := row.Scan(&id)
+	return id, err
 }
 
 const insertPracticeItem = `-- name: InsertPracticeItem :exec
@@ -240,10 +488,10 @@ VALUES ($1, $2, $3, $4)
 `
 
 type InsertPracticeItemParams struct {
-	SetID     uuid.UUID `json:"set_id"`
-	ProblemID uuid.UUID `json:"problem_id"`
-	MistakeID uuid.UUID `json:"mistake_id"`
-	Seq       int16     `json:"seq"`
+	SetID     uuid.UUID   `json:"set_id"`
+	ProblemID uuid.UUID   `json:"problem_id"`
+	MistakeID pgtype.UUID `json:"mistake_id"`
+	Seq       int16       `json:"seq"`
 }
 
 func (q *Queries) InsertPracticeItem(ctx context.Context, arg InsertPracticeItemParams) error {
@@ -260,7 +508,7 @@ const insertPracticeSet = `-- name: InsertPracticeSet :one
 
 INSERT INTO practice_sets (user_id, title, source, subject_id, total_count, time_limit_s)
 VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq
+RETURNING id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq, check_request_id, check_request_payload, first_opened_at, bank_paper_id, bank_paper_revision, bank_request_id, bank_request_payload
 `
 
 type InsertPracticeSetParams struct {
@@ -296,6 +544,13 @@ func (q *Queries) InsertPracticeSet(ctx context.Context, arg InsertPracticeSetPa
 		&i.CreatedAt,
 		&i.FinishedAt,
 		&i.SyncSeq,
+		&i.CheckRequestID,
+		&i.CheckRequestPayload,
+		&i.FirstOpenedAt,
+		&i.BankPaperID,
+		&i.BankPaperRevision,
+		&i.BankRequestID,
+		&i.BankRequestPayload,
 	)
 	return i, err
 }
@@ -324,7 +579,7 @@ type ListGradingDeadLettersRow struct {
 	GradeRetryCount int16       `json:"grade_retry_count"`
 	GradeLastError  pgtype.Text `json:"grade_last_error"`
 	SetID           uuid.UUID   `json:"set_id"`
-	SourceMistakeID uuid.UUID   `json:"source_mistake_id"`
+	SourceMistakeID pgtype.UUID `json:"source_mistake_id"`
 	Content         []byte      `json:"content"`
 }
 
@@ -373,7 +628,7 @@ type ListManualBackfillPendingRow struct {
 	ID              uuid.UUID   `json:"id"`
 	UserID          uuid.UUID   `json:"user_id"`
 	IsCorrect       pgtype.Bool `json:"is_correct"`
-	SourceMistakeID uuid.UUID   `json:"source_mistake_id"`
+	SourceMistakeID pgtype.UUID `json:"source_mistake_id"`
 }
 
 // 人工裁定（graded_by='MANUAL'）后未回灌掌握度的作答（grader 补发 practice.graded）
@@ -404,8 +659,8 @@ func (q *Queries) ListManualBackfillPending(ctx context.Context, limit int32) ([
 
 const listPendingAttempts = `-- name: ListPendingAttempts :many
 SELECT a.id, a.item_id, a.user_id, a.user_answer,
-       i.set_id, i.mistake_id AS source_mistake_id,
-       p.content, p.subject_id
+       i.set_id, i.mistake_id AS source_mistake_id, i.max_score,
+       p.content, p.subject_id, p.verify_method
 FROM practice_attempts a
 JOIN practice_items i ON i.id = a.item_id
 JOIN generated_problems p ON p.id = a.problem_id
@@ -415,14 +670,16 @@ LIMIT $1
 `
 
 type ListPendingAttemptsRow struct {
-	ID              uuid.UUID   `json:"id"`
-	ItemID          uuid.UUID   `json:"item_id"`
-	UserID          uuid.UUID   `json:"user_id"`
-	UserAnswer      pgtype.Text `json:"user_answer"`
-	SetID           uuid.UUID   `json:"set_id"`
-	SourceMistakeID uuid.UUID   `json:"source_mistake_id"`
-	Content         []byte      `json:"content"`
-	SubjectID       pgtype.Int2 `json:"subject_id"`
+	ID              uuid.UUID     `json:"id"`
+	ItemID          uuid.UUID     `json:"item_id"`
+	UserID          uuid.UUID     `json:"user_id"`
+	UserAnswer      pgtype.Text   `json:"user_answer"`
+	SetID           uuid.UUID     `json:"set_id"`
+	SourceMistakeID pgtype.UUID   `json:"source_mistake_id"`
+	MaxScore        pgtype.Float4 `json:"max_score"`
+	Content         []byte        `json:"content"`
+	SubjectID       pgtype.Int2   `json:"subject_id"`
+	VerifyMethod    pgtype.Text   `json:"verify_method"`
 }
 
 // 主观题判分 worker：取待 LLM 判分的作答
@@ -447,8 +704,10 @@ func (q *Queries) ListPendingAttempts(ctx context.Context, limit int32) ([]ListP
 			&i.UserAnswer,
 			&i.SetID,
 			&i.SourceMistakeID,
+			&i.MaxScore,
 			&i.Content,
 			&i.SubjectID,
+			&i.VerifyMethod,
 		); err != nil {
 			return nil, err
 		}
@@ -461,20 +720,22 @@ func (q *Queries) ListPendingAttempts(ctx context.Context, limit int32) ([]ListP
 }
 
 const listPracticeSets = `-- name: ListPracticeSets :many
-SELECT id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq FROM practice_sets
-WHERE user_id = $1
+SELECT id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq, check_request_id, check_request_payload, first_opened_at, bank_paper_id, bank_paper_revision, bank_request_id, bank_request_payload FROM practice_sets
+WHERE user_id = $1 AND ($2::bool OR source <> 'BANK')
 ORDER BY created_at DESC, id DESC
-LIMIT $2
+LIMIT $3
 `
 
 type ListPracticeSetsParams struct {
-	UserID uuid.UUID `json:"user_id"`
-	Limit  int32     `json:"limit"`
+	UserID      uuid.UUID `json:"user_id"`
+	IncludeBank bool      `json:"include_bank"`
+	Lim         int32     `json:"lim"`
 }
 
-// 首页（无游标）；id 作次序 tiebreak 保证与游标页一致的全序
+// 首页（无游标）；id 作次序 tiebreak 保证与游标页一致的全序。
+// include_bank 为 false 时不返回题库套卷。
 func (q *Queries) ListPracticeSets(ctx context.Context, arg ListPracticeSetsParams) ([]PracticeSet, error) {
-	rows, err := q.db.Query(ctx, listPracticeSets, arg.UserID, arg.Limit)
+	rows, err := q.db.Query(ctx, listPracticeSets, arg.UserID, arg.IncludeBank, arg.Lim)
 	if err != nil {
 		return nil, err
 	}
@@ -495,6 +756,13 @@ func (q *Queries) ListPracticeSets(ctx context.Context, arg ListPracticeSetsPara
 			&i.CreatedAt,
 			&i.FinishedAt,
 			&i.SyncSeq,
+			&i.CheckRequestID,
+			&i.CheckRequestPayload,
+			&i.FirstOpenedAt,
+			&i.BankPaperID,
+			&i.BankPaperRevision,
+			&i.BankRequestID,
+			&i.BankRequestPayload,
 		); err != nil {
 			return nil, err
 		}
@@ -507,26 +775,30 @@ func (q *Queries) ListPracticeSets(ctx context.Context, arg ListPracticeSetsPara
 }
 
 const listPracticeSetsBefore = `-- name: ListPracticeSetsBefore :many
-SELECT id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq FROM practice_sets
-WHERE user_id = $1 AND (created_at, id) < ($2::timestamptz, $3::uuid)
+SELECT id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq, check_request_id, check_request_payload, first_opened_at, bank_paper_id, bank_paper_revision, bank_request_id, bank_request_payload FROM practice_sets
+WHERE user_id = $1
+  AND (created_at, id) < ($2::timestamptz, $3::uuid)
+  AND ($4::bool OR source <> 'BANK')
 ORDER BY created_at DESC, id DESC
-LIMIT $4
+LIMIT $5
 `
 
 type ListPracticeSetsBeforeParams struct {
-	UserID  uuid.UUID `json:"user_id"`
-	Column2 time.Time `json:"column_2"`
-	Column3 uuid.UUID `json:"column_3"`
-	Limit   int32     `json:"limit"`
+	UserID      uuid.UUID `json:"user_id"`
+	CreatedAt   time.Time `json:"created_at"`
+	ID          uuid.UUID `json:"id"`
+	IncludeBank bool      `json:"include_bank"`
+	Lim         int32     `json:"lim"`
 }
 
 // cursor 分页：(created_at, id) 复合游标，避免 OFFSET 深翻页与插入漂移
 func (q *Queries) ListPracticeSetsBefore(ctx context.Context, arg ListPracticeSetsBeforeParams) ([]PracticeSet, error) {
 	rows, err := q.db.Query(ctx, listPracticeSetsBefore,
 		arg.UserID,
-		arg.Column2,
-		arg.Column3,
-		arg.Limit,
+		arg.CreatedAt,
+		arg.ID,
+		arg.IncludeBank,
+		arg.Lim,
 	)
 	if err != nil {
 		return nil, err
@@ -548,6 +820,60 @@ func (q *Queries) ListPracticeSetsBefore(ctx context.Context, arg ListPracticeSe
 			&i.CreatedAt,
 			&i.FinishedAt,
 			&i.SyncSeq,
+			&i.CheckRequestID,
+			&i.CheckRequestPayload,
+			&i.FirstOpenedAt,
+			&i.BankPaperID,
+			&i.BankPaperRevision,
+			&i.BankRequestID,
+			&i.BankRequestPayload,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSetAttemptReviews = `-- name: ListSetAttemptReviews :many
+SELECT r.attempt_id, r.reviewer_id, r.score_ratio, r.comment, r.version
+FROM practice_attempt_reviews r
+JOIN practice_attempts a ON a.id = r.attempt_id
+JOIN practice_items i ON i.id = a.item_id
+WHERE i.set_id = $1 AND a.user_id = $2
+`
+
+type ListSetAttemptReviewsParams struct {
+	SetID  uuid.UUID `json:"set_id"`
+	UserID uuid.UUID `json:"user_id"`
+}
+
+type ListSetAttemptReviewsRow struct {
+	AttemptID  uuid.UUID `json:"attempt_id"`
+	ReviewerID uuid.UUID `json:"reviewer_id"`
+	ScoreRatio float64   `json:"score_ratio"`
+	Comment    string    `json:"comment"`
+	Version    int32     `json:"version"`
+}
+
+func (q *Queries) ListSetAttemptReviews(ctx context.Context, arg ListSetAttemptReviewsParams) ([]ListSetAttemptReviewsRow, error) {
+	rows, err := q.db.Query(ctx, listSetAttemptReviews, arg.SetID, arg.UserID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListSetAttemptReviewsRow
+	for rows.Next() {
+		var i ListSetAttemptReviewsRow
+		if err := rows.Scan(
+			&i.AttemptID,
+			&i.ReviewerID,
+			&i.ScoreRatio,
+			&i.Comment,
+			&i.Version,
 		); err != nil {
 			return nil, err
 		}
@@ -560,7 +886,7 @@ func (q *Queries) ListPracticeSetsBefore(ctx context.Context, arg ListPracticeSe
 }
 
 const listSetAttempts = `-- name: ListSetAttempts :many
-SELECT a.id, a.item_id, a.problem_id, a.user_id, a.user_answer, a.is_correct, a.graded_by, a.duration_ms, a.reported, a.attempted_at, a.sync_seq, a.grade_retry_count, a.grade_last_error, a.mastery_backfill_at, a.grading_comment, a.score_ratio, a.rubric FROM practice_attempts a
+SELECT a.id, a.item_id, a.problem_id, a.user_id, a.user_answer, a.is_correct, a.graded_by, a.duration_ms, a.reported, a.attempted_at, a.sync_seq, a.grade_retry_count, a.grade_last_error, a.mastery_backfill_at, a.grading_comment, a.score_ratio, a.rubric, a.provisional FROM practice_attempts a
 JOIN practice_items i ON i.id = a.item_id
 WHERE i.set_id = $1 AND a.user_id = $2
 `
@@ -597,6 +923,7 @@ func (q *Queries) ListSetAttempts(ctx context.Context, arg ListSetAttemptsParams
 			&i.GradingComment,
 			&i.ScoreRatio,
 			&i.Rubric,
+			&i.Provisional,
 		); err != nil {
 			return nil, err
 		}
@@ -610,7 +937,8 @@ func (q *Queries) ListSetAttempts(ctx context.Context, arg ListSetAttemptsParams
 
 const listSetItems = `-- name: ListSetItems :many
 SELECT i.id AS item_id, i.seq, i.mistake_id AS source_mistake_id,
-       p.id AS problem_id, p.content, p.confidence_score, p.subject_id
+       p.id AS problem_id, p.content, p.confidence_score, p.subject_id,
+       i.part_label, i.max_score, i.group_seq, p.bank_content_id
 FROM practice_items i
 JOIN generated_problems p ON p.id = i.problem_id
 WHERE i.set_id = $1
@@ -620,11 +948,15 @@ ORDER BY i.seq
 type ListSetItemsRow struct {
 	ItemID          uuid.UUID     `json:"item_id"`
 	Seq             int16         `json:"seq"`
-	SourceMistakeID uuid.UUID     `json:"source_mistake_id"`
+	SourceMistakeID pgtype.UUID   `json:"source_mistake_id"`
 	ProblemID       uuid.UUID     `json:"problem_id"`
 	Content         []byte        `json:"content"`
 	ConfidenceScore pgtype.Float4 `json:"confidence_score"`
 	SubjectID       pgtype.Int2   `json:"subject_id"`
+	PartLabel       pgtype.Text   `json:"part_label"`
+	MaxScore        pgtype.Float4 `json:"max_score"`
+	GroupSeq        pgtype.Int2   `json:"group_seq"`
+	BankContentID   pgtype.UUID   `json:"bank_content_id"`
 }
 
 // 组卷视图：题目内容 join（答题视图脱敏在应用层做）
@@ -645,6 +977,10 @@ func (q *Queries) ListSetItems(ctx context.Context, setID uuid.UUID) ([]ListSetI
 			&i.Content,
 			&i.ConfidenceScore,
 			&i.SubjectID,
+			&i.PartLabel,
+			&i.MaxScore,
+			&i.GroupSeq,
+			&i.BankContentID,
 		); err != nil {
 			return nil, err
 		}
@@ -667,9 +1003,9 @@ WHERE i.id = $1
 
 type ListSetProblemsForMistakeRow struct {
 	ID              uuid.UUID     `json:"id"`
-	TaskID          uuid.UUID     `json:"task_id"`
+	TaskID          pgtype.UUID   `json:"task_id"`
 	UserID          uuid.UUID     `json:"user_id"`
-	MistakeID       uuid.UUID     `json:"mistake_id"`
+	MistakeID       pgtype.UUID   `json:"mistake_id"`
 	Content         []byte        `json:"content"`
 	ConfidenceScore pgtype.Float4 `json:"confidence_score"`
 	VerifyMethod    pgtype.Text   `json:"verify_method"`
@@ -776,6 +1112,17 @@ func (q *Queries) SetPracticeSetReady(ctx context.Context, id uuid.UUID) error {
 	return err
 }
 
+const sumSetMaxScore = `-- name: SumSetMaxScore :one
+SELECT COALESCE(sum(COALESCE(max_score, 1)), 0)::float8 AS max_total FROM practice_items WHERE set_id = $1
+`
+
+func (q *Queries) SumSetMaxScore(ctx context.Context, setID uuid.UUID) (float64, error) {
+	row := q.db.QueryRow(ctx, sumSetMaxScore, setID)
+	var max_total float64
+	err := row.Scan(&max_total)
+	return max_total, err
+}
+
 const updateAttemptGrading = `-- name: UpdateAttemptGrading :exec
 UPDATE practice_attempts SET is_correct = $2, graded_by = $3
 WHERE id = $1
@@ -791,4 +1138,46 @@ type UpdateAttemptGradingParams struct {
 func (q *Queries) UpdateAttemptGrading(ctx context.Context, arg UpdateAttemptGradingParams) error {
 	_, err := q.db.Exec(ctx, updateAttemptGrading, arg.ID, arg.IsCorrect, arg.GradedBy)
 	return err
+}
+
+const updateAttemptReview = `-- name: UpdateAttemptReview :one
+UPDATE practice_attempt_reviews
+SET reviewer_id = $2, score_ratio = $3, comment = $4, version = version + 1, updated_at = now()
+WHERE attempt_id = $1 AND version = $5
+RETURNING attempt_id, reviewer_id, score_ratio, comment, version
+`
+
+type UpdateAttemptReviewParams struct {
+	AttemptID  uuid.UUID `json:"attempt_id"`
+	ReviewerID uuid.UUID `json:"reviewer_id"`
+	ScoreRatio float64   `json:"score_ratio"`
+	Comment    string    `json:"comment"`
+	Version    int32     `json:"version"`
+}
+
+type UpdateAttemptReviewRow struct {
+	AttemptID  uuid.UUID `json:"attempt_id"`
+	ReviewerID uuid.UUID `json:"reviewer_id"`
+	ScoreRatio float64   `json:"score_ratio"`
+	Comment    string    `json:"comment"`
+	Version    int32     `json:"version"`
+}
+
+func (q *Queries) UpdateAttemptReview(ctx context.Context, arg UpdateAttemptReviewParams) (UpdateAttemptReviewRow, error) {
+	row := q.db.QueryRow(ctx, updateAttemptReview,
+		arg.AttemptID,
+		arg.ReviewerID,
+		arg.ScoreRatio,
+		arg.Comment,
+		arg.Version,
+	)
+	var i UpdateAttemptReviewRow
+	err := row.Scan(
+		&i.AttemptID,
+		&i.ReviewerID,
+		&i.ScoreRatio,
+		&i.Comment,
+		&i.Version,
+	)
+	return i, err
 }

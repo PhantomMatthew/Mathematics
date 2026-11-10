@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/phantommatthew/mathematics/pkg/eventbus"
 	"github.com/phantommatthew/mathematics/pkg/grpcx"
 	"github.com/phantommatthew/mathematics/pkg/syncretention"
+	"github.com/phantommatthew/mathematics/services/mistake/internal/knowledgeclient"
 	"github.com/phantommatthew/mathematics/services/mistake/internal/retention"
 	"github.com/phantommatthew/mathematics/services/mistake/internal/server"
 )
@@ -57,9 +59,17 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	reportsDone := server.StartLearningReports(ctx, pool)
+	var syncDone <-chan struct{}
+	var knowledgeClient *knowledgeclient.Client
 	defer func() {
 		stop()
 		<-reportsDone
+		if syncDone != nil {
+			<-syncDone
+		}
+		if knowledgeClient != nil {
+			_ = knowledgeClient.Close()
+		}
 	}()
 	consumer := eventbus.NewConsumerFromEnv("mistake-svc")
 	handler := server.NewRecognizedConsumer(pool)
@@ -95,12 +105,55 @@ func main() {
 	}
 	defer llmConnection.Close()
 
+	svc := server.NewMistakeServer(pool).WithLearningAI(llmClient)
+	if competitionTagSyncEnabled() {
+		knowledgeAddr := strings.TrimSpace(os.Getenv("KNOWLEDGE_SVC_ADDR_INTERNAL"))
+		if knowledgeAddr == "" {
+			log.Printf("competition tag sync skipped: KNOWLEDGE_SVC_ADDR_INTERNAL is empty")
+		} else {
+			client, err := knowledgeclient.New(knowledgeAddr, authMgr)
+			if err != nil {
+				log.Fatalf("competition tag mirror: %v", err)
+			}
+			knowledgeClient = client
+			svc = svc.WithCompetitionTags(client)
+			done := make(chan struct{})
+			syncDone = done
+			go func() {
+				defer close(done)
+				svc.RunCompetitionTagSync(ctx, competitionTagSyncInterval())
+			}()
+		}
+	}
+
 	grpcx.ServeWithOptions(addr, func(gs *grpc.Server) {
-		mistakev1.RegisterMistakeServiceServer(gs, server.NewMistakeServer(pool).WithLearningAI(llmClient))
+		mistakev1.RegisterMistakeServiceServer(gs, svc)
 	}, []grpc.UnaryServerInterceptor{
 		authInterceptor,
 		auth.RequireInternalMethods(devMode, internalOnlyMethods...),
 	},
 		grpcx.WithServiceName("mistake"), grpcx.WithNacos())
 	// grpcx 信号驱动优雅退出后返回；defer stop() 取消消费者 ctx
+}
+
+func competitionTagSyncEnabled() bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("COMPETITION_TAG_SYNC_ENABLED"))) {
+	case "0", "false", "no", "off":
+		return false
+	default:
+		return true
+	}
+}
+
+func competitionTagSyncInterval() time.Duration {
+	raw := strings.TrimSpace(os.Getenv("COMPETITION_TAG_SYNC_INTERVAL"))
+	if raw == "" {
+		return 10 * time.Minute
+	}
+	interval, err := time.ParseDuration(raw)
+	if err != nil || interval <= 0 {
+		log.Printf("invalid COMPETITION_TAG_SYNC_INTERVAL %q, using 10m", raw)
+		return 10 * time.Minute
+	}
+	return interval
 }

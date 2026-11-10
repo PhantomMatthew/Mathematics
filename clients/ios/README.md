@@ -91,7 +91,7 @@ payload 对齐 services/mistake 的 mistakePayload）→ SyncEngine 上行 → �
 ## macOS 桌面独有交互（§4.4）
 
 - **菜单命令与快捷键**（SwiftUI Commands，`MacMenuCommands`）：文件 → 快速录入 ⌘N /
-  打开主窗口 ⌘0；视图 → 七个 tab 切换 ⌘1…⌘7（经 `AppEnvironment.selectedTab` 共享通道）；
+  打开主窗口 ⌘0；视图 → 八个 tab 切换 ⌘1…⌘8（经 `AppEnvironment.selectedTab` 共享通道）；
   操作 → 立即同步 ⌘R（`SyncTriggerService.syncNow`）。
 - **错题详情独立窗口**：`WindowGroup(id: "mistake-detail", for: UUID.self)` 承载 mistake id，
   `MistakeDetailWindowView` 从本地库取实体后复用 `MistakeDetailView`；入口在详情工具栏
@@ -104,7 +104,7 @@ payload 对齐 services/mistake 的 mistakePayload）→ SyncEngine 上行 → �
 - **关窗不退出**：`MacAppDelegate.applicationShouldTerminateAfterLastWindowClosed = false`，
   最后一个窗口关闭后 App 驻留菜单栏。
 
-## GRDB schema（migration syncSchemaV1-V4）
+## GRDB schema（migration syncSchemaV1-V9）
 
 对齐同步域（SYNC_PROTOCOL.md §2）+ 端内同步元数据：
 
@@ -114,6 +114,7 @@ payload 对齐 services/mistake 的 mistakePayload）→ SyncEngine 上行 → �
 | `sync_state(scope, cursor, last_synced_at)` | 每域游标（§2） |
 | `mutations` | 上行队列：status ∈ PENDING/SYNCED/DEAD（DEAD 即 §9.2 FAILED 死信） |
 | `local_snapshots` | 冲突时本地被覆盖版本快照，保留 7 天（§6.3） |
+| `competition_tracks` / `competition_nodes` / `competition_edges`（V9） | 竞赛 catalog 仅下行；BANK 套卷与作答复用 practice 表，不影响旧游标 |
 
 事务保证（GRDB `dbQueue.write`）：`applyChanges` 整批变更 + 游标提交单事务（§5.2）；
 `resolveConflict` 快照 + server_version 覆盖 + 队列标记单事务（§6.3）。
@@ -390,3 +391,10 @@ OS 可能挂起网络，后台暂停不保证送达，服务器租约保守兜�
 父任务最终阶段沿用上文 `swift test`、iOS Simulator 核心构建、
 Swift 5 / 6 × iOS / macOS 应用类型检查命令；还需物理设备语音、无障碍、锁屏、
 睡眠、账号切换、一次性恢复码及敏感内容清除验收。
+
+
+# K12 竞赛与授权题库
+
+`CompetitionClient` 复用 Notebook 账号作用域，提供轨道、题库、投稿审核、组卷与审核资格。普通题库默认隐答案，显式展开后读取；内容图片只经授权接口加载。题目支持多小问、代码块、权利声明与标签提议，投稿保存后仍需独立审核。
+
+BANK 套卷复用原 `PracticeView` 状态机、加权成绩和转错题出处。班级整卷作业由学生独立授权 `answer_shared`，教师按具体 `attempt_id` 和 `expected_version` 评分，撤回后不能继续读取。信息学不执行代码。catalog 同步 v9 保存竞赛轨道/节点/边，真实设备上的图片、编辑、分享和后台行为另行验收。

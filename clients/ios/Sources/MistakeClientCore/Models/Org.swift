@@ -548,12 +548,14 @@ public struct AssignmentStudent: Decodable, Identifiable, Hashable, Sendable {
     public var practiceStatus: String?
     public var score: Double?
     public var finishedAt: Date?
+    public var answerShared: Bool
 
     public var id: String { userID ?? "anon-\(nickname)-\(practiceSetID?.uuidString ?? "")" }
 
     public init(
         userID: String? = nil, nickname: String = "", status: String = "ASSIGNED", failCode: String? = nil,
-        practiceSetID: UUID? = nil, practiceStatus: String? = nil, score: Double? = nil, finishedAt: Date? = nil
+        practiceSetID: UUID? = nil, practiceStatus: String? = nil, score: Double? = nil, finishedAt: Date? = nil,
+        answerShared: Bool = false
     ) {
         self.userID = userID
         self.nickname = nickname
@@ -563,6 +565,7 @@ public struct AssignmentStudent: Decodable, Identifiable, Hashable, Sendable {
         self.practiceStatus = practiceStatus
         self.score = score
         self.finishedAt = finishedAt
+        self.answerShared = answerShared
     }
 
     enum CodingKeys: String, CodingKey {
@@ -573,6 +576,7 @@ public struct AssignmentStudent: Decodable, Identifiable, Hashable, Sendable {
         case practiceStatus = "practice_status"
         case hasScore = "has_score"
         case finishedAt = "finished_at"
+        case answerShared = "answer_shared"
     }
 
     public init(from decoder: Decoder) throws {
@@ -588,6 +592,7 @@ public struct AssignmentStudent: Decodable, Identifiable, Hashable, Sendable {
         let raw = LenientDecoding.double(c, .score)
         score = (hasScore ?? (practiceStatus == "FINISHED")) ? raw : nil
         finishedAt = LenientDecoding.date(c, .finishedAt)
+        answerShared = LenientDecoding.bool(c, .answerShared)
     }
 
     public var isFailed: Bool { status == "FAILED" }
@@ -651,12 +656,20 @@ public struct Assignment: Decodable, Identifiable, Hashable, Sendable {
     public var withdrawn: Bool
     /// 教师视图：截止前多少小时提醒（nil = 旧服务端/学生视图未提供）
     public var reminderOffsetsHours: [Int]?
+    public var kind: String
+    public var bankPaperID: String
+    public var bankPaperRevision: Int
+    public var bankPaperTitle: String
+    public var answerReviewEnabled: Bool
+    public var maxTotal: Double
 
     public init(
         id: String, classID: String = "", className: String = "", title: String, kpID: Int64 = 0,
         kpName: String = "", perMistake: Int = 2, timeLimitS: Int = 0, dueAt: Date? = nil,
         createdAt: Date? = nil, progress: AssignmentProgress? = nil, students: [AssignmentStudent] = [],
-        withdrawn: Bool = false, reminderOffsetsHours: [Int]? = nil
+        withdrawn: Bool = false, reminderOffsetsHours: [Int]? = nil, kind: String = "kp_variant",
+        bankPaperID: String = "", bankPaperRevision: Int = 0, bankPaperTitle: String = "",
+        answerReviewEnabled: Bool = false, maxTotal: Double = 0
     ) {
         self.reminderOffsetsHours = reminderOffsetsHours
         self.withdrawn = withdrawn
@@ -672,10 +685,16 @@ public struct Assignment: Decodable, Identifiable, Hashable, Sendable {
         self.createdAt = createdAt
         self.progress = progress
         self.students = students
+        self.kind = kind
+        self.bankPaperID = bankPaperID
+        self.bankPaperRevision = bankPaperRevision
+        self.bankPaperTitle = bankPaperTitle
+        self.answerReviewEnabled = answerReviewEnabled
+        self.maxTotal = maxTotal
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, title, progress, students, withdrawn
+        case id, title, progress, students, withdrawn, kind
         case reminderOffsetsHours = "reminder_offsets_hours"
         case classID = "class_id"
         case className = "class_name"
@@ -685,6 +704,11 @@ public struct Assignment: Decodable, Identifiable, Hashable, Sendable {
         case timeLimitS = "time_limit_s"
         case dueAt = "due_at"
         case createdAt = "created_at"
+        case bankPaperID = "bank_paper_id"
+        case bankPaperRevision = "bank_paper_revision"
+        case bankPaperTitle = "bank_paper_title"
+        case answerReviewEnabled = "answer_review_enabled"
+        case maxTotal = "max_total"
     }
 
     public init(from decoder: Decoder) throws {
@@ -703,6 +727,12 @@ public struct Assignment: Decodable, Identifiable, Hashable, Sendable {
         reminderOffsetsHours = try? c.decodeIfPresent([Int].self, forKey: .reminderOffsetsHours)
         progress = try? c.decodeIfPresent(AssignmentProgress.self, forKey: .progress)
         students = (try? c.decodeIfPresent([AssignmentStudent].self, forKey: .students)) ?? []
+        kind = LenientDecoding.string(c, .kind).isEmpty ? "kp_variant" : LenientDecoding.string(c, .kind)
+        bankPaperID = LenientDecoding.string(c, .bankPaperID)
+        bankPaperRevision = LenientDecoding.int(c, .bankPaperRevision)
+        bankPaperTitle = LenientDecoding.string(c, .bankPaperTitle)
+        answerReviewEnabled = LenientDecoding.bool(c, .answerReviewEnabled)
+        maxTotal = LenientDecoding.double(c, .maxTotal) ?? 0
     }
 
     /// 学生视角下本人那一行

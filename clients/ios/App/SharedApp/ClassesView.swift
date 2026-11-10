@@ -628,6 +628,9 @@ struct AssignmentDetailView: View {
                         Label("已撤回", systemImage: "arrow.uturn.backward.circle").foregroundStyle(.orange)
                     }
                     if !assignment.kpName.isEmpty { Text("知识点：\(assignment.kpName)") }
+                    if assignment.kind == "bank_paper" {
+                        Text("题库试卷：\(assignment.bankPaperTitle)（修订 \(assignment.bankPaperRevision)）")
+                    }
                     if let due = assignment.dueAt {
                         Text("截止：\(due.formatted(date: .abbreviated, time: .shortened))")
                     }
@@ -650,6 +653,15 @@ struct AssignmentDetailView: View {
                                 Text(AssignmentPresentation.statusText(student, withdrawn: assignment.withdrawn)).font(.caption)
                                 if let score = AssignmentPresentation.scoreText(student) {
                                     Text(score).font(.caption.bold())
+                                }
+                                if assignment.answerReviewEnabled && student.answerShared,
+                                   let userID = student.userID, let notebook = env.notebook {
+                                    NavigationLink("查看并评分") {
+                                        AssignmentAnswerReviewView(
+                                            client: CompetitionClient(service: notebook), assignmentID: assignment.id,
+                                            studentID: userID, studentName: student.nickname.isEmpty ? "学生" : student.nickname
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -763,6 +775,10 @@ struct MyAssignmentsView: View {
                     Text(item.title).font(.headline)
                     Text([item.className, item.kpName].filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(.secondary)
+                    if item.kind == "bank_paper" {
+                        Text("题库试卷：\(item.bankPaperTitle)（修订 \(item.bankPaperRevision)）")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     HStack {
                         Text(AssignmentPresentation.statusText(row))
                         if let score = AssignmentPresentation.scoreText(row) { Text(score).bold() }
@@ -778,6 +794,20 @@ struct MyAssignmentsView: View {
                         }
                     }
                     .font(.footnote)
+                    if item.kind == "bank_paper" && item.answerReviewEnabled, let notebook = env.notebook {
+                        Toggle("允许本班教师查看我的作答并评分", isOn: Binding(
+                            get: { row?.answerShared ?? false },
+                            set: { shared in
+                                Task {
+                                    do {
+                                        try await CompetitionClient(service: notebook).shareAnswers(assignmentID: item.id, shared: shared)
+                                        await load()
+                                    } catch { errorMessage = error.localizedDescription }
+                                }
+                            }
+                        ))
+                        .font(.footnote)
+                    }
                 }
             }
         }

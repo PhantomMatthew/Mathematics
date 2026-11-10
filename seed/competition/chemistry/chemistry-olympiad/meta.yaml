@@ -1,0 +1,10 @@
+track: chemistry-olympiad
+name: 化学竞赛知识框架（待审核）
+sort_order: 30
+version: 0.1.0-draft
+based_on: 围绕初中化学竞赛与中国化学奥林匹克初赛、决赛常见考查方向原创起草；第一阶段仅含理论与笔试内容，不含实验操作考查；等级划分为组织位置，不代表主办方官方大纲，内容待教练审核。
+review_status: draft
+levels:
+  - {code: junior-contest, name: 初中化学竞赛, sort_order: 10, stages: [junior]}
+  - {code: senior-preliminary, name: 高中化学竞赛初赛, sort_order: 20, stages: [senior]}
+  - {code: senior-final, name: 高中化学竞赛决赛, sort_order: 30, stages: [senior]}

@@ -65,7 +65,7 @@ type Store interface {
 	RetryGenerationTask(ctx context.Context, arg sqlcdb.RetryGenerationTaskParams) error
 	FailGenerationTask(ctx context.Context, arg sqlcdb.FailGenerationTaskParams) error
 	InsertGeneratedProblem(ctx context.Context, arg sqlcdb.InsertGeneratedProblemParams) (sqlcdb.InsertGeneratedProblemRow, error)
-	ListSimhashesForMistake(ctx context.Context, mistakeID uuid.UUID) ([]pgtype.Int8, error)
+	ListSimhashesForMistake(ctx context.Context, mistakeID pgtype.UUID) ([]pgtype.Int8, error)
 	// FindSimilarProblem 语义去重最近邻查询（pgvector 余弦）；无候选返回 pgx.ErrNoRows
 	FindSimilarProblem(ctx context.Context, arg sqlcdb.FindSimilarProblemParams) (sqlcdb.FindSimilarProblemRow, error)
 }
@@ -186,7 +186,7 @@ func (p *Pipeline) ProcessTask(ctx context.Context, task sqlcdb.GenerationTask) 
 		return p.retryOrFail(ctx, task, "parse variants: "+fmt.Sprint(err))
 	}
 
-	existing, err := p.store.ListSimhashesForMistake(ctx, task.MistakeID)
+	existing, err := p.store.ListSimhashesForMistake(ctx, pgtype.UUID{Bytes: task.MistakeID, Valid: true})
 	if err != nil {
 		return fmt.Errorf("list simhashes: %w", err)
 	}
@@ -276,7 +276,7 @@ func (p *Pipeline) semanticDedup(ctx context.Context, task sqlcdb.GenerationTask
 		return nil, false
 	}
 	row, err := p.store.FindSimilarProblem(ctx, sqlcdb.FindSimilarProblemParams{
-		MistakeID: task.MistakeID,
+		MistakeID: pgtype.UUID{Bytes: task.MistakeID, Valid: true},
 		Embedding: pgvector.NewVector(emb),
 	})
 	if err != nil {
@@ -309,9 +309,9 @@ func (p *Pipeline) storeVariant(ctx context.Context, task sqlcdb.GenerationTask,
 	}
 	hash := int64(dedup.SimHash64(v.Stem))
 	_, err := p.store.InsertGeneratedProblem(ctx, sqlcdb.InsertGeneratedProblemParams{
-		TaskID:          task.ID,
+		TaskID:          pgtype.UUID{Bytes: task.ID, Valid: true},
 		UserID:          task.UserID,
-		MistakeID:       task.MistakeID,
+		MistakeID:       pgtype.UUID{Bytes: task.MistakeID, Valid: true},
 		SubjectID:       pgtype.Int2{Int16: subjectID, Valid: true},
 		Content:         content,
 		ConfidenceScore: pgtype.Float4{Float32: float32(confidence), Valid: true},

@@ -33,6 +33,13 @@ type Profile struct {
 	PartialCredit bool `json:"partial_credit" yaml:"partial_credit"`
 }
 
+// ResolveForCompetition 给竞赛题判分追加两条要求，不改动原档案。
+func ResolveForCompetition(p Profile) Profile {
+	extra := "允许使用超出课标的方法。只有在步骤明确且正确出现时才给分。"
+	p.GradingInstructions = strings.TrimSpace(p.GradingInstructions + "\n" + extra)
+	return p
+}
+
 type Provider interface {
 	GetSubjectProfile(ctx context.Context, userID uuid.UUID, subjectID int16) (Profile, error)
 }

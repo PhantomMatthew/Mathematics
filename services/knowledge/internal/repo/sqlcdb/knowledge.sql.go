@@ -163,7 +163,7 @@ func (q *Queries) CatalogMappingsByIDs(ctx context.Context, dollar_1 []int64) ([
 }
 
 const catalogPointsByIDs = `-- name: CatalogPointsByIDs :many
-SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id FROM knowledge_points WHERE id = ANY($1::bigint[]) ORDER BY id
+SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id, track_id, competition_level FROM knowledge_points WHERE id = ANY($1::bigint[]) ORDER BY id
 `
 
 func (q *Queries) CatalogPointsByIDs(ctx context.Context, dollar_1 []int64) ([]KnowledgePoint, error) {
@@ -188,6 +188,85 @@ func (q *Queries) CatalogPointsByIDs(ctx context.Context, dollar_1 []int64) ([]K
 			&i.Code,
 			&i.Deprecated,
 			&i.CurriculumID,
+			&i.TrackID,
+			&i.CompetitionLevel,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const catalogSnapshotCompetitionEdges = `-- name: CatalogSnapshotCompetitionEdges :many
+SELECT e.id, e.from_kp, e.to_kp, e.type, e.weight, e.source, e.reviewed, e.reviewed_by FROM knowledge_edges e
+WHERE e.reviewed
+  AND EXISTS (
+      SELECT 1 FROM knowledge_points k
+      WHERE k.id IN (e.from_kp, e.to_kp) AND k.track_id IS NOT NULL)
+ORDER BY e.id
+`
+
+func (q *Queries) CatalogSnapshotCompetitionEdges(ctx context.Context) ([]KnowledgeEdge, error) {
+	rows, err := q.db.Query(ctx, catalogSnapshotCompetitionEdges)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []KnowledgeEdge
+	for rows.Next() {
+		var i KnowledgeEdge
+		if err := rows.Scan(
+			&i.ID,
+			&i.FromKp,
+			&i.ToKp,
+			&i.Type,
+			&i.Weight,
+			&i.Source,
+			&i.Reviewed,
+			&i.ReviewedBy,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const catalogSnapshotCompetitionNodes = `-- name: CatalogSnapshotCompetitionNodes :many
+SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id, track_id, competition_level FROM knowledge_points WHERE NOT deprecated AND track_id IS NOT NULL ORDER BY id
+`
+
+func (q *Queries) CatalogSnapshotCompetitionNodes(ctx context.Context) ([]KnowledgePoint, error) {
+	rows, err := q.db.Query(ctx, catalogSnapshotCompetitionNodes)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []KnowledgePoint
+	for rows.Next() {
+		var i KnowledgePoint
+		if err := rows.Scan(
+			&i.ID,
+			&i.SubjectID,
+			&i.ParentID,
+			&i.Name,
+			&i.Level,
+			&i.GradeRange,
+			&i.Summary,
+			&i.Detail,
+			&i.SortOrder,
+			&i.Code,
+			&i.Deprecated,
+			&i.CurriculumID,
+			&i.TrackID,
+			&i.CompetitionLevel,
 		); err != nil {
 			return nil, err
 		}
@@ -235,9 +314,15 @@ func (q *Queries) CatalogSnapshotCurricula(ctx context.Context) ([]Curricula, er
 }
 
 const catalogSnapshotEdges = `-- name: CatalogSnapshotEdges :many
-SELECT id, from_kp, to_kp, type, weight, source, reviewed, reviewed_by FROM knowledge_edges WHERE reviewed ORDER BY id
+SELECT e.id, e.from_kp, e.to_kp, e.type, e.weight, e.source, e.reviewed, e.reviewed_by FROM knowledge_edges e
+WHERE e.reviewed
+  AND NOT EXISTS (
+      SELECT 1 FROM knowledge_points k
+      WHERE k.id IN (e.from_kp, e.to_kp) AND k.track_id IS NOT NULL)
+ORDER BY e.id
 `
 
+// 任一端点是竞赛轨道节点的边归 competition_edges 下发
 func (q *Queries) CatalogSnapshotEdges(ctx context.Context) ([]KnowledgeEdge, error) {
 	rows, err := q.db.Query(ctx, catalogSnapshotEdges)
 	if err != nil {
@@ -299,7 +384,7 @@ func (q *Queries) CatalogSnapshotMappings(ctx context.Context) ([]KpMapping, err
 }
 
 const catalogSnapshotPoints = `-- name: CatalogSnapshotPoints :many
-SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id FROM knowledge_points WHERE NOT deprecated ORDER BY id
+SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id, track_id, competition_level FROM knowledge_points WHERE NOT deprecated AND track_id IS NULL ORDER BY id
 `
 
 func (q *Queries) CatalogSnapshotPoints(ctx context.Context) ([]KnowledgePoint, error) {
@@ -324,6 +409,44 @@ func (q *Queries) CatalogSnapshotPoints(ctx context.Context) ([]KnowledgePoint, 
 			&i.Code,
 			&i.Deprecated,
 			&i.CurriculumID,
+			&i.TrackID,
+			&i.CompetitionLevel,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const catalogSnapshotTracks = `-- name: CatalogSnapshotTracks :many
+
+SELECT id, subject_id, code, name, levels, metadata, sort_order, deprecated, tenant_id FROM competition_tracks ORDER BY id
+`
+
+// ========== 竞赛轨道（000049） ==========
+func (q *Queries) CatalogSnapshotTracks(ctx context.Context) ([]CompetitionTrack, error) {
+	rows, err := q.db.Query(ctx, catalogSnapshotTracks)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CompetitionTrack
+	for rows.Next() {
+		var i CompetitionTrack
+		if err := rows.Scan(
+			&i.ID,
+			&i.SubjectID,
+			&i.Code,
+			&i.Name,
+			&i.Levels,
+			&i.Metadata,
+			&i.SortOrder,
+			&i.Deprecated,
+			&i.TenantID,
 		); err != nil {
 			return nil, err
 		}
@@ -357,6 +480,20 @@ func (q *Queries) CatalogSubjectsByIDs(ctx context.Context, dollar_1 []int16) ([
 		return nil, err
 	}
 	return items, nil
+}
+
+const deleteUserCompetitionTrack = `-- name: DeleteUserCompetitionTrack :exec
+DELETE FROM user_competition_tracks WHERE user_id = $1 AND track_id = $2
+`
+
+type DeleteUserCompetitionTrackParams struct {
+	UserID  uuid.UUID `json:"user_id"`
+	TrackID int16     `json:"track_id"`
+}
+
+func (q *Queries) DeleteUserCompetitionTrack(ctx context.Context, arg DeleteUserCompetitionTrackParams) error {
+	_, err := q.db.Exec(ctx, deleteUserCompetitionTrack, arg.UserID, arg.TrackID)
+	return err
 }
 
 const deleteUserCurriculum = `-- name: DeleteUserCurriculum :exec
@@ -413,7 +550,7 @@ func (q *Queries) GetCurriculum(ctx context.Context, id int16) (Curricula, error
 }
 
 const getPoint = `-- name: GetPoint :one
-SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id FROM knowledge_points WHERE id = $1
+SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id, track_id, competition_level FROM knowledge_points WHERE id = $1
 `
 
 func (q *Queries) GetPoint(ctx context.Context, id int64) (KnowledgePoint, error) {
@@ -432,6 +569,8 @@ func (q *Queries) GetPoint(ctx context.Context, id int64) (KnowledgePoint, error
 		&i.Code,
 		&i.Deprecated,
 		&i.CurriculumID,
+		&i.TrackID,
+		&i.CompetitionLevel,
 	)
 	return i, err
 }
@@ -474,6 +613,270 @@ func (q *Queries) GetUserCurriculum(ctx context.Context, arg GetUserCurriculumPa
 		&i.Metadata,
 	)
 	return i, err
+}
+
+const getUserGrade = `-- name: GetUserGrade :one
+SELECT grade FROM users WHERE id = $1
+`
+
+func (q *Queries) GetUserGrade(ctx context.Context, id uuid.UUID) (pgtype.Int2, error) {
+	row := q.db.QueryRow(ctx, getUserGrade, id)
+	var grade pgtype.Int2
+	err := row.Scan(&grade)
+	return grade, err
+}
+
+const listCompetitionEdgesByTrack = `-- name: ListCompetitionEdgesByTrack :many
+SELECT e.id, e.from_kp, e.to_kp, e.type, e.weight,
+       f.name AS from_name, t.name AS to_name,
+       (f.track_id IS NULL OR t.track_id IS NULL)::boolean AS crosses_curriculum
+FROM knowledge_edges e
+JOIN knowledge_points f ON f.id = e.from_kp
+JOIN knowledge_points t ON t.id = e.to_kp
+WHERE e.reviewed AND NOT f.deprecated AND NOT t.deprecated
+  AND (f.track_id = $1 OR t.track_id = $1)
+ORDER BY e.id
+`
+
+type ListCompetitionEdgesByTrackRow struct {
+	ID                int64      `json:"id"`
+	FromKp            int64      `json:"from_kp"`
+	ToKp              int64      `json:"to_kp"`
+	Type              KpEdgeType `json:"type"`
+	Weight            float32    `json:"weight"`
+	FromName          string     `json:"from_name"`
+	ToName            string     `json:"to_name"`
+	CrossesCurriculum bool       `json:"crosses_curriculum"`
+}
+
+// 只取已审核边（与 catalog 口径一致）；crosses_curriculum = 一端为课内节点
+func (q *Queries) ListCompetitionEdgesByTrack(ctx context.Context, trackID pgtype.Int2) ([]ListCompetitionEdgesByTrackRow, error) {
+	rows, err := q.db.Query(ctx, listCompetitionEdgesByTrack, trackID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListCompetitionEdgesByTrackRow
+	for rows.Next() {
+		var i ListCompetitionEdgesByTrackRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.FromKp,
+			&i.ToKp,
+			&i.Type,
+			&i.Weight,
+			&i.FromName,
+			&i.ToName,
+			&i.CrossesCurriculum,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listCompetitionNodesByTrack = `-- name: ListCompetitionNodesByTrack :many
+SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id, track_id, competition_level FROM knowledge_points
+WHERE track_id = $1 AND NOT deprecated
+ORDER BY level, sort_order, id
+`
+
+func (q *Queries) ListCompetitionNodesByTrack(ctx context.Context, trackID pgtype.Int2) ([]KnowledgePoint, error) {
+	rows, err := q.db.Query(ctx, listCompetitionNodesByTrack, trackID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []KnowledgePoint
+	for rows.Next() {
+		var i KnowledgePoint
+		if err := rows.Scan(
+			&i.ID,
+			&i.SubjectID,
+			&i.ParentID,
+			&i.Name,
+			&i.Level,
+			&i.GradeRange,
+			&i.Summary,
+			&i.Detail,
+			&i.SortOrder,
+			&i.Code,
+			&i.Deprecated,
+			&i.CurriculumID,
+			&i.TrackID,
+			&i.CompetitionLevel,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listCompetitionTagsPage = `-- name: ListCompetitionTagsPage :many
+SELECT id, code, facet, subject_id, track_id, name, organizer, stages, whitelist_years, visibility, origin, proposed_by, approved_by, source_content_id, sort_order, deprecated, created_at, updated_at, tenant_id FROM competition_tags
+WHERE visibility <> 'disabled' AND NOT deprecated
+  AND ($1::smallint = 0 OR subject_id = $1::smallint)
+  AND ($2::text = '' OR facet = $2::text)
+  AND stages && $3::text[]
+  AND (sort_order, id) > ($4::smallint, $5::integer)
+ORDER BY sort_order, id
+LIMIT $6::integer
+`
+
+type ListCompetitionTagsPageParams struct {
+	SubjectID      int16    `json:"subject_id"`
+	Facet          string   `json:"facet"`
+	Stages         []string `json:"stages"`
+	AfterSortOrder int16    `json:"after_sort_order"`
+	AfterID        int32    `json:"after_id"`
+	Lim            int32    `json:"lim"`
+}
+
+// 用户侧词表：排除 disabled 与已弃用；stages 与开放学段有交集；按 (sort_order, id) 游标分页
+func (q *Queries) ListCompetitionTagsPage(ctx context.Context, arg ListCompetitionTagsPageParams) ([]CompetitionTag, error) {
+	rows, err := q.db.Query(ctx, listCompetitionTagsPage,
+		arg.SubjectID,
+		arg.Facet,
+		arg.Stages,
+		arg.AfterSortOrder,
+		arg.AfterID,
+		arg.Lim,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CompetitionTag
+	for rows.Next() {
+		var i CompetitionTag
+		if err := rows.Scan(
+			&i.ID,
+			&i.Code,
+			&i.Facet,
+			&i.SubjectID,
+			&i.TrackID,
+			&i.Name,
+			&i.Organizer,
+			&i.Stages,
+			&i.WhitelistYears,
+			&i.Visibility,
+			&i.Origin,
+			&i.ProposedBy,
+			&i.ApprovedBy,
+			&i.SourceContentID,
+			&i.SortOrder,
+			&i.Deprecated,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.TenantID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listCompetitionTagsUpdatedAfter = `-- name: ListCompetitionTagsUpdatedAfter :many
+SELECT id, code, facet, subject_id, track_id, name, organizer, stages, whitelist_years, visibility, origin, proposed_by, approved_by, source_content_id, sort_order, deprecated, created_at, updated_at, tenant_id FROM competition_tags
+WHERE (updated_at, id) > ($1::timestamptz, $2::integer)
+ORDER BY updated_at, id
+LIMIT $3::integer
+`
+
+type ListCompetitionTagsUpdatedAfterParams struct {
+	AfterUpdatedAt time.Time `json:"after_updated_at"`
+	AfterID        int32     `json:"after_id"`
+	Lim            int32     `json:"lim"`
+}
+
+// 内部镜像（mistake-svc）：全部标签，含已弃用与 disabled；按 (updated_at, id) 游标分页
+func (q *Queries) ListCompetitionTagsUpdatedAfter(ctx context.Context, arg ListCompetitionTagsUpdatedAfterParams) ([]CompetitionTag, error) {
+	rows, err := q.db.Query(ctx, listCompetitionTagsUpdatedAfter, arg.AfterUpdatedAt, arg.AfterID, arg.Lim)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CompetitionTag
+	for rows.Next() {
+		var i CompetitionTag
+		if err := rows.Scan(
+			&i.ID,
+			&i.Code,
+			&i.Facet,
+			&i.SubjectID,
+			&i.TrackID,
+			&i.Name,
+			&i.Organizer,
+			&i.Stages,
+			&i.WhitelistYears,
+			&i.Visibility,
+			&i.Origin,
+			&i.ProposedBy,
+			&i.ApprovedBy,
+			&i.SourceContentID,
+			&i.SortOrder,
+			&i.Deprecated,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.TenantID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listCompetitionTracksBySubject = `-- name: ListCompetitionTracksBySubject :many
+SELECT id, subject_id, code, name, levels, metadata, sort_order, deprecated, tenant_id FROM competition_tracks
+WHERE NOT deprecated AND ($1::smallint = 0 OR subject_id = $1::smallint)
+ORDER BY subject_id, sort_order, id
+`
+
+// subject_id = 0 返回全部学科的轨道
+func (q *Queries) ListCompetitionTracksBySubject(ctx context.Context, subjectID int16) ([]CompetitionTrack, error) {
+	rows, err := q.db.Query(ctx, listCompetitionTracksBySubject, subjectID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CompetitionTrack
+	for rows.Next() {
+		var i CompetitionTrack
+		if err := rows.Scan(
+			&i.ID,
+			&i.SubjectID,
+			&i.Code,
+			&i.Name,
+			&i.Levels,
+			&i.Metadata,
+			&i.SortOrder,
+			&i.Deprecated,
+			&i.TenantID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listCurricula = `-- name: ListCurricula :many
@@ -549,7 +952,7 @@ func (q *Queries) ListCurriculaBySubject(ctx context.Context, subjectID int16) (
 }
 
 const listKpMappings = `-- name: ListKpMappings :many
-SELECT kp.id, kp.subject_id, kp.parent_id, kp.name, kp.level, kp.grade_range, kp.summary, kp.detail, kp.sort_order, kp.code, kp.deprecated, kp.curriculum_id, m.relation AS mapping_relation, m.weight AS mapping_weight
+SELECT kp.id, kp.subject_id, kp.parent_id, kp.name, kp.level, kp.grade_range, kp.summary, kp.detail, kp.sort_order, kp.code, kp.deprecated, kp.curriculum_id, kp.track_id, kp.competition_level, m.relation AS mapping_relation, m.weight AS mapping_weight
 FROM kp_mappings m
 JOIN knowledge_points kp ON kp.id = CASE WHEN m.from_kp = $1 THEN m.to_kp ELSE m.from_kp END
 WHERE (m.from_kp = $1 OR m.to_kp = $1) AND NOT kp.deprecated
@@ -557,20 +960,22 @@ ORDER BY (m.relation = 'EQUIVALENT') DESC, m.weight DESC, kp.id
 `
 
 type ListKpMappingsRow struct {
-	ID              int64                     `json:"id"`
-	SubjectID       int16                     `json:"subject_id"`
-	ParentID        pgtype.Int8               `json:"parent_id"`
-	Name            string                    `json:"name"`
-	Level           int16                     `json:"level"`
-	GradeRange      pgtype.Range[pgtype.Int4] `json:"grade_range"`
-	Summary         pgtype.Text               `json:"summary"`
-	Detail          []byte                    `json:"detail"`
-	SortOrder       int32                     `json:"sort_order"`
-	Code            pgtype.Text               `json:"code"`
-	Deprecated      bool                      `json:"deprecated"`
-	CurriculumID    pgtype.Int2               `json:"curriculum_id"`
-	MappingRelation string                    `json:"mapping_relation"`
-	MappingWeight   float32                   `json:"mapping_weight"`
+	ID               int64                     `json:"id"`
+	SubjectID        int16                     `json:"subject_id"`
+	ParentID         pgtype.Int8               `json:"parent_id"`
+	Name             string                    `json:"name"`
+	Level            int16                     `json:"level"`
+	GradeRange       pgtype.Range[pgtype.Int4] `json:"grade_range"`
+	Summary          pgtype.Text               `json:"summary"`
+	Detail           []byte                    `json:"detail"`
+	SortOrder        int32                     `json:"sort_order"`
+	Code             pgtype.Text               `json:"code"`
+	Deprecated       bool                      `json:"deprecated"`
+	CurriculumID     pgtype.Int2               `json:"curriculum_id"`
+	TrackID          pgtype.Int2               `json:"track_id"`
+	CompetitionLevel pgtype.Text               `json:"competition_level"`
+	MappingRelation  string                    `json:"mapping_relation"`
+	MappingWeight    float32                   `json:"mapping_weight"`
 }
 
 // 跨版本映射按对称处理：只存一个方向，两个方向都能查到对端知识点（跳过已废弃的对端）
@@ -596,6 +1001,8 @@ func (q *Queries) ListKpMappings(ctx context.Context, fromKp int64) ([]ListKpMap
 			&i.Code,
 			&i.Deprecated,
 			&i.CurriculumID,
+			&i.TrackID,
+			&i.CompetitionLevel,
 			&i.MappingRelation,
 			&i.MappingWeight,
 		); err != nil {
@@ -610,11 +1017,12 @@ func (q *Queries) ListKpMappings(ctx context.Context, fromKp int64) ([]ListKpMap
 }
 
 const listPointsBySubject = `-- name: ListPointsBySubject :many
-SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id FROM knowledge_points
-WHERE subject_id = $1
+SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id, track_id, competition_level FROM knowledge_points
+WHERE subject_id = $1 AND track_id IS NULL
 ORDER BY level, sort_order
 `
 
+// 课内知识树：竞赛轨道节点（track_id 非空）走 GetCompetitionTree，不混入
 func (q *Queries) ListPointsBySubject(ctx context.Context, subjectID int16) ([]KnowledgePoint, error) {
 	rows, err := q.db.Query(ctx, listPointsBySubject, subjectID)
 	if err != nil {
@@ -637,6 +1045,8 @@ func (q *Queries) ListPointsBySubject(ctx context.Context, subjectID int16) ([]K
 			&i.Code,
 			&i.Deprecated,
 			&i.CurriculumID,
+			&i.TrackID,
+			&i.CompetitionLevel,
 		); err != nil {
 			return nil, err
 		}
@@ -649,8 +1059,8 @@ func (q *Queries) ListPointsBySubject(ctx context.Context, subjectID int16) ([]K
 }
 
 const listPointsBySubjectCurriculum = `-- name: ListPointsBySubjectCurriculum :many
-SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id FROM knowledge_points
-WHERE subject_id = $1 AND curriculum_id = $2
+SELECT id, subject_id, parent_id, name, level, grade_range, summary, detail, sort_order, code, deprecated, curriculum_id, track_id, competition_level FROM knowledge_points
+WHERE subject_id = $1 AND curriculum_id = $2 AND track_id IS NULL
 ORDER BY level, sort_order
 `
 
@@ -681,6 +1091,8 @@ func (q *Queries) ListPointsBySubjectCurriculum(ctx context.Context, arg ListPoi
 			&i.Code,
 			&i.Deprecated,
 			&i.CurriculumID,
+			&i.TrackID,
+			&i.CompetitionLevel,
 		); err != nil {
 			return nil, err
 		}
@@ -693,7 +1105,7 @@ func (q *Queries) ListPointsBySubjectCurriculum(ctx context.Context, arg ListPoi
 }
 
 const listPrereqEdges = `-- name: ListPrereqEdges :many
-SELECT kp.id, kp.subject_id, kp.parent_id, kp.name, kp.level, kp.grade_range, kp.summary, kp.detail, kp.sort_order, kp.code, kp.deprecated, kp.curriculum_id FROM knowledge_edges e
+SELECT kp.id, kp.subject_id, kp.parent_id, kp.name, kp.level, kp.grade_range, kp.summary, kp.detail, kp.sort_order, kp.code, kp.deprecated, kp.curriculum_id, kp.track_id, kp.competition_level FROM knowledge_edges e
 JOIN knowledge_points kp ON kp.id = e.from_kp
 WHERE e.to_kp = $1 AND e.type = 'PREREQUISITE' AND e.reviewed
 ORDER BY e.weight DESC
@@ -722,6 +1134,8 @@ func (q *Queries) ListPrereqEdges(ctx context.Context, toKp int64) ([]KnowledgeP
 			&i.Code,
 			&i.Deprecated,
 			&i.CurriculumID,
+			&i.TrackID,
+			&i.CompetitionLevel,
 		); err != nil {
 			return nil, err
 		}
@@ -760,7 +1174,7 @@ func (q *Queries) ListSubjects(ctx context.Context) ([]Subject, error) {
 }
 
 const listSuccessorEdges = `-- name: ListSuccessorEdges :many
-SELECT kp.id, kp.subject_id, kp.parent_id, kp.name, kp.level, kp.grade_range, kp.summary, kp.detail, kp.sort_order, kp.code, kp.deprecated, kp.curriculum_id FROM knowledge_edges e
+SELECT kp.id, kp.subject_id, kp.parent_id, kp.name, kp.level, kp.grade_range, kp.summary, kp.detail, kp.sort_order, kp.code, kp.deprecated, kp.curriculum_id, kp.track_id, kp.competition_level FROM knowledge_edges e
 JOIN knowledge_points kp ON kp.id = e.to_kp
 WHERE e.from_kp = $1 AND e.reviewed
 ORDER BY e.weight DESC
@@ -788,10 +1202,36 @@ func (q *Queries) ListSuccessorEdges(ctx context.Context, fromKp int64) ([]Knowl
 			&i.Code,
 			&i.Deprecated,
 			&i.CurriculumID,
+			&i.TrackID,
+			&i.CompetitionLevel,
 		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listUserCompetitionTrackIDs = `-- name: ListUserCompetitionTrackIDs :many
+SELECT track_id FROM user_competition_tracks WHERE user_id = $1 ORDER BY track_id
+`
+
+func (q *Queries) ListUserCompetitionTrackIDs(ctx context.Context, userID uuid.UUID) ([]int16, error) {
+	rows, err := q.db.Query(ctx, listUserCompetitionTrackIDs, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int16
+	for rows.Next() {
+		var track_id int16
+		if err := rows.Scan(&track_id); err != nil {
+			return nil, err
+		}
+		items = append(items, track_id)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -830,6 +1270,21 @@ func (q *Queries) ListUserCurricula(ctx context.Context, userID uuid.UUID) ([]Li
 		return nil, err
 	}
 	return items, nil
+}
+
+const upsertUserCompetitionTrack = `-- name: UpsertUserCompetitionTrack :exec
+INSERT INTO user_competition_tracks (user_id, track_id) VALUES ($1, $2)
+ON CONFLICT (user_id, track_id) DO NOTHING
+`
+
+type UpsertUserCompetitionTrackParams struct {
+	UserID  uuid.UUID `json:"user_id"`
+	TrackID int16     `json:"track_id"`
+}
+
+func (q *Queries) UpsertUserCompetitionTrack(ctx context.Context, arg UpsertUserCompetitionTrackParams) error {
+	_, err := q.db.Exec(ctx, upsertUserCompetitionTrack, arg.UserID, arg.TrackID)
+	return err
 }
 
 const upsertUserCurriculum = `-- name: UpsertUserCurriculum :exec

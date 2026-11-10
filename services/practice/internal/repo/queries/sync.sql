@@ -44,8 +44,8 @@ LIMIT $3;
 
 -- name: PullItemChanges :many
 -- practice_items 无 user_id，经 set 归属过滤
-SELECT * FROM (
-    SELECT DISTINCT ON (i.id) i.*
+SELECT t.*, (t.set_source = 'BANK') AS is_bank FROM (
+    SELECT DISTINCT ON (i.id) i.*, s.source AS set_source
     FROM practice_items i
     JOIN practice_sets s ON s.id = i.set_id
     WHERE s.user_id = $1 AND i.sync_seq > $2
@@ -55,13 +55,19 @@ ORDER BY sync_seq
 LIMIT $3;
 
 -- name: PullAttemptChanges :many
-SELECT * FROM (
-    SELECT DISTINCT ON (id) *
-    FROM practice_attempts
-    WHERE user_id = $1 AND sync_seq > $2
-    ORDER BY id, sync_seq DESC
+SELECT t.id, t.item_id, t.problem_id, t.user_id, t.user_answer, t.is_correct, t.graded_by,
+       t.duration_ms, t.reported, t.attempted_at, t.sync_seq, t.score_ratio,
+       t.grade_retry_count, t.grade_last_error, t.mastery_backfill_at, t.provisional,
+       (t.set_source = 'BANK') AS is_bank
+FROM (
+    SELECT DISTINCT ON (a.id) a.*, s.source AS set_source
+    FROM practice_attempts a
+    JOIN practice_items i ON i.id = a.item_id
+    JOIN practice_sets s ON s.id = i.set_id
+    WHERE a.user_id = $1 AND a.sync_seq > $2
+    ORDER BY a.id, a.sync_seq DESC
 ) t
-ORDER BY sync_seq
+ORDER BY t.sync_seq
 LIMIT $3;
 
 -- name: MinPracticeSyncSeq :one

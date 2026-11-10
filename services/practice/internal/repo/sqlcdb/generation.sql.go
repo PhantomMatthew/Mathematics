@@ -103,7 +103,7 @@ LIMIT 1
 
 type FindSimilarProblemParams struct {
 	Embedding pgvector.Vector `json:"embedding"`
-	MistakeID uuid.UUID       `json:"mistake_id"`
+	MistakeID pgtype.UUID     `json:"mistake_id"`
 }
 
 type FindSimilarProblemRow struct {
@@ -197,9 +197,9 @@ RETURNING id, task_id, user_id, mistake_id, content, confidence_score, verify_me
 `
 
 type InsertGeneratedProblemParams struct {
-	TaskID          uuid.UUID           `json:"task_id"`
+	TaskID          pgtype.UUID         `json:"task_id"`
 	UserID          uuid.UUID           `json:"user_id"`
-	MistakeID       uuid.UUID           `json:"mistake_id"`
+	MistakeID       pgtype.UUID         `json:"mistake_id"`
 	Content         []byte              `json:"content"`
 	ConfidenceScore pgtype.Float4       `json:"confidence_score"`
 	VerifyMethod    pgtype.Text         `json:"verify_method"`
@@ -210,9 +210,9 @@ type InsertGeneratedProblemParams struct {
 
 type InsertGeneratedProblemRow struct {
 	ID              uuid.UUID     `json:"id"`
-	TaskID          uuid.UUID     `json:"task_id"`
+	TaskID          pgtype.UUID   `json:"task_id"`
 	UserID          uuid.UUID     `json:"user_id"`
-	MistakeID       uuid.UUID     `json:"mistake_id"`
+	MistakeID       pgtype.UUID   `json:"mistake_id"`
 	Content         []byte        `json:"content"`
 	ConfidenceScore pgtype.Float4 `json:"confidence_score"`
 	VerifyMethod    pgtype.Text   `json:"verify_method"`
@@ -312,9 +312,9 @@ ORDER BY gp.created_at, gp.id
 
 type ListProblemsForSetRow struct {
 	ID              uuid.UUID     `json:"id"`
-	TaskID          uuid.UUID     `json:"task_id"`
+	TaskID          pgtype.UUID   `json:"task_id"`
 	UserID          uuid.UUID     `json:"user_id"`
-	MistakeID       uuid.UUID     `json:"mistake_id"`
+	MistakeID       pgtype.UUID   `json:"mistake_id"`
 	Content         []byte        `json:"content"`
 	ConfidenceScore pgtype.Float4 `json:"confidence_score"`
 	VerifyMethod    pgtype.Text   `json:"verify_method"`
@@ -364,7 +364,7 @@ WHERE mistake_id = $1 AND status = 'ACTIVE' AND simhash IS NOT NULL
 `
 
 // SimHash 去重（§9.3 第④层前置过滤；语义层见 FindSimilarProblem）
-func (q *Queries) ListSimhashesForMistake(ctx context.Context, mistakeID uuid.UUID) ([]pgtype.Int8, error) {
+func (q *Queries) ListSimhashesForMistake(ctx context.Context, mistakeID pgtype.UUID) ([]pgtype.Int8, error) {
 	rows, err := q.db.Query(ctx, listSimhashesForMistake, mistakeID)
 	if err != nil {
 		return nil, err

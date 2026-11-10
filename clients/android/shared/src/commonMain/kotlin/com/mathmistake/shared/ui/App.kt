@@ -85,6 +85,7 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
                     Screen.Mistakes -> MistakeListScreen(state, wide)
                     Screen.Capture -> ConstrainedWidth(wide) { CaptureScreen(state, onCapture) }
                     Screen.Practice -> PracticeScreen(state, wide)
+                    Screen.Competition -> ConstrainedWidth(wide) { CompetitionWorkspace(state) }
                     Screen.Knowledge -> ConstrainedWidth(wide) { KnowledgeScreen(state) }
                     Screen.Stats -> ConstrainedWidth(wide) { StatsScreen(state) }
                     Screen.Export -> ConstrainedWidth(wide) { ExportScreen(state, onOpenUrl) }
@@ -108,7 +109,7 @@ private fun NavBar(state: AppState, current: Screen) {
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        for (s in listOf(Screen.TodayReview, Screen.Mistakes, Screen.Capture, Screen.Practice, Screen.Knowledge, Screen.Stats, Screen.Export, Screen.Classes, Screen.Settings)) {
+        for (s in listOf(Screen.TodayReview, Screen.Mistakes, Screen.Capture, Screen.Practice, Screen.Competition, Screen.Knowledge, Screen.Stats, Screen.Export, Screen.Classes, Screen.Settings)) {
             if (s == current) {
                 Button(onClick = { state.focusControls.value = false }) { Text(s.label) }
             } else {
@@ -726,6 +727,12 @@ private fun MistakeDetailContent(mistake: Mistake, kpNames: Map<Long, String>, s
         "来源 ${mistake.source.ifBlank { "—" }} · 学科 ${subjectName ?: mistake.subjectId.toString()}",
         style = MaterialTheme.typography.bodySmall,
     )
+    if (mistake.provenance.isNotEmpty()) {
+        Text("题库出处", style = MaterialTheme.typography.titleSmall)
+        mistake.provenance.toSortedMap().forEach { (key, value) ->
+            Text("${provenanceLabel(key)}：$value", style = MaterialTheme.typography.bodySmall)
+        }
+    }
     if (mistake.content.answer.isNotBlank()) {
         Text("参考答案：${mistake.content.answer}", style = MaterialTheme.typography.bodySmall)
     }
@@ -741,6 +748,18 @@ private fun MistakeDetailContent(mistake: Mistake, kpNames: Map<Long, String>, s
             style = MaterialTheme.typography.bodySmall,
         )
     }
+}
+
+private fun provenanceLabel(key: String): String = when (key) {
+    "bank_content_id" -> "题库内容 ID"
+    "bank_revision" -> "题库修订"
+    "part_label" -> "小问"
+    "contest_code" -> "赛事代码"
+    "year" -> "年份"
+    "round" -> "轮次"
+    "problem_number" -> "题号"
+    "source_title" -> "来源"
+    else -> key
 }
 
 /** 窄屏错题详情对话框：完整内容 + 已打标签 + 编辑入口（编辑对话框叠加其上）。 */

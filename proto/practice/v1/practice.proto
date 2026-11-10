@@ -20,6 +20,10 @@ service PracticeService {
   rpc ReportProblem(ReportProblemRequest) returns (ReportProblemResponse);
   rpc ConvertItemToMistake(ConvertItemToMistakeRequest) returns (ConvertItemToMistakeResponse);
 
+  // 题库作业（仅 org-svc 内部调用）
+  rpc DescribeBankPaper(DescribeBankPaperRequest) returns (DescribeBankPaperResponse);
+  rpc ReviewAttempt(ReviewAttemptRequest) returns (ReviewAttemptResponse);
+
   // 同步（scope=practice_data）
   rpc SyncPush(SyncPushRequest) returns (SyncPushResponse);
   rpc SyncPull(SyncPullRequest) returns (SyncPullResponse);
@@ -30,6 +34,7 @@ enum PracticeSource {
   MANUAL = 1;
   KP = 2;
   SMART = 3;
+  BANK = 4;
 }
 
 enum PracticeSetStatus {
@@ -61,6 +66,10 @@ message PracticeItemView {
   string problem_id = 3;
   common.v1.ProblemContent problem = 4;  // 服务端负责脱敏：清空 answer/analysis
   string source_mistake_id = 5;
+  string part_label = 6;
+  double max_score = 7;
+  int32 group_seq = 8;
+  string bank_content_id = 9;
 }
 
 message PracticeResultItem {
@@ -76,6 +85,19 @@ message PracticeResultItem {
   string grading_comment = 10;           // 判分简评（纯文本）；仅套卷 FINISHED 且已判分时返回，空值兼容旧记录
   optional double score_ratio = 11;      // 得分率 0..1；未判分/旧记录为空。is_correct == (score_ratio >= 0.999)
   repeated RubricPoint rubric = 12;      // 过程分得分点明细（仅部分分判分且套卷 FINISHED 时返回）
+  string part_label = 13;
+  double max_score = 14;
+  bool provisional = 15;
+  AttemptReview review = 16;
+  string attempt_id = 17;              // 已提交作答 ID；教师经学生授权后据此评分
+}
+
+message AttemptReview {
+  string attempt_id = 1;
+  string reviewer_id = 2;
+  double score_ratio = 3;
+  string comment = 4;
+  int32 version = 5;
 }
 
 // 过程分得分点：LLM 主观题部分分判分的结构化明细（纯文本）。
@@ -92,6 +114,15 @@ message CreatePracticeSetRequest {
   int32 per_mistake = 4;                 // 1~5，默认 2
   optional int32 time_limit_s = 5;
   optional string check_request_id = 6;  // 学习检查幂等键：MANUAL 单错题、per_mistake=1
+  string bank_paper_id = 7;
+  int32 bank_paper_revision = 8;
+  repeated BankProblemRef bank_problems = 9; // 与试卷二选一，最多 30 道
+  string bank_request_id = 10;
+}
+
+message BankProblemRef {
+  string content_id = 1;
+  int32 revision = 2;
 }
 
 message CreatePracticeSetResponse {
@@ -111,6 +142,7 @@ message GetPracticeSetResponse {
 message ListPracticeSetsRequest {
   PracticeSetStatus status = 1;
   common.v1.PageRequest page = 2;
+  bool include_bank = 3;
 }
 
 message ListPracticeSetsResponse {
@@ -146,8 +178,34 @@ message GetResultRequest {
 message GetResultResponse {
   PracticeSet set = 1;
   repeated PracticeResultItem items = 2;
-  optional double earned = 3;            // 已判分作答得分率之和（分子）；与 total 一起 = set.score/100
+  optional double earned = 3;            // 已判分作答的加权得分（权重缺省为 1，旧套卷与得分率之和相同）
   optional int32 total = 4;              // 已判分作答数（分母，死信不计）
+  optional double max_total = 5;         // 全卷满分（各题权重之和）
+}
+
+message DescribeBankPaperRequest {
+  string paper_id = 1;
+  int32 revision = 2;
+}
+
+message DescribeBankPaperResponse {
+  string title = 1;
+  int32 subject_id = 2;
+  double total_score = 3;
+  int32 item_count = 4;
+}
+
+message ReviewAttemptRequest {
+  string student_id = 1;
+  string set_id = 2;
+  string attempt_id = 3;
+  double score_ratio = 4;
+  string comment = 5;
+  int32 expected_version = 6;
+}
+
+message ReviewAttemptResponse {
+  AttemptReview review = 1;
 }
 
 message ReportProblemRequest {

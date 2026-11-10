@@ -55,6 +55,9 @@ struct RootView: View {
                 PracticeView()
                     .tabItem { Label("练习", systemImage: "pencil.and.list.clipboard") }
                     .tag(MainTab.practice)
+                CompetitionWorkspace()
+                    .tabItem { Label("竞赛", systemImage: "trophy") }
+                    .tag(MainTab.competition)
                 KnowledgeGraphView()
                     .tabItem { Label("知识", systemImage: "point.3.connected.trianglepath.dotted") }
                     .tag(MainTab.knowledge)

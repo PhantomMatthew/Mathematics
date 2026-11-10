@@ -11,7 +11,7 @@ enum class ResultVerdict { CORRECT, PARTIAL, WRONG, PENDING }
 
 /** 判定：有 score_ratio 以其为准；缺失（旧服务端/旧数据）回退 is_correct。 */
 fun resultVerdict(item: PracticeResultItem): ResultVerdict {
-    val ratio = item.scoreRatio
+    val ratio = item.effectiveScoreRatio
     if (ratio != null) {
         return when {
             ratio >= FULL_CREDIT_RATIO -> ResultVerdict.CORRECT
@@ -31,7 +31,7 @@ fun scoreRatioPercent(ratio: Double): Int = kotlin.math.round(ratio.coerceIn(0.0
 /** 行内标签：部分正确带百分比。 */
 fun verdictLabel(item: PracticeResultItem): String = when (resultVerdict(item)) {
     ResultVerdict.CORRECT -> "正确"
-    ResultVerdict.PARTIAL -> "部分正确 ${scoreRatioPercent(item.scoreRatio ?: 0.0)}%"
+    ResultVerdict.PARTIAL -> "部分正确 ${scoreRatioPercent(item.effectiveScoreRatio ?: 0.0)}%"
     ResultVerdict.WRONG -> "错误"
     ResultVerdict.PENDING -> "判分中"
 }
@@ -43,7 +43,7 @@ fun verdictAccessibility(item: PracticeResultItem): String {
         ResultVerdict.CORRECT -> "回答正确"
         ResultVerdict.PARTIAL -> {
             val awarded = item.rubric.count { it.awarded }
-            "部分正确，得分率百分之${scoreRatioPercent(item.scoreRatio ?: 0.0)}" +
+            "部分正确，得分率百分之${scoreRatioPercent(item.effectiveScoreRatio ?: 0.0)}" +
                 if (item.rubric.isNotEmpty()) "，${item.rubric.size} 个得分点中得 $awarded 个" else ""
         }
         ResultVerdict.WRONG -> "回答错误"
@@ -68,7 +68,8 @@ fun resultSummary(result: PracticeSetResult): String {
     val earned = result.earned
     val total = result.total
     val score = result.set.score?.let { formatScore(it) } ?: "—"
-    val points = if (earned != null && total != null && total > 0) " · 得分 ${formatScore(earned)}/$total" else ""
+    val maximum = result.maxTotal ?: total?.toDouble()
+    val points = if (earned != null && maximum != null) " · 得分 ${formatScore(earned)}/${formatScore(maximum)}" else ""
     return "得分 $score$points · $correct 对" +
         (if (partial > 0) " / $partial 部分正确" else "") +
         " / $wrong 错" + if (pending > 0) " · $pending 题判分中" else ""

@@ -7,6 +7,7 @@ public struct PracticeSet: Codable, Identifiable, Hashable, Sendable {
         case manual = "MANUAL"
         case kp = "KP"
         case smart = "SMART"
+        case bank = "BANK"
     }
 
     public enum Status: String, Codable, Sendable {
@@ -120,43 +121,71 @@ public struct PracticeItemView: Codable, Identifiable, Hashable, Sendable {
         public var stemLatex: String?
         public var images: [String]?
         public var options: [MistakeContent.Option]?
+        public var codeBlocks: [MistakeContent.CodeBlock]?
+        public var answerType: String?
+        public var partPromptText: String?
+        public var partPromptLatex: String?
 
         public init(
             id: UUID,
             stemText: String? = nil,
             stemLatex: String? = nil,
             images: [String]? = nil,
-            options: [MistakeContent.Option]? = nil
+            options: [MistakeContent.Option]? = nil,
+            codeBlocks: [MistakeContent.CodeBlock]? = nil,
+            answerType: String? = nil,
+            partPromptText: String? = nil,
+            partPromptLatex: String? = nil
         ) {
             self.id = id
             self.stemText = stemText
             self.stemLatex = stemLatex
             self.images = images
             self.options = options
+            self.codeBlocks = codeBlocks
+            self.answerType = answerType
+            self.partPromptText = partPromptText
+            self.partPromptLatex = partPromptLatex
         }
 
         enum CodingKeys: String, CodingKey {
             case id, images, options
             case stemText = "stem_text"
             case stemLatex = "stem_latex"
+            case codeBlocks = "code_blocks"
+            case answerType = "answer_type"
+            case partPromptText = "part_prompt_text"
+            case partPromptLatex = "part_prompt_latex"
         }
     }
 
     public var itemID: UUID
     public var seq: Int?
     public var problem: Problem?
+    public var partLabel: String?
+    public var maxScore: Double?
+    public var groupSeq: Int?
+    public var bankContentID: UUID?
 
     public var id: UUID { itemID }
 
-    public init(itemID: UUID, seq: Int? = nil, problem: Problem? = nil) {
+    public init(itemID: UUID, seq: Int? = nil, problem: Problem? = nil, partLabel: String? = nil, maxScore: Double? = nil, groupSeq: Int? = nil, bankContentID: UUID? = nil) {
         self.itemID = itemID
         self.seq = seq
         self.problem = problem
+        self.partLabel = partLabel
+        self.maxScore = maxScore
+        self.groupSeq = groupSeq
+        self.bankContentID = bankContentID
     }
 
     enum CodingKeys: String, CodingKey {
         case itemID = "item_id"
         case seq, problem
+        case partLabel = "part_label"
+        case maxScore = "max_score"
+        case groupSeq = "group_seq"
+        case bankContentID = "bank_content_id"
     }
 }
 
@@ -226,12 +255,29 @@ public struct PracticeSubmitResult: Codable, Hashable, Sendable {
     }
 }
 
+public struct AttemptReview: Codable, Hashable, Sendable {
+    public var attemptID: UUID
+    public var reviewerID: UUID?
+    public var scoreRatio: Double
+    public var comment: String?
+    public var version: Int
+
+    enum CodingKeys: String, CodingKey {
+        case attemptID = "attempt_id"
+        case reviewerID = "reviewer_id"
+        case scoreRatio = "score_ratio"
+        case comment, version
+    }
+}
+
 /// 成绩明细条目（GET /practice/sets/{id}/result: PracticeResultItem）。
 /// 判分后 problem 含完整解答（answer/analysis）。
 public struct PracticeResultItem: Codable, Identifiable, Hashable, Sendable {
     public enum GradedBy: String, Codable, Sendable {
         case auto = "AUTO"
         case llm = "LLM"
+        case review = "REVIEW"
+        case manual = "MANUAL"
     }
 
     public var itemID: UUID
@@ -249,14 +295,20 @@ public struct PracticeResultItem: Codable, Identifiable, Hashable, Sendable {
     public var scoreRatio: Double?
     /// 得分点明细（仅 FINISHED 套题中的部分得分题）
     public var rubric: [RubricPoint]?
+    public var partLabel: String?
+    public var maxScore: Double?
+    public var provisional: Bool?
+    public var review: AttemptReview?
+    public var attemptID: UUID?
 
     public var id: UUID { itemID }
+    public var effectiveScoreRatio: Double? { review?.scoreRatio ?? scoreRatio }
 
     public enum Verdict: Equatable, Sendable { case correct, partial, incorrect, pending }
 
-    /// 对/部分正确/错/判分中；无 score_ratio 时按 isCorrect 回退
+    /// 对/部分正确/错/判分中；无得分率时按 isCorrect 回退
     public var verdict: Verdict {
-        if let ratio = scoreRatio {
+        if let ratio = effectiveScoreRatio {
             if ratio >= 0.999 { return .correct }
             return ratio > 0 ? .partial : .incorrect
         }
@@ -268,7 +320,7 @@ public struct PracticeResultItem: Codable, Identifiable, Hashable, Sendable {
     }
 
     public var scorePercentText: String? {
-        guard let ratio = scoreRatio else { return nil }
+        guard let ratio = effectiveScoreRatio else { return nil }
         return "\(Int((min(max(ratio, 0), 1) * 100).rounded()))%"
     }
 
@@ -298,7 +350,12 @@ public struct PracticeResultItem: Codable, Identifiable, Hashable, Sendable {
         durationMS: Int? = nil,
         sourceMistakeID: UUID? = nil,
         scoreRatio: Double? = nil,
-        rubric: [RubricPoint]? = nil
+        rubric: [RubricPoint]? = nil,
+        partLabel: String? = nil,
+        maxScore: Double? = nil,
+        provisional: Bool? = nil,
+        review: AttemptReview? = nil,
+        attemptID: UUID? = nil
     ) {
         self.scoreRatio = scoreRatio
         self.rubric = rubric
@@ -311,6 +368,11 @@ public struct PracticeResultItem: Codable, Identifiable, Hashable, Sendable {
         self.gradingComment = gradingComment
         self.durationMS = durationMS
         self.sourceMistakeID = sourceMistakeID
+        self.partLabel = partLabel
+        self.maxScore = maxScore
+        self.provisional = provisional
+        self.review = review
+        self.attemptID = attemptID
     }
 
     enum CodingKeys: String, CodingKey {
@@ -324,6 +386,10 @@ public struct PracticeResultItem: Codable, Identifiable, Hashable, Sendable {
         case sourceMistakeID = "source_mistake_id"
         case scoreRatio = "score_ratio"
         case rubric
+        case partLabel = "part_label"
+        case maxScore = "max_score"
+        case provisional, review
+        case attemptID = "attempt_id"
     }
 }
 
@@ -365,18 +431,29 @@ public struct PracticeResult: Codable, Sendable {
     /// 已得分（未判分时缺省）
     public var earned: Double?
     public var total: Int?
+    public var maxTotal: Double?
 
-    public init(set: PracticeSet, items: [PracticeResultItem], earned: Double? = nil, total: Int? = nil) {
+    public init(set: PracticeSet, items: [PracticeResultItem], earned: Double? = nil, total: Int? = nil, maxTotal: Double? = nil) {
         self.set = set
         self.items = items
         self.earned = earned
         self.total = total
+        self.maxTotal = maxTotal
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case set, items, earned, total
+        case maxTotal = "max_total"
     }
 
     /// 「得分 3.5 / 5」；任一缺省返回 nil（回退旧的整套 score 展示）
     public var earnedText: String? {
-        guard let earned, let total else { return nil }
-        let e = earned.rounded() == earned ? String(Int(earned)) : String(format: "%.1f", earned)
-        return "\(e) / \(total)"
+        guard let earned else { return nil }
+        let maximum = maxTotal ?? total.map(Double.init)
+        guard let maximum else { return nil }
+        func number(_ value: Double) -> String {
+            value.rounded() == value ? String(Int(value)) : String(format: "%.1f", value)
+        }
+        return "\(number(earned)) / \(number(maximum))"
     }
 }

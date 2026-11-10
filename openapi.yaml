@@ -862,12 +862,22 @@ paths:
   /knowledge/content:
     get:
       tags: [knowledge]
-      summary: 已发布讲义／本人贡献／授权审核队列；公开读取不泄露新版草稿
+      summary: 已发布讲义／题目／试卷、本人贡献或授权审核队列；公开读取不泄露新版草稿
       parameters:
         - { name: kp_id, in: query, schema: { type: integer, format: int64 } }
         - { name: scope, in: query, schema: { type: string, enum: [published, mine, review], default: published } }
         - { name: cursor, in: query, schema: { type: string, format: uuid } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 50 } }
+        - { name: kind, in: query, schema: { type: string, enum: [lesson, problem, paper], default: lesson } }
+        - { name: subject_id, in: query, schema: { type: integer } }
+        - { name: track_id, in: query, schema: { type: integer } }
+        - { name: tag_id, in: query, schema: { type: integer } }
+        - { name: year, in: query, schema: { type: integer } }
+        - { name: level, in: query, schema: { type: string } }
+        - { name: stage, in: query, schema: { type: string, enum: [primary, junior, senior] } }
+        - { name: view, in: query, schema: { type: string } }
+        - { name: reveal, in: query, schema: { type: boolean } }
+        - { name: facet, in: query, schema: { type: string } }
       responses:
         '200': { description: '{items,can_review,has_more,next_cursor,review_authority}；审核者由 KNOWLEDGE_CONTENT_REVIEWER_IDS 配置，不证明法定教师资质' }
     post:
@@ -1057,6 +1067,112 @@ paths:
       responses:
         '200': { description: 更新的纠错记录 }
         '409': { description: 版本冲突 }
+  /knowledge/content/reviewers:
+    get:
+      tags: [knowledge]
+      summary: 管理员列出内容审核资格
+      responses:
+        '200': { description: '{items}' }
+        '403': { description: CONTENT_REVIEWER_ADMIN_REQUIRED }
+    post:
+      tags: [knowledge]
+      summary: 管理员按请求 id 幂等授予审核资格
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, user_id, evidence_note]
+              properties:
+                id: { type: string, format: uuid }
+                user_id: { type: string, format: uuid }
+                kind: { type: string, enum: [lesson, problem, paper] }
+                subject_id: { type: integer }
+                track_id: { type: integer }
+                stage: { type: string, enum: [primary, junior, senior] }
+                evidence_note: { type: string }
+      responses:
+        '200': { description: 资格记录 }
+        '403': { description: CONTENT_REVIEWER_ADMIN_REQUIRED }
+        '409': { description: CONTENT_ID_CONFLICT }
+  /knowledge/content/reviewers/{id}/revoke:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [knowledge]
+      summary: 管理员撤销审核资格
+      responses:
+        '200': { description: 已撤销的资格 }
+        '403': { description: CONTENT_REVIEWER_ADMIN_REQUIRED }
+  /knowledge/content/images/copy:
+    post:
+      tags: [knowledge]
+      summary: 把调用者自己的图片复制为内容寻址的 content 对象
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key]
+              properties:
+                key: { type: string }
+      responses:
+        '200': { description: '{key}' }
+  /knowledge/content/images:
+    get:
+      tags: [knowledge]
+      summary: 授权后读取内容图片。key 放在查询参数里，因为对象键含有斜杠。
+      parameters:
+        - { name: key, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: 图片字节，Cache-Control 为 private }
+        '403': { description: CONTENT_IMAGE_KEY_INVALID }
+  /competition/tracks:
+    get:
+      tags: [knowledge]
+      summary: 当前学习者可见的竞赛轨道
+      parameters:
+        - { name: subject_id, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: '{tracks,access}' }
+  /competition/tracks/{id}/enrollment:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    put:
+      tags: [knowledge]
+      summary: 加入或退出一条竞赛轨道
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joined]
+              properties:
+                joined: { type: boolean }
+      responses:
+        '200': { description: '{track}' }
+  /competition/tracks/{id}/tree:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [knowledge]
+      summary: 一条竞赛轨道的节点和边
+      responses:
+        '200': { description: '{track,nodes,edges}' }
+  /competition/tags:
+    get:
+      tags: [knowledge]
+      summary: 竞赛标签词表
+      parameters:
+        - { name: subject_id, in: query, schema: { type: integer } }
+        - { name: facet, in: query, schema: { type: string } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: '{tags,next_cursor}' }
 
   # ========== family (online only) ==========
   /family/profile:
@@ -1475,7 +1591,7 @@ paths:
               type: object
               required: [purpose, file_ext]
               properties:
-                purpose:  { type: string, enum: [mistake_image, note_image, avatar] }
+                purpose:  { type: string, enum: [mistake_image, note_image, avatar, content_image] }
                 file_ext: { type: string, enum: [jpg, png, heic, webp] }
       responses:
         '200':
@@ -1816,11 +1932,23 @@ paths:
               type: object
               required: [source]
               properties:
-                source:       { type: string, enum: [MANUAL, KP, SMART] }
+                source:       { type: string, enum: [MANUAL, KP, SMART, BANK] }
                 mistake_ids:  { type: array, items: { type: string, format: uuid }, description: source=MANUAL 时必填 }
                 kp_id:        { type: integer, format: int64, description: source=KP 时必填 }
                 per_mistake:  { type: integer, default: 2, minimum: 1, maximum: 5, description: 每道错题生成几道变式 }
                 time_limit_s: { type: integer, description: 计时模式秒数，缺省不限时 }
+                bank_paper_id: { type: string, format: uuid, description: source=BANK 且按试卷组卷时必填，与 bank_problems 互斥 }
+                bank_paper_revision: { type: integer }
+                bank_request_id: { type: string, format: uuid, description: source=BANK 幂等键 }
+                bank_problems:
+                  type: array
+                  maxItems: 30
+                  items:
+                    type: object
+                    required: [content_id, revision]
+                    properties:
+                      content_id: { type: string, format: uuid }
+                      revision: { type: integer }
       responses:
         '202':
           description: 已受理，生成中（完成后推送 + sync 下行）
@@ -1830,13 +1958,14 @@ paths:
                 type: object
                 properties:
                   set_id: { type: string, format: uuid }
-                  status: { type: string, enum: [GENERATING] }
+                  status: { type: string, enum: [GENERATING, READY] }
         '402': { $ref: '#/components/responses/QuotaExceeded' }
     get:
       tags: [practice]
       summary: 套卷历史列表
       parameters:
         - { name: status, in: query, schema: { type: string, enum: [READY, IN_PROGRESS, FINISHED] } }
+        - { name: include_bank, in: query, schema: { type: boolean }, description: 为 true 时包含题库套卷 }
         - { name: cursor, in: query, schema: { type: string } }
         - { name: limit, in: query, schema: { type: integer, default: 20 } }
       responses:
@@ -2508,10 +2637,14 @@ paths:
           application/json:
             schema:
               type: object
-              required: [title, kp_id]
+              required: [title]
               properties:
                 title: { type: string }
                 kp_id: { type: integer, format: int64 }
+                kind: { type: string, enum: [kp_variant, bank_paper], default: kp_variant }
+                bank_paper_id: { type: string, format: uuid }
+                bank_paper_revision: { type: integer }
+                answer_review_enabled: { type: boolean }
                 per_mistake: { type: integer, minimum: 1, maximum: 5, default: 2 }
                 time_limit_s: { type: integer }
                 due_at: { type: string, format: date-time }
@@ -2576,6 +2709,54 @@ paths:
       summary: 我的作业（学生，含 practice_set_id/status/score）
       responses:
         '200': { description: '{items:[...]}', content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /me/assignments/{id}/answer-share:
+    put:
+      tags: [org]
+      summary: 学生同意或撤回向教师分享作答
+      parameters: [ { name: id, in: path, required: true, schema: { type: string, format: uuid } } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shared]
+              properties:
+                shared: { type: boolean }
+      responses:
+        '200': { description: 作业, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+  /assignments/{id}/students/{student_id}/answers:
+    get:
+      tags: [org]
+      summary: 教师查看已分享的学生成绩单
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: student_id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: 成绩单 }
+        '412': { description: ASSIGNMENT_ANSWER_SHARE_REQUIRED }
+  /assignments/{id}/students/{student_id}/answers/{attempt_id}/review:
+    post:
+      tags: [org]
+      summary: 教师评分
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: student_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: attempt_id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [score_ratio]
+              properties:
+                score_ratio: { type: number, minimum: 0, maximum: 1 }
+                comment: { type: string }
+                expected_version: { type: integer }
+      responses:
+        '200': { description: 评分 }
+        '409': { description: ATTEMPT_REVIEW_CONFLICT }
 
   /captures/segment:
     post:
@@ -3475,6 +3656,18 @@ components:
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
         archived_at: { type: string, format: date-time, description: 非空表示已归档；列表默认不返回已归档 }
+        provenance:
+          type: object
+          description: 题库出处；同步更新时缺省不改、null 清空、对象完整替换
+          properties:
+            bank_content_id: { type: string, format: uuid }
+            bank_revision: { type: integer, minimum: 1 }
+            part_label: { type: string }
+            contest_code: { type: string }
+            year: { type: integer }
+            round: { type: string }
+            problem_number: { type: string }
+            source_title: { type: string }
 
     Tag:
       type: object
@@ -3515,12 +3708,12 @@ components:
       properties:
         id:           { type: string, format: uuid }
         title:        { type: string }
-        source:       { type: string, enum: [MANUAL, KP, SMART] }
+        source:       { type: string, enum: [MANUAL, KP, SMART, BANK] }
         subject_id:   { type: integer }
         status:       { type: string, enum: [GENERATING, READY, IN_PROGRESS, FINISHED] }
         total_count:  { type: integer }
         time_limit_s: { type: integer, nullable: true }
-        score:        { type: number, nullable: true, description: '0~100，等权加权得分率 = Σ score_ratio / 已判分数 × 100（部分分按得分率计，不再仅按全对计数）' }
+        score:        { type: number, nullable: true, description: '0~100，加权得分率 = Σ(权重 × 有效得分率) / Σ权重 × 100。权重缺省为 1。有效得分率优先取人工评分。' }
         created_at:   { type: string, format: date-time }
         finished_at:  { type: string, format: date-time, nullable: true }
 
@@ -3538,6 +3731,14 @@ components:
             stem_latex: { type: string }
             images:     { type: array, items: { type: string, format: uri } }
             options:    { type: array, items: { type: object, properties: { key: { type: string }, text: { type: string } } } }
+            code_blocks: { type: array, items: { type: object, properties: { language: { type: string }, source: { type: string }, caption: { type: string } } } }
+            answer_type: { type: string }
+            part_prompt_text: { type: string }
+            part_prompt_latex: { type: string }
+        part_label: { type: string }
+        max_score: { type: number }
+        group_seq: { type: integer }
+        bank_content_id: { type: string, format: uuid }
 
     PracticeResultItem:
       type: object
@@ -3561,6 +3762,18 @@ components:
               reason:  { type: string }
         duration_ms:  { type: integer }
         source_mistake_id: { type: string, format: uuid, description: 源头错题，错因对比用 }
+        part_label: { type: string }
+        max_score: { type: number }
+        provisional: { type: boolean }
+        attempt_id: { type: string, format: uuid, description: 已提交作答 ID；教师仅在学生授权后可用于评分 }
+        review:
+          type: object
+          properties:
+            attempt_id: { type: string, format: uuid }
+            reviewer_id: { type: string, format: uuid }
+            score_ratio: { type: number }
+            comment: { type: string }
+            version: { type: integer }
 
     KnowledgePoint:
       type: object

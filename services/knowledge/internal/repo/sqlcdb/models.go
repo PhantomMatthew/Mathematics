@@ -283,7 +283,7 @@ type Assignment struct {
 	ClassID              uuid.UUID          `json:"class_id"`
 	OrgID                uuid.UUID          `json:"org_id"`
 	Title                string             `json:"title"`
-	KpID                 int64              `json:"kp_id"`
+	KpID                 pgtype.Int8        `json:"kp_id"`
 	PerMistake           int16              `json:"per_mistake"`
 	TimeLimitS           pgtype.Int4        `json:"time_limit_s"`
 	DueAt                pgtype.Timestamptz `json:"due_at"`
@@ -293,6 +293,11 @@ type Assignment struct {
 	WithdrawnAt          pgtype.Timestamptz `json:"withdrawn_at"`
 	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
 	RemindersSetAt       time.Time          `json:"reminders_set_at"`
+	Kind                 string             `json:"kind"`
+	BankPaperID          pgtype.UUID        `json:"bank_paper_id"`
+	BankPaperRevision    pgtype.Int4        `json:"bank_paper_revision"`
+	BankPaperTitle       pgtype.Text        `json:"bank_paper_title"`
+	AnswerReviewEnabled  bool               `json:"answer_review_enabled"`
 }
 
 type AssignmentNudge struct {
@@ -312,16 +317,17 @@ type AssignmentReminder struct {
 }
 
 type AssignmentStudent struct {
-	ID            uuid.UUID          `json:"id"`
-	AssignmentID  uuid.UUID          `json:"assignment_id"`
-	UserID        pgtype.UUID        `json:"user_id"`
-	PracticeSetID pgtype.UUID        `json:"practice_set_id"`
-	Status        string             `json:"status"`
-	FailCode      pgtype.Text        `json:"fail_code"`
-	CreatedAt     time.Time          `json:"created_at"`
-	UpdatedAt     time.Time          `json:"updated_at"`
-	AnonymizedAt  pgtype.Timestamptz `json:"anonymized_at"`
-	SuspendedAt   pgtype.Timestamptz `json:"suspended_at"`
+	ID                   uuid.UUID          `json:"id"`
+	AssignmentID         uuid.UUID          `json:"assignment_id"`
+	UserID               pgtype.UUID        `json:"user_id"`
+	PracticeSetID        pgtype.UUID        `json:"practice_set_id"`
+	Status               string             `json:"status"`
+	FailCode             pgtype.Text        `json:"fail_code"`
+	CreatedAt            time.Time          `json:"created_at"`
+	UpdatedAt            time.Time          `json:"updated_at"`
+	AnonymizedAt         pgtype.Timestamptz `json:"anonymized_at"`
+	SuspendedAt          pgtype.Timestamptz `json:"suspended_at"`
+	AnswerShareConsentAt pgtype.Timestamptz `json:"answer_share_consent_at"`
 }
 
 type CatalogChange struct {
@@ -384,6 +390,64 @@ type ClassStatsSnapshot struct {
 	TenantID   string    `json:"tenant_id"`
 }
 
+type CompetitionTag struct {
+	ID              int32       `json:"id"`
+	Code            string      `json:"code"`
+	Facet           string      `json:"facet"`
+	SubjectID       int16       `json:"subject_id"`
+	TrackID         pgtype.Int2 `json:"track_id"`
+	Name            string      `json:"name"`
+	Organizer       string      `json:"organizer"`
+	Stages          []string    `json:"stages"`
+	WhitelistYears  []int16     `json:"whitelist_years"`
+	Visibility      string      `json:"visibility"`
+	Origin          string      `json:"origin"`
+	ProposedBy      pgtype.UUID `json:"proposed_by"`
+	ApprovedBy      pgtype.UUID `json:"approved_by"`
+	SourceContentID pgtype.UUID `json:"source_content_id"`
+	SortOrder       int16       `json:"sort_order"`
+	Deprecated      bool        `json:"deprecated"`
+	CreatedAt       time.Time   `json:"created_at"`
+	UpdatedAt       time.Time   `json:"updated_at"`
+	TenantID        string      `json:"tenant_id"`
+}
+
+type CompetitionTagSyncState struct {
+	ID            int16              `json:"id"`
+	LastUpdatedAt pgtype.Timestamptz `json:"last_updated_at"`
+	LastID        int32              `json:"last_id"`
+	UpdatedAt     time.Time          `json:"updated_at"`
+	TenantID      string             `json:"tenant_id"`
+}
+
+type CompetitionTrack struct {
+	ID         int16  `json:"id"`
+	SubjectID  int16  `json:"subject_id"`
+	Code       string `json:"code"`
+	Name       string `json:"name"`
+	Levels     []byte `json:"levels"`
+	Metadata   []byte `json:"metadata"`
+	SortOrder  int16  `json:"sort_order"`
+	Deprecated bool   `json:"deprecated"`
+	TenantID   string `json:"tenant_id"`
+}
+
+type ContentReviewerGrant struct {
+	ID           uuid.UUID          `json:"id"`
+	UserID       uuid.UUID          `json:"user_id"`
+	Kind         pgtype.Text        `json:"kind"`
+	SubjectID    pgtype.Int2        `json:"subject_id"`
+	TrackID      pgtype.Int2        `json:"track_id"`
+	Stage        pgtype.Text        `json:"stage"`
+	EvidenceNote string             `json:"evidence_note"`
+	GrantedBy    uuid.UUID          `json:"granted_by"`
+	GrantedAt    time.Time          `json:"granted_at"`
+	RevokedAt    pgtype.Timestamptz `json:"revoked_at"`
+	RevokedBy    pgtype.UUID        `json:"revoked_by"`
+	RevokeReason string             `json:"revoke_reason"`
+	TenantID     string             `json:"tenant_id"`
+}
+
 type Curricula struct {
 	ID         int16           `json:"id"`
 	SubjectID  int16           `json:"subject_id"`
@@ -413,11 +477,167 @@ type ExportJob struct {
 	ClaimedAt   pgtype.Timestamptz `json:"claimed_at"`
 }
 
+type FamilyAction struct {
+	ID             uuid.UUID   `json:"id"`
+	TenantID       string      `json:"tenant_id"`
+	ActorID        uuid.UUID   `json:"actor_id"`
+	ChildID        uuid.UUID   `json:"child_id"`
+	RelationshipID uuid.UUID   `json:"relationship_id"`
+	Action         string      `json:"action"`
+	PayloadHash    string      `json:"payload_hash"`
+	ResourceID     pgtype.UUID `json:"resource_id"`
+	Status         string      `json:"status"`
+	Attempt        int32       `json:"attempt"`
+	CreatedAt      time.Time   `json:"created_at"`
+	UpdatedAt      time.Time   `json:"updated_at"`
+}
+
+type FamilyActionAttempt struct {
+	ActionID   uuid.UUID   `json:"action_id"`
+	Attempt    int32       `json:"attempt"`
+	Status     string      `json:"status"`
+	ResourceID pgtype.UUID `json:"resource_id"`
+	CreatedAt  time.Time   `json:"created_at"`
+}
+
+type FamilyAdjudicationCase struct {
+	ID                uuid.UUID   `json:"id"`
+	TenantID          string      `json:"tenant_id"`
+	DisputeID         uuid.UUID   `json:"dispute_id"`
+	RelationshipID    uuid.UUID   `json:"relationship_id"`
+	ReporterID        uuid.UUID   `json:"reporter_id"`
+	ParentID          uuid.UUID   `json:"parent_id"`
+	ChildID           uuid.UUID   `json:"child_id"`
+	Status            string      `json:"status"`
+	Revision          int32       `json:"revision"`
+	Reason            string      `json:"reason"`
+	ExternalReference string      `json:"external_reference"`
+	Decision          string      `json:"decision"`
+	AssignedOperator  pgtype.UUID `json:"assigned_operator"`
+	AppealCount       int32       `json:"appeal_count"`
+	CreatedAt         time.Time   `json:"created_at"`
+	UpdatedAt         time.Time   `json:"updated_at"`
+	ExpiresAt         time.Time   `json:"expires_at"`
+}
+
+type FamilyCaseEvent struct {
+	CaseID            uuid.UUID `json:"case_id"`
+	Revision          int32     `json:"revision"`
+	RequestID         uuid.UUID `json:"request_id"`
+	ActorID           uuid.UUID `json:"actor_id"`
+	Action            string    `json:"action"`
+	RequestHash       []byte    `json:"request_hash"`
+	Reason            string    `json:"reason"`
+	ExternalReference string    `json:"external_reference"`
+	Decision          string    `json:"decision"`
+	Response          []byte    `json:"response"`
+	CreatedAt         time.Time `json:"created_at"`
+}
+
+type FamilyDispute struct {
+	ID                uuid.UUID          `json:"id"`
+	TenantID          string             `json:"tenant_id"`
+	RelationshipID    uuid.UUID          `json:"relationship_id"`
+	ReporterID        uuid.UUID          `json:"reporter_id"`
+	ParentID          uuid.UUID          `json:"parent_id"`
+	ChildID           uuid.UUID          `json:"child_id"`
+	Reason            string             `json:"reason"`
+	CreatedAt         time.Time          `json:"created_at"`
+	NewConsentAllowed bool               `json:"new_consent_allowed"`
+	DetailsRemovedAt  pgtype.Timestamptz `json:"details_removed_at"`
+}
+
+type FamilyHandoff struct {
+	ID             uuid.UUID `json:"id"`
+	ChildID        uuid.UUID `json:"child_id"`
+	CreatorID      uuid.UUID `json:"creator_id"`
+	TenantID       string    `json:"tenant_id"`
+	RelationshipID uuid.UUID `json:"relationship_id"`
+	CodeHash       string    `json:"code_hash"`
+	Status         string    `json:"status"`
+	ExpiresAt      time.Time `json:"expires_at"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+type FamilyInvitation struct {
+	ID              uuid.UUID   `json:"id"`
+	TenantID        string      `json:"tenant_id"`
+	ParentID        uuid.UUID   `json:"parent_id"`
+	CodeHash        string      `json:"code_hash"`
+	Relationship    string      `json:"relationship"`
+	RequestedScopes []string    `json:"requested_scopes"`
+	Status          string      `json:"status"`
+	AcceptedBy      pgtype.UUID `json:"accepted_by"`
+	ExpiresAt       time.Time   `json:"expires_at"`
+	CreatedAt       time.Time   `json:"created_at"`
+}
+
+type FamilyLearnerCredential struct {
+	ChildID                uuid.UUID          `json:"child_id"`
+	TenantID               string             `json:"tenant_id"`
+	CreatorID              uuid.UUID          `json:"creator_id"`
+	Username               string             `json:"username"`
+	PasswordSalt           []byte             `json:"password_salt"`
+	PasswordHash           []byte             `json:"password_hash"`
+	FailedAttempts         int32              `json:"failed_attempts"`
+	LockedUntil            pgtype.Timestamptz `json:"locked_until"`
+	UpdatedAt              time.Time          `json:"updated_at"`
+	RecoveryGeneratedAt    pgtype.Timestamptz `json:"recovery_generated_at"`
+	RecoveryFailedAttempts int32              `json:"recovery_failed_attempts"`
+	RecoveryLockedUntil    pgtype.Timestamptz `json:"recovery_locked_until"`
+	RecoveryRevokedBefore  int64              `json:"recovery_revoked_before"`
+}
+
+type FamilyManagedChild struct {
+	ChildID   uuid.UUID          `json:"child_id"`
+	TenantID  string             `json:"tenant_id"`
+	CreatorID uuid.UUID          `json:"creator_id"`
+	Nickname  string             `json:"nickname"`
+	Grade     int16              `json:"grade"`
+	CreatedAt time.Time          `json:"created_at"`
+	ClaimedAt pgtype.Timestamptz `json:"claimed_at"`
+}
+
+type FamilyProfile struct {
+	TenantID     string    `json:"tenant_id"`
+	UserID       uuid.UUID `json:"user_id"`
+	Enabled      bool      `json:"enabled"`
+	DisplayName  string    `json:"display_name"`
+	Verification string    `json:"verification"`
+	UpdatedAt    time.Time `json:"updated_at"`
+}
+
+type FamilyRecoveryAudit struct {
+	ID        int64     `json:"id"`
+	ChildID   uuid.UUID `json:"child_id"`
+	Action    string    `json:"action"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type FamilyRecoveryCode struct {
+	ChildID  uuid.UUID `json:"child_id"`
+	CodeHash []byte    `json:"code_hash"`
+}
+
+type FamilyRelationship struct {
+	ID            uuid.UUID `json:"id"`
+	TenantID      string    `json:"tenant_id"`
+	ParentID      uuid.UUID `json:"parent_id"`
+	ChildID       uuid.UUID `json:"child_id"`
+	Relationship  string    `json:"relationship"`
+	ManagedChild  bool      `json:"managed_child"`
+	Verification  string    `json:"verification"`
+	GrantedScopes []string  `json:"granted_scopes"`
+	Status        string    `json:"status"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
+}
+
 type GeneratedProblem struct {
 	ID              uuid.UUID       `json:"id"`
-	TaskID          uuid.UUID       `json:"task_id"`
+	TaskID          pgtype.UUID     `json:"task_id"`
 	UserID          uuid.UUID       `json:"user_id"`
-	MistakeID       uuid.UUID       `json:"mistake_id"`
+	MistakeID       pgtype.UUID     `json:"mistake_id"`
 	Content         []byte          `json:"content"`
 	ConfidenceScore pgtype.Float4   `json:"confidence_score"`
 	VerifyMethod    pgtype.Text     `json:"verify_method"`
@@ -427,6 +647,9 @@ type GeneratedProblem struct {
 	CreatedAt       time.Time       `json:"created_at"`
 	SyncSeq         int64           `json:"sync_seq"`
 	SubjectID       pgtype.Int2     `json:"subject_id"`
+	BankContentID   pgtype.UUID     `json:"bank_content_id"`
+	BankRevision    pgtype.Int4     `json:"bank_revision"`
+	BankMeta        []byte          `json:"bank_meta"`
 }
 
 type GenerationTask struct {
@@ -468,6 +691,96 @@ type InviteRedemption struct {
 	RedeemedAt time.Time `json:"redeemed_at"`
 }
 
+type KnowledgeContentDocument struct {
+	ID                uuid.UUID   `json:"id"`
+	KpID              pgtype.Int8 `json:"kp_id"`
+	AuthorID          uuid.UUID   `json:"author_id"`
+	CurrentRevision   int32       `json:"current_revision"`
+	PublishedRevision pgtype.Int4 `json:"published_revision"`
+	CreatedAt         time.Time   `json:"created_at"`
+	UpdatedAt         time.Time   `json:"updated_at"`
+	Kind              string      `json:"kind"`
+	SubjectID         pgtype.Int2 `json:"subject_id"`
+	Origin            string      `json:"origin"`
+}
+
+type KnowledgeContentEvent struct {
+	ID        int64       `json:"id"`
+	ContentID uuid.UUID   `json:"content_id"`
+	Revision  int32       `json:"revision"`
+	ActorID   pgtype.UUID `json:"actor_id"`
+	Action    string      `json:"action"`
+	Note      string      `json:"note"`
+	CreatedAt time.Time   `json:"created_at"`
+}
+
+type KnowledgeContentIssue struct {
+	ID         uuid.UUID   `json:"id"`
+	AuthorID   uuid.UUID   `json:"author_id"`
+	KpID       pgtype.Int8 `json:"kp_id"`
+	ContentID  pgtype.UUID `json:"content_id"`
+	Reason     string      `json:"reason"`
+	Status     string      `json:"status"`
+	Response   string      `json:"response"`
+	ResolverID pgtype.UUID `json:"resolver_id"`
+	CreatedAt  time.Time   `json:"created_at"`
+	UpdatedAt  time.Time   `json:"updated_at"`
+}
+
+type KnowledgeContentPublishedImage struct {
+	ContentID uuid.UUID `json:"content_id"`
+	ObjectKey string    `json:"object_key"`
+	TenantID  string    `json:"tenant_id"`
+}
+
+type KnowledgeContentPublishedKp struct {
+	ContentID uuid.UUID `json:"content_id"`
+	KpID      int64     `json:"kp_id"`
+	TenantID  string    `json:"tenant_id"`
+}
+
+type KnowledgeContentPublishedMetum struct {
+	ContentID        uuid.UUID     `json:"content_id"`
+	Kind             string        `json:"kind"`
+	SubjectID        int16         `json:"subject_id"`
+	TrackID          pgtype.Int2   `json:"track_id"`
+	CompetitionLevel pgtype.Text   `json:"competition_level"`
+	Year             pgtype.Int2   `json:"year"`
+	Stages           []string      `json:"stages"`
+	ContestTagID     pgtype.Int4   `json:"contest_tag_id"`
+	Title            string        `json:"title"`
+	TotalScore       pgtype.Float4 `json:"total_score"`
+	TenantID         string        `json:"tenant_id"`
+}
+
+type KnowledgeContentPublishedTag struct {
+	ContentID uuid.UUID `json:"content_id"`
+	TagID     int32     `json:"tag_id"`
+	TenantID  string    `json:"tenant_id"`
+}
+
+type KnowledgeContentRevision struct {
+	ContentID  uuid.UUID          `json:"content_id"`
+	Revision   int32              `json:"revision"`
+	Status     string             `json:"status"`
+	Payload    []byte             `json:"payload"`
+	ReviewerID pgtype.UUID        `json:"reviewer_id"`
+	ReviewedAt pgtype.Timestamptz `json:"reviewed_at"`
+	ReviewNote string             `json:"review_note"`
+	CreatedAt  time.Time          `json:"created_at"`
+}
+
+type KnowledgeContentTagResolution struct {
+	ContentID   uuid.UUID   `json:"content_id"`
+	Revision    int32       `json:"revision"`
+	ProposalKey string      `json:"proposal_key"`
+	Decision    string      `json:"decision"`
+	TagID       pgtype.Int4 `json:"tag_id"`
+	ResolverID  pgtype.UUID `json:"resolver_id"`
+	CreatedAt   time.Time   `json:"created_at"`
+	TenantID    string      `json:"tenant_id"`
+}
+
 type KnowledgeEdge struct {
 	ID         int64       `json:"id"`
 	FromKp     int64       `json:"from_kp"`
@@ -480,18 +793,20 @@ type KnowledgeEdge struct {
 }
 
 type KnowledgePoint struct {
-	ID           int64                     `json:"id"`
-	SubjectID    int16                     `json:"subject_id"`
-	ParentID     pgtype.Int8               `json:"parent_id"`
-	Name         string                    `json:"name"`
-	Level        int16                     `json:"level"`
-	GradeRange   pgtype.Range[pgtype.Int4] `json:"grade_range"`
-	Summary      pgtype.Text               `json:"summary"`
-	Detail       []byte                    `json:"detail"`
-	SortOrder    int32                     `json:"sort_order"`
-	Code         pgtype.Text               `json:"code"`
-	Deprecated   bool                      `json:"deprecated"`
-	CurriculumID pgtype.Int2               `json:"curriculum_id"`
+	ID               int64                     `json:"id"`
+	SubjectID        int16                     `json:"subject_id"`
+	ParentID         pgtype.Int8               `json:"parent_id"`
+	Name             string                    `json:"name"`
+	Level            int16                     `json:"level"`
+	GradeRange       pgtype.Range[pgtype.Int4] `json:"grade_range"`
+	Summary          pgtype.Text               `json:"summary"`
+	Detail           []byte                    `json:"detail"`
+	SortOrder        int32                     `json:"sort_order"`
+	Code             pgtype.Text               `json:"code"`
+	Deprecated       bool                      `json:"deprecated"`
+	CurriculumID     pgtype.Int2               `json:"curriculum_id"`
+	TrackID          pgtype.Int2               `json:"track_id"`
+	CompetitionLevel pgtype.Text               `json:"competition_level"`
 }
 
 type KpMapping struct {
@@ -501,6 +816,152 @@ type KpMapping struct {
 	Relation string  `json:"relation"`
 	Weight   float32 `json:"weight"`
 	TenantID string  `json:"tenant_id"`
+}
+
+type LearningAiAssistance struct {
+	UserID           uuid.UUID   `json:"user_id"`
+	SourceKind       string      `json:"source_kind"`
+	SourceID         uuid.UUID   `json:"source_id"`
+	QuestionID       string      `json:"question_id"`
+	RelatedMistakeID pgtype.UUID `json:"related_mistake_id"`
+	LastAssistedAt   time.Time   `json:"last_assisted_at"`
+	ExpiresAt        time.Time   `json:"expires_at"`
+}
+
+type LearningAiRequest struct {
+	UserID    uuid.UUID `json:"user_id"`
+	RequestID uuid.UUID `json:"request_id"`
+	EntityID  uuid.UUID `json:"entity_id"`
+	Purpose   string    `json:"purpose"`
+	InputHash string    `json:"input_hash"`
+	State     string    `json:"state"`
+	Response  []byte    `json:"response"`
+	CreatedAt time.Time `json:"created_at"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+type LearningAnalyticsFeedback struct {
+	ID               uuid.UUID `json:"id"`
+	UserID           uuid.UUID `json:"user_id"`
+	RecommendationID string    `json:"recommendation_id"`
+	Response         string    `json:"response"`
+	Note             string    `json:"note"`
+	CreatedAt        time.Time `json:"created_at"`
+}
+
+type LearningAnalyticsPreference struct {
+	UserID              uuid.UUID `json:"user_id"`
+	Enabled             bool      `json:"enabled"`
+	Revision            int64     `json:"revision"`
+	UpdatedAt           time.Time `json:"updated_at"`
+	EventsPolicyVersion string    `json:"events_policy_version"`
+}
+
+type LearningAssessment struct {
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"user_id"`
+	Payload   []byte    `json:"payload"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+type LearningCoordination struct {
+	ID        uuid.UUID   `json:"id"`
+	UserID    uuid.UUID   `json:"user_id"`
+	Kind      string      `json:"kind"`
+	ActorID   pgtype.UUID `json:"actor_id"`
+	WorkID    pgtype.UUID `json:"work_id"`
+	ClassID   pgtype.UUID `json:"class_id"`
+	TeacherID pgtype.UUID `json:"teacher_id"`
+	Payload   []byte      `json:"payload"`
+	CreatedAt time.Time   `json:"created_at"`
+	UpdatedAt time.Time   `json:"updated_at"`
+}
+
+type LearningCoordinationArchive struct {
+	UserID   uuid.UUID `json:"user_id"`
+	ID       uuid.UUID `json:"id"`
+	Snapshot []byte    `json:"snapshot"`
+}
+
+type LearningReport struct {
+	ID          uuid.UUID `json:"id"`
+	UserID      uuid.UUID `json:"user_id"`
+	Period      string    `json:"period"`
+	TimeZone    string    `json:"time_zone"`
+	WindowStart time.Time `json:"window_start"`
+	WindowEnd   time.Time `json:"window_end"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+type LearningReportNotification struct {
+	ReportID     uuid.UUID          `json:"report_id"`
+	UserID       uuid.UUID          `json:"user_id"`
+	DeliverAfter time.Time          `json:"deliver_after"`
+	DeliveredAt  pgtype.Timestamptz `json:"delivered_at"`
+	Dropped      bool               `json:"dropped"`
+}
+
+type LearningReportSubscription struct {
+	UserID      uuid.UUID          `json:"user_id"`
+	Weekly      bool               `json:"weekly"`
+	Monthly     bool               `json:"monthly"`
+	TimeZone    string             `json:"time_zone"`
+	Revision    int64              `json:"revision"`
+	WeeklyNext  pgtype.Timestamptz `json:"weekly_next"`
+	MonthlyNext pgtype.Timestamptz `json:"monthly_next"`
+	UpdatedAt   time.Time          `json:"updated_at"`
+}
+
+type LearningSemanticEvent struct {
+	UserID          uuid.UUID `json:"user_id"`
+	ID              uuid.UUID `json:"id"`
+	DeviceID        uuid.UUID `json:"device_id"`
+	ConsentRevision int64     `json:"consent_revision"`
+	Kind            string    `json:"kind"`
+	SourceID        uuid.UUID `json:"source_id"`
+	OccurredAt      time.Time `json:"occurred_at"`
+	RecordedAt      time.Time `json:"recorded_at"`
+	ClockAdjusted   bool      `json:"clock_adjusted"`
+	Fingerprint     string    `json:"fingerprint"`
+}
+
+type LearningSession struct {
+	ID          uuid.UUID `json:"id"`
+	UserID      uuid.UUID `json:"user_id"`
+	Continuable bool      `json:"continuable"`
+	State       []byte    `json:"state"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+type LearningSessionCommand struct {
+	RequestID   uuid.UUID `json:"request_id"`
+	SessionID   uuid.UUID `json:"session_id"`
+	UserID      uuid.UUID `json:"user_id"`
+	Fingerprint string    `json:"fingerprint"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+type LearningSessionID struct {
+	ID          uuid.UUID `json:"id"`
+	UserID      uuid.UUID `json:"user_id"`
+	Fingerprint string    `json:"fingerprint"`
+	ExpiresAt   time.Time `json:"expires_at"`
+}
+
+type LearningSessionOwner struct {
+	UserID      uuid.UUID          `json:"user_id"`
+	LastAlertAt pgtype.Timestamptz `json:"last_alert_at"`
+}
+
+type LearningTutorSession struct {
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"user_id"`
+	Payload   []byte    `json:"payload"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	ExpiresAt time.Time `json:"expires_at"`
 }
 
 type LlmUsageLog struct {
@@ -535,6 +996,21 @@ type Mistake struct {
 	OcrResultApplied bool               `json:"ocr_result_applied"`
 	OcrConfirmed     bool               `json:"ocr_confirmed"`
 	ArchivedAt       pgtype.Timestamptz `json:"archived_at"`
+	Provenance       []byte             `json:"provenance"`
+}
+
+type MistakeAttempt struct {
+	ID              uuid.UUID   `json:"id"`
+	UserID          uuid.UUID   `json:"user_id"`
+	MistakeID       uuid.UUID   `json:"mistake_id"`
+	Kind            string      `json:"kind"`
+	Answer          string      `json:"answer"`
+	Note            string      `json:"note"`
+	IsCorrect       pgtype.Bool `json:"is_correct"`
+	Independent     bool        `json:"independent"`
+	HintsUsed       bool        `json:"hints_used"`
+	DurationSeconds int32       `json:"duration_seconds"`
+	CreatedAt       time.Time   `json:"created_at"`
 }
 
 type MistakeKp struct {
@@ -543,6 +1019,16 @@ type MistakeKp struct {
 	Confirmed bool               `json:"confirmed"`
 	DeletedAt pgtype.Timestamptz `json:"deleted_at"`
 	SyncSeq   int64              `json:"sync_seq"`
+}
+
+type MistakeLearningRecord struct {
+	MistakeID       uuid.UUID `json:"mistake_id"`
+	UserID          uuid.UUID `json:"user_id"`
+	OriginalContent []byte    `json:"original_content"`
+	Dossier         []byte    `json:"dossier"`
+	Provenance      string    `json:"provenance"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
 }
 
 type MistakeTag struct {
@@ -558,6 +1044,38 @@ type MvKpWeakness struct {
 	MistakeCount    int64       `json:"mistake_count"`
 	UnmasteredCount int64       `json:"unmastered_count"`
 	TotalLapses     interface{} `json:"total_lapses"`
+}
+
+type Notebook struct {
+	ID        uuid.UUID          `json:"id"`
+	UserID    uuid.UUID          `json:"user_id"`
+	Name      string             `json:"name"`
+	Kind      string             `json:"kind"`
+	Filters   []byte             `json:"filters"`
+	CreatedAt time.Time          `json:"created_at"`
+	UpdatedAt time.Time          `json:"updated_at"`
+	DeletedAt pgtype.Timestamptz `json:"deleted_at"`
+}
+
+type NotebookMerge struct {
+	SourceID  uuid.UUID `json:"source_id"`
+	TargetID  uuid.UUID `json:"target_id"`
+	UserID    uuid.UUID `json:"user_id"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type NotebookMistake struct {
+	NotebookID uuid.UUID `json:"notebook_id"`
+	MistakeID  uuid.UUID `json:"mistake_id"`
+}
+
+type NotebookStudyPlan struct {
+	ID            uuid.UUID `json:"id"`
+	UserID        uuid.UUID `json:"user_id"`
+	Payload       []byte    `json:"payload"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
+	CreateRequest []byte    `json:"create_request"`
 }
 
 type NotificationDeferred struct {
@@ -654,30 +1172,61 @@ type PracticeAttempt struct {
 	GradingComment    pgtype.Text        `json:"grading_comment"`
 	ScoreRatio        pgtype.Float8      `json:"score_ratio"`
 	Rubric            []byte             `json:"rubric"`
+	Provisional       bool               `json:"provisional"`
+}
+
+type PracticeAttemptReview struct {
+	AttemptID  uuid.UUID `json:"attempt_id"`
+	ReviewerID uuid.UUID `json:"reviewer_id"`
+	ScoreRatio float64   `json:"score_ratio"`
+	Comment    string    `json:"comment"`
+	Version    int32     `json:"version"`
+	CreatedAt  time.Time `json:"created_at"`
+	UpdatedAt  time.Time `json:"updated_at"`
+	TenantID   string    `json:"tenant_id"`
 }
 
 type PracticeItem struct {
-	ID        uuid.UUID `json:"id"`
-	SetID     uuid.UUID `json:"set_id"`
-	ProblemID uuid.UUID `json:"problem_id"`
-	MistakeID uuid.UUID `json:"mistake_id"`
-	Seq       int16     `json:"seq"`
-	SyncSeq   int64     `json:"sync_seq"`
+	ID        uuid.UUID     `json:"id"`
+	SetID     uuid.UUID     `json:"set_id"`
+	ProblemID uuid.UUID     `json:"problem_id"`
+	MistakeID pgtype.UUID   `json:"mistake_id"`
+	Seq       int16         `json:"seq"`
+	SyncSeq   int64         `json:"sync_seq"`
+	MaxScore  pgtype.Float4 `json:"max_score"`
+	PartLabel pgtype.Text   `json:"part_label"`
+	GroupSeq  pgtype.Int2   `json:"group_seq"`
 }
 
 type PracticeSet struct {
-	ID         uuid.UUID          `json:"id"`
-	UserID     uuid.UUID          `json:"user_id"`
-	Title      pgtype.Text        `json:"title"`
-	Source     string             `json:"source"`
-	SubjectID  pgtype.Int2        `json:"subject_id"`
-	Status     PracticeStatus     `json:"status"`
-	TotalCount int16              `json:"total_count"`
-	TimeLimitS pgtype.Int4        `json:"time_limit_s"`
-	Score      pgtype.Float4      `json:"score"`
-	CreatedAt  time.Time          `json:"created_at"`
-	FinishedAt pgtype.Timestamptz `json:"finished_at"`
-	SyncSeq    int64              `json:"sync_seq"`
+	ID                  uuid.UUID          `json:"id"`
+	UserID              uuid.UUID          `json:"user_id"`
+	Title               pgtype.Text        `json:"title"`
+	Source              string             `json:"source"`
+	SubjectID           pgtype.Int2        `json:"subject_id"`
+	Status              PracticeStatus     `json:"status"`
+	TotalCount          int16              `json:"total_count"`
+	TimeLimitS          pgtype.Int4        `json:"time_limit_s"`
+	Score               pgtype.Float4      `json:"score"`
+	CreatedAt           time.Time          `json:"created_at"`
+	FinishedAt          pgtype.Timestamptz `json:"finished_at"`
+	SyncSeq             int64              `json:"sync_seq"`
+	CheckRequestID      pgtype.UUID        `json:"check_request_id"`
+	CheckRequestPayload []byte             `json:"check_request_payload"`
+	FirstOpenedAt       pgtype.Timestamptz `json:"first_opened_at"`
+	BankPaperID         pgtype.UUID        `json:"bank_paper_id"`
+	BankPaperRevision   pgtype.Int4        `json:"bank_paper_revision"`
+	BankRequestID       pgtype.UUID        `json:"bank_request_id"`
+	BankRequestPayload  []byte             `json:"bank_request_payload"`
+}
+
+type PriorityLearningDocument struct {
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"user_id"`
+	Kind      string    `json:"kind"`
+	Payload   []byte    `json:"payload"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 type ProcessedEvent struct {
@@ -786,6 +1335,8 @@ type Tag struct {
 	UpdatedAt time.Time          `json:"updated_at"`
 	SyncSeq   int64              `json:"sync_seq"`
 	DeletedAt pgtype.Timestamptz `json:"deleted_at"`
+	VocabCode pgtype.Text        `json:"vocab_code"`
+	Stages    []string           `json:"stages"`
 }
 
 type User struct {
@@ -799,6 +1350,13 @@ type User struct {
 	UpdatedAt time.Time          `json:"updated_at"`
 	DeletedAt pgtype.Timestamptz `json:"deleted_at"`
 	AvatarKey pgtype.Text        `json:"avatar_key"`
+}
+
+type UserCompetitionTrack struct {
+	UserID   uuid.UUID `json:"user_id"`
+	TrackID  int16     `json:"track_id"`
+	JoinedAt time.Time `json:"joined_at"`
+	TenantID string    `json:"tenant_id"`
 }
 
 type UserCurricula struct {

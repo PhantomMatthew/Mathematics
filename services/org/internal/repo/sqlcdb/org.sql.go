@@ -374,13 +374,47 @@ func (q *Queries) GetAssignedPushTarget(ctx context.Context, arg GetAssignedPush
 	return i, err
 }
 
+const getAssignmentAnswerShare = `-- name: GetAssignmentAnswerShare :one
+SELECT a.answer_review_enabled, a.class_id, s.practice_set_id, s.answer_share_consent_at, s.user_id
+FROM assignments a
+JOIN assignment_students s ON s.assignment_id = a.id
+WHERE a.id = $1 AND s.user_id = $2 AND s.suspended_at IS NULL
+`
+
+type GetAssignmentAnswerShareParams struct {
+	AssignmentID uuid.UUID   `json:"assignment_id"`
+	UserID       pgtype.UUID `json:"user_id"`
+}
+
+type GetAssignmentAnswerShareRow struct {
+	AnswerReviewEnabled  bool               `json:"answer_review_enabled"`
+	ClassID              uuid.UUID          `json:"class_id"`
+	PracticeSetID        pgtype.UUID        `json:"practice_set_id"`
+	AnswerShareConsentAt pgtype.Timestamptz `json:"answer_share_consent_at"`
+	UserID               pgtype.UUID        `json:"user_id"`
+}
+
+func (q *Queries) GetAssignmentAnswerShare(ctx context.Context, arg GetAssignmentAnswerShareParams) (GetAssignmentAnswerShareRow, error) {
+	row := q.db.QueryRow(ctx, getAssignmentAnswerShare, arg.AssignmentID, arg.UserID)
+	var i GetAssignmentAnswerShareRow
+	err := row.Scan(
+		&i.AnswerReviewEnabled,
+		&i.ClassID,
+		&i.PracticeSetID,
+		&i.AnswerShareConsentAt,
+		&i.UserID,
+	)
+	return i, err
+}
+
 const getAssignmentCtx = `-- name: GetAssignmentCtx :one
 SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_at, a.created_at, a.withdrawn_at,
        a.reminder_offsets_hours, a.reminders_set_at, a.created_by,
+       a.kind, a.bank_paper_id, a.bank_paper_revision, a.bank_paper_title, a.answer_review_enabled,
        kp.name AS kp_name, c.name AS class_name
 FROM assignments a
 JOIN classes c ON c.id = a.class_id
-JOIN knowledge_points kp ON kp.id = a.kp_id
+LEFT JOIN knowledge_points kp ON kp.id = a.kp_id
 WHERE a.id = $1
 `
 
@@ -388,7 +422,7 @@ type GetAssignmentCtxRow struct {
 	ID                   uuid.UUID          `json:"id"`
 	ClassID              uuid.UUID          `json:"class_id"`
 	Title                string             `json:"title"`
-	KpID                 int64              `json:"kp_id"`
+	KpID                 pgtype.Int8        `json:"kp_id"`
 	PerMistake           int16              `json:"per_mistake"`
 	TimeLimitS           pgtype.Int4        `json:"time_limit_s"`
 	DueAt                pgtype.Timestamptz `json:"due_at"`
@@ -397,7 +431,12 @@ type GetAssignmentCtxRow struct {
 	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
 	RemindersSetAt       time.Time          `json:"reminders_set_at"`
 	CreatedBy            uuid.UUID          `json:"created_by"`
-	KpName               string             `json:"kp_name"`
+	Kind                 string             `json:"kind"`
+	BankPaperID          pgtype.UUID        `json:"bank_paper_id"`
+	BankPaperRevision    pgtype.Int4        `json:"bank_paper_revision"`
+	BankPaperTitle       pgtype.Text        `json:"bank_paper_title"`
+	AnswerReviewEnabled  bool               `json:"answer_review_enabled"`
+	KpName               pgtype.Text        `json:"kp_name"`
 	ClassName            string             `json:"class_name"`
 }
 
@@ -417,6 +456,11 @@ func (q *Queries) GetAssignmentCtx(ctx context.Context, id uuid.UUID) (GetAssign
 		&i.ReminderOffsetsHours,
 		&i.RemindersSetAt,
 		&i.CreatedBy,
+		&i.Kind,
+		&i.BankPaperID,
+		&i.BankPaperRevision,
+		&i.BankPaperTitle,
+		&i.AnswerReviewEnabled,
 		&i.KpName,
 		&i.ClassName,
 	)
@@ -880,7 +924,8 @@ func (q *Queries) GetKpName(ctx context.Context, id int64) (string, error) {
 
 const getMyAssignmentStudent = `-- name: GetMyAssignmentStudent :one
 SELECT s.user_id, ''::text AS nickname, s.status, coalesce(s.fail_code, '')::text AS fail_code,
-       s.practice_set_id, coalesce(ps.status::text, '')::text AS practice_status, ps.score, ps.finished_at
+       s.practice_set_id, coalesce(ps.status::text, '')::text AS practice_status, ps.score, ps.finished_at,
+       (s.answer_share_consent_at IS NOT NULL)::boolean AS answer_shared
 FROM assignment_students s
 LEFT JOIN practice_sets ps ON ps.id = s.practice_set_id
 WHERE s.assignment_id = $1 AND s.user_id = $2 AND s.suspended_at IS NULL
@@ -900,6 +945,7 @@ type GetMyAssignmentStudentRow struct {
 	PracticeStatus string             `json:"practice_status"`
 	Score          pgtype.Float4      `json:"score"`
 	FinishedAt     pgtype.Timestamptz `json:"finished_at"`
+	AnswerShared   bool               `json:"answer_shared"`
 }
 
 func (q *Queries) GetMyAssignmentStudent(ctx context.Context, arg GetMyAssignmentStudentParams) (GetMyAssignmentStudentRow, error) {
@@ -914,6 +960,7 @@ func (q *Queries) GetMyAssignmentStudent(ctx context.Context, arg GetMyAssignmen
 		&i.PracticeStatus,
 		&i.Score,
 		&i.FinishedAt,
+		&i.AnswerShared,
 	)
 	return i, err
 }
@@ -998,20 +1045,32 @@ func (q *Queries) GetUserDeletedAt(ctx context.Context, id uuid.UUID) (pgtype.Ti
 }
 
 const insertAssignment = `-- name: InsertAssignment :one
-INSERT INTO assignments (class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by, reminder_offsets_hours)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::smallint[]) RETURNING id, class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by, created_at, tenant_id, withdrawn_at, reminder_offsets_hours, reminders_set_at
+INSERT INTO assignments (
+    class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by, reminder_offsets_hours,
+    kind, bank_paper_id, bank_paper_revision, bank_paper_title, answer_review_enabled)
+VALUES (
+    $1, $2, $3, $4, $5,
+    $6, $7, $8, $9::smallint[],
+    $10, $11, $12, $13,
+    $14)
+RETURNING id, class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by, created_at, tenant_id, withdrawn_at, reminder_offsets_hours, reminders_set_at, kind, bank_paper_id, bank_paper_revision, bank_paper_title, answer_review_enabled
 `
 
 type InsertAssignmentParams struct {
 	ClassID              uuid.UUID          `json:"class_id"`
 	OrgID                uuid.UUID          `json:"org_id"`
 	Title                string             `json:"title"`
-	KpID                 int64              `json:"kp_id"`
+	KpID                 pgtype.Int8        `json:"kp_id"`
 	PerMistake           int16              `json:"per_mistake"`
 	TimeLimitS           pgtype.Int4        `json:"time_limit_s"`
 	DueAt                pgtype.Timestamptz `json:"due_at"`
 	CreatedBy            uuid.UUID          `json:"created_by"`
 	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
+	Kind                 string             `json:"kind"`
+	BankPaperID          pgtype.UUID        `json:"bank_paper_id"`
+	BankPaperRevision    pgtype.Int4        `json:"bank_paper_revision"`
+	BankPaperTitle       pgtype.Text        `json:"bank_paper_title"`
+	AnswerReviewEnabled  bool               `json:"answer_review_enabled"`
 }
 
 func (q *Queries) InsertAssignment(ctx context.Context, arg InsertAssignmentParams) (Assignment, error) {
@@ -1025,6 +1084,11 @@ func (q *Queries) InsertAssignment(ctx context.Context, arg InsertAssignmentPara
 		arg.DueAt,
 		arg.CreatedBy,
 		arg.ReminderOffsetsHours,
+		arg.Kind,
+		arg.BankPaperID,
+		arg.BankPaperRevision,
+		arg.BankPaperTitle,
+		arg.AnswerReviewEnabled,
 	)
 	var i Assignment
 	err := row.Scan(
@@ -1042,6 +1106,11 @@ func (q *Queries) InsertAssignment(ctx context.Context, arg InsertAssignmentPara
 		&i.WithdrawnAt,
 		&i.ReminderOffsetsHours,
 		&i.RemindersSetAt,
+		&i.Kind,
+		&i.BankPaperID,
+		&i.BankPaperRevision,
+		&i.BankPaperTitle,
+		&i.AnswerReviewEnabled,
 	)
 	return i, err
 }
@@ -1316,6 +1385,7 @@ func (q *Queries) ListAssignmentStudents(ctx context.Context, assignmentID uuid.
 const listAssignmentsByClass = `-- name: ListAssignmentsByClass :many
 SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_at, a.created_at, a.withdrawn_at,
        a.reminder_offsets_hours,
+       a.kind, a.bank_paper_id, a.bank_paper_revision, a.bank_paper_title, a.answer_review_enabled,
        kp.name AS kp_name, c.name AS class_name,
        count(s.id)::int AS total,
        (count(s.id) FILTER (WHERE s.status = 'ASSIGNED'))::int AS assigned,
@@ -1326,7 +1396,7 @@ SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_
        coalesce(avg(ps.score), 0)::float8 AS avg_score
 FROM assignments a
 JOIN classes c ON c.id = a.class_id
-JOIN knowledge_points kp ON kp.id = a.kp_id
+LEFT JOIN knowledge_points kp ON kp.id = a.kp_id
 LEFT JOIN assignment_students s ON s.assignment_id = a.id
 LEFT JOIN practice_sets ps ON ps.id = s.practice_set_id AND s.suspended_at IS NULL
 WHERE a.class_id = $1
@@ -1338,14 +1408,19 @@ type ListAssignmentsByClassRow struct {
 	ID                   uuid.UUID          `json:"id"`
 	ClassID              uuid.UUID          `json:"class_id"`
 	Title                string             `json:"title"`
-	KpID                 int64              `json:"kp_id"`
+	KpID                 pgtype.Int8        `json:"kp_id"`
 	PerMistake           int16              `json:"per_mistake"`
 	TimeLimitS           pgtype.Int4        `json:"time_limit_s"`
 	DueAt                pgtype.Timestamptz `json:"due_at"`
 	CreatedAt            time.Time          `json:"created_at"`
 	WithdrawnAt          pgtype.Timestamptz `json:"withdrawn_at"`
 	ReminderOffsetsHours []int16            `json:"reminder_offsets_hours"`
-	KpName               string             `json:"kp_name"`
+	Kind                 string             `json:"kind"`
+	BankPaperID          pgtype.UUID        `json:"bank_paper_id"`
+	BankPaperRevision    pgtype.Int4        `json:"bank_paper_revision"`
+	BankPaperTitle       pgtype.Text        `json:"bank_paper_title"`
+	AnswerReviewEnabled  bool               `json:"answer_review_enabled"`
+	KpName               pgtype.Text        `json:"kp_name"`
 	ClassName            string             `json:"class_name"`
 	Total                int32              `json:"total"`
 	Assigned             int32              `json:"assigned"`
@@ -1376,6 +1451,11 @@ func (q *Queries) ListAssignmentsByClass(ctx context.Context, classID uuid.UUID)
 			&i.CreatedAt,
 			&i.WithdrawnAt,
 			&i.ReminderOffsetsHours,
+			&i.Kind,
+			&i.BankPaperID,
+			&i.BankPaperRevision,
+			&i.BankPaperTitle,
+			&i.AnswerReviewEnabled,
 			&i.KpName,
 			&i.ClassName,
 			&i.Total,
@@ -1845,37 +1925,45 @@ func (q *Queries) ListInvitesByClass(ctx context.Context, classID pgtype.UUID) (
 
 const listMyAssignmentRows = `-- name: ListMyAssignmentRows :many
 SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_at, a.created_at, a.withdrawn_at,
+       a.kind, a.bank_paper_id, a.bank_paper_revision, a.bank_paper_title, a.answer_review_enabled,
        kp.name AS kp_name, c.name AS class_name,
        s.status, coalesce(s.fail_code, '')::text AS fail_code, s.practice_set_id,
-       coalesce(ps.status::text, '')::text AS practice_status, ps.score, ps.finished_at
+       coalesce(ps.status::text, '')::text AS practice_status, ps.score, ps.finished_at,
+       (s.answer_share_consent_at IS NOT NULL)::boolean AS answer_shared
 FROM assignment_students s
 JOIN assignments a ON a.id = s.assignment_id
 JOIN classes c ON c.id = a.class_id AND c.archived_at IS NULL
 JOIN class_members cm ON cm.class_id = a.class_id AND cm.user_id = s.user_id AND cm.suspended_at IS NULL
-JOIN knowledge_points kp ON kp.id = a.kp_id
+LEFT JOIN knowledge_points kp ON kp.id = a.kp_id
 LEFT JOIN practice_sets ps ON ps.id = s.practice_set_id
 WHERE s.user_id = $1 AND s.suspended_at IS NULL AND a.withdrawn_at IS NULL
 ORDER BY a.created_at DESC
 `
 
 type ListMyAssignmentRowsRow struct {
-	ID             uuid.UUID          `json:"id"`
-	ClassID        uuid.UUID          `json:"class_id"`
-	Title          string             `json:"title"`
-	KpID           int64              `json:"kp_id"`
-	PerMistake     int16              `json:"per_mistake"`
-	TimeLimitS     pgtype.Int4        `json:"time_limit_s"`
-	DueAt          pgtype.Timestamptz `json:"due_at"`
-	CreatedAt      time.Time          `json:"created_at"`
-	WithdrawnAt    pgtype.Timestamptz `json:"withdrawn_at"`
-	KpName         string             `json:"kp_name"`
-	ClassName      string             `json:"class_name"`
-	Status         string             `json:"status"`
-	FailCode       string             `json:"fail_code"`
-	PracticeSetID  pgtype.UUID        `json:"practice_set_id"`
-	PracticeStatus string             `json:"practice_status"`
-	Score          pgtype.Float4      `json:"score"`
-	FinishedAt     pgtype.Timestamptz `json:"finished_at"`
+	ID                  uuid.UUID          `json:"id"`
+	ClassID             uuid.UUID          `json:"class_id"`
+	Title               string             `json:"title"`
+	KpID                pgtype.Int8        `json:"kp_id"`
+	PerMistake          int16              `json:"per_mistake"`
+	TimeLimitS          pgtype.Int4        `json:"time_limit_s"`
+	DueAt               pgtype.Timestamptz `json:"due_at"`
+	CreatedAt           time.Time          `json:"created_at"`
+	WithdrawnAt         pgtype.Timestamptz `json:"withdrawn_at"`
+	Kind                string             `json:"kind"`
+	BankPaperID         pgtype.UUID        `json:"bank_paper_id"`
+	BankPaperRevision   pgtype.Int4        `json:"bank_paper_revision"`
+	BankPaperTitle      pgtype.Text        `json:"bank_paper_title"`
+	AnswerReviewEnabled bool               `json:"answer_review_enabled"`
+	KpName              pgtype.Text        `json:"kp_name"`
+	ClassName           string             `json:"class_name"`
+	Status              string             `json:"status"`
+	FailCode            string             `json:"fail_code"`
+	PracticeSetID       pgtype.UUID        `json:"practice_set_id"`
+	PracticeStatus      string             `json:"practice_status"`
+	Score               pgtype.Float4      `json:"score"`
+	FinishedAt          pgtype.Timestamptz `json:"finished_at"`
+	AnswerShared        bool               `json:"answer_shared"`
 }
 
 // 学生视角：只返回本人的作业行（班级成员仍在班才可见）。
@@ -1898,6 +1986,11 @@ func (q *Queries) ListMyAssignmentRows(ctx context.Context, userID pgtype.UUID) 
 			&i.DueAt,
 			&i.CreatedAt,
 			&i.WithdrawnAt,
+			&i.Kind,
+			&i.BankPaperID,
+			&i.BankPaperRevision,
+			&i.BankPaperTitle,
+			&i.AnswerReviewEnabled,
 			&i.KpName,
 			&i.ClassName,
 			&i.Status,
@@ -1906,6 +1999,7 @@ func (q *Queries) ListMyAssignmentRows(ctx context.Context, userID pgtype.UUID) 
 			&i.PracticeStatus,
 			&i.Score,
 			&i.FinishedAt,
+			&i.AnswerShared,
 		); err != nil {
 			return nil, err
 		}
@@ -2373,6 +2467,27 @@ func (q *Queries) RevokeInvite(ctx context.Context, id uuid.UUID) (InviteCode, e
 		&i.TenantID,
 	)
 	return i, err
+}
+
+const setAssignmentAnswerShare = `-- name: SetAssignmentAnswerShare :execrows
+UPDATE assignment_students
+SET answer_share_consent_at = CASE WHEN $1::bool THEN coalesce(answer_share_consent_at, now()) ELSE NULL END,
+    updated_at = now()
+WHERE assignment_id = $2 AND user_id = $3 AND suspended_at IS NULL
+`
+
+type SetAssignmentAnswerShareParams struct {
+	Shared       bool        `json:"shared"`
+	AssignmentID uuid.UUID   `json:"assignment_id"`
+	UserID       pgtype.UUID `json:"user_id"`
+}
+
+func (q *Queries) SetAssignmentAnswerShare(ctx context.Context, arg SetAssignmentAnswerShareParams) (int64, error) {
+	result, err := q.db.Exec(ctx, setAssignmentAnswerShare, arg.Shared, arg.AssignmentID, arg.UserID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const setMemberDetailConsent = `-- name: SetMemberDetailConsent :execrows

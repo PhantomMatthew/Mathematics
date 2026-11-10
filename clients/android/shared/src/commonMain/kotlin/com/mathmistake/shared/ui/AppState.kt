@@ -71,6 +71,7 @@ enum class Screen(val label: String) {
     Mistakes("错题本"),
     Capture("录入"),
     Practice("练习"),
+    Competition("竞赛"),
     Knowledge("知识图谱"),
     Stats("统计"),
     Export("导出"),
@@ -973,6 +974,8 @@ class AppState(
         refreshClasses()
     }
 
+    suspend fun listMyClasses(): List<SchoolClass> = repo.classes()
+
     /** 组织/班级/我的作业三者互不依赖：单项失败不影响其余（如未启用班级服务时仍可进入页面）。 */
     fun refreshClasses() = run("加载班级失败") {
         _orgs.value = runCatching { repo.orgs() }.onFailure { if (it is CancellationException) throw it }.getOrDefault(_orgs.value)
@@ -1330,6 +1333,8 @@ class AppState(
             }
         }
     }
+
+    fun launch(errorPrefix: String, block: suspend () -> Unit): Job = run(errorPrefix, block)
 
     private fun run(errorPrefix: String, block: suspend () -> Unit): Job =
         scope.launch {

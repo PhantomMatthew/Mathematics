@@ -26,6 +26,8 @@ const (
 	PracticeService_GetResult_FullMethodName            = "/practice.v1.PracticeService/GetResult"
 	PracticeService_ReportProblem_FullMethodName        = "/practice.v1.PracticeService/ReportProblem"
 	PracticeService_ConvertItemToMistake_FullMethodName = "/practice.v1.PracticeService/ConvertItemToMistake"
+	PracticeService_DescribeBankPaper_FullMethodName    = "/practice.v1.PracticeService/DescribeBankPaper"
+	PracticeService_ReviewAttempt_FullMethodName        = "/practice.v1.PracticeService/ReviewAttempt"
 	PracticeService_SyncPush_FullMethodName             = "/practice.v1.PracticeService/SyncPush"
 	PracticeService_SyncPull_FullMethodName             = "/practice.v1.PracticeService/SyncPull"
 )
@@ -45,6 +47,9 @@ type PracticeServiceClient interface {
 	// 反馈与闭环
 	ReportProblem(ctx context.Context, in *ReportProblemRequest, opts ...grpc.CallOption) (*ReportProblemResponse, error)
 	ConvertItemToMistake(ctx context.Context, in *ConvertItemToMistakeRequest, opts ...grpc.CallOption) (*ConvertItemToMistakeResponse, error)
+	// 题库作业（仅 org-svc 内部调用）
+	DescribeBankPaper(ctx context.Context, in *DescribeBankPaperRequest, opts ...grpc.CallOption) (*DescribeBankPaperResponse, error)
+	ReviewAttempt(ctx context.Context, in *ReviewAttemptRequest, opts ...grpc.CallOption) (*ReviewAttemptResponse, error)
 	// 同步（scope=practice_data）
 	SyncPush(ctx context.Context, in *SyncPushRequest, opts ...grpc.CallOption) (*SyncPushResponse, error)
 	SyncPull(ctx context.Context, in *SyncPullRequest, opts ...grpc.CallOption) (*SyncPullResponse, error)
@@ -128,6 +133,26 @@ func (c *practiceServiceClient) ConvertItemToMistake(ctx context.Context, in *Co
 	return out, nil
 }
 
+func (c *practiceServiceClient) DescribeBankPaper(ctx context.Context, in *DescribeBankPaperRequest, opts ...grpc.CallOption) (*DescribeBankPaperResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DescribeBankPaperResponse)
+	err := c.cc.Invoke(ctx, PracticeService_DescribeBankPaper_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *practiceServiceClient) ReviewAttempt(ctx context.Context, in *ReviewAttemptRequest, opts ...grpc.CallOption) (*ReviewAttemptResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReviewAttemptResponse)
+	err := c.cc.Invoke(ctx, PracticeService_ReviewAttempt_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *practiceServiceClient) SyncPush(ctx context.Context, in *SyncPushRequest, opts ...grpc.CallOption) (*SyncPushResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SyncPushResponse)
@@ -163,6 +188,9 @@ type PracticeServiceServer interface {
 	// 反馈与闭环
 	ReportProblem(context.Context, *ReportProblemRequest) (*ReportProblemResponse, error)
 	ConvertItemToMistake(context.Context, *ConvertItemToMistakeRequest) (*ConvertItemToMistakeResponse, error)
+	// 题库作业（仅 org-svc 内部调用）
+	DescribeBankPaper(context.Context, *DescribeBankPaperRequest) (*DescribeBankPaperResponse, error)
+	ReviewAttempt(context.Context, *ReviewAttemptRequest) (*ReviewAttemptResponse, error)
 	// 同步（scope=practice_data）
 	SyncPush(context.Context, *SyncPushRequest) (*SyncPushResponse, error)
 	SyncPull(context.Context, *SyncPullRequest) (*SyncPullResponse, error)
@@ -196,6 +224,12 @@ func (UnimplementedPracticeServiceServer) ReportProblem(context.Context, *Report
 }
 func (UnimplementedPracticeServiceServer) ConvertItemToMistake(context.Context, *ConvertItemToMistakeRequest) (*ConvertItemToMistakeResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ConvertItemToMistake not implemented")
+}
+func (UnimplementedPracticeServiceServer) DescribeBankPaper(context.Context, *DescribeBankPaperRequest) (*DescribeBankPaperResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DescribeBankPaper not implemented")
+}
+func (UnimplementedPracticeServiceServer) ReviewAttempt(context.Context, *ReviewAttemptRequest) (*ReviewAttemptResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReviewAttempt not implemented")
 }
 func (UnimplementedPracticeServiceServer) SyncPush(context.Context, *SyncPushRequest) (*SyncPushResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SyncPush not implemented")
@@ -350,6 +384,42 @@ func _PracticeService_ConvertItemToMistake_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PracticeService_DescribeBankPaper_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DescribeBankPaperRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PracticeServiceServer).DescribeBankPaper(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PracticeService_DescribeBankPaper_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PracticeServiceServer).DescribeBankPaper(ctx, req.(*DescribeBankPaperRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PracticeService_ReviewAttempt_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReviewAttemptRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PracticeServiceServer).ReviewAttempt(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PracticeService_ReviewAttempt_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PracticeServiceServer).ReviewAttempt(ctx, req.(*ReviewAttemptRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _PracticeService_SyncPush_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SyncPushRequest)
 	if err := dec(in); err != nil {
@@ -420,6 +490,14 @@ var PracticeService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ConvertItemToMistake",
 			Handler:    _PracticeService_ConvertItemToMistake_Handler,
+		},
+		{
+			MethodName: "DescribeBankPaper",
+			Handler:    _PracticeService_DescribeBankPaper_Handler,
+		},
+		{
+			MethodName: "ReviewAttempt",
+			Handler:    _PracticeService_ReviewAttempt_Handler,
 		},
 		{
 			MethodName: "SyncPush",

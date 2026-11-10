@@ -151,7 +151,7 @@ func learningAISource(ctx context.Context, tx pgx.Tx, uid uuid.UUID, source lear
 		if err := tx.QueryRow(ctx, `SELECT r.payload FROM knowledge_content_documents d
 			JOIN knowledge_content_revisions r ON r.content_id=d.id AND r.revision=d.published_revision
 			JOIN users a ON a.id=d.author_id AND a.deleted_at IS NULL
-			WHERE d.id=$1 AND r.status='published' AND r.reviewer_id IS NOT NULL AND r.reviewed_at IS NOT NULL
+			WHERE d.id=$1 AND d.kind='lesson' AND r.status='published' AND r.reviewer_id IS NOT NULL AND r.reviewed_at IS NOT NULL
 			FOR SHARE OF d,r,a`, source.ID).Scan(&raw); err != nil {
 			return out, err
 		}

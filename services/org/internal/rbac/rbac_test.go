@@ -17,23 +17,23 @@ func TestAllowedMatrix(t *testing.T) {
 	}{
 		{"org admin", admin, map[Action]bool{
 			OrgView: true, OrgManage: true, ClassCreate: true, ClassView: true, ClassManage: true,
-			ClassMembers: true, ClassStats: true, AssignManage: true, AssignViewOwn: false, MistakeDetail: true, ClassLeave: false}},
+			ClassMembers: true, ClassStats: true, AssignManage: true, AnswerReview: true, AssignViewOwn: false, MistakeDetail: true, ClassLeave: false}},
 		{"org teacher not in class", orgTeacher, map[Action]bool{
 			OrgView: true, OrgManage: false, ClassCreate: true, ClassView: false, ClassManage: false,
-			ClassMembers: false, ClassStats: false, AssignManage: false, AssignViewOwn: false, MistakeDetail: false, ClassLeave: false}},
+			ClassMembers: false, ClassStats: false, AssignManage: false, AnswerReview: false, AssignViewOwn: false, MistakeDetail: false, ClassLeave: false}},
 		{"class teacher", classTeacher, map[Action]bool{
 			OrgView: true, OrgManage: false, ClassCreate: true, ClassView: true, ClassManage: true,
-			ClassMembers: true, ClassStats: true, AssignManage: true, AssignViewOwn: true, MistakeDetail: true, ClassLeave: true}},
+			ClassMembers: true, ClassStats: true, AssignManage: true, AnswerReview: true, AssignViewOwn: true, MistakeDetail: true, ClassLeave: true}},
 		{"student", student, map[Action]bool{
 			OrgView: true, OrgManage: false, ClassCreate: false, ClassView: true, ClassManage: false,
-			ClassMembers: false, ClassStats: false, AssignManage: false, AssignViewOwn: true, MistakeDetail: false, ClassLeave: true}},
+			ClassMembers: false, ClassStats: false, AssignManage: false, AnswerReview: false, AssignViewOwn: true, MistakeDetail: false, ClassLeave: true}},
 		{"outsider", outsider, map[Action]bool{}},
 		{"admin and class teacher", adminTeacher, map[Action]bool{
 			OrgView: true, OrgManage: true, ClassCreate: true, ClassView: true, ClassManage: true,
-			ClassMembers: true, ClassStats: true, AssignManage: true, AssignViewOwn: true, MistakeDetail: true, ClassLeave: true}},
+			ClassMembers: true, ClassStats: true, AssignManage: true, AnswerReview: true, AssignViewOwn: true, MistakeDetail: true, ClassLeave: true}},
 	}
 	all := []Action{OrgView, OrgManage, ClassCreate, ClassView, ClassManage, ClassMembers, ClassStats,
-		AssignManage, AssignViewOwn, MistakeDetail, ClassLeave}
+		AssignManage, AnswerReview, AssignViewOwn, MistakeDetail, ClassLeave}
 	for _, c := range cases {
 		for _, act := range all {
 			if got := Allowed(c.a, act); got != c.want[act] {
@@ -45,7 +45,7 @@ func TestAllowedMatrix(t *testing.T) {
 
 func TestStudentNeverGetsTeacherActions(t *testing.T) {
 	s := Actor{OrgRole: Student, ClassRole: Student}
-	for _, act := range []Action{OrgManage, ClassManage, ClassMembers, ClassStats, AssignManage, MistakeDetail} {
+	for _, act := range []Action{OrgManage, ClassManage, ClassMembers, ClassStats, AssignManage, AnswerReview, MistakeDetail} {
 		if Allowed(s, act) {
 			t.Errorf("student must not be allowed action %d", act)
 		}

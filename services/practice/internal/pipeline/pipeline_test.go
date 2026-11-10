@@ -113,7 +113,7 @@ func (s *fakeStore) InsertGeneratedProblem(_ context.Context, arg sqlcdb.InsertG
 	s.problems = append(s.problems, arg)
 	return sqlcdb.InsertGeneratedProblemRow{}, nil
 }
-func (s *fakeStore) ListSimhashesForMistake(context.Context, uuid.UUID) ([]pgtype.Int8, error) {
+func (s *fakeStore) ListSimhashesForMistake(context.Context, pgtype.UUID) ([]pgtype.Int8, error) {
 	return s.simhashes, nil
 }
 func (s *fakeStore) FindSimilarProblem(context.Context, sqlcdb.FindSimilarProblemParams) (sqlcdb.FindSimilarProblemRow, error) {

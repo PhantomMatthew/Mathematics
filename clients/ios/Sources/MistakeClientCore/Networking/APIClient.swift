@@ -92,7 +92,17 @@ public final class APIClient: @unchecked Sendable {
               !key.contains(".."),let token=await tokenProvider(),notebookScope(for:token)==scope else {
             throw APIError.unauthorized(code:"INVALID_IMAGE_SCOPE")
         }
-        var request=URLRequest(url:config.baseURL.appendingPathComponent("uploads/dev/\(key)"))
+        let contentImage = key.hasPrefix("content/")
+        let url: URL
+        if contentImage {
+            var components = URLComponents(url: config.baseURL.appendingPathComponent("knowledge/content/images"), resolvingAgainstBaseURL: false)
+            components?.queryItems = [URLQueryItem(name: "key", value: key)]
+            guard let resolved = components?.url else { throw APIError.badRequest(code: nil, message: "图片地址无效") }
+            url = resolved
+        } else {
+            url = config.baseURL.appendingPathComponent("uploads/dev/\(key)")
+        }
+        var request=URLRequest(url:url)
         request.setValue("Bearer \(token)",forHTTPHeaderField:"Authorization")
         request.setValue(config.deviceID.uuidString.lowercased(),forHTTPHeaderField:"X-Device-Id")
         request.setValue(String(config.protocolVersion),forHTTPHeaderField:"X-Protocol-Version")
@@ -427,7 +437,10 @@ public final class APIClient: @unchecked Sendable {
         cursor: String? = nil,
         limit: Int = 20
     ) async throws -> PracticeSetPage {
-        var query: [URLQueryItem] = [URLQueryItem(name: "limit", value: String(limit))]
+        var query: [URLQueryItem] = [
+            URLQueryItem(name: "limit", value: String(limit)),
+            URLQueryItem(name: "include_bank", value: "true"),
+        ]
         if let status { query.append(URLQueryItem(name: "status", value: status.rawValue)) }
         if let cursor { query.append(URLQueryItem(name: "cursor", value: cursor)) }
         return try await request(

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:math_mistakes/core/models/org.dart';
+import 'package:math_mistakes/data/repository/competition_repository.dart';
 import 'package:math_mistakes/features/classes/async_section.dart';
 import 'package:math_mistakes/features/practice/practice_answer_page.dart';
 import 'package:math_mistakes/features/practice/practice_result_page.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
+import 'package:math_mistakes/shared/error_message.dart';
 
 class MyAssignmentsPage extends StatelessWidget {
   const MyAssignmentsPage({super.key});
@@ -50,6 +52,8 @@ class _AssignmentCard extends StatelessWidget {
     final lines = <String>[
       if (item.className.isNotEmpty) item.className,
       if (item.kpName.isNotEmpty) '知识点：${item.kpName}',
+      if (item.isBankPaper)
+        '题库试卷：${item.bankPaperTitle}（修订 ${item.bankPaperRevision}）',
       if (item.dueAt != null) '截止：${formatDateTime(item.dueAt!)}',
       if (finished && (mine?.hasScore ?? false))
         '得分：${mine!.score.toStringAsFixed(0)}'
@@ -62,19 +66,47 @@ class _AssignmentCard extends StatelessWidget {
     ];
     return Card(
       key: ValueKey('assignmentCard_${item.id}'),
-      child: ListTile(
-        title: Text(item.title.isEmpty ? '作业' : item.title),
-        subtitle: Text(lines.join('\n')),
-        isThreeLine: lines.length > 1,
-        trailing: setId.isEmpty || (item.withdrawn && !finished)
-            ? null
-            : FilledButton(
-                key: ValueKey('startAssignment_${item.id}'),
-                onPressed: () => _start(context, setId, finished),
-                child: Text(finished ? '查看结果' : '开始'),
-              ),
+      child: Column(
+        children: [
+          ListTile(
+            title: Text(item.title.isEmpty ? '作业' : item.title),
+            subtitle: Text(lines.join('\n')),
+            isThreeLine: lines.length > 1,
+            trailing: setId.isEmpty || (item.withdrawn && !finished)
+                ? null
+                : FilledButton(
+                    key: ValueKey('startAssignment_${item.id}'),
+                    onPressed: () => _start(context, setId, finished),
+                    child: Text(finished ? '查看结果' : '开始'),
+                  ),
+          ),
+          if (item.isBankPaper &&
+              item.answerReviewEnabled &&
+              !item.withdrawn &&
+              mine != null)
+            SwitchListTile(
+              value: mine.answerShared,
+              onChanged: (value) => _share(context, value),
+              title: const Text('允许本班教师查看我的作答并评分'),
+              subtitle: const Text('可撤回；撤回后教师不能继续读取，未授权时不上传额外作答内容'),
+            ),
+        ],
       ),
     );
+  }
+
+  Future<void> _share(BuildContext context, bool shared) async {
+    try {
+      final app = AppScope.repositoryOf(context);
+      final repository = CompetitionRepository(
+        app.notebookRequest,
+        () => app.notebookScope,
+      );
+      await repository.setAssignmentAnswerShare(item.id, shared);
+      await onChanged();
+    } catch (error) {
+      if (context.mounted) showMessage(context, friendlyErrorMessage(error));
+    }
   }
 
   Future<void> _start(BuildContext context, String setId, bool finished) async {

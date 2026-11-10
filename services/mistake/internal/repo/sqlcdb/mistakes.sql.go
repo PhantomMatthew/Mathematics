@@ -20,7 +20,7 @@ SET content = (content || $3::jsonb) ||
     ocr_status = 'DONE', ocr_result_applied = true
 WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
   AND NOT ocr_result_applied AND NOT ocr_confirmed
-RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
+RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, provenance
 `
 
 type ApplyRecognizedContentParams struct {
@@ -51,14 +51,31 @@ func (q *Queries) ApplyRecognizedContent(ctx context.Context, arg ApplyRecognize
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
 		&i.ArchivedAt,
+		&i.Provenance,
 	)
 	return i, err
+}
+
+const attachMistakeTags = `-- name: AttachMistakeTags :exec
+INSERT INTO mistake_tags (mistake_id, tag_id)
+SELECT $1, unnest($2::uuid[])
+ON CONFLICT (mistake_id, tag_id) DO UPDATE SET deleted_at = NULL
+`
+
+type AttachMistakeTagsParams struct {
+	MistakeID uuid.UUID   `json:"mistake_id"`
+	TagIds    []uuid.UUID `json:"tag_ids"`
+}
+
+func (q *Queries) AttachMistakeTags(ctx context.Context, arg AttachMistakeTagsParams) error {
+	_, err := q.db.Exec(ctx, attachMistakeTags, arg.MistakeID, arg.TagIds)
+	return err
 }
 
 const confirmMistakeOcr = `-- name: ConfirmMistakeOcr :one
 UPDATE mistakes SET content = $3, ocr_status = 'DONE', ocr_confirmed = true
 WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
-RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
+RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, provenance
 `
 
 type ConfirmMistakeOcrParams struct {
@@ -90,6 +107,7 @@ func (q *Queries) ConfirmMistakeOcr(ctx context.Context, arg ConfirmMistakeOcrPa
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
 		&i.ArchivedAt,
+		&i.Provenance,
 	)
 	return i, err
 }
@@ -203,7 +221,7 @@ func (q *Queries) GetKpStats(ctx context.Context, arg GetKpStatsParams) ([]GetKp
 }
 
 const getMistake = `-- name: GetMistake :one
-SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at FROM mistakes
+SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, provenance FROM mistakes
 WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
 `
 
@@ -233,6 +251,7 @@ func (q *Queries) GetMistake(ctx context.Context, arg GetMistakeParams) (Mistake
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
 		&i.ArchivedAt,
+		&i.Provenance,
 	)
 	return i, err
 }
@@ -273,9 +292,9 @@ func (q *Queries) GetMistakeForUpdate(ctx context.Context, arg GetMistakeForUpda
 }
 
 const insertMistake = `-- name: InsertMistake :one
-INSERT INTO mistakes (id, user_id, subject_id, content, source, difficulty, ocr_confirmed)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
+INSERT INTO mistakes (id, user_id, subject_id, content, source, difficulty, ocr_confirmed, provenance)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, provenance
 `
 
 type InsertMistakeParams struct {
@@ -286,6 +305,7 @@ type InsertMistakeParams struct {
 	Source       pgtype.Text `json:"source"`
 	Difficulty   pgtype.Int2 `json:"difficulty"`
 	OcrConfirmed bool        `json:"ocr_confirmed"`
+	Provenance   []byte      `json:"provenance"`
 }
 
 func (q *Queries) InsertMistake(ctx context.Context, arg InsertMistakeParams) (Mistake, error) {
@@ -297,6 +317,7 @@ func (q *Queries) InsertMistake(ctx context.Context, arg InsertMistakeParams) (M
 		arg.Source,
 		arg.Difficulty,
 		arg.OcrConfirmed,
+		arg.Provenance,
 	)
 	var i Mistake
 	err := row.Scan(
@@ -317,15 +338,16 @@ func (q *Queries) InsertMistake(ctx context.Context, arg InsertMistakeParams) (M
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
 		&i.ArchivedAt,
+		&i.Provenance,
 	)
 	return i, err
 }
 
 const insertMistakeIdempotent = `-- name: InsertMistakeIdempotent :one
-INSERT INTO mistakes (id, user_id, subject_id, content, source, difficulty, ocr_confirmed)
-VALUES ($1, $2, $3, $4, $5, $6, true)
+INSERT INTO mistakes (id, user_id, subject_id, content, source, difficulty, ocr_confirmed, provenance)
+VALUES ($1, $2, $3, $4, $5, $6, true, $7)
 ON CONFLICT (id) DO NOTHING
-RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
+RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, provenance
 `
 
 type InsertMistakeIdempotentParams struct {
@@ -335,9 +357,11 @@ type InsertMistakeIdempotentParams struct {
 	Content    []byte      `json:"content"`
 	Source     pgtype.Text `json:"source"`
 	Difficulty pgtype.Int2 `json:"difficulty"`
+	Provenance []byte      `json:"provenance"`
 }
 
-// 跨服务创建（CreateMistake RPC）：调用方生成 UUID，重复调用返回既有记录
+// 跨服务创建（CreateMistake RPC）：调用方生成 UUID，重复调用返回既有记录。
+// 冲突时不改写出处。
 func (q *Queries) InsertMistakeIdempotent(ctx context.Context, arg InsertMistakeIdempotentParams) (Mistake, error) {
 	row := q.db.QueryRow(ctx, insertMistakeIdempotent,
 		arg.ID,
@@ -346,6 +370,7 @@ func (q *Queries) InsertMistakeIdempotent(ctx context.Context, arg InsertMistake
 		arg.Content,
 		arg.Source,
 		arg.Difficulty,
+		arg.Provenance,
 	)
 	var i Mistake
 	err := row.Scan(
@@ -366,6 +391,7 @@ func (q *Queries) InsertMistakeIdempotent(ctx context.Context, arg InsertMistake
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
 		&i.ArchivedAt,
+		&i.Provenance,
 	)
 	return i, err
 }
@@ -504,7 +530,7 @@ func (q *Queries) ListMistakeTagsByIDs(ctx context.Context, dollar_1 []uuid.UUID
 }
 
 const listMistakesBySubject = `-- name: ListMistakesBySubject :many
-SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at FROM mistakes
+SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, provenance FROM mistakes
 WHERE user_id = $1 AND subject_id = $2 AND deleted_at IS NULL
 ORDER BY created_at DESC
 LIMIT $3 OFFSET $4
@@ -549,6 +575,7 @@ func (q *Queries) ListMistakesBySubject(ctx context.Context, arg ListMistakesByS
 			&i.OcrResultApplied,
 			&i.OcrConfirmed,
 			&i.ArchivedAt,
+			&i.Provenance,
 		); err != nil {
 			return nil, err
 		}
@@ -561,7 +588,7 @@ func (q *Queries) ListMistakesBySubject(ctx context.Context, arg ListMistakesByS
 }
 
 const listMistakesFiltered = `-- name: ListMistakesFiltered :many
-SELECT m.id, m.user_id, m.subject_id, m.content, m.mastery, m.ocr_status, m.source, m.difficulty, m.search_vector, m.created_at, m.updated_at, m.deleted_at, m.sync_seq, m.mastery_changed_at, m.ocr_result_applied, m.ocr_confirmed, m.archived_at FROM mistakes m
+SELECT m.id, m.user_id, m.subject_id, m.content, m.mastery, m.ocr_status, m.source, m.difficulty, m.search_vector, m.created_at, m.updated_at, m.deleted_at, m.sync_seq, m.mastery_changed_at, m.ocr_result_applied, m.ocr_confirmed, m.archived_at, m.provenance FROM mistakes m
 WHERE m.user_id = $1
   AND m.deleted_at IS NULL
   AND ($2::smallint = 0 OR m.subject_id = $2)
@@ -657,7 +684,38 @@ func (q *Queries) ListMistakesFiltered(ctx context.Context, arg ListMistakesFilt
 			&i.OcrResultApplied,
 			&i.OcrConfirmed,
 			&i.ArchivedAt,
+			&i.Provenance,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSystemTagsByVocabCodes = `-- name: ListSystemTagsByVocabCodes :many
+SELECT id, vocab_code FROM tags
+WHERE user_id IS NULL AND deleted_at IS NULL AND vocab_code = ANY($1::text[])
+`
+
+type ListSystemTagsByVocabCodesRow struct {
+	ID        uuid.UUID   `json:"id"`
+	VocabCode pgtype.Text `json:"vocab_code"`
+}
+
+func (q *Queries) ListSystemTagsByVocabCodes(ctx context.Context, codes []string) ([]ListSystemTagsByVocabCodesRow, error) {
+	rows, err := q.db.Query(ctx, listSystemTagsByVocabCodes, codes)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListSystemTagsByVocabCodesRow
+	for rows.Next() {
+		var i ListSystemTagsByVocabCodesRow
+		if err := rows.Scan(&i.ID, &i.VocabCode); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -687,8 +745,8 @@ func (q *Queries) MinMistakeSyncSeq(ctx context.Context, userID uuid.UUID) (int6
 }
 
 const pullMistakeChanges = `-- name: PullMistakeChanges :many
-SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at FROM (
-    SELECT DISTINCT ON (id) id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
+SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, provenance FROM (
+    SELECT DISTINCT ON (id) id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, provenance
     FROM mistakes
     WHERE user_id = $1 AND sync_seq > $2
     ORDER BY id, sync_seq DESC
@@ -732,6 +790,7 @@ func (q *Queries) PullMistakeChanges(ctx context.Context, arg PullMistakeChanges
 			&i.OcrResultApplied,
 			&i.OcrConfirmed,
 			&i.ArchivedAt,
+			&i.Provenance,
 		); err != nil {
 			return nil, err
 		}
@@ -794,7 +853,7 @@ func (q *Queries) ReplaceMistakeTags(ctx context.Context, arg ReplaceMistakeTags
 }
 
 const searchMistakes = `-- name: SearchMistakes :many
-SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, q, ts_rank(search_vector, q) AS rank
+SELECT id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, provenance, q, ts_rank(search_vector, q) AS rank
 FROM mistakes, to_tsquery('simple', $3) q
 WHERE mistakes.user_id = $1
   AND mistakes.subject_id = $2
@@ -829,6 +888,7 @@ type SearchMistakesRow struct {
 	OcrResultApplied bool               `json:"ocr_result_applied"`
 	OcrConfirmed     bool               `json:"ocr_confirmed"`
 	ArchivedAt       pgtype.Timestamptz `json:"archived_at"`
+	Provenance       []byte             `json:"provenance"`
 	Q                interface{}        `json:"q"`
 	Rank             float32            `json:"rank"`
 }
@@ -866,6 +926,7 @@ func (q *Queries) SearchMistakes(ctx context.Context, arg SearchMistakesParams) 
 			&i.OcrResultApplied,
 			&i.OcrConfirmed,
 			&i.ArchivedAt,
+			&i.Provenance,
 			&i.Q,
 			&i.Rank,
 		); err != nil {
@@ -994,24 +1055,28 @@ const updateMistakeByPush = `-- name: UpdateMistakeByPush :one
 UPDATE mistakes
 SET subject_id = $3, content = $4, source = $5, difficulty = $6, deleted_at = NULL,
     ocr_confirmed = ocr_confirmed OR content IS DISTINCT FROM $4::jsonb,
-    ocr_status = CASE WHEN content IS DISTINCT FROM $4::jsonb THEN 'DONE'::ocr_status ELSE ocr_status END
+    ocr_status = CASE WHEN content IS DISTINCT FROM $4::jsonb THEN 'DONE'::ocr_status ELSE ocr_status END,
+    provenance = CASE WHEN $7::bool THEN $8::jsonb ELSE provenance END
 WHERE id = $1 AND user_id = $2
-RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at
+RETURNING id, user_id, subject_id, content, mastery, ocr_status, source, difficulty, search_vector, created_at, updated_at, deleted_at, sync_seq, mastery_changed_at, ocr_result_applied, ocr_confirmed, archived_at, provenance
 `
 
 type UpdateMistakeByPushParams struct {
-	ID         uuid.UUID   `json:"id"`
-	UserID     uuid.UUID   `json:"user_id"`
-	SubjectID  int16       `json:"subject_id"`
-	Content    []byte      `json:"content"`
-	Source     pgtype.Text `json:"source"`
-	Difficulty pgtype.Int2 `json:"difficulty"`
+	ID            uuid.UUID   `json:"id"`
+	UserID        uuid.UUID   `json:"user_id"`
+	SubjectID     int16       `json:"subject_id"`
+	Content       []byte      `json:"content"`
+	Source        pgtype.Text `json:"source"`
+	Difficulty    pgtype.Int2 `json:"difficulty"`
+	ProvenanceSet bool        `json:"provenance_set"`
+	Provenance    []byte      `json:"provenance"`
 }
 
-// 客户端可写字段白名单：content/source/difficulty/subject_id
+// 客户端可写字段白名单：content/source/difficulty/subject_id/provenance
 // mastery/ocr_status 由服务端流程（复习引擎/OCR）维护，客户端不可改
 // deleted_at = NULL：tombstone 复活（对齐 tags.sql UpdateTagByPush；
 // LWW 裁决客户端更新更新时同条 UPDATE 顺带摘除墓碑）
+// provenance_set 为 false 时不改出处（旧客户端全量 push 不会清空出处）
 func (q *Queries) UpdateMistakeByPush(ctx context.Context, arg UpdateMistakeByPushParams) (Mistake, error) {
 	row := q.db.QueryRow(ctx, updateMistakeByPush,
 		arg.ID,
@@ -1020,6 +1085,8 @@ func (q *Queries) UpdateMistakeByPush(ctx context.Context, arg UpdateMistakeByPu
 		arg.Content,
 		arg.Source,
 		arg.Difficulty,
+		arg.ProvenanceSet,
+		arg.Provenance,
 	)
 	var i Mistake
 	err := row.Scan(
@@ -1040,6 +1107,7 @@ func (q *Queries) UpdateMistakeByPush(ctx context.Context, arg UpdateMistakeByPu
 		&i.OcrResultApplied,
 		&i.OcrConfirmed,
 		&i.ArchivedAt,
+		&i.Provenance,
 	)
 	return i, err
 }

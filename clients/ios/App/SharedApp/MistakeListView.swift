@@ -875,6 +875,16 @@ private struct MistakeDetailContent: View {
                 Text(analysis)
                     .foregroundStyle(.secondary)
             }
+            if let provenance = vm.mistake.provenance, !provenance.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("题库出处").font(.caption.bold())
+                    ForEach(provenance.keys.sorted(), id: \.self) { key in
+                        Text("\(provenanceLabel(key))：\(provenance[key]?.displayText ?? "")")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
 
             if vm.mistake.ocrStatus == .recognizing {
                 Label("OCR 识别中…", systemImage: "text.viewfinder")
@@ -1096,6 +1106,20 @@ private struct MistakeEditorView: View {
                 }
             }
         }
+    }
+}
+
+private func provenanceLabel(_ key: String) -> String {
+    switch key {
+    case "bank_content_id": return "题库内容 ID"
+    case "bank_revision": return "题库修订"
+    case "part_label": return "小问"
+    case "contest_code": return "赛事代码"
+    case "year": return "年份"
+    case "round": return "轮次"
+    case "problem_number": return "题号"
+    case "source_title": return "来源"
+    default: return key
     }
 }
 

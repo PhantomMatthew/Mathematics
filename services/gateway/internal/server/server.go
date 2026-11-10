@@ -124,6 +124,7 @@ func (s *Server) routes() {
 	s.registerStudyRoutes()
 	s.registerPriorityLearningRoutes()
 	s.registerLearningCoordinationRoutes()
+	s.registerCompetitionRoutes()
 	s.registerFamilyRoutes()
 	s.registerCaptureRoutes()
 	// auth（登录类，上游白名单免鉴权）
@@ -231,6 +232,9 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /assignments/{id}/redispatch", s.handleRedispatchAssignment)
 	s.mux.HandleFunc("POST /assignments/{id}/withdraw", s.handleWithdrawAssignment)
 	s.mux.HandleFunc("GET /me/assignments", s.handleListMyAssignments)
+	s.mux.HandleFunc("PUT /me/assignments/{id}/answer-share", s.handleSetAnswerShare)
+	s.mux.HandleFunc("GET /assignments/{id}/students/{student_id}/answers", s.handleListAssignmentAnswers)
+	s.mux.HandleFunc("POST /assignments/{id}/students/{student_id}/answers/{attempt_id}/review", s.handleReviewAssignmentAnswer)
 }
 
 // ---------- 中间件 ----------

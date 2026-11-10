@@ -9,6 +9,7 @@ package knowledgev1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -2024,11 +2025,1517 @@ func (x *CatalogPullResponse) GetEtag() string {
 	return ""
 }
 
+// ---- 竞赛轨道 ----
+type CompetitionLevel struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"` // junior-league
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	SortOrder     int32                  `protobuf:"varint,3,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	Stages        []string               `protobuf:"bytes,4,rep,name=stages,proto3" json:"stages,omitempty"` // primary / junior / senior
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompetitionLevel) Reset() {
+	*x = CompetitionLevel{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompetitionLevel) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompetitionLevel) ProtoMessage() {}
+
+func (x *CompetitionLevel) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompetitionLevel.ProtoReflect.Descriptor instead.
+func (*CompetitionLevel) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *CompetitionLevel) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *CompetitionLevel) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CompetitionLevel) GetSortOrder() int32 {
+	if x != nil {
+		return x.SortOrder
+	}
+	return 0
+}
+
+func (x *CompetitionLevel) GetStages() []string {
+	if x != nil {
+		return x.Stages
+	}
+	return nil
+}
+
+type CompetitionTrack struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	SubjectId     int32                  `protobuf:"varint,2,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
+	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"` // math-olympiad
+	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Levels        []*CompetitionLevel    `protobuf:"bytes,5,rep,name=levels,proto3" json:"levels,omitempty"`
+	SortOrder     int32                  `protobuf:"varint,6,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	Version       string                 `protobuf:"bytes,7,opt,name=version,proto3" json:"version,omitempty"`
+	ReviewStatus  string                 `protobuf:"bytes,8,opt,name=review_status,json=reviewStatus,proto3" json:"review_status,omitempty"` // draft / unreviewed / reviewed
+	Joined        bool                   `protobuf:"varint,9,opt,name=joined,proto3" json:"joined,omitempty"`                                // 当前用户是否已加入
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompetitionTrack) Reset() {
+	*x = CompetitionTrack{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompetitionTrack) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompetitionTrack) ProtoMessage() {}
+
+func (x *CompetitionTrack) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompetitionTrack.ProtoReflect.Descriptor instead.
+func (*CompetitionTrack) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *CompetitionTrack) GetId() int32 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *CompetitionTrack) GetSubjectId() int32 {
+	if x != nil {
+		return x.SubjectId
+	}
+	return 0
+}
+
+func (x *CompetitionTrack) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *CompetitionTrack) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CompetitionTrack) GetLevels() []*CompetitionLevel {
+	if x != nil {
+		return x.Levels
+	}
+	return nil
+}
+
+func (x *CompetitionTrack) GetSortOrder() int32 {
+	if x != nil {
+		return x.SortOrder
+	}
+	return 0
+}
+
+func (x *CompetitionTrack) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *CompetitionTrack) GetReviewStatus() string {
+	if x != nil {
+		return x.ReviewStatus
+	}
+	return ""
+}
+
+func (x *CompetitionTrack) GetJoined() bool {
+	if x != nil {
+		return x.Joined
+	}
+	return false
+}
+
+type CompetitionAccess struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Allowed       bool                   `protobuf:"varint,1,opt,name=allowed,proto3" json:"allowed,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"` // COMPETITION_DISABLED / COMPETITION_STAGE_DISABLED
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompetitionAccess) Reset() {
+	*x = CompetitionAccess{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompetitionAccess) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompetitionAccess) ProtoMessage() {}
+
+func (x *CompetitionAccess) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompetitionAccess.ProtoReflect.Descriptor instead.
+func (*CompetitionAccess) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *CompetitionAccess) GetAllowed() bool {
+	if x != nil {
+		return x.Allowed
+	}
+	return false
+}
+
+func (x *CompetitionAccess) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type ListCompetitionTracksRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SubjectId     int32                  `protobuf:"varint,1,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"` // 0 = 全部学科
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCompetitionTracksRequest) Reset() {
+	*x = ListCompetitionTracksRequest{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCompetitionTracksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCompetitionTracksRequest) ProtoMessage() {}
+
+func (x *ListCompetitionTracksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCompetitionTracksRequest.ProtoReflect.Descriptor instead.
+func (*ListCompetitionTracksRequest) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *ListCompetitionTracksRequest) GetSubjectId() int32 {
+	if x != nil {
+		return x.SubjectId
+	}
+	return 0
+}
+
+type ListCompetitionTracksResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tracks        []*CompetitionTrack    `protobuf:"bytes,1,rep,name=tracks,proto3" json:"tracks,omitempty"` // access.allowed=false 时为空
+	Access        *CompetitionAccess     `protobuf:"bytes,2,opt,name=access,proto3" json:"access,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCompetitionTracksResponse) Reset() {
+	*x = ListCompetitionTracksResponse{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCompetitionTracksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCompetitionTracksResponse) ProtoMessage() {}
+
+func (x *ListCompetitionTracksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCompetitionTracksResponse.ProtoReflect.Descriptor instead.
+func (*ListCompetitionTracksResponse) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *ListCompetitionTracksResponse) GetTracks() []*CompetitionTrack {
+	if x != nil {
+		return x.Tracks
+	}
+	return nil
+}
+
+func (x *ListCompetitionTracksResponse) GetAccess() *CompetitionAccess {
+	if x != nil {
+		return x.Access
+	}
+	return nil
+}
+
+type SetCompetitionEnrollmentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TrackId       int32                  `protobuf:"varint,1,opt,name=track_id,json=trackId,proto3" json:"track_id,omitempty"`
+	Joined        bool                   `protobuf:"varint,2,opt,name=joined,proto3" json:"joined,omitempty"` // false = 退出
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetCompetitionEnrollmentRequest) Reset() {
+	*x = SetCompetitionEnrollmentRequest{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetCompetitionEnrollmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetCompetitionEnrollmentRequest) ProtoMessage() {}
+
+func (x *SetCompetitionEnrollmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetCompetitionEnrollmentRequest.ProtoReflect.Descriptor instead.
+func (*SetCompetitionEnrollmentRequest) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *SetCompetitionEnrollmentRequest) GetTrackId() int32 {
+	if x != nil {
+		return x.TrackId
+	}
+	return 0
+}
+
+func (x *SetCompetitionEnrollmentRequest) GetJoined() bool {
+	if x != nil {
+		return x.Joined
+	}
+	return false
+}
+
+type SetCompetitionEnrollmentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Track         *CompetitionTrack      `protobuf:"bytes,1,opt,name=track,proto3" json:"track,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetCompetitionEnrollmentResponse) Reset() {
+	*x = SetCompetitionEnrollmentResponse{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetCompetitionEnrollmentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetCompetitionEnrollmentResponse) ProtoMessage() {}
+
+func (x *SetCompetitionEnrollmentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetCompetitionEnrollmentResponse.ProtoReflect.Descriptor instead.
+func (*SetCompetitionEnrollmentResponse) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *SetCompetitionEnrollmentResponse) GetTrack() *CompetitionTrack {
+	if x != nil {
+		return x.Track
+	}
+	return nil
+}
+
+type CompetitionNode struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Id               int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Code             string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"` // math.comp.matholympiad.1.1.1
+	SubjectId        int32                  `protobuf:"varint,3,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
+	TrackId          int32                  `protobuf:"varint,4,opt,name=track_id,json=trackId,proto3" json:"track_id,omitempty"`
+	ParentId         *int64                 `protobuf:"varint,5,opt,name=parent_id,json=parentId,proto3,oneof" json:"parent_id,omitempty"`
+	Name             string                 `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"`
+	Level            int32                  `protobuf:"varint,7,opt,name=level,proto3" json:"level,omitempty"` // 1章 2节 3知识点
+	SortOrder        int32                  `protobuf:"varint,8,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	CompetitionLevel string                 `protobuf:"bytes,9,opt,name=competition_level,json=competitionLevel,proto3" json:"competition_level,omitempty"` // 仅第 3 级节点
+	Summary          string                 `protobuf:"bytes,10,opt,name=summary,proto3" json:"summary,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *CompetitionNode) Reset() {
+	*x = CompetitionNode{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompetitionNode) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompetitionNode) ProtoMessage() {}
+
+func (x *CompetitionNode) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompetitionNode.ProtoReflect.Descriptor instead.
+func (*CompetitionNode) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *CompetitionNode) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *CompetitionNode) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *CompetitionNode) GetSubjectId() int32 {
+	if x != nil {
+		return x.SubjectId
+	}
+	return 0
+}
+
+func (x *CompetitionNode) GetTrackId() int32 {
+	if x != nil {
+		return x.TrackId
+	}
+	return 0
+}
+
+func (x *CompetitionNode) GetParentId() int64 {
+	if x != nil && x.ParentId != nil {
+		return *x.ParentId
+	}
+	return 0
+}
+
+func (x *CompetitionNode) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CompetitionNode) GetLevel() int32 {
+	if x != nil {
+		return x.Level
+	}
+	return 0
+}
+
+func (x *CompetitionNode) GetSortOrder() int32 {
+	if x != nil {
+		return x.SortOrder
+	}
+	return 0
+}
+
+func (x *CompetitionNode) GetCompetitionLevel() string {
+	if x != nil {
+		return x.CompetitionLevel
+	}
+	return ""
+}
+
+func (x *CompetitionNode) GetSummary() string {
+	if x != nil {
+		return x.Summary
+	}
+	return ""
+}
+
+type CompetitionEdge struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Id                int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	FromKp            int64                  `protobuf:"varint,2,opt,name=from_kp,json=fromKp,proto3" json:"from_kp,omitempty"`
+	ToKp              int64                  `protobuf:"varint,3,opt,name=to_kp,json=toKp,proto3" json:"to_kp,omitempty"`
+	Type              string                 `protobuf:"bytes,4,opt,name=type,proto3" json:"type,omitempty"` // PREREQUISITE / RELATED / EXTENDS
+	Weight            float32                `protobuf:"fixed32,5,opt,name=weight,proto3" json:"weight,omitempty"`
+	FromName          string                 `protobuf:"bytes,6,opt,name=from_name,json=fromName,proto3" json:"from_name,omitempty"`
+	ToName            string                 `protobuf:"bytes,7,opt,name=to_name,json=toName,proto3" json:"to_name,omitempty"`
+	CrossesCurriculum bool                   `protobuf:"varint,8,opt,name=crosses_curriculum,json=crossesCurriculum,proto3" json:"crosses_curriculum,omitempty"` // 一端为课内知识点
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *CompetitionEdge) Reset() {
+	*x = CompetitionEdge{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompetitionEdge) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompetitionEdge) ProtoMessage() {}
+
+func (x *CompetitionEdge) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompetitionEdge.ProtoReflect.Descriptor instead.
+func (*CompetitionEdge) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *CompetitionEdge) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *CompetitionEdge) GetFromKp() int64 {
+	if x != nil {
+		return x.FromKp
+	}
+	return 0
+}
+
+func (x *CompetitionEdge) GetToKp() int64 {
+	if x != nil {
+		return x.ToKp
+	}
+	return 0
+}
+
+func (x *CompetitionEdge) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *CompetitionEdge) GetWeight() float32 {
+	if x != nil {
+		return x.Weight
+	}
+	return 0
+}
+
+func (x *CompetitionEdge) GetFromName() string {
+	if x != nil {
+		return x.FromName
+	}
+	return ""
+}
+
+func (x *CompetitionEdge) GetToName() string {
+	if x != nil {
+		return x.ToName
+	}
+	return ""
+}
+
+func (x *CompetitionEdge) GetCrossesCurriculum() bool {
+	if x != nil {
+		return x.CrossesCurriculum
+	}
+	return false
+}
+
+type GetCompetitionTreeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TrackId       int32                  `protobuf:"varint,1,opt,name=track_id,json=trackId,proto3" json:"track_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCompetitionTreeRequest) Reset() {
+	*x = GetCompetitionTreeRequest{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCompetitionTreeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCompetitionTreeRequest) ProtoMessage() {}
+
+func (x *GetCompetitionTreeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCompetitionTreeRequest.ProtoReflect.Descriptor instead.
+func (*GetCompetitionTreeRequest) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *GetCompetitionTreeRequest) GetTrackId() int32 {
+	if x != nil {
+		return x.TrackId
+	}
+	return 0
+}
+
+type GetCompetitionTreeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Track         *CompetitionTrack      `protobuf:"bytes,1,opt,name=track,proto3" json:"track,omitempty"`
+	Nodes         []*CompetitionNode     `protobuf:"bytes,2,rep,name=nodes,proto3" json:"nodes,omitempty"` // 按 level, sort_order 平铺，parent_id 组树
+	Edges         []*CompetitionEdge     `protobuf:"bytes,3,rep,name=edges,proto3" json:"edges,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCompetitionTreeResponse) Reset() {
+	*x = GetCompetitionTreeResponse{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCompetitionTreeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCompetitionTreeResponse) ProtoMessage() {}
+
+func (x *GetCompetitionTreeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCompetitionTreeResponse.ProtoReflect.Descriptor instead.
+func (*GetCompetitionTreeResponse) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *GetCompetitionTreeResponse) GetTrack() *CompetitionTrack {
+	if x != nil {
+		return x.Track
+	}
+	return nil
+}
+
+func (x *GetCompetitionTreeResponse) GetNodes() []*CompetitionNode {
+	if x != nil {
+		return x.Nodes
+	}
+	return nil
+}
+
+func (x *GetCompetitionTreeResponse) GetEdges() []*CompetitionEdge {
+	if x != nil {
+		return x.Edges
+	}
+	return nil
+}
+
+type CompetitionTag struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Id             int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Code           string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`   // contest.math.cmo / topic.math.algebra
+	Facet          string                 `protobuf:"bytes,3,opt,name=facet,proto3" json:"facet,omitempty"` // contest / topic
+	SubjectId      int32                  `protobuf:"varint,4,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
+	TrackId        int32                  `protobuf:"varint,5,opt,name=track_id,json=trackId,proto3" json:"track_id,omitempty"` // 0 = 未关联轨道
+	Name           string                 `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"`
+	Organizer      string                 `protobuf:"bytes,7,opt,name=organizer,proto3" json:"organizer,omitempty"`
+	Stages         []string               `protobuf:"bytes,8,rep,name=stages,proto3" json:"stages,omitempty"`
+	WhitelistYears []int32                `protobuf:"varint,9,rep,packed,name=whitelist_years,json=whitelistYears,proto3" json:"whitelist_years,omitempty"`
+	Visibility     string                 `protobuf:"bytes,10,opt,name=visibility,proto3" json:"visibility,omitempty"` // visible / hidden / disabled
+	Origin         string                 `protobuf:"bytes,11,opt,name=origin,proto3" json:"origin,omitempty"`         // seed / proposal
+	SortOrder      int32                  `protobuf:"varint,12,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	Deprecated     bool                   `protobuf:"varint,13,opt,name=deprecated,proto3" json:"deprecated,omitempty"`
+	UpdatedAt      *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CompetitionTag) Reset() {
+	*x = CompetitionTag{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompetitionTag) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompetitionTag) ProtoMessage() {}
+
+func (x *CompetitionTag) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompetitionTag.ProtoReflect.Descriptor instead.
+func (*CompetitionTag) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *CompetitionTag) GetId() int32 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *CompetitionTag) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *CompetitionTag) GetFacet() string {
+	if x != nil {
+		return x.Facet
+	}
+	return ""
+}
+
+func (x *CompetitionTag) GetSubjectId() int32 {
+	if x != nil {
+		return x.SubjectId
+	}
+	return 0
+}
+
+func (x *CompetitionTag) GetTrackId() int32 {
+	if x != nil {
+		return x.TrackId
+	}
+	return 0
+}
+
+func (x *CompetitionTag) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CompetitionTag) GetOrganizer() string {
+	if x != nil {
+		return x.Organizer
+	}
+	return ""
+}
+
+func (x *CompetitionTag) GetStages() []string {
+	if x != nil {
+		return x.Stages
+	}
+	return nil
+}
+
+func (x *CompetitionTag) GetWhitelistYears() []int32 {
+	if x != nil {
+		return x.WhitelistYears
+	}
+	return nil
+}
+
+func (x *CompetitionTag) GetVisibility() string {
+	if x != nil {
+		return x.Visibility
+	}
+	return ""
+}
+
+func (x *CompetitionTag) GetOrigin() string {
+	if x != nil {
+		return x.Origin
+	}
+	return ""
+}
+
+func (x *CompetitionTag) GetSortOrder() int32 {
+	if x != nil {
+		return x.SortOrder
+	}
+	return 0
+}
+
+func (x *CompetitionTag) GetDeprecated() bool {
+	if x != nil {
+		return x.Deprecated
+	}
+	return false
+}
+
+func (x *CompetitionTag) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type ListCompetitionTagsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SubjectId     int32                  `protobuf:"varint,1,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"` // 0 = 全部学科
+	Facet         string                 `protobuf:"bytes,2,opt,name=facet,proto3" json:"facet,omitempty"`                           // 空 = 全部
+	Cursor        string                 `protobuf:"bytes,3,opt,name=cursor,proto3" json:"cursor,omitempty"`
+	Limit         int32                  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"` // 默认 50，上限 200
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCompetitionTagsRequest) Reset() {
+	*x = ListCompetitionTagsRequest{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCompetitionTagsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCompetitionTagsRequest) ProtoMessage() {}
+
+func (x *ListCompetitionTagsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCompetitionTagsRequest.ProtoReflect.Descriptor instead.
+func (*ListCompetitionTagsRequest) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *ListCompetitionTagsRequest) GetSubjectId() int32 {
+	if x != nil {
+		return x.SubjectId
+	}
+	return 0
+}
+
+func (x *ListCompetitionTagsRequest) GetFacet() string {
+	if x != nil {
+		return x.Facet
+	}
+	return ""
+}
+
+func (x *ListCompetitionTagsRequest) GetCursor() string {
+	if x != nil {
+		return x.Cursor
+	}
+	return ""
+}
+
+func (x *ListCompetitionTagsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type ListCompetitionTagsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tags          []*CompetitionTag      `protobuf:"bytes,1,rep,name=tags,proto3" json:"tags,omitempty"`
+	NextCursor    string                 `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"` // 空 = 已到末页
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCompetitionTagsResponse) Reset() {
+	*x = ListCompetitionTagsResponse{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCompetitionTagsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCompetitionTagsResponse) ProtoMessage() {}
+
+func (x *ListCompetitionTagsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCompetitionTagsResponse.ProtoReflect.Descriptor instead.
+func (*ListCompetitionTagsResponse) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ListCompetitionTagsResponse) GetTags() []*CompetitionTag {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+func (x *ListCompetitionTagsResponse) GetNextCursor() string {
+	if x != nil {
+		return x.NextCursor
+	}
+	return ""
+}
+
+type MirrorCompetitionTagsRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	AfterUpdatedAt *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=after_updated_at,json=afterUpdatedAt,proto3" json:"after_updated_at,omitempty"` // 缺省 = 从头开始
+	AfterId        int32                  `protobuf:"varint,2,opt,name=after_id,json=afterId,proto3" json:"after_id,omitempty"`
+	Limit          int32                  `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"` // 默认 200，上限 500
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *MirrorCompetitionTagsRequest) Reset() {
+	*x = MirrorCompetitionTagsRequest{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MirrorCompetitionTagsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MirrorCompetitionTagsRequest) ProtoMessage() {}
+
+func (x *MirrorCompetitionTagsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MirrorCompetitionTagsRequest.ProtoReflect.Descriptor instead.
+func (*MirrorCompetitionTagsRequest) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *MirrorCompetitionTagsRequest) GetAfterUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.AfterUpdatedAt
+	}
+	return nil
+}
+
+func (x *MirrorCompetitionTagsRequest) GetAfterId() int32 {
+	if x != nil {
+		return x.AfterId
+	}
+	return 0
+}
+
+func (x *MirrorCompetitionTagsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type MirrorCompetitionTagsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tags          []*CompetitionTag      `protobuf:"bytes,1,rep,name=tags,proto3" json:"tags,omitempty"`
+	HasMore       bool                   `protobuf:"varint,2,opt,name=has_more,json=hasMore,proto3" json:"has_more,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MirrorCompetitionTagsResponse) Reset() {
+	*x = MirrorCompetitionTagsResponse{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MirrorCompetitionTagsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MirrorCompetitionTagsResponse) ProtoMessage() {}
+
+func (x *MirrorCompetitionTagsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MirrorCompetitionTagsResponse.ProtoReflect.Descriptor instead.
+func (*MirrorCompetitionTagsResponse) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *MirrorCompetitionTagsResponse) GetTags() []*CompetitionTag {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+func (x *MirrorCompetitionTagsResponse) GetHasMore() bool {
+	if x != nil {
+		return x.HasMore
+	}
+	return false
+}
+
+// ---- 题库内容快照（内部） ----
+type ContentItemRef struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ContentId     string                 `protobuf:"bytes,1,opt,name=content_id,json=contentId,proto3" json:"content_id,omitempty"` // UUID
+	Revision      int32                  `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ContentItemRef) Reset() {
+	*x = ContentItemRef{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContentItemRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContentItemRef) ProtoMessage() {}
+
+func (x *ContentItemRef) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContentItemRef.ProtoReflect.Descriptor instead.
+func (*ContentItemRef) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *ContentItemRef) GetContentId() string {
+	if x != nil {
+		return x.ContentId
+	}
+	return ""
+}
+
+func (x *ContentItemRef) GetRevision() int32 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+type GetContentSnapshotRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaperId       string                 `protobuf:"bytes,1,opt,name=paper_id,json=paperId,proto3" json:"paper_id,omitempty"` // 与 problems 二选一
+	PaperRevision int32                  `protobuf:"varint,2,opt,name=paper_revision,json=paperRevision,proto3" json:"paper_revision,omitempty"`
+	Problems      []*ContentItemRef      `protobuf:"bytes,3,rep,name=problems,proto3" json:"problems,omitempty"`
+	MetadataOnly  bool                   `protobuf:"varint,4,opt,name=metadata_only,json=metadataOnly,proto3" json:"metadata_only,omitempty"` // 只返回元数据，跳过学段检查
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetContentSnapshotRequest) Reset() {
+	*x = GetContentSnapshotRequest{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetContentSnapshotRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetContentSnapshotRequest) ProtoMessage() {}
+
+func (x *GetContentSnapshotRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetContentSnapshotRequest.ProtoReflect.Descriptor instead.
+func (*GetContentSnapshotRequest) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *GetContentSnapshotRequest) GetPaperId() string {
+	if x != nil {
+		return x.PaperId
+	}
+	return ""
+}
+
+func (x *GetContentSnapshotRequest) GetPaperRevision() int32 {
+	if x != nil {
+		return x.PaperRevision
+	}
+	return 0
+}
+
+func (x *GetContentSnapshotRequest) GetProblems() []*ContentItemRef {
+	if x != nil {
+		return x.Problems
+	}
+	return nil
+}
+
+func (x *GetContentSnapshotRequest) GetMetadataOnly() bool {
+	if x != nil {
+		return x.MetadataOnly
+	}
+	return false
+}
+
+type ContentPaperSection struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	Items         []*ContentItemRef      `protobuf:"bytes,2,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ContentPaperSection) Reset() {
+	*x = ContentPaperSection{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContentPaperSection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContentPaperSection) ProtoMessage() {}
+
+func (x *ContentPaperSection) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContentPaperSection.ProtoReflect.Descriptor instead.
+func (*ContentPaperSection) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *ContentPaperSection) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *ContentPaperSection) GetItems() []*ContentItemRef {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type ContentPaperSnapshot struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Title           string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	DurationMinutes int32                  `protobuf:"varint,2,opt,name=duration_minutes,json=durationMinutes,proto3" json:"duration_minutes,omitempty"`
+	TotalScore      float64                `protobuf:"fixed64,3,opt,name=total_score,json=totalScore,proto3" json:"total_score,omitempty"`
+	Sections        []*ContentPaperSection `protobuf:"bytes,4,rep,name=sections,proto3" json:"sections,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ContentPaperSnapshot) Reset() {
+	*x = ContentPaperSnapshot{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContentPaperSnapshot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContentPaperSnapshot) ProtoMessage() {}
+
+func (x *ContentPaperSnapshot) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContentPaperSnapshot.ProtoReflect.Descriptor instead.
+func (*ContentPaperSnapshot) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *ContentPaperSnapshot) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *ContentPaperSnapshot) GetDurationMinutes() int32 {
+	if x != nil {
+		return x.DurationMinutes
+	}
+	return 0
+}
+
+func (x *ContentPaperSnapshot) GetTotalScore() float64 {
+	if x != nil {
+		return x.TotalScore
+	}
+	return 0
+}
+
+func (x *ContentPaperSnapshot) GetSections() []*ContentPaperSection {
+	if x != nil {
+		return x.Sections
+	}
+	return nil
+}
+
+type ContentProblemSnapshot struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ContentId     string                 `protobuf:"bytes,1,opt,name=content_id,json=contentId,proto3" json:"content_id,omitempty"`
+	Revision      int32                  `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	Body          []byte                 `protobuf:"bytes,3,opt,name=body,proto3" json:"body,omitempty"` // JSON 编码的题目内容体（含答案与评分细则）
+	TagCodes      []string               `protobuf:"bytes,4,rep,name=tag_codes,json=tagCodes,proto3" json:"tag_codes,omitempty"`
+	KpIds         []int64                `protobuf:"varint,5,rep,packed,name=kp_ids,json=kpIds,proto3" json:"kp_ids,omitempty"`
+	TrackIds      []int32                `protobuf:"varint,6,rep,packed,name=track_ids,json=trackIds,proto3" json:"track_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ContentProblemSnapshot) Reset() {
+	*x = ContentProblemSnapshot{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContentProblemSnapshot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContentProblemSnapshot) ProtoMessage() {}
+
+func (x *ContentProblemSnapshot) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContentProblemSnapshot.ProtoReflect.Descriptor instead.
+func (*ContentProblemSnapshot) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *ContentProblemSnapshot) GetContentId() string {
+	if x != nil {
+		return x.ContentId
+	}
+	return ""
+}
+
+func (x *ContentProblemSnapshot) GetRevision() int32 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *ContentProblemSnapshot) GetBody() []byte {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+func (x *ContentProblemSnapshot) GetTagCodes() []string {
+	if x != nil {
+		return x.TagCodes
+	}
+	return nil
+}
+
+func (x *ContentProblemSnapshot) GetKpIds() []int64 {
+	if x != nil {
+		return x.KpIds
+	}
+	return nil
+}
+
+func (x *ContentProblemSnapshot) GetTrackIds() []int32 {
+	if x != nil {
+		return x.TrackIds
+	}
+	return nil
+}
+
+type GetContentSnapshotResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	SubjectId     int32                     `protobuf:"varint,1,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
+	Paper         *ContentPaperSnapshot     `protobuf:"bytes,2,opt,name=paper,proto3" json:"paper,omitempty"` // 按题目列表取快照时为空
+	Problems      []*ContentProblemSnapshot `protobuf:"bytes,3,rep,name=problems,proto3" json:"problems,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetContentSnapshotResponse) Reset() {
+	*x = GetContentSnapshotResponse{}
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetContentSnapshotResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetContentSnapshotResponse) ProtoMessage() {}
+
+func (x *GetContentSnapshotResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_knowledge_v1_knowledge_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetContentSnapshotResponse.ProtoReflect.Descriptor instead.
+func (*GetContentSnapshotResponse) Descriptor() ([]byte, []int) {
+	return file_knowledge_v1_knowledge_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *GetContentSnapshotResponse) GetSubjectId() int32 {
+	if x != nil {
+		return x.SubjectId
+	}
+	return 0
+}
+
+func (x *GetContentSnapshotResponse) GetPaper() *ContentPaperSnapshot {
+	if x != nil {
+		return x.Paper
+	}
+	return nil
+}
+
+func (x *GetContentSnapshotResponse) GetProblems() []*ContentProblemSnapshot {
+	if x != nil {
+		return x.Problems
+	}
+	return nil
+}
+
 var File_knowledge_v1_knowledge_proto protoreflect.FileDescriptor
 
 const file_knowledge_v1_knowledge_proto_rawDesc = "" +
 	"\n" +
-	"\x1cknowledge/v1/knowledge.proto\x12\fknowledge.v1\"H\n" +
+	"\x1cknowledge/v1/knowledge.proto\x12\fknowledge.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"H\n" +
 	"\x0eContentRequest\x12\x1c\n" +
 	"\toperation\x18\x01 \x01(\tR\toperation\x12\x18\n" +
 	"\apayload\x18\x02 \x01(\fR\apayload\"+\n" +
@@ -2191,13 +3698,147 @@ const file_knowledge_v1_knowledge_proto_rawDesc = "" +
 	"\aversion\x18\x01 \x01(\x03R\aversion\x12#\n" +
 	"\rfull_snapshot\x18\x02 \x01(\bR\ffullSnapshot\x12\x18\n" +
 	"\apayload\x18\x03 \x01(\fR\apayload\x12\x12\n" +
-	"\x04etag\x18\x04 \x01(\tR\x04etag*k\n" +
+	"\x04etag\x18\x04 \x01(\tR\x04etag\"q\n" +
+	"\x10CompetitionLevel\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"sort_order\x18\x03 \x01(\x05R\tsortOrder\x12\x16\n" +
+	"\x06stages\x18\x04 \x03(\tR\x06stages\"\x97\x02\n" +
+	"\x10CompetitionTrack\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x1d\n" +
+	"\n" +
+	"subject_id\x18\x02 \x01(\x05R\tsubjectId\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12\x12\n" +
+	"\x04name\x18\x04 \x01(\tR\x04name\x126\n" +
+	"\x06levels\x18\x05 \x03(\v2\x1e.knowledge.v1.CompetitionLevelR\x06levels\x12\x1d\n" +
+	"\n" +
+	"sort_order\x18\x06 \x01(\x05R\tsortOrder\x12\x18\n" +
+	"\aversion\x18\a \x01(\tR\aversion\x12#\n" +
+	"\rreview_status\x18\b \x01(\tR\freviewStatus\x12\x16\n" +
+	"\x06joined\x18\t \x01(\bR\x06joined\"E\n" +
+	"\x11CompetitionAccess\x12\x18\n" +
+	"\aallowed\x18\x01 \x01(\bR\aallowed\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"=\n" +
+	"\x1cListCompetitionTracksRequest\x12\x1d\n" +
+	"\n" +
+	"subject_id\x18\x01 \x01(\x05R\tsubjectId\"\x90\x01\n" +
+	"\x1dListCompetitionTracksResponse\x126\n" +
+	"\x06tracks\x18\x01 \x03(\v2\x1e.knowledge.v1.CompetitionTrackR\x06tracks\x127\n" +
+	"\x06access\x18\x02 \x01(\v2\x1f.knowledge.v1.CompetitionAccessR\x06access\"T\n" +
+	"\x1fSetCompetitionEnrollmentRequest\x12\x19\n" +
+	"\btrack_id\x18\x01 \x01(\x05R\atrackId\x12\x16\n" +
+	"\x06joined\x18\x02 \x01(\bR\x06joined\"X\n" +
+	" SetCompetitionEnrollmentResponse\x124\n" +
+	"\x05track\x18\x01 \x01(\v2\x1e.knowledge.v1.CompetitionTrackR\x05track\"\xaf\x02\n" +
+	"\x0fCompetitionNode\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12\x1d\n" +
+	"\n" +
+	"subject_id\x18\x03 \x01(\x05R\tsubjectId\x12\x19\n" +
+	"\btrack_id\x18\x04 \x01(\x05R\atrackId\x12 \n" +
+	"\tparent_id\x18\x05 \x01(\x03H\x00R\bparentId\x88\x01\x01\x12\x12\n" +
+	"\x04name\x18\x06 \x01(\tR\x04name\x12\x14\n" +
+	"\x05level\x18\a \x01(\x05R\x05level\x12\x1d\n" +
+	"\n" +
+	"sort_order\x18\b \x01(\x05R\tsortOrder\x12+\n" +
+	"\x11competition_level\x18\t \x01(\tR\x10competitionLevel\x12\x18\n" +
+	"\asummary\x18\n" +
+	" \x01(\tR\asummaryB\f\n" +
+	"\n" +
+	"_parent_id\"\xe0\x01\n" +
+	"\x0fCompetitionEdge\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x17\n" +
+	"\afrom_kp\x18\x02 \x01(\x03R\x06fromKp\x12\x13\n" +
+	"\x05to_kp\x18\x03 \x01(\x03R\x04toKp\x12\x12\n" +
+	"\x04type\x18\x04 \x01(\tR\x04type\x12\x16\n" +
+	"\x06weight\x18\x05 \x01(\x02R\x06weight\x12\x1b\n" +
+	"\tfrom_name\x18\x06 \x01(\tR\bfromName\x12\x17\n" +
+	"\ato_name\x18\a \x01(\tR\x06toName\x12-\n" +
+	"\x12crosses_curriculum\x18\b \x01(\bR\x11crossesCurriculum\"6\n" +
+	"\x19GetCompetitionTreeRequest\x12\x19\n" +
+	"\btrack_id\x18\x01 \x01(\x05R\atrackId\"\xbc\x01\n" +
+	"\x1aGetCompetitionTreeResponse\x124\n" +
+	"\x05track\x18\x01 \x01(\v2\x1e.knowledge.v1.CompetitionTrackR\x05track\x123\n" +
+	"\x05nodes\x18\x02 \x03(\v2\x1d.knowledge.v1.CompetitionNodeR\x05nodes\x123\n" +
+	"\x05edges\x18\x03 \x03(\v2\x1d.knowledge.v1.CompetitionEdgeR\x05edges\"\xa9\x03\n" +
+	"\x0eCompetitionTag\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12\x14\n" +
+	"\x05facet\x18\x03 \x01(\tR\x05facet\x12\x1d\n" +
+	"\n" +
+	"subject_id\x18\x04 \x01(\x05R\tsubjectId\x12\x19\n" +
+	"\btrack_id\x18\x05 \x01(\x05R\atrackId\x12\x12\n" +
+	"\x04name\x18\x06 \x01(\tR\x04name\x12\x1c\n" +
+	"\torganizer\x18\a \x01(\tR\torganizer\x12\x16\n" +
+	"\x06stages\x18\b \x03(\tR\x06stages\x12'\n" +
+	"\x0fwhitelist_years\x18\t \x03(\x05R\x0ewhitelistYears\x12\x1e\n" +
+	"\n" +
+	"visibility\x18\n" +
+	" \x01(\tR\n" +
+	"visibility\x12\x16\n" +
+	"\x06origin\x18\v \x01(\tR\x06origin\x12\x1d\n" +
+	"\n" +
+	"sort_order\x18\f \x01(\x05R\tsortOrder\x12\x1e\n" +
+	"\n" +
+	"deprecated\x18\r \x01(\bR\n" +
+	"deprecated\x129\n" +
+	"\n" +
+	"updated_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x7f\n" +
+	"\x1aListCompetitionTagsRequest\x12\x1d\n" +
+	"\n" +
+	"subject_id\x18\x01 \x01(\x05R\tsubjectId\x12\x14\n" +
+	"\x05facet\x18\x02 \x01(\tR\x05facet\x12\x16\n" +
+	"\x06cursor\x18\x03 \x01(\tR\x06cursor\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\x05R\x05limit\"p\n" +
+	"\x1bListCompetitionTagsResponse\x120\n" +
+	"\x04tags\x18\x01 \x03(\v2\x1c.knowledge.v1.CompetitionTagR\x04tags\x12\x1f\n" +
+	"\vnext_cursor\x18\x02 \x01(\tR\n" +
+	"nextCursor\"\x95\x01\n" +
+	"\x1cMirrorCompetitionTagsRequest\x12D\n" +
+	"\x10after_updated_at\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x0eafterUpdatedAt\x12\x19\n" +
+	"\bafter_id\x18\x02 \x01(\x05R\aafterId\x12\x14\n" +
+	"\x05limit\x18\x03 \x01(\x05R\x05limit\"l\n" +
+	"\x1dMirrorCompetitionTagsResponse\x120\n" +
+	"\x04tags\x18\x01 \x03(\v2\x1c.knowledge.v1.CompetitionTagR\x04tags\x12\x19\n" +
+	"\bhas_more\x18\x02 \x01(\bR\ahasMore\"K\n" +
+	"\x0eContentItemRef\x12\x1d\n" +
+	"\n" +
+	"content_id\x18\x01 \x01(\tR\tcontentId\x12\x1a\n" +
+	"\brevision\x18\x02 \x01(\x05R\brevision\"\xbc\x01\n" +
+	"\x19GetContentSnapshotRequest\x12\x19\n" +
+	"\bpaper_id\x18\x01 \x01(\tR\apaperId\x12%\n" +
+	"\x0epaper_revision\x18\x02 \x01(\x05R\rpaperRevision\x128\n" +
+	"\bproblems\x18\x03 \x03(\v2\x1c.knowledge.v1.ContentItemRefR\bproblems\x12#\n" +
+	"\rmetadata_only\x18\x04 \x01(\bR\fmetadataOnly\"_\n" +
+	"\x13ContentPaperSection\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x122\n" +
+	"\x05items\x18\x02 \x03(\v2\x1c.knowledge.v1.ContentItemRefR\x05items\"\xb7\x01\n" +
+	"\x14ContentPaperSnapshot\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12)\n" +
+	"\x10duration_minutes\x18\x02 \x01(\x05R\x0fdurationMinutes\x12\x1f\n" +
+	"\vtotal_score\x18\x03 \x01(\x01R\n" +
+	"totalScore\x12=\n" +
+	"\bsections\x18\x04 \x03(\v2!.knowledge.v1.ContentPaperSectionR\bsections\"\xb8\x01\n" +
+	"\x16ContentProblemSnapshot\x12\x1d\n" +
+	"\n" +
+	"content_id\x18\x01 \x01(\tR\tcontentId\x12\x1a\n" +
+	"\brevision\x18\x02 \x01(\x05R\brevision\x12\x12\n" +
+	"\x04body\x18\x03 \x01(\fR\x04body\x12\x1b\n" +
+	"\ttag_codes\x18\x04 \x03(\tR\btagCodes\x12\x15\n" +
+	"\x06kp_ids\x18\x05 \x03(\x03R\x05kpIds\x12\x1b\n" +
+	"\ttrack_ids\x18\x06 \x03(\x05R\btrackIds\"\xb7\x01\n" +
+	"\x1aGetContentSnapshotResponse\x12\x1d\n" +
+	"\n" +
+	"subject_id\x18\x01 \x01(\x05R\tsubjectId\x128\n" +
+	"\x05paper\x18\x02 \x01(\v2\".knowledge.v1.ContentPaperSnapshotR\x05paper\x12@\n" +
+	"\bproblems\x18\x03 \x03(\v2$.knowledge.v1.ContentProblemSnapshotR\bproblems*k\n" +
 	"\rOverlayStatus\x12\x1e\n" +
 	"\x1aOVERLAY_STATUS_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vKP_MASTERED\x10\x01\x12\x10\n" +
 	"\fHAS_MISTAKES\x10\x02\x12\b\n" +
 	"\x04WEAK\x10\x03\x12\r\n" +
-	"\tUNTOUCHED\x10\x042\x95\b\n" +
+	"\tUNTOUCHED\x10\x042\xb2\r\n" +
 	"\x10KnowledgeService\x12F\n" +
 	"\aContent\x12\x1c.knowledge.v1.ContentRequest\x1a\x1d.knowledge.v1.ContentResponse\x12Y\n" +
 	"\x11GetSubjectProfile\x12&.knowledge.v1.GetSubjectProfileRequest\x1a\x1c.knowledge.v1.SubjectProfile\x12F\n" +
@@ -2212,7 +3853,13 @@ const file_knowledge_v1_knowledge_proto_rawDesc = "" +
 	"\x10GetUserCurricula\x12%.knowledge.v1.GetUserCurriculaRequest\x1a&.knowledge.v1.GetUserCurriculaResponse\x12c\n" +
 	"\x11SetUserCurriculum\x12&.knowledge.v1.SetUserCurriculumRequest\x1a&.knowledge.v1.GetUserCurriculaResponse\x12X\n" +
 	"\rGetKpMappings\x12\".knowledge.v1.GetKpMappingsRequest\x1a#.knowledge.v1.GetKpMappingsResponse\x12R\n" +
-	"\vCatalogPull\x12 .knowledge.v1.CatalogPullRequest\x1a!.knowledge.v1.CatalogPullResponseBDZBgithub.com/phantommatthew/mathematics/gen/knowledge/v1;knowledgev1b\x06proto3"
+	"\vCatalogPull\x12 .knowledge.v1.CatalogPullRequest\x1a!.knowledge.v1.CatalogPullResponse\x12p\n" +
+	"\x15ListCompetitionTracks\x12*.knowledge.v1.ListCompetitionTracksRequest\x1a+.knowledge.v1.ListCompetitionTracksResponse\x12y\n" +
+	"\x18SetCompetitionEnrollment\x12-.knowledge.v1.SetCompetitionEnrollmentRequest\x1a..knowledge.v1.SetCompetitionEnrollmentResponse\x12g\n" +
+	"\x12GetCompetitionTree\x12'.knowledge.v1.GetCompetitionTreeRequest\x1a(.knowledge.v1.GetCompetitionTreeResponse\x12j\n" +
+	"\x13ListCompetitionTags\x12(.knowledge.v1.ListCompetitionTagsRequest\x1a).knowledge.v1.ListCompetitionTagsResponse\x12p\n" +
+	"\x15MirrorCompetitionTags\x12*.knowledge.v1.MirrorCompetitionTagsRequest\x1a+.knowledge.v1.MirrorCompetitionTagsResponse\x12g\n" +
+	"\x12GetContentSnapshot\x12'.knowledge.v1.GetContentSnapshotRequest\x1a(.knowledge.v1.GetContentSnapshotResponseBDZBgithub.com/phantommatthew/mathematics/gen/knowledge/v1;knowledgev1b\x06proto3"
 
 var (
 	file_knowledge_v1_knowledge_proto_rawDescOnce sync.Once
@@ -2227,45 +3874,68 @@ func file_knowledge_v1_knowledge_proto_rawDescGZIP() []byte {
 }
 
 var file_knowledge_v1_knowledge_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_knowledge_v1_knowledge_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
+var file_knowledge_v1_knowledge_proto_msgTypes = make([]protoimpl.MessageInfo, 55)
 var file_knowledge_v1_knowledge_proto_goTypes = []any{
-	(OverlayStatus)(0),               // 0: knowledge.v1.OverlayStatus
-	(*ContentRequest)(nil),           // 1: knowledge.v1.ContentRequest
-	(*ContentResponse)(nil),          // 2: knowledge.v1.ContentResponse
-	(*GetSubjectProfileRequest)(nil), // 3: knowledge.v1.GetSubjectProfileRequest
-	(*SubjectProfile)(nil),           // 4: knowledge.v1.SubjectProfile
-	(*GetKpPathsRequest)(nil),        // 5: knowledge.v1.GetKpPathsRequest
-	(*GetKpPathsResponse)(nil),       // 6: knowledge.v1.GetKpPathsResponse
-	(*KnowledgePoint)(nil),           // 7: knowledge.v1.KnowledgePoint
-	(*Curriculum)(nil),               // 8: knowledge.v1.Curriculum
-	(*CurriculumMetadata)(nil),       // 9: knowledge.v1.CurriculumMetadata
-	(*ListCurriculaRequest)(nil),     // 10: knowledge.v1.ListCurriculaRequest
-	(*ListCurriculaResponse)(nil),    // 11: knowledge.v1.ListCurriculaResponse
-	(*UserCurriculum)(nil),           // 12: knowledge.v1.UserCurriculum
-	(*GetUserCurriculaRequest)(nil),  // 13: knowledge.v1.GetUserCurriculaRequest
-	(*GetUserCurriculaResponse)(nil), // 14: knowledge.v1.GetUserCurriculaResponse
-	(*SetUserCurriculumRequest)(nil), // 15: knowledge.v1.SetUserCurriculumRequest
-	(*GetKpMappingsRequest)(nil),     // 16: knowledge.v1.GetKpMappingsRequest
-	(*KpMapping)(nil),                // 17: knowledge.v1.KpMapping
-	(*GetKpMappingsResponse)(nil),    // 18: knowledge.v1.GetKpMappingsResponse
-	(*Overlay)(nil),                  // 19: knowledge.v1.Overlay
-	(*KnowledgeNode)(nil),            // 20: knowledge.v1.KnowledgeNode
-	(*GetTreeRequest)(nil),           // 21: knowledge.v1.GetTreeRequest
-	(*GetTreeResponse)(nil),          // 22: knowledge.v1.GetTreeResponse
-	(*KnowledgePointDetail)(nil),     // 23: knowledge.v1.KnowledgePointDetail
-	(*GetPointRequest)(nil),          // 24: knowledge.v1.GetPointRequest
-	(*LineageNode)(nil),              // 25: knowledge.v1.LineageNode
-	(*GetLineageRequest)(nil),        // 26: knowledge.v1.GetLineageRequest
-	(*GetLineageResponse)(nil),       // 27: knowledge.v1.GetLineageResponse
-	(*WeakPrereq)(nil),               // 28: knowledge.v1.WeakPrereq
-	(*GetDiagnosisRequest)(nil),      // 29: knowledge.v1.GetDiagnosisRequest
-	(*GetDiagnosisResponse)(nil),     // 30: knowledge.v1.GetDiagnosisResponse
-	(*CatalogPullRequest)(nil),       // 31: knowledge.v1.CatalogPullRequest
-	(*CatalogPullResponse)(nil),      // 32: knowledge.v1.CatalogPullResponse
-	nil,                              // 33: knowledge.v1.GetKpPathsResponse.PathsEntry
+	(OverlayStatus)(0),                       // 0: knowledge.v1.OverlayStatus
+	(*ContentRequest)(nil),                   // 1: knowledge.v1.ContentRequest
+	(*ContentResponse)(nil),                  // 2: knowledge.v1.ContentResponse
+	(*GetSubjectProfileRequest)(nil),         // 3: knowledge.v1.GetSubjectProfileRequest
+	(*SubjectProfile)(nil),                   // 4: knowledge.v1.SubjectProfile
+	(*GetKpPathsRequest)(nil),                // 5: knowledge.v1.GetKpPathsRequest
+	(*GetKpPathsResponse)(nil),               // 6: knowledge.v1.GetKpPathsResponse
+	(*KnowledgePoint)(nil),                   // 7: knowledge.v1.KnowledgePoint
+	(*Curriculum)(nil),                       // 8: knowledge.v1.Curriculum
+	(*CurriculumMetadata)(nil),               // 9: knowledge.v1.CurriculumMetadata
+	(*ListCurriculaRequest)(nil),             // 10: knowledge.v1.ListCurriculaRequest
+	(*ListCurriculaResponse)(nil),            // 11: knowledge.v1.ListCurriculaResponse
+	(*UserCurriculum)(nil),                   // 12: knowledge.v1.UserCurriculum
+	(*GetUserCurriculaRequest)(nil),          // 13: knowledge.v1.GetUserCurriculaRequest
+	(*GetUserCurriculaResponse)(nil),         // 14: knowledge.v1.GetUserCurriculaResponse
+	(*SetUserCurriculumRequest)(nil),         // 15: knowledge.v1.SetUserCurriculumRequest
+	(*GetKpMappingsRequest)(nil),             // 16: knowledge.v1.GetKpMappingsRequest
+	(*KpMapping)(nil),                        // 17: knowledge.v1.KpMapping
+	(*GetKpMappingsResponse)(nil),            // 18: knowledge.v1.GetKpMappingsResponse
+	(*Overlay)(nil),                          // 19: knowledge.v1.Overlay
+	(*KnowledgeNode)(nil),                    // 20: knowledge.v1.KnowledgeNode
+	(*GetTreeRequest)(nil),                   // 21: knowledge.v1.GetTreeRequest
+	(*GetTreeResponse)(nil),                  // 22: knowledge.v1.GetTreeResponse
+	(*KnowledgePointDetail)(nil),             // 23: knowledge.v1.KnowledgePointDetail
+	(*GetPointRequest)(nil),                  // 24: knowledge.v1.GetPointRequest
+	(*LineageNode)(nil),                      // 25: knowledge.v1.LineageNode
+	(*GetLineageRequest)(nil),                // 26: knowledge.v1.GetLineageRequest
+	(*GetLineageResponse)(nil),               // 27: knowledge.v1.GetLineageResponse
+	(*WeakPrereq)(nil),                       // 28: knowledge.v1.WeakPrereq
+	(*GetDiagnosisRequest)(nil),              // 29: knowledge.v1.GetDiagnosisRequest
+	(*GetDiagnosisResponse)(nil),             // 30: knowledge.v1.GetDiagnosisResponse
+	(*CatalogPullRequest)(nil),               // 31: knowledge.v1.CatalogPullRequest
+	(*CatalogPullResponse)(nil),              // 32: knowledge.v1.CatalogPullResponse
+	(*CompetitionLevel)(nil),                 // 33: knowledge.v1.CompetitionLevel
+	(*CompetitionTrack)(nil),                 // 34: knowledge.v1.CompetitionTrack
+	(*CompetitionAccess)(nil),                // 35: knowledge.v1.CompetitionAccess
+	(*ListCompetitionTracksRequest)(nil),     // 36: knowledge.v1.ListCompetitionTracksRequest
+	(*ListCompetitionTracksResponse)(nil),    // 37: knowledge.v1.ListCompetitionTracksResponse
+	(*SetCompetitionEnrollmentRequest)(nil),  // 38: knowledge.v1.SetCompetitionEnrollmentRequest
+	(*SetCompetitionEnrollmentResponse)(nil), // 39: knowledge.v1.SetCompetitionEnrollmentResponse
+	(*CompetitionNode)(nil),                  // 40: knowledge.v1.CompetitionNode
+	(*CompetitionEdge)(nil),                  // 41: knowledge.v1.CompetitionEdge
+	(*GetCompetitionTreeRequest)(nil),        // 42: knowledge.v1.GetCompetitionTreeRequest
+	(*GetCompetitionTreeResponse)(nil),       // 43: knowledge.v1.GetCompetitionTreeResponse
+	(*CompetitionTag)(nil),                   // 44: knowledge.v1.CompetitionTag
+	(*ListCompetitionTagsRequest)(nil),       // 45: knowledge.v1.ListCompetitionTagsRequest
+	(*ListCompetitionTagsResponse)(nil),      // 46: knowledge.v1.ListCompetitionTagsResponse
+	(*MirrorCompetitionTagsRequest)(nil),     // 47: knowledge.v1.MirrorCompetitionTagsRequest
+	(*MirrorCompetitionTagsResponse)(nil),    // 48: knowledge.v1.MirrorCompetitionTagsResponse
+	(*ContentItemRef)(nil),                   // 49: knowledge.v1.ContentItemRef
+	(*GetContentSnapshotRequest)(nil),        // 50: knowledge.v1.GetContentSnapshotRequest
+	(*ContentPaperSection)(nil),              // 51: knowledge.v1.ContentPaperSection
+	(*ContentPaperSnapshot)(nil),             // 52: knowledge.v1.ContentPaperSnapshot
+	(*ContentProblemSnapshot)(nil),           // 53: knowledge.v1.ContentProblemSnapshot
+	(*GetContentSnapshotResponse)(nil),       // 54: knowledge.v1.GetContentSnapshotResponse
+	nil,                                      // 55: knowledge.v1.GetKpPathsResponse.PathsEntry
+	(*timestamppb.Timestamp)(nil),            // 56: google.protobuf.Timestamp
 }
 var file_knowledge_v1_knowledge_proto_depIdxs = []int32{
-	33, // 0: knowledge.v1.GetKpPathsResponse.paths:type_name -> knowledge.v1.GetKpPathsResponse.PathsEntry
+	55, // 0: knowledge.v1.GetKpPathsResponse.paths:type_name -> knowledge.v1.GetKpPathsResponse.PathsEntry
 	9,  // 1: knowledge.v1.Curriculum.metadata:type_name -> knowledge.v1.CurriculumMetadata
 	8,  // 2: knowledge.v1.ListCurriculaResponse.curricula:type_name -> knowledge.v1.Curriculum
 	12, // 3: knowledge.v1.GetUserCurriculaResponse.selections:type_name -> knowledge.v1.UserCurriculum
@@ -2286,35 +3956,63 @@ var file_knowledge_v1_knowledge_proto_depIdxs = []int32{
 	25, // 18: knowledge.v1.GetLineageResponse.successors:type_name -> knowledge.v1.LineageNode
 	7,  // 19: knowledge.v1.WeakPrereq.kp:type_name -> knowledge.v1.KnowledgePoint
 	28, // 20: knowledge.v1.GetDiagnosisResponse.weak_prereqs:type_name -> knowledge.v1.WeakPrereq
-	1,  // 21: knowledge.v1.KnowledgeService.Content:input_type -> knowledge.v1.ContentRequest
-	3,  // 22: knowledge.v1.KnowledgeService.GetSubjectProfile:input_type -> knowledge.v1.GetSubjectProfileRequest
-	21, // 23: knowledge.v1.KnowledgeService.GetTree:input_type -> knowledge.v1.GetTreeRequest
-	24, // 24: knowledge.v1.KnowledgeService.GetPoint:input_type -> knowledge.v1.GetPointRequest
-	26, // 25: knowledge.v1.KnowledgeService.GetLineage:input_type -> knowledge.v1.GetLineageRequest
-	29, // 26: knowledge.v1.KnowledgeService.GetDiagnosis:input_type -> knowledge.v1.GetDiagnosisRequest
-	5,  // 27: knowledge.v1.KnowledgeService.GetKpPaths:input_type -> knowledge.v1.GetKpPathsRequest
-	10, // 28: knowledge.v1.KnowledgeService.ListCurricula:input_type -> knowledge.v1.ListCurriculaRequest
-	13, // 29: knowledge.v1.KnowledgeService.GetUserCurricula:input_type -> knowledge.v1.GetUserCurriculaRequest
-	15, // 30: knowledge.v1.KnowledgeService.SetUserCurriculum:input_type -> knowledge.v1.SetUserCurriculumRequest
-	16, // 31: knowledge.v1.KnowledgeService.GetKpMappings:input_type -> knowledge.v1.GetKpMappingsRequest
-	31, // 32: knowledge.v1.KnowledgeService.CatalogPull:input_type -> knowledge.v1.CatalogPullRequest
-	2,  // 33: knowledge.v1.KnowledgeService.Content:output_type -> knowledge.v1.ContentResponse
-	4,  // 34: knowledge.v1.KnowledgeService.GetSubjectProfile:output_type -> knowledge.v1.SubjectProfile
-	22, // 35: knowledge.v1.KnowledgeService.GetTree:output_type -> knowledge.v1.GetTreeResponse
-	23, // 36: knowledge.v1.KnowledgeService.GetPoint:output_type -> knowledge.v1.KnowledgePointDetail
-	27, // 37: knowledge.v1.KnowledgeService.GetLineage:output_type -> knowledge.v1.GetLineageResponse
-	30, // 38: knowledge.v1.KnowledgeService.GetDiagnosis:output_type -> knowledge.v1.GetDiagnosisResponse
-	6,  // 39: knowledge.v1.KnowledgeService.GetKpPaths:output_type -> knowledge.v1.GetKpPathsResponse
-	11, // 40: knowledge.v1.KnowledgeService.ListCurricula:output_type -> knowledge.v1.ListCurriculaResponse
-	14, // 41: knowledge.v1.KnowledgeService.GetUserCurricula:output_type -> knowledge.v1.GetUserCurriculaResponse
-	14, // 42: knowledge.v1.KnowledgeService.SetUserCurriculum:output_type -> knowledge.v1.GetUserCurriculaResponse
-	18, // 43: knowledge.v1.KnowledgeService.GetKpMappings:output_type -> knowledge.v1.GetKpMappingsResponse
-	32, // 44: knowledge.v1.KnowledgeService.CatalogPull:output_type -> knowledge.v1.CatalogPullResponse
-	33, // [33:45] is the sub-list for method output_type
-	21, // [21:33] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	33, // 21: knowledge.v1.CompetitionTrack.levels:type_name -> knowledge.v1.CompetitionLevel
+	34, // 22: knowledge.v1.ListCompetitionTracksResponse.tracks:type_name -> knowledge.v1.CompetitionTrack
+	35, // 23: knowledge.v1.ListCompetitionTracksResponse.access:type_name -> knowledge.v1.CompetitionAccess
+	34, // 24: knowledge.v1.SetCompetitionEnrollmentResponse.track:type_name -> knowledge.v1.CompetitionTrack
+	34, // 25: knowledge.v1.GetCompetitionTreeResponse.track:type_name -> knowledge.v1.CompetitionTrack
+	40, // 26: knowledge.v1.GetCompetitionTreeResponse.nodes:type_name -> knowledge.v1.CompetitionNode
+	41, // 27: knowledge.v1.GetCompetitionTreeResponse.edges:type_name -> knowledge.v1.CompetitionEdge
+	56, // 28: knowledge.v1.CompetitionTag.updated_at:type_name -> google.protobuf.Timestamp
+	44, // 29: knowledge.v1.ListCompetitionTagsResponse.tags:type_name -> knowledge.v1.CompetitionTag
+	56, // 30: knowledge.v1.MirrorCompetitionTagsRequest.after_updated_at:type_name -> google.protobuf.Timestamp
+	44, // 31: knowledge.v1.MirrorCompetitionTagsResponse.tags:type_name -> knowledge.v1.CompetitionTag
+	49, // 32: knowledge.v1.GetContentSnapshotRequest.problems:type_name -> knowledge.v1.ContentItemRef
+	49, // 33: knowledge.v1.ContentPaperSection.items:type_name -> knowledge.v1.ContentItemRef
+	51, // 34: knowledge.v1.ContentPaperSnapshot.sections:type_name -> knowledge.v1.ContentPaperSection
+	52, // 35: knowledge.v1.GetContentSnapshotResponse.paper:type_name -> knowledge.v1.ContentPaperSnapshot
+	53, // 36: knowledge.v1.GetContentSnapshotResponse.problems:type_name -> knowledge.v1.ContentProblemSnapshot
+	1,  // 37: knowledge.v1.KnowledgeService.Content:input_type -> knowledge.v1.ContentRequest
+	3,  // 38: knowledge.v1.KnowledgeService.GetSubjectProfile:input_type -> knowledge.v1.GetSubjectProfileRequest
+	21, // 39: knowledge.v1.KnowledgeService.GetTree:input_type -> knowledge.v1.GetTreeRequest
+	24, // 40: knowledge.v1.KnowledgeService.GetPoint:input_type -> knowledge.v1.GetPointRequest
+	26, // 41: knowledge.v1.KnowledgeService.GetLineage:input_type -> knowledge.v1.GetLineageRequest
+	29, // 42: knowledge.v1.KnowledgeService.GetDiagnosis:input_type -> knowledge.v1.GetDiagnosisRequest
+	5,  // 43: knowledge.v1.KnowledgeService.GetKpPaths:input_type -> knowledge.v1.GetKpPathsRequest
+	10, // 44: knowledge.v1.KnowledgeService.ListCurricula:input_type -> knowledge.v1.ListCurriculaRequest
+	13, // 45: knowledge.v1.KnowledgeService.GetUserCurricula:input_type -> knowledge.v1.GetUserCurriculaRequest
+	15, // 46: knowledge.v1.KnowledgeService.SetUserCurriculum:input_type -> knowledge.v1.SetUserCurriculumRequest
+	16, // 47: knowledge.v1.KnowledgeService.GetKpMappings:input_type -> knowledge.v1.GetKpMappingsRequest
+	31, // 48: knowledge.v1.KnowledgeService.CatalogPull:input_type -> knowledge.v1.CatalogPullRequest
+	36, // 49: knowledge.v1.KnowledgeService.ListCompetitionTracks:input_type -> knowledge.v1.ListCompetitionTracksRequest
+	38, // 50: knowledge.v1.KnowledgeService.SetCompetitionEnrollment:input_type -> knowledge.v1.SetCompetitionEnrollmentRequest
+	42, // 51: knowledge.v1.KnowledgeService.GetCompetitionTree:input_type -> knowledge.v1.GetCompetitionTreeRequest
+	45, // 52: knowledge.v1.KnowledgeService.ListCompetitionTags:input_type -> knowledge.v1.ListCompetitionTagsRequest
+	47, // 53: knowledge.v1.KnowledgeService.MirrorCompetitionTags:input_type -> knowledge.v1.MirrorCompetitionTagsRequest
+	50, // 54: knowledge.v1.KnowledgeService.GetContentSnapshot:input_type -> knowledge.v1.GetContentSnapshotRequest
+	2,  // 55: knowledge.v1.KnowledgeService.Content:output_type -> knowledge.v1.ContentResponse
+	4,  // 56: knowledge.v1.KnowledgeService.GetSubjectProfile:output_type -> knowledge.v1.SubjectProfile
+	22, // 57: knowledge.v1.KnowledgeService.GetTree:output_type -> knowledge.v1.GetTreeResponse
+	23, // 58: knowledge.v1.KnowledgeService.GetPoint:output_type -> knowledge.v1.KnowledgePointDetail
+	27, // 59: knowledge.v1.KnowledgeService.GetLineage:output_type -> knowledge.v1.GetLineageResponse
+	30, // 60: knowledge.v1.KnowledgeService.GetDiagnosis:output_type -> knowledge.v1.GetDiagnosisResponse
+	6,  // 61: knowledge.v1.KnowledgeService.GetKpPaths:output_type -> knowledge.v1.GetKpPathsResponse
+	11, // 62: knowledge.v1.KnowledgeService.ListCurricula:output_type -> knowledge.v1.ListCurriculaResponse
+	14, // 63: knowledge.v1.KnowledgeService.GetUserCurricula:output_type -> knowledge.v1.GetUserCurriculaResponse
+	14, // 64: knowledge.v1.KnowledgeService.SetUserCurriculum:output_type -> knowledge.v1.GetUserCurriculaResponse
+	18, // 65: knowledge.v1.KnowledgeService.GetKpMappings:output_type -> knowledge.v1.GetKpMappingsResponse
+	32, // 66: knowledge.v1.KnowledgeService.CatalogPull:output_type -> knowledge.v1.CatalogPullResponse
+	37, // 67: knowledge.v1.KnowledgeService.ListCompetitionTracks:output_type -> knowledge.v1.ListCompetitionTracksResponse
+	39, // 68: knowledge.v1.KnowledgeService.SetCompetitionEnrollment:output_type -> knowledge.v1.SetCompetitionEnrollmentResponse
+	43, // 69: knowledge.v1.KnowledgeService.GetCompetitionTree:output_type -> knowledge.v1.GetCompetitionTreeResponse
+	46, // 70: knowledge.v1.KnowledgeService.ListCompetitionTags:output_type -> knowledge.v1.ListCompetitionTagsResponse
+	48, // 71: knowledge.v1.KnowledgeService.MirrorCompetitionTags:output_type -> knowledge.v1.MirrorCompetitionTagsResponse
+	54, // 72: knowledge.v1.KnowledgeService.GetContentSnapshot:output_type -> knowledge.v1.GetContentSnapshotResponse
+	55, // [55:73] is the sub-list for method output_type
+	37, // [37:55] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_knowledge_v1_knowledge_proto_init() }
@@ -2323,13 +4021,14 @@ func file_knowledge_v1_knowledge_proto_init() {
 		return
 	}
 	file_knowledge_v1_knowledge_proto_msgTypes[6].OneofWrappers = []any{}
+	file_knowledge_v1_knowledge_proto_msgTypes[39].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_knowledge_v1_knowledge_proto_rawDesc), len(file_knowledge_v1_knowledge_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   33,
+			NumMessages:   55,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

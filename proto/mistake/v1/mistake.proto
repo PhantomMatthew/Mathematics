@@ -5,6 +5,7 @@ package mistake.v1;
 option go_package = "github.com/phantommatthew/mathematics/gen/mistake/v1;mistakev1";
 
 import "common/v1/common.proto";
+import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 
 // mistake-svc：错题 CRUD 查询 + 同步（user_data 域）
@@ -57,6 +58,8 @@ message CreateMistakeRequest {
   int32 difficulty = 5;
   repeated int64 kp_ids = 6;
   repeated string tag_ids = 7;
+  google.protobuf.Struct provenance = 8;
+  repeated string competition_tag_codes = 9;
 }
 
 message ApplyOcrResultRequest {
@@ -97,6 +100,7 @@ message Mistake {
   google.protobuf.Timestamp updated_at = 12;
   int64 sync_seq = 13;
   google.protobuf.Timestamp archived_at = 14;  // 未归档时缺省
+  google.protobuf.Struct provenance = 15;
 }
 
 message GetMistakeRequest {

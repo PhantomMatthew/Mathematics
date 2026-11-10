@@ -1,0 +1,11 @@
+track: physics-olympiad
+name: 物理竞赛知识框架（待审核）
+sort_order: 20
+version: 0.1.0-draft
+based_on: 围绕初中物理竞赛与全国中学生物理竞赛预赛、复赛、决赛常见考查方向原创起草；第一阶段仅含理论部分，不含实验考查；等级划分为组织位置，不代表主办方官方大纲，内容待教练审核。
+review_status: draft
+levels:
+  - {code: junior-contest, name: 初中物理竞赛, sort_order: 10, stages: [junior]}
+  - {code: senior-preliminary, name: 高中物理竞赛预赛, sort_order: 20, stages: [senior]}
+  - {code: senior-semifinal, name: 高中物理竞赛复赛, sort_order: 30, stages: [senior]}
+  - {code: senior-final, name: 高中物理竞赛决赛, sort_order: 40, stages: [senior]}

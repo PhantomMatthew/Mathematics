@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:math_mistakes/features/competition/competition_page.dart';
 import 'package:math_mistakes/features/export/export_page.dart';
 import 'package:math_mistakes/features/knowledge/knowledge_page.dart';
 import 'package:math_mistakes/features/mistakes/mistakes_page.dart';
@@ -25,6 +26,7 @@ class _AppShellState extends State<AppShell> {
       MistakesPage(),
       ReviewPage(),
       PracticeHomePage(),
+      CompetitionPage(),
       KnowledgePage(),
       StatsPage(),
       ExportPage(),
@@ -34,6 +36,7 @@ class _AppShellState extends State<AppShell> {
       (Icons.error_outline, Icons.error, '错题'),
       (Icons.today_outlined, Icons.today, '今日复习'),
       (Icons.quiz_outlined, Icons.quiz, '练习'),
+      (Icons.emoji_events_outlined, Icons.emoji_events, '竞赛'),
       (Icons.account_tree_outlined, Icons.account_tree, '知识'),
       (Icons.insights_outlined, Icons.insights, '统计'),
       (Icons.picture_as_pdf_outlined, Icons.picture_as_pdf, '导出'),

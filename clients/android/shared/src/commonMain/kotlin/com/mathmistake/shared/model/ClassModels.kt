@@ -267,6 +267,7 @@ data class AssignmentStudent(
     @SerialName("has_score") val hasScore: Boolean = false,
     val score: Double = 0.0,
     @SerialName("finished_at") val finishedAt: String? = null,
+    @SerialName("answer_shared") val answerShared: Boolean = false,
 )
 
 @Serializable
@@ -298,6 +299,12 @@ data class Assignment(
     /** 到期前提醒偏移（小时，教师视图；空 = 不提醒）。 */
     @SerialName("reminder_offsets_hours") val reminderOffsetsHours: List<Int>? = null,
     val students: List<AssignmentStudent> = emptyList(),
+    val kind: String = "kp_variant",
+    @SerialName("bank_paper_id") val bankPaperId: String = "",
+    @SerialName("bank_paper_revision") val bankPaperRevision: Int = 0,
+    @SerialName("bank_paper_title") val bankPaperTitle: String = "",
+    @SerialName("answer_review_enabled") val answerReviewEnabled: Boolean = false,
+    @SerialName("max_total") val maxTotal: Double = 0.0,
 )
 
 @Serializable

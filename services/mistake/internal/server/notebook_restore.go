@@ -141,10 +141,14 @@ func (s *MistakeServer) notebookRestoreManifest(ctx context.Context, tx pgx.Tx, 
 		if exists {
 			continue
 		}
+		var provenance []byte
+		if len(m.Provenance) > 0 {
+			provenance = []byte(m.Provenance)
+		}
 		if _, err := tx.Exec(ctx, `INSERT INTO mistakes
-			(id,user_id,subject_id,content,mastery,ocr_status,source,difficulty,created_at,updated_at,deleted_at,archived_at,mastery_changed_at,ocr_result_applied,ocr_confirmed)
-			VALUES($1,$2,$3,$4,$5::mastery_status,$6::ocr_status,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
-			m.ID, uid, m.SubjectID, m.Content, m.Mastery, m.OcrStatus, m.Source, m.Difficulty, m.CreatedAt, m.UpdatedAt, m.DeletedAt, m.ArchivedAt, m.MasteryChangedAt, m.OcrResultApplied, m.OcrConfirmed); err != nil {
+			(id,user_id,subject_id,content,mastery,ocr_status,source,difficulty,created_at,updated_at,deleted_at,archived_at,mastery_changed_at,ocr_result_applied,ocr_confirmed,provenance)
+			VALUES($1,$2,$3,$4,$5::mastery_status,$6::ocr_status,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+			m.ID, uid, m.SubjectID, m.Content, m.Mastery, m.OcrStatus, m.Source, m.Difficulty, m.CreatedAt, m.UpdatedAt, m.DeletedAt, m.ArchivedAt, m.MasteryChangedAt, m.OcrResultApplied, m.OcrConfirmed, provenance); err != nil {
 			return nil, err
 		}
 		// Only freshly created captures can be replaced by the backed-up immutable capture.

@@ -187,7 +187,14 @@ class ApiClient(
         require(Regex("[A-Za-z0-9_-]+/[A-Za-z0-9_./-]+").matches(key) && !key.contains(".."))
         val response=authed(retries=0,retry429=false){ token ->
             check("$baseUrl|${notebookAccount(token)}"==expectedScope) {"账号或环境已改变"}
-            client.get("$baseUrl/uploads/dev/$key"){syncHeaders(token)}
+            if (key.startsWith("content/")) {
+                client.get("$baseUrl/knowledge/content/images") {
+                    syncHeaders(token)
+                    parameter("key", key)
+                }
+            } else {
+                client.get("$baseUrl/uploads/dev/$key"){syncHeaders(token)}
+            }
         }
         check(response.status.isSuccess()) {"受保护原图不可用"}
         val bytes:ByteArray=response.body()
@@ -585,6 +592,7 @@ class ApiClient(
                 status?.let { s -> parameter("status", s) }
                 cursor?.let { c -> parameter("cursor", c) }
                 parameter("limit", limit)
+                parameter("include_bank", true)
             }
         }.requireOk()
 

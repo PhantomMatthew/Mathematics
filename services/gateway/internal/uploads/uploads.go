@@ -78,6 +78,15 @@ func CallerUserID(r *http.Request, mgr *auth.Manager, devMode bool) (string, err
 	return "", errors.New("missing credentials")
 }
 
+// NewContentObjectKey 生成内容图片路径 content/{user_id}/{uuid}.{file_ext}。
+func NewContentObjectKey(userID, fileExt string) (string, error) {
+	ext := strings.ToLower(strings.TrimPrefix(fileExt, "."))
+	if _, ok := allowedExts[ext]; !ok {
+		return "", fmt.Errorf("unsupported file_ext: %s", fileExt)
+	}
+	return fmt.Sprintf("content/%s/%s.%s", userID, uuid.NewString(), ext), nil
+}
+
 // NewObjectKey 生成隔离路径 {user_id}/{yyyy-mm}/{uuid}.{file_ext}。
 func NewObjectKey(userID, fileExt string) (string, error) {
 	ext := strings.ToLower(strings.TrimPrefix(fileExt, "."))
@@ -114,6 +123,19 @@ func ValidateKey(userID, key string) error {
 		if seg == "" || seg == "." || seg == ".." {
 			return errors.New("invalid object key: path traversal")
 		}
+	}
+	if segs[0] == "content" {
+		if len(segs) < 3 || segs[1] != userID {
+			return errors.New("content object key 必须为 content/<调用者 user_id>/...")
+		}
+		ext := ""
+		if i := strings.LastIndex(segs[len(segs)-1], "."); i >= 0 {
+			ext = strings.ToLower(segs[len(segs)-1][i+1:])
+		}
+		if _, ok := allowedExts[ext]; !ok {
+			return fmt.Errorf("unsupported extension: %s", ext)
+		}
+		return nil
 	}
 	if segs[0] == "avatars" {
 		if len(segs) != 3 || segs[1] != userID {
@@ -178,6 +200,26 @@ func (s *Store) Write(userID, key string, body io.Reader, contentLength int64) e
 		return err
 	}
 	return os.WriteFile(full, data, 0o644)
+}
+
+// ReadPath 按已授权的 key 读取内容图片。调用方必须先完成授权，这里只拒绝路径穿越。
+func ReadPath(dir, key string) ([]byte, error) {
+	if key == "" || strings.HasPrefix(key, "/") || strings.Contains(key, "\\") || strings.Contains(key, "..") {
+		return nil, errors.New("invalid object key")
+	}
+	full := filepath.Join(dir, filepath.FromSlash(key))
+	rel, err := filepath.Rel(dir, full)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return nil, errors.New("invalid object key")
+	}
+	data, err := os.ReadFile(full)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	return data, nil
 }
 
 // Read 读取文件内容与 Content-Type。

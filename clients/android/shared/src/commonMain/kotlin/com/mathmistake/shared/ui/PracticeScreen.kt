@@ -86,6 +86,7 @@ private fun PracticeListScreen(state: AppState) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { createMode = PracticeSource.SMART }, enabled = !busy) { Text("智能组卷") }
+            OutlinedButton(onClick = { state.navigate(Screen.Competition) }, enabled = !busy) { Text("竞赛题库") }
             TextButton(onClick = { state.refreshPracticeSets() }, enabled = !busy) { Text("刷新") }
         }
         Spacer(Modifier.height(8.dp))
@@ -361,11 +362,30 @@ private fun QuestionPane(
         Spacer(Modifier.height(8.dp))
     }
 
-    Text("第 ${index + 1} / ${items.size} 题 · 已作答 ${draft.answeredCount}", style = MaterialTheme.typography.bodySmall)
+    Text("第 ${index + 1} / ${items.size} 题 ${item.partLabel} · ${item.maxScore} 分 · 已作答 ${draft.answeredCount}", style = MaterialTheme.typography.bodySmall)
     Spacer(Modifier.height(8.dp))
     Text(item.problem.stemText, style = MaterialTheme.typography.titleMedium)
     if (item.problem.stemLatex.isNotBlank()) {
         MathFormula(item.problem.stemLatex, fontSize = MaterialTheme.typography.titleMedium.fontSize)
+    }
+    if (item.problem.partPromptText.isNotBlank()) Text(item.problem.partPromptText, style = MaterialTheme.typography.titleSmall)
+    if (item.problem.partPromptLatex.isNotBlank()) {
+        MathFormula(item.problem.partPromptLatex, fontSize = MaterialTheme.typography.titleMedium.fontSize)
+    }
+    item.problem.codeBlocks.forEach { block ->
+        Text(block.source, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+    }
+    var imageBytes by remember(item.itemId) { mutableStateOf<Map<String, ByteArray>>(emptyMap()) }
+    LaunchedEffect(item.itemId) {
+        val identity = state.notebookScope() ?: return@LaunchedEffect
+        item.problem.images.forEach { reference ->
+            runCatching { state.notebookImage(reference, identity) }.onSuccess { bytes ->
+                imageBytes = imageBytes + (reference to bytes)
+            }
+        }
+    }
+    item.problem.images.forEach { reference ->
+        imageBytes[reference]?.let { SheetImagePreview(it, 0) }
     }
     Spacer(Modifier.height(8.dp))
 
@@ -476,7 +496,7 @@ private fun PracticeResultRow(
     val verdict = resultVerdict(item)
     Column(Modifier.fillMaxWidth()) {
         Text(
-            "第 ${item.seq} 题 · ${verdictLabel(item)} · ${if (item.gradedBy == "LLM") "LLM 判分" else "自动判分"}",
+            "第 ${item.seq} 题 ${item.partLabel} · ${verdictLabel(item)} · ${if (item.gradedBy == "LLM") "LLM 判分" else "自动判分"} · ${item.maxScore} 分",
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.semantics { contentDescription = verdictAccessibility(item) },
             color = when (verdict) {
@@ -502,6 +522,10 @@ private fun PracticeResultRow(
         if (item.problem.content.stemLatex.isNotBlank()) {
             MathFormula(item.problem.content.stemLatex)
         }
+        if (item.problem.content.partPromptText.isNotBlank()) Text("小问：${item.problem.content.partPromptText}")
+        item.problem.content.codeBlocks.forEach { Text(it.source, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace) }
+        if (item.provisional) Text("暂定得分，可能仍需人工复核", style = MaterialTheme.typography.bodySmall)
+        item.review?.let { Text("教师评分：${(it.scoreRatio * 100).toInt()}% · ${it.comment}", style = MaterialTheme.typography.bodySmall) }
         Text("我的作答：${item.userAnswer.ifBlank { "（未作答）" }}", style = MaterialTheme.typography.bodySmall)
         item.visibleGradingComment(finished)?.let { feedback ->
             Text("判分反馈：$feedback", style = MaterialTheme.typography.bodySmall)

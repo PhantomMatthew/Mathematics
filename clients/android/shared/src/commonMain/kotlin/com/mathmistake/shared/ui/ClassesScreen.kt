@@ -39,6 +39,7 @@ import com.mathmistake.shared.model.Invite
 import com.mathmistake.shared.model.InviteStatus
 import com.mathmistake.shared.model.OrgRole
 import com.mathmistake.shared.model.SchoolClass
+import com.mathmistake.shared.net.CompetitionClient
 
 /** 班级：所有用户可加入/退出/查看作业；教师/管理员额外出现管理区（在线 REST，不进 sync）。 */
 @Composable
@@ -59,6 +60,7 @@ fun ClassesScreen(state: AppState) {
 
 @Composable
 private fun ClassesHome(state: AppState) {
+    val competitionClient = remember(state) { CompetitionClient(state::notebookRequest, state::notebookScope) }
     val orgs by state.orgs.collectAsState()
     val classes by state.classes.collectAsState()
     val allAssignments by state.myAssignments.collectAsState()
@@ -111,7 +113,21 @@ private fun ClassesHome(state: AppState) {
         Column(Modifier.fillMaxWidth()) {
             Text("${a.title}（${a.className}）", style = MaterialTheme.typography.titleSmall)
             Text("知识点：${a.kpName.ifBlank { "知识点 ${a.kpId}" }}" + (row?.let { " · ${assignmentStudentLabel(it)}" } ?: ""), style = MaterialTheme.typography.bodySmall)
+            if (a.kind == "bank_paper") {
+                Text("题库试卷：${a.bankPaperTitle}（修订 ${a.bankPaperRevision}）", style = MaterialTheme.typography.bodySmall)
+            }
             Button(onClick = { state.openAssignmentPractice(a) }, enabled = !busy && canOpenAssignment(a)) { Text("去练习") }
+            if (a.kind == "bank_paper" && a.answerReviewEnabled && row != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = row.answerShared, onCheckedChange = { shared ->
+                        state.launch("更新作答分享失败") {
+                            competitionClient.shareAnswers(a.id, shared)
+                            state.refreshClasses()
+                        }
+                    }, enabled = !busy)
+                    Text("允许本班教师查看我的作答并评分", style = MaterialTheme.typography.bodySmall)
+                }
+            }
         }
     }
     HorizontalDivider()
@@ -313,6 +329,7 @@ private fun InviteList(invites: List<Invite>, busy: Boolean, onRevoke: (String) 
 
 @Composable
 private fun AssignmentSection(state: AppState, assignments: List<Assignment>, detail: Assignment?, busy: Boolean) {
+    val competitionClient = remember(state) { CompetitionClient(state::notebookRequest, state::notebookScope) }
     val forest by state.knowledgeForest.collectAsState()
     var title by remember { mutableStateOf("") }
     var kpId by remember { mutableStateOf<Long?>(null) }
@@ -392,7 +409,21 @@ private fun AssignmentSection(state: AppState, assignments: List<Assignment>, de
             Text("共 ${it.total} 人 · 已派发 ${it.assigned} · 失败 ${it.failed} · 进行中 ${it.inProgress} · 已完成 ${it.finished}" +
                 if (it.scored > 0) " · 平均分 ${formatScore(it.avgScore)}" else "", style = MaterialTheme.typography.bodySmall)
         }
-        for (s in a.students) Text("${s.nickname.ifBlank { s.userId.take(8) }}：${assignmentStudentLabel(s)}", style = MaterialTheme.typography.bodySmall)
+        var reviewing by remember(a.id) { mutableStateOf<com.mathmistake.shared.model.AssignmentStudent?>(null) }
+        for (s in a.students) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${s.nickname.ifBlank { s.userId.take(8) }}：${assignmentStudentLabel(s)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                if (a.answerReviewEnabled && s.answerShared && s.userId.isNotBlank()) {
+                    TextButton(onClick = { reviewing = s }) { Text("查看并评分") }
+                }
+            }
+        }
+        reviewing?.let { student ->
+            AssignmentAnswerReviewDialog(
+                competitionClient, a.id, student.userId, student.nickname.ifBlank { "学生" },
+                onDismiss = { reviewing = null },
+            )
+        }
         if (a.withdrawn) {
             Text("该作业已撤回：不再提醒学生，也不可重新派发", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         } else {

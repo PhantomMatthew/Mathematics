@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"time"
@@ -10,6 +11,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
+	"github.com/phantommatthew/mathematics/pkg/competition"
 )
 
 // Version 1 is a storage-reference manifest. Asset bytes are packaged by the gateway.
@@ -51,20 +54,52 @@ type notebookBackupTimes struct {
 }
 type notebookBackupMistake struct {
 	notebookBackupTimes
-	ID               string          `json:"id"`
-	UserID           string          `json:"user_id"`
-	SubjectID        int16           `json:"subject_id"`
-	Content          json.RawMessage `json:"content"`
-	Mastery          string          `json:"mastery"`
-	OcrStatus        string          `json:"ocr_status"`
-	Source           *string         `json:"source"`
-	Difficulty       *int16          `json:"difficulty"`
-	DeletedAt        *time.Time      `json:"deleted_at"`
-	ArchivedAt       *time.Time      `json:"archived_at"`
-	MasteryChangedAt *time.Time      `json:"mastery_changed_at"`
-	OcrResultApplied bool            `json:"ocr_result_applied"`
-	OcrConfirmed     bool            `json:"ocr_confirmed"`
+	ID               string             `json:"id"`
+	UserID           string             `json:"user_id"`
+	SubjectID        int16              `json:"subject_id"`
+	Content          json.RawMessage    `json:"content"`
+	Mastery          string             `json:"mastery"`
+	OcrStatus        string             `json:"ocr_status"`
+	Source           *string            `json:"source"`
+	Difficulty       *int16             `json:"difficulty"`
+	DeletedAt        *time.Time         `json:"deleted_at"`
+	ArchivedAt       *time.Time         `json:"archived_at"`
+	MasteryChangedAt *time.Time         `json:"mastery_changed_at"`
+	OcrResultApplied bool               `json:"ocr_result_applied"`
+	OcrConfirmed     bool               `json:"ocr_confirmed"`
+	Provenance       notebookProvenance `json:"provenance"`
 }
+
+// notebookProvenance 把缺失和 JSON null 都当成空出处，避免旧备份和数据库 NULL 被判成冲突。
+type notebookProvenance []byte
+
+func (p *notebookProvenance) UnmarshalJSON(b []byte) error {
+	trimmed := bytes.TrimSpace(b)
+	if len(trimmed) == 0 || bytes.Equal(trimmed, []byte("null")) {
+		*p = nil
+		return nil
+	}
+	*p = append((*p)[:0], trimmed...)
+	return nil
+}
+
+func (p notebookProvenance) MarshalJSON() ([]byte, error) {
+	if len(p) == 0 {
+		return []byte("null"), nil
+	}
+	return p, nil
+}
+
+func validateMistakeProvenance(raw notebookProvenance) error {
+	if len(raw) == 0 {
+		return nil
+	}
+	if _, err := competition.DecodeMistakeProvenance(raw); err != nil {
+		return notebookInvalid("invalid mistake provenance")
+	}
+	return nil
+}
+
 type notebookBackupRecord struct {
 	notebookBackupTimes
 	MistakeID       string          `json:"mistake_id"`
@@ -296,6 +331,9 @@ func (b notebookBackupManifest) validate(uid uuid.UUID) error {
 		}
 		if json.Unmarshal(m.Content, &content) != nil || len(content.Images) > 100 {
 			return notebookInvalid("invalid mistake image references")
+		}
+		if err := validateMistakeProvenance(m.Provenance); err != nil {
+			return err
 		}
 		mistakes[m.ID] = true
 	}

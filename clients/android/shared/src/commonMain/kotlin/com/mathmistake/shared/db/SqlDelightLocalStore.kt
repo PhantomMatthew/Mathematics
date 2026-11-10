@@ -778,6 +778,27 @@ class SqlDelightLocalStore(
             (SyncScopes.CATALOG to "kp_mapping") to entityTable(
                 c::kpMappingsUpsert, c::kpMappingsById, c::kpMappingsDelete, c::kpMappingsMarkSynced, c::kpMappingsMarkFailed, c::kpMappingsClear,
             ) { EntityRow(it.id, it.payload, it.sync_seq, it.sync_status) },
+            (SyncScopes.CATALOG to "competition_track") to entityTable(
+                c::competitionTracksUpsert, c::competitionTracksById, c::competitionTracksDelete, c::competitionTracksMarkSynced, c::competitionTracksMarkFailed, c::competitionTracksClear,
+            ) { EntityRow(it.id, it.payload, it.sync_seq, it.sync_status) },
+            (SyncScopes.CATALOG to "competition_node") to entityTable(
+                c::competitionNodesUpsert, c::competitionNodesById, c::competitionNodesDelete, c::competitionNodesMarkSynced, c::competitionNodesMarkFailed, c::competitionNodesClear,
+            ) { EntityRow(it.id, it.payload, it.sync_seq, it.sync_status) },
+            (SyncScopes.CATALOG to "competition_edge") to entityTable(
+                c::competitionEdgesUpsert, c::competitionEdgesById, c::competitionEdgesDelete, c::competitionEdgesMarkSynced, c::competitionEdgesMarkFailed, c::competitionEdgesClear,
+            ) { EntityRow(it.id, it.payload, it.sync_seq, it.sync_status) },
+            (SyncScopes.PRACTICE_DATA to "bank_problem") to entityTable(
+                p::generatedProblemsUpsert, p::generatedProblemsById, p::generatedProblemsDelete, p::generatedProblemsMarkSynced, p::generatedProblemsMarkFailed, p::generatedProblemsClear,
+            ) { EntityRow(it.id, it.payload, it.sync_seq, it.sync_status) },
+            (SyncScopes.PRACTICE_DATA to "bank_practice_set") to entityTable(
+                p::practiceSetsUpsert, p::practiceSetsById, p::practiceSetsDelete, p::practiceSetsMarkSynced, p::practiceSetsMarkFailed, p::practiceSetsClear,
+            ) { EntityRow(it.id, it.payload, it.sync_seq, it.sync_status) },
+            (SyncScopes.PRACTICE_DATA to "bank_practice_item") to entityTable(
+                p::practiceItemsUpsert, p::practiceItemsById, p::practiceItemsDelete, p::practiceItemsMarkSynced, p::practiceItemsMarkFailed, p::practiceItemsClear,
+            ) { EntityRow(it.id, it.payload, it.sync_seq, it.sync_status) },
+            (SyncScopes.PRACTICE_DATA to "bank_practice_attempt") to entityTable(
+                p::practiceAttemptsUpsert, p::practiceAttemptsById, p::practiceAttemptsDelete, p::practiceAttemptsMarkSynced, p::practiceAttemptsMarkFailed, p::practiceAttemptsClear,
+            ) { EntityRow(it.id, it.payload, it.sync_seq, it.sync_status) },
         )
     }
 

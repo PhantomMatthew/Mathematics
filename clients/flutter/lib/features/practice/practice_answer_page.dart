@@ -8,6 +8,7 @@ import 'package:math_mistakes/features/practice/practice_result_page.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 import 'package:math_mistakes/shared/math_formula.dart';
+import 'package:math_mistakes/shared/protected_image.dart';
 import 'package:uuid/uuid.dart';
 
 class PracticeAnswerPage extends StatefulWidget {
@@ -158,7 +159,9 @@ class _PracticeAnswerPageState extends State<PracticeAnswerPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '第 ${_index + 1} / ${detail.items.length} 题',
+            '第 ${_index + 1} / ${detail.items.length} 题'
+            '${item.partLabel.isEmpty ? '' : ' ${item.partLabel}'}'
+            '${item.maxScore <= 0 ? '' : ' · ${item.maxScore} 分'}',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 16),
@@ -171,9 +174,33 @@ class _PracticeAnswerPageState extends State<PracticeAnswerPage> {
             const SizedBox(height: 8),
             MathFormula(item.problem.stemLatex),
           ],
+          if (item.problem.partPromptText.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              item.problem.partPromptText,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ],
+          if (item.problem.partPromptLatex.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            MathFormula(item.problem.partPromptLatex),
+          ],
           for (final image in item.problem.images) ...[
             const SizedBox(height: 8),
-            Text('图片：$image'),
+            ProtectedImage(image),
+          ],
+          for (final block in item.problem.codeBlocks) ...[
+            const SizedBox(height: 8),
+            Card(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: SelectableText(
+                  '${block.caption.isEmpty ? block.language : block.caption}\n${block.source}',
+                  style: const TextStyle(fontFamily: 'monospace'),
+                ),
+              ),
+            ),
           ],
           const SizedBox(height: 20),
           if (item.problem.options.isNotEmpty)

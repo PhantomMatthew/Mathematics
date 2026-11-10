@@ -38,18 +38,22 @@ class DriftLocalStore implements LocalStore {
   static const List<String> _practiceSetTypes = [
     'practice_set',
     'practice_sets',
+    'bank_practice_set',
   ];
   static const List<String> _practiceItemTypes = [
     'practice_item',
     'practice_items',
+    'bank_practice_item',
   ];
   static const List<String> _generatedProblemTypes = [
     'generated_problem',
     'generated_problems',
+    'bank_problem',
   ];
   static const List<String> _practiceAttemptTypes = [
     'practice_attempt',
     'practice_attempts',
+    'bank_practice_attempt',
   ];
 
   @override
@@ -1087,6 +1091,9 @@ class DriftLocalStore implements LocalStore {
         'curricula',
         'kp_mapping',
         'kp_mappings',
+        'competition_track',
+        'competition_node',
+        'competition_edge',
       };
       return numericTypes.contains(entityType)
           ? int.tryParse(entityId) ?? entityId

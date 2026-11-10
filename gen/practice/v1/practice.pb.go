@@ -30,6 +30,7 @@ const (
 	PracticeSource_MANUAL                      PracticeSource = 1
 	PracticeSource_KP                          PracticeSource = 2
 	PracticeSource_SMART                       PracticeSource = 3
+	PracticeSource_BANK                        PracticeSource = 4
 )
 
 // Enum value maps for PracticeSource.
@@ -39,12 +40,14 @@ var (
 		1: "MANUAL",
 		2: "KP",
 		3: "SMART",
+		4: "BANK",
 	}
 	PracticeSource_value = map[string]int32{
 		"PRACTICE_SOURCE_UNSPECIFIED": 0,
 		"MANUAL":                      1,
 		"KP":                          2,
 		"SMART":                       3,
+		"BANK":                        4,
 	}
 )
 
@@ -262,6 +265,10 @@ type PracticeItemView struct {
 	ProblemId       string                 `protobuf:"bytes,3,opt,name=problem_id,json=problemId,proto3" json:"problem_id,omitempty"`
 	Problem         *v1.ProblemContent     `protobuf:"bytes,4,opt,name=problem,proto3" json:"problem,omitempty"` // 服务端负责脱敏：清空 answer/analysis
 	SourceMistakeId string                 `protobuf:"bytes,5,opt,name=source_mistake_id,json=sourceMistakeId,proto3" json:"source_mistake_id,omitempty"`
+	PartLabel       string                 `protobuf:"bytes,6,opt,name=part_label,json=partLabel,proto3" json:"part_label,omitempty"`
+	MaxScore        float64                `protobuf:"fixed64,7,opt,name=max_score,json=maxScore,proto3" json:"max_score,omitempty"`
+	GroupSeq        int32                  `protobuf:"varint,8,opt,name=group_seq,json=groupSeq,proto3" json:"group_seq,omitempty"`
+	BankContentId   string                 `protobuf:"bytes,9,opt,name=bank_content_id,json=bankContentId,proto3" json:"bank_content_id,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -331,6 +338,34 @@ func (x *PracticeItemView) GetSourceMistakeId() string {
 	return ""
 }
 
+func (x *PracticeItemView) GetPartLabel() string {
+	if x != nil {
+		return x.PartLabel
+	}
+	return ""
+}
+
+func (x *PracticeItemView) GetMaxScore() float64 {
+	if x != nil {
+		return x.MaxScore
+	}
+	return 0
+}
+
+func (x *PracticeItemView) GetGroupSeq() int32 {
+	if x != nil {
+		return x.GroupSeq
+	}
+	return 0
+}
+
+func (x *PracticeItemView) GetBankContentId() string {
+	if x != nil {
+		return x.BankContentId
+	}
+	return ""
+}
+
 type PracticeResultItem struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	ItemId            string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
@@ -345,6 +380,11 @@ type PracticeResultItem struct {
 	GradingComment    string                 `protobuf:"bytes,10,opt,name=grading_comment,json=gradingComment,proto3" json:"grading_comment,omitempty"`            // 判分简评（纯文本）；仅套卷 FINISHED 且已判分时返回，空值兼容旧记录
 	ScoreRatio        *float64               `protobuf:"fixed64,11,opt,name=score_ratio,json=scoreRatio,proto3,oneof" json:"score_ratio,omitempty"`                // 得分率 0..1；未判分/旧记录为空。is_correct == (score_ratio >= 0.999)
 	Rubric            []*RubricPoint         `protobuf:"bytes,12,rep,name=rubric,proto3" json:"rubric,omitempty"`                                                  // 过程分得分点明细（仅部分分判分且套卷 FINISHED 时返回）
+	PartLabel         string                 `protobuf:"bytes,13,opt,name=part_label,json=partLabel,proto3" json:"part_label,omitempty"`
+	MaxScore          float64                `protobuf:"fixed64,14,opt,name=max_score,json=maxScore,proto3" json:"max_score,omitempty"`
+	Provisional       bool                   `protobuf:"varint,15,opt,name=provisional,proto3" json:"provisional,omitempty"`
+	Review            *AttemptReview         `protobuf:"bytes,16,opt,name=review,proto3" json:"review,omitempty"`
+	AttemptId         string                 `protobuf:"bytes,17,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"` // 已提交作答 ID；教师经学生授权后据此评分
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -463,6 +503,117 @@ func (x *PracticeResultItem) GetRubric() []*RubricPoint {
 	return nil
 }
 
+func (x *PracticeResultItem) GetPartLabel() string {
+	if x != nil {
+		return x.PartLabel
+	}
+	return ""
+}
+
+func (x *PracticeResultItem) GetMaxScore() float64 {
+	if x != nil {
+		return x.MaxScore
+	}
+	return 0
+}
+
+func (x *PracticeResultItem) GetProvisional() bool {
+	if x != nil {
+		return x.Provisional
+	}
+	return false
+}
+
+func (x *PracticeResultItem) GetReview() *AttemptReview {
+	if x != nil {
+		return x.Review
+	}
+	return nil
+}
+
+func (x *PracticeResultItem) GetAttemptId() string {
+	if x != nil {
+		return x.AttemptId
+	}
+	return ""
+}
+
+type AttemptReview struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AttemptId     string                 `protobuf:"bytes,1,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
+	ReviewerId    string                 `protobuf:"bytes,2,opt,name=reviewer_id,json=reviewerId,proto3" json:"reviewer_id,omitempty"`
+	ScoreRatio    float64                `protobuf:"fixed64,3,opt,name=score_ratio,json=scoreRatio,proto3" json:"score_ratio,omitempty"`
+	Comment       string                 `protobuf:"bytes,4,opt,name=comment,proto3" json:"comment,omitempty"`
+	Version       int32                  `protobuf:"varint,5,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AttemptReview) Reset() {
+	*x = AttemptReview{}
+	mi := &file_practice_v1_practice_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AttemptReview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AttemptReview) ProtoMessage() {}
+
+func (x *AttemptReview) ProtoReflect() protoreflect.Message {
+	mi := &file_practice_v1_practice_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AttemptReview.ProtoReflect.Descriptor instead.
+func (*AttemptReview) Descriptor() ([]byte, []int) {
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *AttemptReview) GetAttemptId() string {
+	if x != nil {
+		return x.AttemptId
+	}
+	return ""
+}
+
+func (x *AttemptReview) GetReviewerId() string {
+	if x != nil {
+		return x.ReviewerId
+	}
+	return ""
+}
+
+func (x *AttemptReview) GetScoreRatio() float64 {
+	if x != nil {
+		return x.ScoreRatio
+	}
+	return 0
+}
+
+func (x *AttemptReview) GetComment() string {
+	if x != nil {
+		return x.Comment
+	}
+	return ""
+}
+
+func (x *AttemptReview) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
 // 过程分得分点：LLM 主观题部分分判分的结构化明细（纯文本）。
 type RubricPoint struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -475,7 +626,7 @@ type RubricPoint struct {
 
 func (x *RubricPoint) Reset() {
 	*x = RubricPoint{}
-	mi := &file_practice_v1_practice_proto_msgTypes[3]
+	mi := &file_practice_v1_practice_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -487,7 +638,7 @@ func (x *RubricPoint) String() string {
 func (*RubricPoint) ProtoMessage() {}
 
 func (x *RubricPoint) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[3]
+	mi := &file_practice_v1_practice_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -500,7 +651,7 @@ func (x *RubricPoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RubricPoint.ProtoReflect.Descriptor instead.
 func (*RubricPoint) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{3}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *RubricPoint) GetPoint() string {
@@ -525,20 +676,24 @@ func (x *RubricPoint) GetReason() string {
 }
 
 type CreatePracticeSetRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Source         PracticeSource         `protobuf:"varint,1,opt,name=source,proto3,enum=practice.v1.PracticeSource" json:"source,omitempty"`
-	MistakeIds     []string               `protobuf:"bytes,2,rep,name=mistake_ids,json=mistakeIds,proto3" json:"mistake_ids,omitempty"`  // MANUAL 必填
-	KpId           int64                  `protobuf:"varint,3,opt,name=kp_id,json=kpId,proto3" json:"kp_id,omitempty"`                   // KP 必填
-	PerMistake     int32                  `protobuf:"varint,4,opt,name=per_mistake,json=perMistake,proto3" json:"per_mistake,omitempty"` // 1~5，默认 2
-	TimeLimitS     *int32                 `protobuf:"varint,5,opt,name=time_limit_s,json=timeLimitS,proto3,oneof" json:"time_limit_s,omitempty"`
-	CheckRequestId *string                `protobuf:"bytes,6,opt,name=check_request_id,json=checkRequestId,proto3,oneof" json:"check_request_id,omitempty"` // 学习检查幂等键：MANUAL 单错题、per_mistake=1
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Source            PracticeSource         `protobuf:"varint,1,opt,name=source,proto3,enum=practice.v1.PracticeSource" json:"source,omitempty"`
+	MistakeIds        []string               `protobuf:"bytes,2,rep,name=mistake_ids,json=mistakeIds,proto3" json:"mistake_ids,omitempty"`  // MANUAL 必填
+	KpId              int64                  `protobuf:"varint,3,opt,name=kp_id,json=kpId,proto3" json:"kp_id,omitempty"`                   // KP 必填
+	PerMistake        int32                  `protobuf:"varint,4,opt,name=per_mistake,json=perMistake,proto3" json:"per_mistake,omitempty"` // 1~5，默认 2
+	TimeLimitS        *int32                 `protobuf:"varint,5,opt,name=time_limit_s,json=timeLimitS,proto3,oneof" json:"time_limit_s,omitempty"`
+	CheckRequestId    *string                `protobuf:"bytes,6,opt,name=check_request_id,json=checkRequestId,proto3,oneof" json:"check_request_id,omitempty"` // 学习检查幂等键：MANUAL 单错题、per_mistake=1
+	BankPaperId       string                 `protobuf:"bytes,7,opt,name=bank_paper_id,json=bankPaperId,proto3" json:"bank_paper_id,omitempty"`
+	BankPaperRevision int32                  `protobuf:"varint,8,opt,name=bank_paper_revision,json=bankPaperRevision,proto3" json:"bank_paper_revision,omitempty"`
+	BankProblems      []*BankProblemRef      `protobuf:"bytes,9,rep,name=bank_problems,json=bankProblems,proto3" json:"bank_problems,omitempty"` // 与试卷二选一，最多 30 道
+	BankRequestId     string                 `protobuf:"bytes,10,opt,name=bank_request_id,json=bankRequestId,proto3" json:"bank_request_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CreatePracticeSetRequest) Reset() {
 	*x = CreatePracticeSetRequest{}
-	mi := &file_practice_v1_practice_proto_msgTypes[4]
+	mi := &file_practice_v1_practice_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -550,7 +705,7 @@ func (x *CreatePracticeSetRequest) String() string {
 func (*CreatePracticeSetRequest) ProtoMessage() {}
 
 func (x *CreatePracticeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[4]
+	mi := &file_practice_v1_practice_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -563,7 +718,7 @@ func (x *CreatePracticeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePracticeSetRequest.ProtoReflect.Descriptor instead.
 func (*CreatePracticeSetRequest) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{4}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CreatePracticeSetRequest) GetSource() PracticeSource {
@@ -608,6 +763,86 @@ func (x *CreatePracticeSetRequest) GetCheckRequestId() string {
 	return ""
 }
 
+func (x *CreatePracticeSetRequest) GetBankPaperId() string {
+	if x != nil {
+		return x.BankPaperId
+	}
+	return ""
+}
+
+func (x *CreatePracticeSetRequest) GetBankPaperRevision() int32 {
+	if x != nil {
+		return x.BankPaperRevision
+	}
+	return 0
+}
+
+func (x *CreatePracticeSetRequest) GetBankProblems() []*BankProblemRef {
+	if x != nil {
+		return x.BankProblems
+	}
+	return nil
+}
+
+func (x *CreatePracticeSetRequest) GetBankRequestId() string {
+	if x != nil {
+		return x.BankRequestId
+	}
+	return ""
+}
+
+type BankProblemRef struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ContentId     string                 `protobuf:"bytes,1,opt,name=content_id,json=contentId,proto3" json:"content_id,omitempty"`
+	Revision      int32                  `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BankProblemRef) Reset() {
+	*x = BankProblemRef{}
+	mi := &file_practice_v1_practice_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BankProblemRef) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BankProblemRef) ProtoMessage() {}
+
+func (x *BankProblemRef) ProtoReflect() protoreflect.Message {
+	mi := &file_practice_v1_practice_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BankProblemRef.ProtoReflect.Descriptor instead.
+func (*BankProblemRef) Descriptor() ([]byte, []int) {
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *BankProblemRef) GetContentId() string {
+	if x != nil {
+		return x.ContentId
+	}
+	return ""
+}
+
+func (x *BankProblemRef) GetRevision() int32 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
 type CreatePracticeSetResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SetId         string                 `protobuf:"bytes,1,opt,name=set_id,json=setId,proto3" json:"set_id,omitempty"`
@@ -618,7 +853,7 @@ type CreatePracticeSetResponse struct {
 
 func (x *CreatePracticeSetResponse) Reset() {
 	*x = CreatePracticeSetResponse{}
-	mi := &file_practice_v1_practice_proto_msgTypes[5]
+	mi := &file_practice_v1_practice_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -630,7 +865,7 @@ func (x *CreatePracticeSetResponse) String() string {
 func (*CreatePracticeSetResponse) ProtoMessage() {}
 
 func (x *CreatePracticeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[5]
+	mi := &file_practice_v1_practice_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -643,7 +878,7 @@ func (x *CreatePracticeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePracticeSetResponse.ProtoReflect.Descriptor instead.
 func (*CreatePracticeSetResponse) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{5}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CreatePracticeSetResponse) GetSetId() string {
@@ -669,7 +904,7 @@ type GetPracticeSetRequest struct {
 
 func (x *GetPracticeSetRequest) Reset() {
 	*x = GetPracticeSetRequest{}
-	mi := &file_practice_v1_practice_proto_msgTypes[6]
+	mi := &file_practice_v1_practice_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -681,7 +916,7 @@ func (x *GetPracticeSetRequest) String() string {
 func (*GetPracticeSetRequest) ProtoMessage() {}
 
 func (x *GetPracticeSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[6]
+	mi := &file_practice_v1_practice_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -694,7 +929,7 @@ func (x *GetPracticeSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPracticeSetRequest.ProtoReflect.Descriptor instead.
 func (*GetPracticeSetRequest) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{6}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetPracticeSetRequest) GetId() string {
@@ -714,7 +949,7 @@ type GetPracticeSetResponse struct {
 
 func (x *GetPracticeSetResponse) Reset() {
 	*x = GetPracticeSetResponse{}
-	mi := &file_practice_v1_practice_proto_msgTypes[7]
+	mi := &file_practice_v1_practice_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -726,7 +961,7 @@ func (x *GetPracticeSetResponse) String() string {
 func (*GetPracticeSetResponse) ProtoMessage() {}
 
 func (x *GetPracticeSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[7]
+	mi := &file_practice_v1_practice_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -739,7 +974,7 @@ func (x *GetPracticeSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPracticeSetResponse.ProtoReflect.Descriptor instead.
 func (*GetPracticeSetResponse) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{7}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetPracticeSetResponse) GetSet() *PracticeSet {
@@ -760,13 +995,14 @@ type ListPracticeSetsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Status        PracticeSetStatus      `protobuf:"varint,1,opt,name=status,proto3,enum=practice.v1.PracticeSetStatus" json:"status,omitempty"`
 	Page          *v1.PageRequest        `protobuf:"bytes,2,opt,name=page,proto3" json:"page,omitempty"`
+	IncludeBank   bool                   `protobuf:"varint,3,opt,name=include_bank,json=includeBank,proto3" json:"include_bank,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListPracticeSetsRequest) Reset() {
 	*x = ListPracticeSetsRequest{}
-	mi := &file_practice_v1_practice_proto_msgTypes[8]
+	mi := &file_practice_v1_practice_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -778,7 +1014,7 @@ func (x *ListPracticeSetsRequest) String() string {
 func (*ListPracticeSetsRequest) ProtoMessage() {}
 
 func (x *ListPracticeSetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[8]
+	mi := &file_practice_v1_practice_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -791,7 +1027,7 @@ func (x *ListPracticeSetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPracticeSetsRequest.ProtoReflect.Descriptor instead.
 func (*ListPracticeSetsRequest) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{8}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListPracticeSetsRequest) GetStatus() PracticeSetStatus {
@@ -808,6 +1044,13 @@ func (x *ListPracticeSetsRequest) GetPage() *v1.PageRequest {
 	return nil
 }
 
+func (x *ListPracticeSetsRequest) GetIncludeBank() bool {
+	if x != nil {
+		return x.IncludeBank
+	}
+	return false
+}
+
 type ListPracticeSetsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Items         []*PracticeSet         `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
@@ -818,7 +1061,7 @@ type ListPracticeSetsResponse struct {
 
 func (x *ListPracticeSetsResponse) Reset() {
 	*x = ListPracticeSetsResponse{}
-	mi := &file_practice_v1_practice_proto_msgTypes[9]
+	mi := &file_practice_v1_practice_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -830,7 +1073,7 @@ func (x *ListPracticeSetsResponse) String() string {
 func (*ListPracticeSetsResponse) ProtoMessage() {}
 
 func (x *ListPracticeSetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[9]
+	mi := &file_practice_v1_practice_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -843,7 +1086,7 @@ func (x *ListPracticeSetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPracticeSetsResponse.ProtoReflect.Descriptor instead.
 func (*ListPracticeSetsResponse) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{9}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListPracticeSetsResponse) GetItems() []*PracticeSet {
@@ -875,7 +1118,7 @@ type Answer struct {
 
 func (x *Answer) Reset() {
 	*x = Answer{}
-	mi := &file_practice_v1_practice_proto_msgTypes[10]
+	mi := &file_practice_v1_practice_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -887,7 +1130,7 @@ func (x *Answer) String() string {
 func (*Answer) ProtoMessage() {}
 
 func (x *Answer) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[10]
+	mi := &file_practice_v1_practice_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -900,7 +1143,7 @@ func (x *Answer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Answer.ProtoReflect.Descriptor instead.
 func (*Answer) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{10}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *Answer) GetItemId() string {
@@ -941,7 +1184,7 @@ type SubmitAnswersRequest struct {
 
 func (x *SubmitAnswersRequest) Reset() {
 	*x = SubmitAnswersRequest{}
-	mi := &file_practice_v1_practice_proto_msgTypes[11]
+	mi := &file_practice_v1_practice_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -953,7 +1196,7 @@ func (x *SubmitAnswersRequest) String() string {
 func (*SubmitAnswersRequest) ProtoMessage() {}
 
 func (x *SubmitAnswersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[11]
+	mi := &file_practice_v1_practice_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -966,7 +1209,7 @@ func (x *SubmitAnswersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitAnswersRequest.ProtoReflect.Descriptor instead.
 func (*SubmitAnswersRequest) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{11}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *SubmitAnswersRequest) GetSetId() string {
@@ -994,7 +1237,7 @@ type SubmitAnswersResponse struct {
 
 func (x *SubmitAnswersResponse) Reset() {
 	*x = SubmitAnswersResponse{}
-	mi := &file_practice_v1_practice_proto_msgTypes[12]
+	mi := &file_practice_v1_practice_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1006,7 +1249,7 @@ func (x *SubmitAnswersResponse) String() string {
 func (*SubmitAnswersResponse) ProtoMessage() {}
 
 func (x *SubmitAnswersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[12]
+	mi := &file_practice_v1_practice_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1019,7 +1262,7 @@ func (x *SubmitAnswersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitAnswersResponse.ProtoReflect.Descriptor instead.
 func (*SubmitAnswersResponse) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{12}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SubmitAnswersResponse) GetGradedAuto() int32 {
@@ -1052,7 +1295,7 @@ type GetResultRequest struct {
 
 func (x *GetResultRequest) Reset() {
 	*x = GetResultRequest{}
-	mi := &file_practice_v1_practice_proto_msgTypes[13]
+	mi := &file_practice_v1_practice_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1064,7 +1307,7 @@ func (x *GetResultRequest) String() string {
 func (*GetResultRequest) ProtoMessage() {}
 
 func (x *GetResultRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[13]
+	mi := &file_practice_v1_practice_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1077,7 +1320,7 @@ func (x *GetResultRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetResultRequest.ProtoReflect.Descriptor instead.
 func (*GetResultRequest) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{13}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetResultRequest) GetId() string {
@@ -1091,15 +1334,16 @@ type GetResultResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Set           *PracticeSet           `protobuf:"bytes,1,opt,name=set,proto3" json:"set,omitempty"`
 	Items         []*PracticeResultItem  `protobuf:"bytes,2,rep,name=items,proto3" json:"items,omitempty"`
-	Earned        *float64               `protobuf:"fixed64,3,opt,name=earned,proto3,oneof" json:"earned,omitempty"` // 已判分作答得分率之和（分子）；与 total 一起 = set.score/100
-	Total         *int32                 `protobuf:"varint,4,opt,name=total,proto3,oneof" json:"total,omitempty"`    // 已判分作答数（分母，死信不计）
+	Earned        *float64               `protobuf:"fixed64,3,opt,name=earned,proto3,oneof" json:"earned,omitempty"`                     // 已判分作答的加权得分（权重缺省为 1，旧套卷与得分率之和相同）
+	Total         *int32                 `protobuf:"varint,4,opt,name=total,proto3,oneof" json:"total,omitempty"`                        // 已判分作答数（分母，死信不计）
+	MaxTotal      *float64               `protobuf:"fixed64,5,opt,name=max_total,json=maxTotal,proto3,oneof" json:"max_total,omitempty"` // 全卷满分（各题权重之和）
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetResultResponse) Reset() {
 	*x = GetResultResponse{}
-	mi := &file_practice_v1_practice_proto_msgTypes[14]
+	mi := &file_practice_v1_practice_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1111,7 +1355,7 @@ func (x *GetResultResponse) String() string {
 func (*GetResultResponse) ProtoMessage() {}
 
 func (x *GetResultResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[14]
+	mi := &file_practice_v1_practice_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1124,7 +1368,7 @@ func (x *GetResultResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetResultResponse.ProtoReflect.Descriptor instead.
 func (*GetResultResponse) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{14}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetResultResponse) GetSet() *PracticeSet {
@@ -1155,6 +1399,261 @@ func (x *GetResultResponse) GetTotal() int32 {
 	return 0
 }
 
+func (x *GetResultResponse) GetMaxTotal() float64 {
+	if x != nil && x.MaxTotal != nil {
+		return *x.MaxTotal
+	}
+	return 0
+}
+
+type DescribeBankPaperRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaperId       string                 `protobuf:"bytes,1,opt,name=paper_id,json=paperId,proto3" json:"paper_id,omitempty"`
+	Revision      int32                  `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DescribeBankPaperRequest) Reset() {
+	*x = DescribeBankPaperRequest{}
+	mi := &file_practice_v1_practice_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DescribeBankPaperRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DescribeBankPaperRequest) ProtoMessage() {}
+
+func (x *DescribeBankPaperRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_practice_v1_practice_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DescribeBankPaperRequest.ProtoReflect.Descriptor instead.
+func (*DescribeBankPaperRequest) Descriptor() ([]byte, []int) {
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *DescribeBankPaperRequest) GetPaperId() string {
+	if x != nil {
+		return x.PaperId
+	}
+	return ""
+}
+
+func (x *DescribeBankPaperRequest) GetRevision() int32 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+type DescribeBankPaperResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	SubjectId     int32                  `protobuf:"varint,2,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
+	TotalScore    float64                `protobuf:"fixed64,3,opt,name=total_score,json=totalScore,proto3" json:"total_score,omitempty"`
+	ItemCount     int32                  `protobuf:"varint,4,opt,name=item_count,json=itemCount,proto3" json:"item_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DescribeBankPaperResponse) Reset() {
+	*x = DescribeBankPaperResponse{}
+	mi := &file_practice_v1_practice_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DescribeBankPaperResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DescribeBankPaperResponse) ProtoMessage() {}
+
+func (x *DescribeBankPaperResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_practice_v1_practice_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DescribeBankPaperResponse.ProtoReflect.Descriptor instead.
+func (*DescribeBankPaperResponse) Descriptor() ([]byte, []int) {
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *DescribeBankPaperResponse) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *DescribeBankPaperResponse) GetSubjectId() int32 {
+	if x != nil {
+		return x.SubjectId
+	}
+	return 0
+}
+
+func (x *DescribeBankPaperResponse) GetTotalScore() float64 {
+	if x != nil {
+		return x.TotalScore
+	}
+	return 0
+}
+
+func (x *DescribeBankPaperResponse) GetItemCount() int32 {
+	if x != nil {
+		return x.ItemCount
+	}
+	return 0
+}
+
+type ReviewAttemptRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	StudentId       string                 `protobuf:"bytes,1,opt,name=student_id,json=studentId,proto3" json:"student_id,omitempty"`
+	SetId           string                 `protobuf:"bytes,2,opt,name=set_id,json=setId,proto3" json:"set_id,omitempty"`
+	AttemptId       string                 `protobuf:"bytes,3,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
+	ScoreRatio      float64                `protobuf:"fixed64,4,opt,name=score_ratio,json=scoreRatio,proto3" json:"score_ratio,omitempty"`
+	Comment         string                 `protobuf:"bytes,5,opt,name=comment,proto3" json:"comment,omitempty"`
+	ExpectedVersion int32                  `protobuf:"varint,6,opt,name=expected_version,json=expectedVersion,proto3" json:"expected_version,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ReviewAttemptRequest) Reset() {
+	*x = ReviewAttemptRequest{}
+	mi := &file_practice_v1_practice_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewAttemptRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewAttemptRequest) ProtoMessage() {}
+
+func (x *ReviewAttemptRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_practice_v1_practice_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewAttemptRequest.ProtoReflect.Descriptor instead.
+func (*ReviewAttemptRequest) Descriptor() ([]byte, []int) {
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ReviewAttemptRequest) GetStudentId() string {
+	if x != nil {
+		return x.StudentId
+	}
+	return ""
+}
+
+func (x *ReviewAttemptRequest) GetSetId() string {
+	if x != nil {
+		return x.SetId
+	}
+	return ""
+}
+
+func (x *ReviewAttemptRequest) GetAttemptId() string {
+	if x != nil {
+		return x.AttemptId
+	}
+	return ""
+}
+
+func (x *ReviewAttemptRequest) GetScoreRatio() float64 {
+	if x != nil {
+		return x.ScoreRatio
+	}
+	return 0
+}
+
+func (x *ReviewAttemptRequest) GetComment() string {
+	if x != nil {
+		return x.Comment
+	}
+	return ""
+}
+
+func (x *ReviewAttemptRequest) GetExpectedVersion() int32 {
+	if x != nil {
+		return x.ExpectedVersion
+	}
+	return 0
+}
+
+type ReviewAttemptResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Review        *AttemptReview         `protobuf:"bytes,1,opt,name=review,proto3" json:"review,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReviewAttemptResponse) Reset() {
+	*x = ReviewAttemptResponse{}
+	mi := &file_practice_v1_practice_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewAttemptResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewAttemptResponse) ProtoMessage() {}
+
+func (x *ReviewAttemptResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_practice_v1_practice_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewAttemptResponse.ProtoReflect.Descriptor instead.
+func (*ReviewAttemptResponse) Descriptor() ([]byte, []int) {
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ReviewAttemptResponse) GetReview() *AttemptReview {
+	if x != nil {
+		return x.Review
+	}
+	return nil
+}
+
 type ReportProblemRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ProblemId     string                 `protobuf:"bytes,1,opt,name=problem_id,json=problemId,proto3" json:"problem_id,omitempty"`
@@ -1166,7 +1665,7 @@ type ReportProblemRequest struct {
 
 func (x *ReportProblemRequest) Reset() {
 	*x = ReportProblemRequest{}
-	mi := &file_practice_v1_practice_proto_msgTypes[15]
+	mi := &file_practice_v1_practice_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1178,7 +1677,7 @@ func (x *ReportProblemRequest) String() string {
 func (*ReportProblemRequest) ProtoMessage() {}
 
 func (x *ReportProblemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[15]
+	mi := &file_practice_v1_practice_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1191,7 +1690,7 @@ func (x *ReportProblemRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportProblemRequest.ProtoReflect.Descriptor instead.
 func (*ReportProblemRequest) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{15}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ReportProblemRequest) GetProblemId() string {
@@ -1223,7 +1722,7 @@ type ReportProblemResponse struct {
 
 func (x *ReportProblemResponse) Reset() {
 	*x = ReportProblemResponse{}
-	mi := &file_practice_v1_practice_proto_msgTypes[16]
+	mi := &file_practice_v1_practice_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1235,7 +1734,7 @@ func (x *ReportProblemResponse) String() string {
 func (*ReportProblemResponse) ProtoMessage() {}
 
 func (x *ReportProblemResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[16]
+	mi := &file_practice_v1_practice_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1248,7 +1747,7 @@ func (x *ReportProblemResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportProblemResponse.ProtoReflect.Descriptor instead.
 func (*ReportProblemResponse) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{16}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{22}
 }
 
 type ConvertItemToMistakeRequest struct {
@@ -1260,7 +1759,7 @@ type ConvertItemToMistakeRequest struct {
 
 func (x *ConvertItemToMistakeRequest) Reset() {
 	*x = ConvertItemToMistakeRequest{}
-	mi := &file_practice_v1_practice_proto_msgTypes[17]
+	mi := &file_practice_v1_practice_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1272,7 +1771,7 @@ func (x *ConvertItemToMistakeRequest) String() string {
 func (*ConvertItemToMistakeRequest) ProtoMessage() {}
 
 func (x *ConvertItemToMistakeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[17]
+	mi := &file_practice_v1_practice_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1285,7 +1784,7 @@ func (x *ConvertItemToMistakeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConvertItemToMistakeRequest.ProtoReflect.Descriptor instead.
 func (*ConvertItemToMistakeRequest) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{17}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ConvertItemToMistakeRequest) GetItemId() string {
@@ -1304,7 +1803,7 @@ type ConvertItemToMistakeResponse struct {
 
 func (x *ConvertItemToMistakeResponse) Reset() {
 	*x = ConvertItemToMistakeResponse{}
-	mi := &file_practice_v1_practice_proto_msgTypes[18]
+	mi := &file_practice_v1_practice_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1316,7 +1815,7 @@ func (x *ConvertItemToMistakeResponse) String() string {
 func (*ConvertItemToMistakeResponse) ProtoMessage() {}
 
 func (x *ConvertItemToMistakeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[18]
+	mi := &file_practice_v1_practice_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1329,7 +1828,7 @@ func (x *ConvertItemToMistakeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConvertItemToMistakeResponse.ProtoReflect.Descriptor instead.
 func (*ConvertItemToMistakeResponse) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{18}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ConvertItemToMistakeResponse) GetMistakeId() string {
@@ -1354,7 +1853,7 @@ type AttemptMutation struct {
 
 func (x *AttemptMutation) Reset() {
 	*x = AttemptMutation{}
-	mi := &file_practice_v1_practice_proto_msgTypes[19]
+	mi := &file_practice_v1_practice_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1366,7 +1865,7 @@ func (x *AttemptMutation) String() string {
 func (*AttemptMutation) ProtoMessage() {}
 
 func (x *AttemptMutation) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[19]
+	mi := &file_practice_v1_practice_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1379,7 +1878,7 @@ func (x *AttemptMutation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttemptMutation.ProtoReflect.Descriptor instead.
 func (*AttemptMutation) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{19}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *AttemptMutation) GetMutationId() string {
@@ -1433,7 +1932,7 @@ type SyncPushRequest struct {
 
 func (x *SyncPushRequest) Reset() {
 	*x = SyncPushRequest{}
-	mi := &file_practice_v1_practice_proto_msgTypes[20]
+	mi := &file_practice_v1_practice_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1445,7 +1944,7 @@ func (x *SyncPushRequest) String() string {
 func (*SyncPushRequest) ProtoMessage() {}
 
 func (x *SyncPushRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[20]
+	mi := &file_practice_v1_practice_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1458,7 +1957,7 @@ func (x *SyncPushRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncPushRequest.ProtoReflect.Descriptor instead.
 func (*SyncPushRequest) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{20}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *SyncPushRequest) GetMutations() []*AttemptMutation {
@@ -1481,7 +1980,7 @@ type MutationResult struct {
 
 func (x *MutationResult) Reset() {
 	*x = MutationResult{}
-	mi := &file_practice_v1_practice_proto_msgTypes[21]
+	mi := &file_practice_v1_practice_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1493,7 +1992,7 @@ func (x *MutationResult) String() string {
 func (*MutationResult) ProtoMessage() {}
 
 func (x *MutationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[21]
+	mi := &file_practice_v1_practice_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1506,7 +2005,7 @@ func (x *MutationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MutationResult.ProtoReflect.Descriptor instead.
 func (*MutationResult) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{21}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *MutationResult) GetMutationId() string {
@@ -1554,7 +2053,7 @@ type SyncPushResponse struct {
 
 func (x *SyncPushResponse) Reset() {
 	*x = SyncPushResponse{}
-	mi := &file_practice_v1_practice_proto_msgTypes[22]
+	mi := &file_practice_v1_practice_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1566,7 +2065,7 @@ func (x *SyncPushResponse) String() string {
 func (*SyncPushResponse) ProtoMessage() {}
 
 func (x *SyncPushResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[22]
+	mi := &file_practice_v1_practice_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1579,7 +2078,7 @@ func (x *SyncPushResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncPushResponse.ProtoReflect.Descriptor instead.
 func (*SyncPushResponse) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{22}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *SyncPushResponse) GetResults() []*MutationResult {
@@ -1609,7 +2108,7 @@ type Change struct {
 
 func (x *Change) Reset() {
 	*x = Change{}
-	mi := &file_practice_v1_practice_proto_msgTypes[23]
+	mi := &file_practice_v1_practice_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1621,7 +2120,7 @@ func (x *Change) String() string {
 func (*Change) ProtoMessage() {}
 
 func (x *Change) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[23]
+	mi := &file_practice_v1_practice_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1634,7 +2133,7 @@ func (x *Change) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Change.ProtoReflect.Descriptor instead.
 func (*Change) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{23}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *Change) GetSyncSeq() int64 {
@@ -1682,7 +2181,7 @@ type SyncPullRequest struct {
 
 func (x *SyncPullRequest) Reset() {
 	*x = SyncPullRequest{}
-	mi := &file_practice_v1_practice_proto_msgTypes[24]
+	mi := &file_practice_v1_practice_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1694,7 +2193,7 @@ func (x *SyncPullRequest) String() string {
 func (*SyncPullRequest) ProtoMessage() {}
 
 func (x *SyncPullRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[24]
+	mi := &file_practice_v1_practice_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1707,7 +2206,7 @@ func (x *SyncPullRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncPullRequest.ProtoReflect.Descriptor instead.
 func (*SyncPullRequest) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{24}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SyncPullRequest) GetCursor() int64 {
@@ -1736,7 +2235,7 @@ type SyncPullResponse struct {
 
 func (x *SyncPullResponse) Reset() {
 	*x = SyncPullResponse{}
-	mi := &file_practice_v1_practice_proto_msgTypes[25]
+	mi := &file_practice_v1_practice_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1748,7 +2247,7 @@ func (x *SyncPullResponse) String() string {
 func (*SyncPullResponse) ProtoMessage() {}
 
 func (x *SyncPullResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_practice_v1_practice_proto_msgTypes[25]
+	mi := &file_practice_v1_practice_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1761,7 +2260,7 @@ func (x *SyncPullResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SyncPullResponse.ProtoReflect.Descriptor instead.
 func (*SyncPullResponse) Descriptor() ([]byte, []int) {
-	return file_practice_v1_practice_proto_rawDescGZIP(), []int{25}
+	return file_practice_v1_practice_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *SyncPullResponse) GetChanges() []*Change {
@@ -1817,14 +2316,19 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"\bsync_seq\x18\v \x01(\x03R\asyncSeqB\x0f\n" +
 	"\r_time_limit_sB\b\n" +
 	"\x06_scoreB\x0e\n" +
-	"\f_finished_at\"\xbd\x01\n" +
+	"\f_finished_at\"\xbe\x02\n" +
 	"\x10PracticeItemView\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x10\n" +
 	"\x03seq\x18\x02 \x01(\x05R\x03seq\x12\x1d\n" +
 	"\n" +
 	"problem_id\x18\x03 \x01(\tR\tproblemId\x123\n" +
 	"\aproblem\x18\x04 \x01(\v2\x19.common.v1.ProblemContentR\aproblem\x12*\n" +
-	"\x11source_mistake_id\x18\x05 \x01(\tR\x0fsourceMistakeId\"\xf3\x03\n" +
+	"\x11source_mistake_id\x18\x05 \x01(\tR\x0fsourceMistakeId\x12\x1d\n" +
+	"\n" +
+	"part_label\x18\x06 \x01(\tR\tpartLabel\x12\x1b\n" +
+	"\tmax_score\x18\a \x01(\x01R\bmaxScore\x12\x1b\n" +
+	"\tgroup_seq\x18\b \x01(\x05R\bgroupSeq\x12&\n" +
+	"\x0fbank_content_id\x18\t \x01(\tR\rbankContentId\"\xa4\x05\n" +
 	"\x12PracticeResultItem\x12\x17\n" +
 	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x10\n" +
 	"\x03seq\x18\x02 \x01(\x05R\x03seq\x123\n" +
@@ -1842,13 +2346,29 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	" \x01(\tR\x0egradingComment\x12$\n" +
 	"\vscore_ratio\x18\v \x01(\x01H\x01R\n" +
 	"scoreRatio\x88\x01\x01\x120\n" +
-	"\x06rubric\x18\f \x03(\v2\x18.practice.v1.RubricPointR\x06rubricB\r\n" +
+	"\x06rubric\x18\f \x03(\v2\x18.practice.v1.RubricPointR\x06rubric\x12\x1d\n" +
+	"\n" +
+	"part_label\x18\r \x01(\tR\tpartLabel\x12\x1b\n" +
+	"\tmax_score\x18\x0e \x01(\x01R\bmaxScore\x12 \n" +
+	"\vprovisional\x18\x0f \x01(\bR\vprovisional\x122\n" +
+	"\x06review\x18\x10 \x01(\v2\x1a.practice.v1.AttemptReviewR\x06review\x12\x1d\n" +
+	"\n" +
+	"attempt_id\x18\x11 \x01(\tR\tattemptIdB\r\n" +
 	"\v_is_correctB\x0e\n" +
-	"\f_score_ratio\"U\n" +
+	"\f_score_ratio\"\xa4\x01\n" +
+	"\rAttemptReview\x12\x1d\n" +
+	"\n" +
+	"attempt_id\x18\x01 \x01(\tR\tattemptId\x12\x1f\n" +
+	"\vreviewer_id\x18\x02 \x01(\tR\n" +
+	"reviewerId\x12\x1f\n" +
+	"\vscore_ratio\x18\x03 \x01(\x01R\n" +
+	"scoreRatio\x12\x18\n" +
+	"\acomment\x18\x04 \x01(\tR\acomment\x12\x18\n" +
+	"\aversion\x18\x05 \x01(\x05R\aversion\"U\n" +
 	"\vRubricPoint\x12\x14\n" +
 	"\x05point\x18\x01 \x01(\tR\x05point\x12\x18\n" +
 	"\aawarded\x18\x02 \x01(\bR\aawarded\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xa2\x02\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\xe0\x03\n" +
 	"\x18CreatePracticeSetRequest\x123\n" +
 	"\x06source\x18\x01 \x01(\x0e2\x1b.practice.v1.PracticeSourceR\x06source\x12\x1f\n" +
 	"\vmistake_ids\x18\x02 \x03(\tR\n" +
@@ -1858,9 +2378,18 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"perMistake\x12%\n" +
 	"\ftime_limit_s\x18\x05 \x01(\x05H\x00R\n" +
 	"timeLimitS\x88\x01\x01\x12-\n" +
-	"\x10check_request_id\x18\x06 \x01(\tH\x01R\x0echeckRequestId\x88\x01\x01B\x0f\n" +
+	"\x10check_request_id\x18\x06 \x01(\tH\x01R\x0echeckRequestId\x88\x01\x01\x12\"\n" +
+	"\rbank_paper_id\x18\a \x01(\tR\vbankPaperId\x12.\n" +
+	"\x13bank_paper_revision\x18\b \x01(\x05R\x11bankPaperRevision\x12@\n" +
+	"\rbank_problems\x18\t \x03(\v2\x1b.practice.v1.BankProblemRefR\fbankProblems\x12&\n" +
+	"\x0fbank_request_id\x18\n" +
+	" \x01(\tR\rbankRequestIdB\x0f\n" +
 	"\r_time_limit_sB\x13\n" +
-	"\x11_check_request_id\"j\n" +
+	"\x11_check_request_id\"K\n" +
+	"\x0eBankProblemRef\x12\x1d\n" +
+	"\n" +
+	"content_id\x18\x01 \x01(\tR\tcontentId\x12\x1a\n" +
+	"\brevision\x18\x02 \x01(\x05R\brevision\"j\n" +
 	"\x19CreatePracticeSetResponse\x12\x15\n" +
 	"\x06set_id\x18\x01 \x01(\tR\x05setId\x126\n" +
 	"\x06status\x18\x02 \x01(\x0e2\x1e.practice.v1.PracticeSetStatusR\x06status\"'\n" +
@@ -1868,10 +2397,11 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"y\n" +
 	"\x16GetPracticeSetResponse\x12*\n" +
 	"\x03set\x18\x01 \x01(\v2\x18.practice.v1.PracticeSetR\x03set\x123\n" +
-	"\x05items\x18\x02 \x03(\v2\x1d.practice.v1.PracticeItemViewR\x05items\"}\n" +
+	"\x05items\x18\x02 \x03(\v2\x1d.practice.v1.PracticeItemViewR\x05items\"\xa0\x01\n" +
 	"\x17ListPracticeSetsRequest\x126\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x1e.practice.v1.PracticeSetStatusR\x06status\x12*\n" +
-	"\x04page\x18\x02 \x01(\v2\x16.common.v1.PageRequestR\x04page\"w\n" +
+	"\x04page\x18\x02 \x01(\v2\x16.common.v1.PageRequestR\x04page\x12!\n" +
+	"\finclude_bank\x18\x03 \x01(\bR\vincludeBank\"w\n" +
 	"\x18ListPracticeSetsResponse\x12.\n" +
 	"\x05items\x18\x01 \x03(\v2\x18.practice.v1.PracticeSetR\x05items\x12+\n" +
 	"\x04page\x18\x02 \x01(\v2\x17.common.v1.PageResponseR\x04page\"\x82\x01\n" +
@@ -1893,14 +2423,40 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"pendingLlm\x12+\n" +
 	"\x11preliminary_score\x18\x03 \x01(\x01R\x10preliminaryScore\"\"\n" +
 	"\x10GetResultRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\xc3\x01\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\xf3\x01\n" +
 	"\x11GetResultResponse\x12*\n" +
 	"\x03set\x18\x01 \x01(\v2\x18.practice.v1.PracticeSetR\x03set\x125\n" +
 	"\x05items\x18\x02 \x03(\v2\x1f.practice.v1.PracticeResultItemR\x05items\x12\x1b\n" +
 	"\x06earned\x18\x03 \x01(\x01H\x00R\x06earned\x88\x01\x01\x12\x19\n" +
-	"\x05total\x18\x04 \x01(\x05H\x01R\x05total\x88\x01\x01B\t\n" +
+	"\x05total\x18\x04 \x01(\x05H\x01R\x05total\x88\x01\x01\x12 \n" +
+	"\tmax_total\x18\x05 \x01(\x01H\x02R\bmaxTotal\x88\x01\x01B\t\n" +
 	"\a_earnedB\b\n" +
-	"\x06_total\"m\n" +
+	"\x06_totalB\f\n" +
+	"\n" +
+	"_max_total\"Q\n" +
+	"\x18DescribeBankPaperRequest\x12\x19\n" +
+	"\bpaper_id\x18\x01 \x01(\tR\apaperId\x12\x1a\n" +
+	"\brevision\x18\x02 \x01(\x05R\brevision\"\x90\x01\n" +
+	"\x19DescribeBankPaperResponse\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12\x1d\n" +
+	"\n" +
+	"subject_id\x18\x02 \x01(\x05R\tsubjectId\x12\x1f\n" +
+	"\vtotal_score\x18\x03 \x01(\x01R\n" +
+	"totalScore\x12\x1d\n" +
+	"\n" +
+	"item_count\x18\x04 \x01(\x05R\titemCount\"\xd1\x01\n" +
+	"\x14ReviewAttemptRequest\x12\x1d\n" +
+	"\n" +
+	"student_id\x18\x01 \x01(\tR\tstudentId\x12\x15\n" +
+	"\x06set_id\x18\x02 \x01(\tR\x05setId\x12\x1d\n" +
+	"\n" +
+	"attempt_id\x18\x03 \x01(\tR\tattemptId\x12\x1f\n" +
+	"\vscore_ratio\x18\x04 \x01(\x01R\n" +
+	"scoreRatio\x12\x18\n" +
+	"\acomment\x18\x05 \x01(\tR\acomment\x12)\n" +
+	"\x10expected_version\x18\x06 \x01(\x05R\x0fexpectedVersion\"K\n" +
+	"\x15ReviewAttemptResponse\x122\n" +
+	"\x06review\x18\x01 \x01(\v2\x1a.practice.v1.AttemptReviewR\x06review\"m\n" +
 	"\x14ReportProblemRequest\x12\x1d\n" +
 	"\n" +
 	"problem_id\x18\x01 \x01(\tR\tproblemId\x12\x16\n" +
@@ -1954,20 +2510,21 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"nextCursor\x12\x19\n" +
 	"\bhas_more\x18\x03 \x01(\bR\ahasMore\x12;\n" +
 	"\vserver_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"serverTime*P\n" +
+	"serverTime*Z\n" +
 	"\x0ePracticeSource\x12\x1f\n" +
 	"\x1bPRACTICE_SOURCE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06MANUAL\x10\x01\x12\x06\n" +
 	"\x02KP\x10\x02\x12\t\n" +
-	"\x05SMART\x10\x03*r\n" +
+	"\x05SMART\x10\x03\x12\b\n" +
+	"\x04BANK\x10\x04*r\n" +
 	"\x11PracticeSetStatus\x12#\n" +
 	"\x1fPRACTICE_SET_STATUS_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
 	"GENERATING\x10\x01\x12\t\n" +
 	"\x05READY\x10\x02\x12\x0f\n" +
 	"\vIN_PROGRESS\x10\x03\x12\f\n" +
-	"\bFINISHED\x10\x042\xac\x06\n" +
+	"\bFINISHED\x10\x042\xe8\a\n" +
 	"\x0fPracticeService\x12b\n" +
 	"\x11CreatePracticeSet\x12%.practice.v1.CreatePracticeSetRequest\x1a&.practice.v1.CreatePracticeSetResponse\x12Y\n" +
 	"\x0eGetPracticeSet\x12\".practice.v1.GetPracticeSetRequest\x1a#.practice.v1.GetPracticeSetResponse\x12_\n" +
@@ -1975,7 +2532,9 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"\rSubmitAnswers\x12!.practice.v1.SubmitAnswersRequest\x1a\".practice.v1.SubmitAnswersResponse\x12J\n" +
 	"\tGetResult\x12\x1d.practice.v1.GetResultRequest\x1a\x1e.practice.v1.GetResultResponse\x12V\n" +
 	"\rReportProblem\x12!.practice.v1.ReportProblemRequest\x1a\".practice.v1.ReportProblemResponse\x12k\n" +
-	"\x14ConvertItemToMistake\x12(.practice.v1.ConvertItemToMistakeRequest\x1a).practice.v1.ConvertItemToMistakeResponse\x12G\n" +
+	"\x14ConvertItemToMistake\x12(.practice.v1.ConvertItemToMistakeRequest\x1a).practice.v1.ConvertItemToMistakeResponse\x12b\n" +
+	"\x11DescribeBankPaper\x12%.practice.v1.DescribeBankPaperRequest\x1a&.practice.v1.DescribeBankPaperResponse\x12V\n" +
+	"\rReviewAttempt\x12!.practice.v1.ReviewAttemptRequest\x1a\".practice.v1.ReviewAttemptResponse\x12G\n" +
 	"\bSyncPush\x12\x1c.practice.v1.SyncPushRequest\x1a\x1d.practice.v1.SyncPushResponse\x12G\n" +
 	"\bSyncPull\x12\x1c.practice.v1.SyncPullRequest\x1a\x1d.practice.v1.SyncPullResponseBBZ@github.com/phantommatthew/mathematics/gen/practice/v1;practicev1b\x06proto3"
 
@@ -1992,89 +2551,102 @@ func file_practice_v1_practice_proto_rawDescGZIP() []byte {
 }
 
 var file_practice_v1_practice_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_practice_v1_practice_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_practice_v1_practice_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_practice_v1_practice_proto_goTypes = []any{
 	(PracticeSource)(0),                  // 0: practice.v1.PracticeSource
 	(PracticeSetStatus)(0),               // 1: practice.v1.PracticeSetStatus
 	(*PracticeSet)(nil),                  // 2: practice.v1.PracticeSet
 	(*PracticeItemView)(nil),             // 3: practice.v1.PracticeItemView
 	(*PracticeResultItem)(nil),           // 4: practice.v1.PracticeResultItem
-	(*RubricPoint)(nil),                  // 5: practice.v1.RubricPoint
-	(*CreatePracticeSetRequest)(nil),     // 6: practice.v1.CreatePracticeSetRequest
-	(*CreatePracticeSetResponse)(nil),    // 7: practice.v1.CreatePracticeSetResponse
-	(*GetPracticeSetRequest)(nil),        // 8: practice.v1.GetPracticeSetRequest
-	(*GetPracticeSetResponse)(nil),       // 9: practice.v1.GetPracticeSetResponse
-	(*ListPracticeSetsRequest)(nil),      // 10: practice.v1.ListPracticeSetsRequest
-	(*ListPracticeSetsResponse)(nil),     // 11: practice.v1.ListPracticeSetsResponse
-	(*Answer)(nil),                       // 12: practice.v1.Answer
-	(*SubmitAnswersRequest)(nil),         // 13: practice.v1.SubmitAnswersRequest
-	(*SubmitAnswersResponse)(nil),        // 14: practice.v1.SubmitAnswersResponse
-	(*GetResultRequest)(nil),             // 15: practice.v1.GetResultRequest
-	(*GetResultResponse)(nil),            // 16: practice.v1.GetResultResponse
-	(*ReportProblemRequest)(nil),         // 17: practice.v1.ReportProblemRequest
-	(*ReportProblemResponse)(nil),        // 18: practice.v1.ReportProblemResponse
-	(*ConvertItemToMistakeRequest)(nil),  // 19: practice.v1.ConvertItemToMistakeRequest
-	(*ConvertItemToMistakeResponse)(nil), // 20: practice.v1.ConvertItemToMistakeResponse
-	(*AttemptMutation)(nil),              // 21: practice.v1.AttemptMutation
-	(*SyncPushRequest)(nil),              // 22: practice.v1.SyncPushRequest
-	(*MutationResult)(nil),               // 23: practice.v1.MutationResult
-	(*SyncPushResponse)(nil),             // 24: practice.v1.SyncPushResponse
-	(*Change)(nil),                       // 25: practice.v1.Change
-	(*SyncPullRequest)(nil),              // 26: practice.v1.SyncPullRequest
-	(*SyncPullResponse)(nil),             // 27: practice.v1.SyncPullResponse
-	(*timestamppb.Timestamp)(nil),        // 28: google.protobuf.Timestamp
-	(*v1.ProblemContent)(nil),            // 29: common.v1.ProblemContent
-	(*v1.PageRequest)(nil),               // 30: common.v1.PageRequest
-	(*v1.PageResponse)(nil),              // 31: common.v1.PageResponse
+	(*AttemptReview)(nil),                // 5: practice.v1.AttemptReview
+	(*RubricPoint)(nil),                  // 6: practice.v1.RubricPoint
+	(*CreatePracticeSetRequest)(nil),     // 7: practice.v1.CreatePracticeSetRequest
+	(*BankProblemRef)(nil),               // 8: practice.v1.BankProblemRef
+	(*CreatePracticeSetResponse)(nil),    // 9: practice.v1.CreatePracticeSetResponse
+	(*GetPracticeSetRequest)(nil),        // 10: practice.v1.GetPracticeSetRequest
+	(*GetPracticeSetResponse)(nil),       // 11: practice.v1.GetPracticeSetResponse
+	(*ListPracticeSetsRequest)(nil),      // 12: practice.v1.ListPracticeSetsRequest
+	(*ListPracticeSetsResponse)(nil),     // 13: practice.v1.ListPracticeSetsResponse
+	(*Answer)(nil),                       // 14: practice.v1.Answer
+	(*SubmitAnswersRequest)(nil),         // 15: practice.v1.SubmitAnswersRequest
+	(*SubmitAnswersResponse)(nil),        // 16: practice.v1.SubmitAnswersResponse
+	(*GetResultRequest)(nil),             // 17: practice.v1.GetResultRequest
+	(*GetResultResponse)(nil),            // 18: practice.v1.GetResultResponse
+	(*DescribeBankPaperRequest)(nil),     // 19: practice.v1.DescribeBankPaperRequest
+	(*DescribeBankPaperResponse)(nil),    // 20: practice.v1.DescribeBankPaperResponse
+	(*ReviewAttemptRequest)(nil),         // 21: practice.v1.ReviewAttemptRequest
+	(*ReviewAttemptResponse)(nil),        // 22: practice.v1.ReviewAttemptResponse
+	(*ReportProblemRequest)(nil),         // 23: practice.v1.ReportProblemRequest
+	(*ReportProblemResponse)(nil),        // 24: practice.v1.ReportProblemResponse
+	(*ConvertItemToMistakeRequest)(nil),  // 25: practice.v1.ConvertItemToMistakeRequest
+	(*ConvertItemToMistakeResponse)(nil), // 26: practice.v1.ConvertItemToMistakeResponse
+	(*AttemptMutation)(nil),              // 27: practice.v1.AttemptMutation
+	(*SyncPushRequest)(nil),              // 28: practice.v1.SyncPushRequest
+	(*MutationResult)(nil),               // 29: practice.v1.MutationResult
+	(*SyncPushResponse)(nil),             // 30: practice.v1.SyncPushResponse
+	(*Change)(nil),                       // 31: practice.v1.Change
+	(*SyncPullRequest)(nil),              // 32: practice.v1.SyncPullRequest
+	(*SyncPullResponse)(nil),             // 33: practice.v1.SyncPullResponse
+	(*timestamppb.Timestamp)(nil),        // 34: google.protobuf.Timestamp
+	(*v1.ProblemContent)(nil),            // 35: common.v1.ProblemContent
+	(*v1.PageRequest)(nil),               // 36: common.v1.PageRequest
+	(*v1.PageResponse)(nil),              // 37: common.v1.PageResponse
 }
 var file_practice_v1_practice_proto_depIdxs = []int32{
 	0,  // 0: practice.v1.PracticeSet.source:type_name -> practice.v1.PracticeSource
 	1,  // 1: practice.v1.PracticeSet.status:type_name -> practice.v1.PracticeSetStatus
-	28, // 2: practice.v1.PracticeSet.created_at:type_name -> google.protobuf.Timestamp
-	28, // 3: practice.v1.PracticeSet.finished_at:type_name -> google.protobuf.Timestamp
-	29, // 4: practice.v1.PracticeItemView.problem:type_name -> common.v1.ProblemContent
-	29, // 5: practice.v1.PracticeResultItem.problem:type_name -> common.v1.ProblemContent
-	5,  // 6: practice.v1.PracticeResultItem.rubric:type_name -> practice.v1.RubricPoint
-	0,  // 7: practice.v1.CreatePracticeSetRequest.source:type_name -> practice.v1.PracticeSource
-	1,  // 8: practice.v1.CreatePracticeSetResponse.status:type_name -> practice.v1.PracticeSetStatus
-	2,  // 9: practice.v1.GetPracticeSetResponse.set:type_name -> practice.v1.PracticeSet
-	3,  // 10: practice.v1.GetPracticeSetResponse.items:type_name -> practice.v1.PracticeItemView
-	1,  // 11: practice.v1.ListPracticeSetsRequest.status:type_name -> practice.v1.PracticeSetStatus
-	30, // 12: practice.v1.ListPracticeSetsRequest.page:type_name -> common.v1.PageRequest
-	2,  // 13: practice.v1.ListPracticeSetsResponse.items:type_name -> practice.v1.PracticeSet
-	31, // 14: practice.v1.ListPracticeSetsResponse.page:type_name -> common.v1.PageResponse
-	12, // 15: practice.v1.SubmitAnswersRequest.answers:type_name -> practice.v1.Answer
-	2,  // 16: practice.v1.GetResultResponse.set:type_name -> practice.v1.PracticeSet
-	4,  // 17: practice.v1.GetResultResponse.items:type_name -> practice.v1.PracticeResultItem
-	28, // 18: practice.v1.AttemptMutation.attempted_at:type_name -> google.protobuf.Timestamp
-	21, // 19: practice.v1.SyncPushRequest.mutations:type_name -> practice.v1.AttemptMutation
-	23, // 20: practice.v1.SyncPushResponse.results:type_name -> practice.v1.MutationResult
-	28, // 21: practice.v1.SyncPushResponse.server_time:type_name -> google.protobuf.Timestamp
-	25, // 22: practice.v1.SyncPullResponse.changes:type_name -> practice.v1.Change
-	28, // 23: practice.v1.SyncPullResponse.server_time:type_name -> google.protobuf.Timestamp
-	6,  // 24: practice.v1.PracticeService.CreatePracticeSet:input_type -> practice.v1.CreatePracticeSetRequest
-	8,  // 25: practice.v1.PracticeService.GetPracticeSet:input_type -> practice.v1.GetPracticeSetRequest
-	10, // 26: practice.v1.PracticeService.ListPracticeSets:input_type -> practice.v1.ListPracticeSetsRequest
-	13, // 27: practice.v1.PracticeService.SubmitAnswers:input_type -> practice.v1.SubmitAnswersRequest
-	15, // 28: practice.v1.PracticeService.GetResult:input_type -> practice.v1.GetResultRequest
-	17, // 29: practice.v1.PracticeService.ReportProblem:input_type -> practice.v1.ReportProblemRequest
-	19, // 30: practice.v1.PracticeService.ConvertItemToMistake:input_type -> practice.v1.ConvertItemToMistakeRequest
-	22, // 31: practice.v1.PracticeService.SyncPush:input_type -> practice.v1.SyncPushRequest
-	26, // 32: practice.v1.PracticeService.SyncPull:input_type -> practice.v1.SyncPullRequest
-	7,  // 33: practice.v1.PracticeService.CreatePracticeSet:output_type -> practice.v1.CreatePracticeSetResponse
-	9,  // 34: practice.v1.PracticeService.GetPracticeSet:output_type -> practice.v1.GetPracticeSetResponse
-	11, // 35: practice.v1.PracticeService.ListPracticeSets:output_type -> practice.v1.ListPracticeSetsResponse
-	14, // 36: practice.v1.PracticeService.SubmitAnswers:output_type -> practice.v1.SubmitAnswersResponse
-	16, // 37: practice.v1.PracticeService.GetResult:output_type -> practice.v1.GetResultResponse
-	18, // 38: practice.v1.PracticeService.ReportProblem:output_type -> practice.v1.ReportProblemResponse
-	20, // 39: practice.v1.PracticeService.ConvertItemToMistake:output_type -> practice.v1.ConvertItemToMistakeResponse
-	24, // 40: practice.v1.PracticeService.SyncPush:output_type -> practice.v1.SyncPushResponse
-	27, // 41: practice.v1.PracticeService.SyncPull:output_type -> practice.v1.SyncPullResponse
-	33, // [33:42] is the sub-list for method output_type
-	24, // [24:33] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	34, // 2: practice.v1.PracticeSet.created_at:type_name -> google.protobuf.Timestamp
+	34, // 3: practice.v1.PracticeSet.finished_at:type_name -> google.protobuf.Timestamp
+	35, // 4: practice.v1.PracticeItemView.problem:type_name -> common.v1.ProblemContent
+	35, // 5: practice.v1.PracticeResultItem.problem:type_name -> common.v1.ProblemContent
+	6,  // 6: practice.v1.PracticeResultItem.rubric:type_name -> practice.v1.RubricPoint
+	5,  // 7: practice.v1.PracticeResultItem.review:type_name -> practice.v1.AttemptReview
+	0,  // 8: practice.v1.CreatePracticeSetRequest.source:type_name -> practice.v1.PracticeSource
+	8,  // 9: practice.v1.CreatePracticeSetRequest.bank_problems:type_name -> practice.v1.BankProblemRef
+	1,  // 10: practice.v1.CreatePracticeSetResponse.status:type_name -> practice.v1.PracticeSetStatus
+	2,  // 11: practice.v1.GetPracticeSetResponse.set:type_name -> practice.v1.PracticeSet
+	3,  // 12: practice.v1.GetPracticeSetResponse.items:type_name -> practice.v1.PracticeItemView
+	1,  // 13: practice.v1.ListPracticeSetsRequest.status:type_name -> practice.v1.PracticeSetStatus
+	36, // 14: practice.v1.ListPracticeSetsRequest.page:type_name -> common.v1.PageRequest
+	2,  // 15: practice.v1.ListPracticeSetsResponse.items:type_name -> practice.v1.PracticeSet
+	37, // 16: practice.v1.ListPracticeSetsResponse.page:type_name -> common.v1.PageResponse
+	14, // 17: practice.v1.SubmitAnswersRequest.answers:type_name -> practice.v1.Answer
+	2,  // 18: practice.v1.GetResultResponse.set:type_name -> practice.v1.PracticeSet
+	4,  // 19: practice.v1.GetResultResponse.items:type_name -> practice.v1.PracticeResultItem
+	5,  // 20: practice.v1.ReviewAttemptResponse.review:type_name -> practice.v1.AttemptReview
+	34, // 21: practice.v1.AttemptMutation.attempted_at:type_name -> google.protobuf.Timestamp
+	27, // 22: practice.v1.SyncPushRequest.mutations:type_name -> practice.v1.AttemptMutation
+	29, // 23: practice.v1.SyncPushResponse.results:type_name -> practice.v1.MutationResult
+	34, // 24: practice.v1.SyncPushResponse.server_time:type_name -> google.protobuf.Timestamp
+	31, // 25: practice.v1.SyncPullResponse.changes:type_name -> practice.v1.Change
+	34, // 26: practice.v1.SyncPullResponse.server_time:type_name -> google.protobuf.Timestamp
+	7,  // 27: practice.v1.PracticeService.CreatePracticeSet:input_type -> practice.v1.CreatePracticeSetRequest
+	10, // 28: practice.v1.PracticeService.GetPracticeSet:input_type -> practice.v1.GetPracticeSetRequest
+	12, // 29: practice.v1.PracticeService.ListPracticeSets:input_type -> practice.v1.ListPracticeSetsRequest
+	15, // 30: practice.v1.PracticeService.SubmitAnswers:input_type -> practice.v1.SubmitAnswersRequest
+	17, // 31: practice.v1.PracticeService.GetResult:input_type -> practice.v1.GetResultRequest
+	23, // 32: practice.v1.PracticeService.ReportProblem:input_type -> practice.v1.ReportProblemRequest
+	25, // 33: practice.v1.PracticeService.ConvertItemToMistake:input_type -> practice.v1.ConvertItemToMistakeRequest
+	19, // 34: practice.v1.PracticeService.DescribeBankPaper:input_type -> practice.v1.DescribeBankPaperRequest
+	21, // 35: practice.v1.PracticeService.ReviewAttempt:input_type -> practice.v1.ReviewAttemptRequest
+	28, // 36: practice.v1.PracticeService.SyncPush:input_type -> practice.v1.SyncPushRequest
+	32, // 37: practice.v1.PracticeService.SyncPull:input_type -> practice.v1.SyncPullRequest
+	9,  // 38: practice.v1.PracticeService.CreatePracticeSet:output_type -> practice.v1.CreatePracticeSetResponse
+	11, // 39: practice.v1.PracticeService.GetPracticeSet:output_type -> practice.v1.GetPracticeSetResponse
+	13, // 40: practice.v1.PracticeService.ListPracticeSets:output_type -> practice.v1.ListPracticeSetsResponse
+	16, // 41: practice.v1.PracticeService.SubmitAnswers:output_type -> practice.v1.SubmitAnswersResponse
+	18, // 42: practice.v1.PracticeService.GetResult:output_type -> practice.v1.GetResultResponse
+	24, // 43: practice.v1.PracticeService.ReportProblem:output_type -> practice.v1.ReportProblemResponse
+	26, // 44: practice.v1.PracticeService.ConvertItemToMistake:output_type -> practice.v1.ConvertItemToMistakeResponse
+	20, // 45: practice.v1.PracticeService.DescribeBankPaper:output_type -> practice.v1.DescribeBankPaperResponse
+	22, // 46: practice.v1.PracticeService.ReviewAttempt:output_type -> practice.v1.ReviewAttemptResponse
+	30, // 47: practice.v1.PracticeService.SyncPush:output_type -> practice.v1.SyncPushResponse
+	33, // 48: practice.v1.PracticeService.SyncPull:output_type -> practice.v1.SyncPullResponse
+	38, // [38:49] is the sub-list for method output_type
+	27, // [27:38] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_practice_v1_practice_proto_init() }
@@ -2084,15 +2656,15 @@ func file_practice_v1_practice_proto_init() {
 	}
 	file_practice_v1_practice_proto_msgTypes[0].OneofWrappers = []any{}
 	file_practice_v1_practice_proto_msgTypes[2].OneofWrappers = []any{}
-	file_practice_v1_practice_proto_msgTypes[4].OneofWrappers = []any{}
-	file_practice_v1_practice_proto_msgTypes[14].OneofWrappers = []any{}
+	file_practice_v1_practice_proto_msgTypes[5].OneofWrappers = []any{}
+	file_practice_v1_practice_proto_msgTypes[16].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_practice_v1_practice_proto_rawDesc), len(file_practice_v1_practice_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   26,
+			NumMessages:   32,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

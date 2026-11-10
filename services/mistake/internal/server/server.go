@@ -18,12 +18,14 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/phantommatthew/mathematics/pkg/auth"
+	"github.com/phantommatthew/mathematics/pkg/competition"
 	"github.com/phantommatthew/mathematics/pkg/eventbus"
 	"github.com/phantommatthew/mathematics/pkg/outbox"
 	"github.com/phantommatthew/mathematics/pkg/syncguard"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/types/known/structpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	commonv1 "github.com/phantommatthew/mathematics/gen/common/v1"
@@ -43,6 +45,7 @@ type MistakeServer struct {
 	pool        *pgxpool.Pool
 	pub         *outbox.Publisher
 	learningLLM llmgatewayv1.LLMGatewayServiceClient
+	tagMirror   competitionTagMirror
 }
 
 func (s *MistakeServer) WithLearningAI(client llmgatewayv1.LLMGatewayServiceClient) *MistakeServer {
@@ -71,6 +74,8 @@ type mistakePayload struct {
 	TagIDs     []uuid.UUID     `json:"tag_ids"`
 	// Archived 缺省（nil）= 不改动归档状态：旧客户端的全量 push 不会误取消归档
 	Archived *bool `json:"archived"`
+	// Provenance 缺省（nil）= 不改出处。显式 null 清空，对象经校验后写入。
+	Provenance json.RawMessage `json:"provenance,omitempty"`
 }
 
 type tagPayload struct {
@@ -242,6 +247,9 @@ func (s *MistakeServer) applyMistakeMutation(ctx context.Context, tx pgx.Tx, q *
 		if distinctTagCount(p.TagIDs) > maxTagsPerMistake {
 			return errResult(m, errTooManyTags.Code, errTooManyTags.Msg)
 		}
+		if _, _, err := provenanceUpdate(p.Provenance); err != nil {
+			return errResult(m, "VALIDATION_FAILED", "invalid provenance")
+		}
 	}
 
 	var seq int64
@@ -399,6 +407,9 @@ func (s *MistakeServer) applyTagMutation(ctx context.Context, q *sqlcdb.Queries,
 	if m.Op != "delete" {
 		if err := json.Unmarshal(m.Payload, &p); err != nil {
 			return errResult(m, "VALIDATION_FAILED", "payload: "+err.Error())
+		}
+		if competition.IsReservedTagType(p.Type) {
+			return errResult(m, "VALIDATION_FAILED", "reserved tag type")
 		}
 		if p.Name == "" {
 			return errResult(m, "VALIDATION_FAILED", "name required")
@@ -952,6 +963,10 @@ func (s *MistakeServer) CreateMistake(ctx context.Context, req *mistakev1.Create
 	if err != nil || len(content) == 0 || string(content) == "null" {
 		return nil, status.Error(codes.InvalidArgument, "content required")
 	}
+	provenance, err := createMistakeProvenance(req.Provenance)
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid provenance")
+	}
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "begin create: %v", err)
@@ -962,6 +977,7 @@ func (s *MistakeServer) CreateMistake(ctx context.Context, req *mistakev1.Create
 		ID: id, UserID: uid, SubjectID: int16(req.SubjectId), Content: content,
 		Source:     textOrNull(strPtr(req.Source)),
 		Difficulty: int2OrNull(int16Ptr(req.Difficulty)),
+		Provenance: provenance,
 	})
 	if errors.Is(err, pgx.ErrNoRows) {
 		// 幂等命中
@@ -979,13 +995,18 @@ func (s *MistakeServer) CreateMistake(ctx context.Context, req *mistakev1.Create
 			return nil, status.Errorf(codes.Internal, "attach kps: %v", err)
 		}
 	}
+	tagIDs, err := attachCompetitionTags(ctx, q, id, req.CompetitionTagCodes)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "attach competition tags: %v", err)
+	}
+	row.Provenance = provenance
 	if err := publishConfirmed(ctx, tx, uid, id); err != nil {
 		return nil, status.Errorf(codes.Internal, "publish confirmed: %v", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, status.Errorf(codes.Internal, "commit create: %v", err)
 	}
-	return mistakeToProto(row, req.KpIds, nil), nil
+	return mistakeToProto(row, req.KpIds, tagIDs), nil
 }
 
 func strPtr(s string) *string {
@@ -1046,19 +1067,24 @@ func ternaryTime(zero bool, t time.Time) time.Time {
 }
 
 func insertMistakeParams(id, uid uuid.UUID, p mistakePayload) sqlcdb.InsertMistakeParams {
+	_, provenance, _ := provenanceUpdate(p.Provenance)
 	return sqlcdb.InsertMistakeParams{
 		ID: id, UserID: uid, SubjectID: p.SubjectID, Content: p.Content,
 		Source:       textOrNull(p.Source),
 		Difficulty:   int2OrNull(p.Difficulty),
 		OcrConfirmed: firstImage(p.Content) == "",
+		Provenance:   provenance,
 	}
 }
 
 func updateMistakeParams(id, uid uuid.UUID, p mistakePayload) sqlcdb.UpdateMistakeByPushParams {
+	set, provenance, _ := provenanceUpdate(p.Provenance)
 	return sqlcdb.UpdateMistakeByPushParams{
 		ID: id, UserID: uid, SubjectID: p.SubjectID, Content: p.Content,
-		Source:     textOrNull(p.Source),
-		Difficulty: int2OrNull(p.Difficulty),
+		Source:        textOrNull(p.Source),
+		Difficulty:    int2OrNull(p.Difficulty),
+		ProvenanceSet: set,
+		Provenance:    provenance,
 	}
 }
 
@@ -1117,6 +1143,12 @@ func mistakeToProto(row sqlcdb.Mistake, kps []int64, tags []uuid.UUID) *mistakev
 	}
 	for _, t := range tags {
 		m.TagIds = append(m.TagIds, t.String())
+	}
+	if len(row.Provenance) > 0 {
+		st := &structpb.Struct{}
+		if protojson.Unmarshal(row.Provenance, st) == nil {
+			m.Provenance = st
+		}
 	}
 	return m
 }

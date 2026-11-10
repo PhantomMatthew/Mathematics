@@ -186,14 +186,18 @@ func (s *PracticeServer) SyncPull(ctx context.Context, req *practicev1.SyncPullR
 	changes := make([]*practicev1.Change, 0,
 		len(problems)+len(sets)+len(items)+len(attempts))
 	for _, p := range problems {
-		// 手写 DTO（剥离 embedding）：CreatedAt 为 time.Time（RFC3339 字符串），status 为字符串名
+		content := p.Content
+		entity := bankSyncEntity("generated_problem", p.VerifyMethod.String == "BANK")
+		if entity == "bank_problem" {
+			content = stripBankAnswers(p.Content)
+		}
 		payload, _ := json.Marshal(problemSyncPayload{
-			ID: p.ID, TaskID: p.TaskID, MistakeID: p.MistakeID, Content: p.Content,
+			ID: p.ID, TaskID: p.TaskID, MistakeID: p.MistakeID, Content: content,
 			ConfidenceScore: p.ConfidenceScore, VerifyMethod: p.VerifyMethod,
 			Status: p.Status, Simhash: p.Simhash, CreatedAt: p.CreatedAt, SyncSeq: p.SyncSeq,
 		})
 		changes = append(changes, &practicev1.Change{
-			SyncSeq: p.SyncSeq, EntityType: "generated_problem", EntityId: p.ID.String(),
+			SyncSeq: p.SyncSeq, EntityType: entity, EntityId: p.ID.String(),
 			Op: "upsert", Payload: payload,
 		})
 	}
@@ -203,16 +207,17 @@ func (s *PracticeServer) SyncPull(ctx context.Context, req *practicev1.SyncPullR
 		if err != nil {
 			return nil, status.Errorf(codes.Internal, "marshal set: %v", err)
 		}
+		entity := bankSyncEntity("practice_set", set.Source == "BANK")
 		changes = append(changes, &practicev1.Change{
-			SyncSeq: set.SyncSeq, EntityType: "practice_set", EntityId: set.ID.String(),
+			SyncSeq: set.SyncSeq, EntityType: entity, EntityId: set.ID.String(),
 			Op: "upsert", Payload: payload,
 		})
 	}
 	for _, it := range items {
-		// sqlc 行直出：practice_items 无时间/枚举列
 		payload, _ := json.Marshal(it)
+		entity := bankSyncEntity("practice_item", it.IsBank)
 		changes = append(changes, &practicev1.Change{
-			SyncSeq: it.SyncSeq, EntityType: "practice_item", EntityId: it.ID.String(),
+			SyncSeq: it.SyncSeq, EntityType: entity, EntityId: it.ID.String(),
 			Op: "upsert", Payload: payload,
 		})
 	}
@@ -224,9 +229,11 @@ func (s *PracticeServer) SyncPull(ctx context.Context, req *practicev1.SyncPullR
 			DurationMs: a.DurationMs, Reported: a.Reported, AttemptedAt: a.AttemptedAt,
 			SyncSeq: a.SyncSeq, GradeRetryCount: a.GradeRetryCount,
 			GradeLastError: a.GradeLastError, MasteryBackfillAt: a.MasteryBackfillAt,
+			Provisional: a.Provisional,
 		})
+		entity := bankSyncEntity("practice_attempt", a.IsBank)
 		changes = append(changes, &practicev1.Change{
-			SyncSeq: a.SyncSeq, EntityType: "practice_attempt", EntityId: a.ID.String(),
+			SyncSeq: a.SyncSeq, EntityType: entity, EntityId: a.ID.String(),
 			Op: "upsert", Payload: payload,
 		})
 	}
@@ -269,13 +276,47 @@ type attemptSyncPayload struct {
 	GradeRetryCount   int16              `json:"grade_retry_count"`
 	GradeLastError    pgtype.Text        `json:"grade_last_error"`
 	MasteryBackfillAt pgtype.Timestamptz `json:"mastery_backfill_at"`
+	Provisional       bool               `json:"provisional"`
 }
 
 // problemSyncPayload generated_problems 下行载体（剥离 embedding，同步通道不搬向量）。
+func bankSyncEntity(kind string, bank bool) string {
+	if !bank {
+		return kind
+	}
+	switch kind {
+	case "generated_problem":
+		return "bank_problem"
+	case "practice_set":
+		return "bank_practice_set"
+	case "practice_item":
+		return "bank_practice_item"
+	case "practice_attempt":
+		return "bank_practice_attempt"
+	default:
+		return kind
+	}
+}
+
+func stripBankAnswers(raw []byte) []byte {
+	var body map[string]any
+	if json.Unmarshal(raw, &body) != nil {
+		return raw
+	}
+	delete(body, "answer")
+	delete(body, "analysis")
+	delete(body, "rubric")
+	out, err := json.Marshal(body)
+	if err != nil {
+		return raw
+	}
+	return out
+}
+
 type problemSyncPayload struct {
 	ID              uuid.UUID     `json:"id"`
-	TaskID          uuid.UUID     `json:"task_id"`
-	MistakeID       uuid.UUID     `json:"mistake_id"`
+	TaskID          pgtype.UUID   `json:"task_id"`
+	MistakeID       pgtype.UUID   `json:"mistake_id"`
 	Content         []byte        `json:"content"`
 	ConfidenceScore pgtype.Float4 `json:"confidence_score"`
 	VerifyMethod    pgtype.Text   `json:"verify_method"`

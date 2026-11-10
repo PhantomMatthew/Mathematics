@@ -43,6 +43,11 @@ func NewKnowledgeClient(addr string, authMgr *auth.Manager) (*KnowledgeClient, e
 }
 
 // GetPath 单个知识点路径；未收录的 kp 返回空串（pipeline 按留空降级，不视为错误）。
+func (c *KnowledgeClient) GetContentSnapshot(ctx context.Context, userID uuid.UUID, req *knowledgev1.GetContentSnapshotRequest) (*knowledgev1.GetContentSnapshotResponse, error) {
+	ctx = c.auth.AppendInternalCall(ctx, "practice-svc", "knowledge", userID)
+	return c.cli.GetContentSnapshot(ctx, req)
+}
+
 func (c *KnowledgeClient) GetPath(ctx context.Context, userID uuid.UUID, kpID int64) (string, error) {
 	ctx = c.auth.AppendInternalCall(ctx, "practice-svc", "knowledge", userID)
 	resp, err := c.cli.GetKpPaths(ctx, &knowledgev1.GetKpPathsRequest{Ids: []int64{kpID}})

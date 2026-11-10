@@ -3,7 +3,7 @@
 #
 #   scripts/devstack.sh up      # 建库迁移+种子 → 编译 → 起全部服务（含 gateway:9080）
 #   scripts/devstack.sh e2e     # 端到端联调脚本（登录→同步→录入→OCR→复习→练习→导出→知识→统计）
-#   scripts/devstack.sh e2e-extra  # 仅跑扩展步骤 9-27（含 K12、分析报告、会话、事件、辅导评估、恢复与案件）
+#   scripts/devstack.sh e2e-extra  # 仅跑扩展步骤 9-28（含 K12、分析报告、会话、事件、辅导评估、恢复、案件与竞赛）
 #   scripts/devstack.sh status  # 端口/进程检查
 #   scripts/devstack.sh down    # 停全部服务
 #
@@ -40,6 +40,9 @@ export S3_ACCESS_KEY="minioadmin"
 export S3_SECRET_KEY="minioadmin"
 # 联调反复跑 e2e 会撞练习生成日配额（默认 3 次/日），devstack 放宽
 export PRACTICE_DAILY_GENERATE_LIMIT=100
+# devstack 默认开放三学段竞赛联调；生产缺省为空仍表示全部关闭，可用环境变量收窄。
+export COMPETITION_ENABLED_STAGES="${COMPETITION_ENABLED_STAGES:-primary,junior,senior}"
+export COMPETITION_TAG_SYNC_INTERVAL="${COMPETITION_TAG_SYNC_INTERVAL:-2s}"
 # org 防差分默认值（最小群体 5、入班满 7 天才计入统计）会让 e2e 里 1 个教师+2 个新学生的班级
 # 永远 suppressed/空统计；devstack 放宽以便端到端可测。生产/冒烟保持默认，勿照搬。
 export ORG_MIN_COHORT=1
@@ -423,7 +426,7 @@ JSON
     echo "e2e: ALL GREEN"
 }
 
-# ---------- e2e 扩展（9-27）：每步断言 HTTP 状态与关键字段，失败打印响应并退出非 0 ----------
+# ---------- e2e 扩展（9-28）：每步断言 HTTP 状态与关键字段，失败打印响应并退出非 0 ----------
 # 全部使用随机手机号新用户，可重复运行；不依赖步骤 1-8 的状态。
 
 # call TOKEN METHOD PATH [BODY] → 设置 HTTP（状态码）与 BODY（响应体）
@@ -1467,6 +1470,81 @@ cmd_e2e_extra() {
     fi
     call "$UT" GET "/family/children/$AN_UID/progress"; expect_http 403
     echo "恢复与案件 ✓（恢复后旧访问凭据失效、恢复码全批作废、案件幂等与参与者隔离、裁决和申诉不恢复共享）"
+
+    step "28. K12 竞赛内容平台（轨道/独立审核/BANK 练习/作业分享评分/错题出处）"
+    local CP_TRACK CP_NODE CP_SUBJECT CP_CONTEST CP_TOPIC CP_ID CP_PAPER CP_CREATE CP_SET CP_ITEM CP_ATTEMPT CP_ASSIGN CP_ANSWER
+    call "$AN_TOKEN" GET /competition/tracks; expect_http 200
+    expect_json '.access.allowed == true and (.tracks | length) >= 5'
+    CP_TRACK="$(echo "$BODY" | jq -er '.tracks[] | select(.code=="math-olympiad") | .id')"
+    CP_SUBJECT="$(echo "$BODY" | jq -er '.tracks[] | select(.code=="math-olympiad") | .subject_id')"
+    call "$AN_TOKEN" PUT "/competition/tracks/$CP_TRACK/enrollment" '{"joined":true}'; expect_http 200
+    expect_json '.track.joined == true'
+    call "$AN_TOKEN" GET "/competition/tracks/$CP_TRACK/tree"; expect_http 200
+    CP_NODE="$(echo "$BODY" | jq -er '.nodes[] | select(.competition_level=="primary-enrichment") | .id' | head -1)"
+    [ -n "$CP_NODE" ] || die "缺少小学竞赛节点"
+    call "$AN_TOKEN" GET /competition/tags?subject_id=$CP_SUBJECT; expect_http 200
+    CP_CONTEST="$(echo "$BODY" | jq -er '.tags[] | select(.facet=="contest") | .id' | head -1)"
+    CP_TOPIC="$(echo "$BODY" | jq -er '.tags[] | select(.facet=="topic" and (.stages | index("primary") != null)) | .id' | head -1)"
+    CP_ID="$(uuidgen | tr 'A-Z' 'a-z')"
+    CP_CREATE="$(jq -cn --arg id "$CP_ID" --arg node "$CP_NODE" --arg subject "$CP_SUBJECT" --arg contest "$CP_CONTEST" --arg topic "$CP_TOPIC" \
+        '{id:$id,kind:"problem",subject_id:($subject|tonumber),problem:{title:"首尾配对求和",stem:{text:"计算 1+2+…+100",latex:""},parts:[{label:"(1)",prompt:{text:"写出计算结果",latex:""},answer_type:"numeric",answer:"5050",solution:"首尾配成 50 对，每对 101。",max_score:5}],kp_ids:[($node|tonumber)],competition_level:"primary-enrichment",stages:["primary"],difficulty:2,tag_ids:[($topic|tonumber)],provenance:{contest_tag_id:($contest|tonumber),year:2026,round:"联调",problem_number:"1",source_title:"原创竞赛联调题"},rights:{license:"original"}}}')"
+    call "$PR_TOKEN" POST /knowledge/content "$CP_CREATE"; expect_http 200
+    call "$PR_TOKEN" POST /knowledge/content "$CP_CREATE"; expect_http 200
+    call "$AN_TOKEN" GET "/knowledge/content?kind=problem&scope=published&track_id=$CP_TRACK"; expect_http 200
+    expect_json 'all(.items[]; .id != $id)' --arg id "$CP_ID"
+    call "$PR_TOKEN" POST "/knowledge/content/$CP_ID/submit" '{"kind":"problem","base_revision":1}'; expect_http 200
+    if [ -n "${CG_TOKEN:-}" ]; then
+        call "$CG_TOKEN" POST "/knowledge/content/$CP_ID/review" '{"kind":"problem","base_revision":1,"decision":"approve","comment":"核对原创题、答案与来源"}'; expect_http 200
+        call "$CG_TOKEN" POST "/knowledge/content/$CP_ID/publish" '{"kind":"problem","base_revision":1}'; expect_http 200
+        call "$AN_TOKEN" GET "/knowledge/content/$CP_ID?kind=problem"; expect_http 200
+        expect_json '(.problem.parts[0].answer // "") == "" and (.problem.parts[0].solution // "") == ""'
+        call "$AN_TOKEN" GET "/knowledge/content/$CP_ID?kind=problem&reveal=true"; expect_http 200
+        expect_json '.problem.parts[0].answer == "5050"'
+        CP_PAPER="$(uuidgen | tr 'A-Z' 'a-z')"
+        CP_CREATE="$(jq -cn --arg id "$CP_PAPER" --arg problem "$CP_ID" --arg subject "$CP_SUBJECT" --arg contest "$CP_CONTEST" --arg track "$CP_TRACK" \
+            '{id:$id,kind:"paper",subject_id:($subject|tonumber),paper:{title:"竞赛联调卷",contest_tag_id:($contest|tonumber),year:2026,round:"联调",duration_minutes:5,stages:["primary"],competition_level:"primary-enrichment",track_id:($track|tonumber),sections:[{title:"试题",items:[{content_id:$problem,revision:1}]}],instructions:"独立完成",rights:{license:"original"}}}')"
+        call "$PR_TOKEN" POST /knowledge/content "$CP_CREATE"; expect_http 200
+        call "$PR_TOKEN" POST "/knowledge/content/$CP_PAPER/submit" '{"kind":"paper","base_revision":1}'; expect_http 200
+        call "$CG_TOKEN" POST "/knowledge/content/$CP_PAPER/review" '{"kind":"paper","base_revision":1,"decision":"approve","comment":"核对试卷引用与权利声明"}'; expect_http 200
+        call "$CG_TOKEN" POST "/knowledge/content/$CP_PAPER/publish" '{"kind":"paper","base_revision":1}'; expect_http 200
+        call "$AN_TOKEN" POST /practice/sets "{\"source\":\"BANK\",\"bank_paper_id\":\"$CP_PAPER\",\"bank_paper_revision\":1,\"bank_request_id\":\"$(uuidgen | tr 'A-Z' 'a-z')\"}"; expect_http 202
+        CP_SET="$(echo "$BODY" | jq -er '.set_id')"
+        call "$AN_TOKEN" GET "/practice/sets/$CP_SET"; expect_http 200
+        expect_json '(.set.status == "READY" or .set.status == "IN_PROGRESS") and .items[0].max_score == 5 and .items[0].problem.answer_type == "numeric"'
+        CP_ITEM="$(echo "$BODY" | jq -er '.items[0].item_id')"
+        CP_ATTEMPT="$(uuidgen | tr 'A-Z' 'a-z')"
+        call "$AN_TOKEN" POST "/practice/sets/$CP_SET/answers" "{\"answers\":[{\"item_id\":\"$CP_ITEM\",\"user_answer\":\"0\",\"duration_ms\":100,\"attempt_id\":\"$CP_ATTEMPT\"}]}"; expect_http 200
+        call "$AN_TOKEN" GET "/practice/sets/$CP_SET/result"; expect_http 200
+        expect_json '.items[0].attempt_id == $attempt and .items[0].score_ratio == 0 and .max_total == 5' --arg attempt "$CP_ATTEMPT"
+        call "$AN_TOKEN" POST "/practice/items/$CP_ITEM/to-mistake" '{}'; expect_http 201
+        call "$AN_TOKEN" GET "/mistakes/$(echo "$BODY" | jq -er '.id')"; expect_http 200
+        expect_json '.provenance.bank_content_id == $id and .provenance.bank_revision == 1 and .provenance.part_label == "(1)"' --arg id "$CP_ID"
+        call "$TT" POST "/classes/$CO_CLASS/assignments" "{\"title\":\"竞赛试卷作业\",\"kind\":\"bank_paper\",\"bank_paper_id\":\"$CP_PAPER\",\"bank_paper_revision\":1,\"answer_review_enabled\":true}"; expect_created
+        CP_ASSIGN="$(echo "$BODY" | jq -er '.id')"
+        CP_SET=""
+        for _ in $(seq 1 60); do
+            call "$AN_TOKEN" GET /me/assignments; expect_http 200
+            CP_SET="$(echo "$BODY" | jq -r --arg id "$CP_ASSIGN" '.items[] | select(.id==$id) | .students[0].practice_set_id // ""' --arg id "$CP_ASSIGN")"
+            [ -n "$CP_SET" ] && break
+            sleep 1
+        done
+        [ -n "$CP_SET" ] || die "题库作业派发超时"
+        call "$AN_TOKEN" GET "/practice/sets/$CP_SET"; expect_http 200
+        CP_ITEM="$(echo "$BODY" | jq -er '.items[0].item_id')"
+        CP_ATTEMPT="$(uuidgen | tr 'A-Z' 'a-z')"
+        call "$AN_TOKEN" POST "/practice/sets/$CP_SET/answers" "{\"answers\":[{\"item_id\":\"$CP_ITEM\",\"user_answer\":\"5050\",\"duration_ms\":100,\"attempt_id\":\"$CP_ATTEMPT\"}]}"; expect_http 200
+        call "$AN_TOKEN" PUT "/me/assignments/$CP_ASSIGN/answer-share" '{"shared":true}'; expect_http 200
+        expect_json '.students[0].answer_shared == true'
+        call "$TT" GET "/assignments/$CP_ASSIGN/students/$AN_UID/answers"; expect_http 200
+        expect_json '.items[0].attempt_id == $attempt' --arg attempt "$CP_ATTEMPT"
+        call "$TT" POST "/assignments/$CP_ASSIGN/students/$AN_UID/answers/$CP_ATTEMPT/review" '{"score_ratio":0.5,"comment":"补充说明配对学生","expected_version":0}'; expect_http 200
+        expect_json '.review.score_ratio == 0.5 and .review.version == 1'
+        call "$AN_TOKEN" PUT "/me/assignments/$CP_ASSIGN/answer-share" '{"shared":false}'; expect_http 200
+        call "$TT" GET "/assignments/$CP_ASSIGN/students/$AN_UID/answers"; expect_http 412
+        echo "竞赛内容平台 ✓（独立审核、显式答案、BANK 练习、授权评分与真实出处）"
+    else
+        echo "竞赛轨道与投稿隔离 ✓（未配置 DEVSTACK_CONTENT_REVIEWER_ID，发布、练习、作业评分分支未运行）"
+    fi
 
     rm -rf "$TMPD"; trap - EXIT
 }

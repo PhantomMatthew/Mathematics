@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"strings"
 	"sync"
 	"time"
 
@@ -114,6 +115,13 @@ func (s *OrgServer) dispatch(ctx context.Context, assignmentID uuid.UUID, kpID i
 }
 
 func failCodeOf(err error) string {
+	msg := status.Convert(err).Message()
+	switch {
+	case strings.Contains(msg, "COMPETITION_"):
+		return "COMPETITION_NOT_AVAILABLE"
+	case strings.Contains(msg, "BANK_CONTENT_UNAVAILABLE"):
+		return "CONTENT_UNAVAILABLE"
+	}
 	switch status.Code(err) {
 	case codes.FailedPrecondition:
 		return "NO_SOURCE_MISTAKES"
@@ -121,6 +129,32 @@ func failCodeOf(err error) string {
 		return "QUOTA_EXCEEDED"
 	}
 	return "PRACTICE_ERROR"
+}
+
+func kpInt(id pgtype.Int8) int64 {
+	if !id.Valid {
+		return 0
+	}
+	return id.Int64
+}
+
+func textOf(v pgtype.Text) string {
+	if !v.Valid {
+		return ""
+	}
+	return v.String
+}
+
+func applyBankFields(out *orgv1.Assignment, kind string, paperID pgtype.UUID, revision pgtype.Int4, title pgtype.Text, review bool) {
+	out.Kind = kind
+	if paperID.Valid {
+		out.BankPaperId = uuid.UUID(paperID.Bytes).String()
+	}
+	if revision.Valid {
+		out.BankPaperRevision = revision.Int32
+	}
+	out.BankPaperTitle = textOf(title)
+	out.AnswerReviewEnabled = review
 }
 
 func (s *OrgServer) CreateAssignment(ctx context.Context, req *orgv1.CreateAssignmentRequest) (*orgv1.Assignment, error) {
@@ -151,12 +185,39 @@ func (s *OrgServer) CreateAssignment(ctx context.Context, req *orgv1.CreateAssig
 		due = pgtype.Timestamptz{Time: t, Valid: true}
 	}
 	q := sqlcdb.New(s.pool)
-	kpName, err := q.GetKpName(ctx, req.KpId)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, errBadRequest("kp_id 不存在")
+	kind := req.Kind
+	if kind == "" {
+		kind = "kp_variant"
 	}
-	if err != nil {
-		return nil, errInternal("get kp", err)
+	var kpID pgtype.Int8
+	var paperID pgtype.UUID
+	var paperRev pgtype.Int4
+	var paperTitle pgtype.Text
+	switch kind {
+	case "kp_variant":
+		if _, err := q.GetKpName(ctx, req.KpId); errors.Is(err, pgx.ErrNoRows) {
+			return nil, errBadRequest("kp_id 不存在")
+		} else if err != nil {
+			return nil, errInternal("get kp", err)
+		}
+		kpID = pgtype.Int8{Int64: req.KpId, Valid: true}
+	case "bank_paper":
+		paper, perr := uuid.Parse(req.BankPaperId)
+		if perr != nil || req.BankPaperRevision < 1 {
+			return nil, errBadRequest("bank_paper_id 与 bank_paper_revision 必填")
+		}
+		if s.practice == nil {
+			return nil, status.Error(codes.FailedPrecondition, "UNAVAILABLE: 练习服务未配置")
+		}
+		desc, err := s.practice.DescribeBankPaper(ctx, uid, paper, req.BankPaperRevision)
+		if err != nil {
+			return nil, err
+		}
+		paperID = pgtype.UUID{Bytes: paper, Valid: true}
+		paperRev = pgtype.Int4{Int32: req.BankPaperRevision, Valid: true}
+		paperTitle = pgtype.Text{String: desc.Title, Valid: desc.Title != ""}
+	default:
+		return nil, errBadRequest("kind 必须是 kp_variant 或 bank_paper")
 	}
 	classStudents, err := q.ListClassStudentIDs(ctx, row.ID)
 	if err != nil {
@@ -204,19 +265,26 @@ func (s *OrgServer) CreateAssignment(ctx context.Context, req *orgv1.CreateAssig
 		}
 	}
 	a, err := q.InsertAssignment(ctx, sqlcdb.InsertAssignmentParams{
-		ClassID: row.ID, OrgID: row.OrgID, Title: title, KpID: req.KpId, PerMistake: int16(per),
+		ClassID: row.ID, OrgID: row.OrgID, Title: title, KpID: kpID, PerMistake: int16(per),
 		TimeLimitS: tl, DueAt: due, CreatedBy: uid, ReminderOffsetsHours: offsets,
+		Kind: kind, BankPaperID: paperID, BankPaperRevision: paperRev, BankPaperTitle: paperTitle,
+		AnswerReviewEnabled: req.AnswerReviewEnabled,
 	})
 	if err != nil {
 		return nil, dbErr("insert assignment", err)
 	}
-	if err := s.dispatch(ctx, a.ID, a.KpID, per, tlp, targets); err != nil {
+	if kind == "bank_paper" {
+		err = s.dispatchBank(ctx, a.ID, paperID, req.BankPaperRevision, tlp, targets)
+	} else {
+		err = s.dispatch(ctx, a.ID, req.KpId, per, tlp, targets)
+	}
+	if err != nil {
 		return nil, err
 	}
 	if due.Valid {
 		s.scheduleSummary(ctx, a.ID, due.Time)
 	}
-	return s.assignmentView(ctx, a.ID, true, uuid.Nil, kpName, row.Name)
+	return s.assignmentView(ctx, a.ID, true, uuid.Nil, "", row.Name)
 }
 
 // assignmentView 教师视角（teacher=true）含进度与全员明细；学生视角仅本人一行。
@@ -227,9 +295,19 @@ func (s *OrgServer) assignmentView(ctx context.Context, id uuid.UUID, teacher bo
 		return nil, errInternal("get assignment", err)
 	}
 	out := &orgv1.Assignment{
-		Id: a.ID.String(), ClassId: a.ClassID.String(), Title: a.Title, KpId: a.KpID, KpName: a.KpName,
+		Id: a.ID.String(), ClassId: a.ClassID.String(), Title: a.Title, KpId: kpInt(a.KpID), KpName: textOf(a.KpName),
 		PerMistake: int32(a.PerMistake), TimeLimitS: timeLimitOf(a.TimeLimitS), DueAt: dueProto(a.DueAt),
 		CreatedAt: timestamppb.New(a.CreatedAt), ClassName: a.ClassName, Withdrawn: a.WithdrawnAt.Valid,
+	}
+	applyBankFields(out, a.Kind, a.BankPaperID, a.BankPaperRevision, a.BankPaperTitle, a.AnswerReviewEnabled)
+	if a.Kind == "bank_paper" && a.BankPaperID.Valid && s.practice != nil {
+		actorID := me
+		if actorID == uuid.Nil {
+			actorID = a.CreatedBy
+		}
+		if desc, derr := s.practice.DescribeBankPaper(ctx, actorID, uuid.UUID(a.BankPaperID.Bytes), a.BankPaperRevision.Int32); derr == nil {
+			out.MaxTotal = desc.TotalScore
+		}
 	}
 	if teacher {
 		out.ReminderOffsetsHours = offsetsProto(a.ReminderOffsetsHours)
@@ -258,7 +336,9 @@ func (s *OrgServer) assignmentView(ctx context.Context, id uuid.UUID, teacher bo
 	if err != nil {
 		return nil, errInternal("get my row", err)
 	}
-	out.Students = []*orgv1.AssignmentStudent{assignStudentProto(r.UserID, r.Nickname, r.Status, r.FailCode, r.PracticeSetID, r.PracticeStatus, r.Score, r.FinishedAt)}
+	mine := assignStudentProto(r.UserID, r.Nickname, r.Status, r.FailCode, r.PracticeSetID, r.PracticeStatus, r.Score, r.FinishedAt)
+	mine.AnswerShared = r.AnswerShared
+	out.Students = []*orgv1.AssignmentStudent{mine}
 	return out, nil
 }
 
@@ -280,13 +360,15 @@ func (s *OrgServer) ListAssignments(ctx context.Context, req *orgv1.ListAssignme
 			return nil, errInternal("list assignments", err)
 		}
 		for _, r := range rows {
-			out.Items = append(out.Items, &orgv1.Assignment{
-				Id: r.ID.String(), ClassId: r.ClassID.String(), Title: r.Title, KpId: r.KpID, KpName: r.KpName,
+			item := &orgv1.Assignment{
+				Id: r.ID.String(), ClassId: r.ClassID.String(), Title: r.Title, KpId: kpInt(r.KpID), KpName: textOf(r.KpName),
 				PerMistake: int32(r.PerMistake), TimeLimitS: timeLimitOf(r.TimeLimitS), DueAt: dueProto(r.DueAt),
 				CreatedAt: timestamppb.New(r.CreatedAt), ClassName: r.ClassName, Withdrawn: r.WithdrawnAt.Valid,
 				Progress:             progressProto(r.Total, r.Assigned, r.Failed, r.InProgress, r.Finished, r.Scored, r.AvgScore),
 				ReminderOffsetsHours: offsetsProto(r.ReminderOffsetsHours),
-			})
+			}
+			applyBankFields(item, r.Kind, r.BankPaperID, r.BankPaperRevision, r.BankPaperTitle, r.AnswerReviewEnabled)
+			out.Items = append(out.Items, item)
 		}
 		return out, nil
 	}
@@ -304,12 +386,16 @@ func (s *OrgServer) ListAssignments(ctx context.Context, req *orgv1.ListAssignme
 }
 
 func myAssignmentProto(r sqlcdb.ListMyAssignmentRowsRow) *orgv1.Assignment {
-	return &orgv1.Assignment{
-		Id: r.ID.String(), ClassId: r.ClassID.String(), Title: r.Title, KpId: r.KpID, KpName: r.KpName,
+	student := assignStudentProto(pgUUID(uuid.Nil), "", r.Status, r.FailCode, r.PracticeSetID, r.PracticeStatus, r.Score, r.FinishedAt)
+	student.AnswerShared = r.AnswerShared
+	out := &orgv1.Assignment{
+		Id: r.ID.String(), ClassId: r.ClassID.String(), Title: r.Title, KpId: kpInt(r.KpID), KpName: textOf(r.KpName),
 		PerMistake: int32(r.PerMistake), TimeLimitS: timeLimitOf(r.TimeLimitS), DueAt: dueProto(r.DueAt),
 		CreatedAt: timestamppb.New(r.CreatedAt), ClassName: r.ClassName,
-		Students: []*orgv1.AssignmentStudent{assignStudentProto(pgUUID(uuid.Nil), "", r.Status, r.FailCode, r.PracticeSetID, r.PracticeStatus, r.Score, r.FinishedAt)},
+		Students: []*orgv1.AssignmentStudent{student},
 	}
+	applyBankFields(out, r.Kind, r.BankPaperID, r.BankPaperRevision, r.BankPaperTitle, r.AnswerReviewEnabled)
+	return out
 }
 
 func (s *OrgServer) ListMyAssignments(ctx context.Context, _ *orgv1.ListMyAssignmentsRequest) (*orgv1.ListMyAssignmentsResponse, error) {
@@ -394,8 +480,14 @@ func (s *OrgServer) RedispatchAssignment(ctx context.Context, req *orgv1.Redispa
 			v := a.TimeLimitS.Int32
 			tl = &v
 		}
-		if err := s.dispatch(ctx, id, a.KpID, int32(a.PerMistake), tl, targets); err != nil {
-			return nil, err
+		var derr error
+		if a.Kind == "bank_paper" {
+			derr = s.dispatchBank(ctx, id, a.BankPaperID, a.BankPaperRevision.Int32, tl, targets)
+		} else {
+			derr = s.dispatch(ctx, id, kpInt(a.KpID), int32(a.PerMistake), tl, targets)
+		}
+		if derr != nil {
+			return nil, derr
 		}
 	}
 	return s.assignmentView(ctx, id, true, uuid.Nil, "", "")

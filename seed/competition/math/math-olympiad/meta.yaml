@@ -1,0 +1,12 @@
+track: math-olympiad
+name: 数学竞赛知识框架（待审核）
+sort_order: 10
+version: 0.1.0-draft
+based_on: 围绕小学数学拓展、初中数学联赛、全国高中数学联赛（一试、加试）及全国中学生数学奥林匹克常见考查方向原创起草；等级划分为组织位置，不代表任何主办方的官方大纲，内容与脉络均待教练审核。
+review_status: draft
+levels:
+  - {code: primary-enrichment, name: 小学数学拓展, sort_order: 10, stages: [primary]}
+  - {code: junior-league, name: 初中数学联赛, sort_order: 20, stages: [junior]}
+  - {code: senior-league-1, name: 高中数学联赛一试, sort_order: 30, stages: [senior]}
+  - {code: senior-league-2, name: 高中数学联赛加试, sort_order: 40, stages: [senior]}
+  - {code: national, name: 全国数学奥林匹克, sort_order: 50, stages: [senior]}

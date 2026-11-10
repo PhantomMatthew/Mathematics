@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:math_mistakes/core/models/catalog.dart';
 import 'package:math_mistakes/core/models/org.dart';
+import 'package:math_mistakes/data/repository/competition_repository.dart';
+import 'package:math_mistakes/features/competition/assignment_answer_review_page.dart';
 import 'package:math_mistakes/features/classes/async_section.dart';
 import 'package:math_mistakes/features/classes/due_picker.dart';
 import 'package:math_mistakes/features/classes/edit_assignment_reminders_dialog.dart';
@@ -392,9 +394,40 @@ class _AssignmentBodyState extends State<_AssignmentBody> {
           color: student.failed ? Theme.of(context).colorScheme.error : null,
         ),
         title: Text(name),
-        subtitle: Text(status),
+        subtitle: Text('$status${student.answerShared ? ' · 已授权查看作答' : ''}'),
+        trailing:
+            widget.assignment.answerReviewEnabled &&
+                student.answerShared &&
+                student.userId.isNotEmpty
+            ? const Icon(Icons.rate_review_outlined)
+            : null,
+        onTap:
+            widget.assignment.answerReviewEnabled &&
+                student.answerShared &&
+                student.userId.isNotEmpty
+            ? () => _openAnswers(student, name)
+            : null,
       ),
     );
+  }
+
+  Future<void> _openAnswers(AssignmentStudent student, String name) async {
+    final app = AppScope.repositoryOf(context);
+    final repository = CompetitionRepository(
+      app.notebookRequest,
+      () => app.notebookScope,
+    );
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => AssignmentAnswerReviewPage(
+          repository: repository,
+          assignmentId: widget.assignment.id,
+          studentId: student.userId,
+          studentName: name,
+        ),
+      ),
+    );
+    await widget.onReload();
   }
 
   Future<void> _withdraw() async {

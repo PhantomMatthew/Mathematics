@@ -120,9 +120,10 @@ func (g *Grader) backfillManual(ctx context.Context) {
 			return
 		}
 		n, err := sqlcdb.New(tx).MarkManualBackfilled(ctx, row.ID)
-		if err == nil && n > 0 {
-			e, err := eventbus.NewEvent(eventbus.TopicPracticeGraded, gradedPayload{
-				UserID: row.UserID, MistakeID: row.SourceMistakeID,
+		if err == nil && n > 0 && row.SourceMistakeID.Valid {
+			var e eventbus.Event
+			e, err = eventbus.NewEvent(eventbus.TopicPracticeGraded, gradedPayload{
+				UserID: row.UserID, MistakeID: row.SourceMistakeID.Bytes,
 				IsCorrect: row.IsCorrect.Bool, AttemptID: row.ID,
 			})
 			if err == nil {
@@ -160,10 +161,11 @@ type gradedPayload struct {
 
 // gradeOutcome 一次 LLM 判分的落库结果；scoreRatio==nil 表示二值判分。
 type gradeOutcome struct {
-	isCorrect  bool
-	scoreRatio *float64
-	rubricJSON []byte
-	comment    string
+	isCorrect   bool
+	scoreRatio  *float64
+	rubricJSON  []byte
+	comment     string
+	provisional bool
 }
 
 // grade 调 LLM 判分。科目启用部分分时先要结构化得分点；输出畸形（解析/校验失败）
@@ -224,7 +226,13 @@ func (g *Grader) gradeOne(ctx context.Context, row sqlcdb.ListPendingAttemptsRow
 	}
 	var c map[string]any
 	_ = json.Unmarshal(row.Content, &c)
-	out, err := g.grade(ctx, profile, strOf(c, "stem_text"), strOf(c, "answer"), strOf(c, "analysis"), row.UserAnswer.String)
+	var out gradeOutcome
+	if row.VerifyMethod.String == "BANK" {
+		profile = subjectprofile.ResolveForCompetition(profile)
+		out, err = g.gradeBank(ctx, profile, c, row.UserAnswer.String)
+	} else {
+		out, err = g.grade(ctx, profile, strOf(c, "stem_text"), strOf(c, "answer"), strOf(c, "analysis"), row.UserAnswer.String)
+	}
 	if err != nil {
 		return err
 	}
@@ -246,6 +254,7 @@ func (g *Grader) gradeOne(ctx context.Context, row sqlcdb.ListPendingAttemptsRow
 		GradingComment: pgtype.Text{String: comment, Valid: comment != ""},
 		ScoreRatio:     pgtype.Float8{Float64: derefFloat(out.scoreRatio), Valid: out.scoreRatio != nil},
 		Rubric:         out.rubricJSON,
+		Provisional:    out.provisional,
 	})
 	if err != nil {
 		return err
@@ -254,15 +263,17 @@ func (g *Grader) gradeOne(ctx context.Context, row sqlcdb.ListPendingAttemptsRow
 		return nil
 	}
 
-	e, err := eventbus.NewEvent(eventbus.TopicPracticeGraded, gradedPayload{
-		UserID: row.UserID, MistakeID: row.SourceMistakeID,
-		IsCorrect: out.isCorrect, ScoreRatio: out.scoreRatio, AttemptID: row.ID,
-	})
-	if err != nil {
-		return err
-	}
-	if err := (outbox.Publisher{}).PublishTx(ctx, tx, eventbus.TopicPracticeGraded, row.UserID.String(), e); err != nil {
-		return err
+	if row.SourceMistakeID.Valid {
+		e, err := eventbus.NewEvent(eventbus.TopicPracticeGraded, gradedPayload{
+			UserID: row.UserID, MistakeID: row.SourceMistakeID.Bytes,
+			IsCorrect: out.isCorrect, ScoreRatio: out.scoreRatio, AttemptID: row.ID,
+		})
+		if err != nil {
+			return err
+		}
+		if err := (outbox.Publisher{}).PublishTx(ctx, tx, eventbus.TopicPracticeGraded, row.UserID.String(), e); err != nil {
+			return err
+		}
 	}
 
 	if err := finishSetIfDrained(ctx, q, row.SetID, row.UserID); err != nil {
@@ -321,10 +332,12 @@ func finishSetIfDrained(ctx context.Context, q *sqlcdb.Queries, setID, userID uu
 		return err
 	}
 	var score pgtype.Float4
-	if counts.Graded > 0 {
-		score = pgtype.Float4{
-			Float32: float32(counts.Earned / float64(counts.Graded) * 100), Valid: true,
-		}
+	denom := counts.Weight
+	if denom <= 0 && counts.Graded > 0 {
+		denom = float64(counts.Graded)
+	}
+	if denom > 0 {
+		score = pgtype.Float4{Float32: float32(counts.Earned / denom * 100), Valid: true}
 	}
 	if err := q.FinishPracticeSet(ctx, sqlcdb.FinishPracticeSetParams{ID: setID, Score: score}); err != nil {
 		return err
@@ -338,6 +351,75 @@ func truncate(s string, max int) string {
 		return s
 	}
 	return s[:max]
+}
+
+func (g *Grader) gradeBank(ctx context.Context, profile subjectprofile.Profile, content map[string]any, userAnswer string) (gradeOutcome, error) {
+	answerType := strOf(content, "answer_type")
+	provisional := answerType == "proof"
+	rubric := rubricItems(content["rubric"])
+	stem := strOf(content, "stem_text")
+	if prompt := strOf(content, "part_prompt_text"); prompt != "" {
+		stem = strings.TrimSpace(stem + "\n" + prompt)
+	}
+	if len(rubric) == 0 {
+		out, err := g.grade(ctx, profile, stem, strOf(content, "answer"), strOf(content, "analysis"), userAnswer)
+		if err != nil {
+			return gradeOutcome{}, err
+		}
+		out.provisional = provisional
+		return out, nil
+	}
+	sys, user := prompts.BuildRubricGradeMessages(profile, stem, strOf(content, "part_prompt_text"), strOf(content, "answer"), strOf(content, "analysis"), rubric, userAnswer)
+	raw, _, err := g.llm.Chat(ctx, "grade_answer", "", sys, user, prompts.RubricGradeSchema)
+	if err != nil {
+		return gradeOutcome{}, err
+	}
+	parsed, err := prompts.ParseRubricGradeResult(raw, len(rubric))
+	if err != nil {
+		return gradeOutcome{}, err
+	}
+	var awarded, total float64
+	points := make([]map[string]any, len(rubric))
+	for i, item := range rubric {
+		total += item.Score
+		if parsed.Awarded[i] {
+			awarded += item.Score
+		}
+		points[i] = map[string]any{"point": item.Point, "awarded": parsed.Awarded[i]}
+	}
+	ratio := 0.0
+	if total > 0 {
+		ratio = awarded / total
+	}
+	encoded, err := json.Marshal(points)
+	if err != nil {
+		return gradeOutcome{}, err
+	}
+	return gradeOutcome{
+		isCorrect: ratio >= 0.999, scoreRatio: &ratio, rubricJSON: encoded,
+		comment: parsed.Comment, provisional: provisional,
+	}, nil
+}
+
+func rubricItems(raw any) []prompts.RubricItem {
+	list, ok := raw.([]any)
+	if !ok {
+		return nil
+	}
+	out := make([]prompts.RubricItem, 0, len(list))
+	for _, item := range list {
+		fields, ok := item.(map[string]any)
+		if !ok {
+			return nil
+		}
+		score, _ := fields["score"].(float64)
+		point := strOf(fields, "point")
+		if point == "" || score < 0 {
+			return nil
+		}
+		out = append(out, prompts.RubricItem{Point: point, Score: score})
+	}
+	return out
 }
 
 func strOf(m map[string]any, key string) string {

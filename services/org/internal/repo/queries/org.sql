@@ -295,8 +295,15 @@ LIMIT $3;
 SELECT name FROM knowledge_points WHERE id = $1;
 
 -- name: InsertAssignment :one
-INSERT INTO assignments (class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by, reminder_offsets_hours)
-VALUES (sqlc.arg(class_id), sqlc.arg(org_id), sqlc.arg(title), sqlc.arg(kp_id), sqlc.arg(per_mistake), sqlc.narg(time_limit_s), sqlc.narg(due_at), sqlc.arg(created_by), sqlc.arg(reminder_offsets_hours)::smallint[]) RETURNING *;
+INSERT INTO assignments (
+    class_id, org_id, title, kp_id, per_mistake, time_limit_s, due_at, created_by, reminder_offsets_hours,
+    kind, bank_paper_id, bank_paper_revision, bank_paper_title, answer_review_enabled)
+VALUES (
+    sqlc.arg(class_id), sqlc.arg(org_id), sqlc.arg(title), sqlc.narg(kp_id), sqlc.arg(per_mistake),
+    sqlc.narg(time_limit_s), sqlc.narg(due_at), sqlc.arg(created_by), sqlc.arg(reminder_offsets_hours)::smallint[],
+    sqlc.arg(kind), sqlc.narg(bank_paper_id), sqlc.narg(bank_paper_revision), sqlc.narg(bank_paper_title),
+    sqlc.arg(answer_review_enabled))
+RETURNING *;
 
 -- name: ListClassStudentIDs :many
 SELECT cm.user_id FROM class_members cm JOIN users u ON u.id = cm.user_id AND u.deleted_at IS NULL
@@ -320,15 +327,17 @@ SET practice_set_id = EXCLUDED.practice_set_id, status = EXCLUDED.status,
 -- name: GetAssignmentCtx :one
 SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_at, a.created_at, a.withdrawn_at,
        a.reminder_offsets_hours, a.reminders_set_at, a.created_by,
+       a.kind, a.bank_paper_id, a.bank_paper_revision, a.bank_paper_title, a.answer_review_enabled,
        kp.name AS kp_name, c.name AS class_name
 FROM assignments a
 JOIN classes c ON c.id = a.class_id
-JOIN knowledge_points kp ON kp.id = a.kp_id
+LEFT JOIN knowledge_points kp ON kp.id = a.kp_id
 WHERE a.id = $1;
 
 -- name: ListAssignmentsByClass :many
 SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_at, a.created_at, a.withdrawn_at,
        a.reminder_offsets_hours,
+       a.kind, a.bank_paper_id, a.bank_paper_revision, a.bank_paper_title, a.answer_review_enabled,
        kp.name AS kp_name, c.name AS class_name,
        count(s.id)::int AS total,
        (count(s.id) FILTER (WHERE s.status = 'ASSIGNED'))::int AS assigned,
@@ -339,7 +348,7 @@ SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_
        coalesce(avg(ps.score), 0)::float8 AS avg_score
 FROM assignments a
 JOIN classes c ON c.id = a.class_id
-JOIN knowledge_points kp ON kp.id = a.kp_id
+LEFT JOIN knowledge_points kp ON kp.id = a.kp_id
 LEFT JOIN assignment_students s ON s.assignment_id = a.id
 LEFT JOIN practice_sets ps ON ps.id = s.practice_set_id AND s.suspended_at IS NULL
 WHERE a.class_id = $1
@@ -373,7 +382,8 @@ ORDER BY (s.user_id IS NULL OR s.suspended_at IS NOT NULL), u.nickname, s.create
 
 -- name: GetMyAssignmentStudent :one
 SELECT s.user_id, ''::text AS nickname, s.status, coalesce(s.fail_code, '')::text AS fail_code,
-       s.practice_set_id, coalesce(ps.status::text, '')::text AS practice_status, ps.score, ps.finished_at
+       s.practice_set_id, coalesce(ps.status::text, '')::text AS practice_status, ps.score, ps.finished_at,
+       (s.answer_share_consent_at IS NOT NULL)::boolean AS answer_shared
 FROM assignment_students s
 LEFT JOIN practice_sets ps ON ps.id = s.practice_set_id
 WHERE s.assignment_id = $1 AND s.user_id = $2 AND s.suspended_at IS NULL;
@@ -381,20 +391,34 @@ WHERE s.assignment_id = $1 AND s.user_id = $2 AND s.suspended_at IS NULL;
 -- name: ListMyAssignmentRows :many
 -- 学生视角：只返回本人的作业行（班级成员仍在班才可见）。
 SELECT a.id, a.class_id, a.title, a.kp_id, a.per_mistake, a.time_limit_s, a.due_at, a.created_at, a.withdrawn_at,
+       a.kind, a.bank_paper_id, a.bank_paper_revision, a.bank_paper_title, a.answer_review_enabled,
        kp.name AS kp_name, c.name AS class_name,
        s.status, coalesce(s.fail_code, '')::text AS fail_code, s.practice_set_id,
-       coalesce(ps.status::text, '')::text AS practice_status, ps.score, ps.finished_at
+       coalesce(ps.status::text, '')::text AS practice_status, ps.score, ps.finished_at,
+       (s.answer_share_consent_at IS NOT NULL)::boolean AS answer_shared
 FROM assignment_students s
 JOIN assignments a ON a.id = s.assignment_id
 JOIN classes c ON c.id = a.class_id AND c.archived_at IS NULL
 JOIN class_members cm ON cm.class_id = a.class_id AND cm.user_id = s.user_id AND cm.suspended_at IS NULL
-JOIN knowledge_points kp ON kp.id = a.kp_id
+LEFT JOIN knowledge_points kp ON kp.id = a.kp_id
 LEFT JOIN practice_sets ps ON ps.id = s.practice_set_id
 WHERE s.user_id = $1 AND s.suspended_at IS NULL AND a.withdrawn_at IS NULL
 ORDER BY a.created_at DESC;
 
 -- name: WithdrawAssignment :exec
 UPDATE assignments SET withdrawn_at = coalesce(withdrawn_at, now()) WHERE id = $1;
+
+-- name: SetAssignmentAnswerShare :execrows
+UPDATE assignment_students
+SET answer_share_consent_at = CASE WHEN sqlc.arg(shared)::bool THEN coalesce(answer_share_consent_at, now()) ELSE NULL END,
+    updated_at = now()
+WHERE assignment_id = sqlc.arg(assignment_id) AND user_id = sqlc.arg(user_id) AND suspended_at IS NULL;
+
+-- name: GetAssignmentAnswerShare :one
+SELECT a.answer_review_enabled, a.class_id, s.practice_set_id, s.answer_share_consent_at, s.user_id
+FROM assignments a
+JOIN assignment_students s ON s.assignment_id = a.id
+WHERE a.id = sqlc.arg(assignment_id) AND s.user_id = sqlc.arg(user_id) AND s.suspended_at IS NULL;
 
 -- ===================== 作业提醒 =====================
 

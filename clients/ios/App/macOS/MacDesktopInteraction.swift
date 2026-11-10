@@ -51,16 +51,17 @@ struct MacMenuCommands: Commands {
             .keyboardShortcut("0", modifiers: .command)
         }
 
-        // 视图：七个 tab 切换（Cmd+1…7，与 RootView 的 TabView 顺序一致）
+        // 视图：八个 tab 切换（Cmd+1…8，与 RootView 的 TabView 顺序一致）
         CommandGroup(after: .sidebar) {
             Divider()
             tabButton("今日复习", tab: .review, key: "1")
             tabButton("错题", tab: .mistakes, key: "2")
             tabButton("录入", tab: .capture, key: "3")
             tabButton("练习", tab: .practice, key: "4")
-            tabButton("知识", tab: .knowledge, key: "5")
-            tabButton("统计", tab: .stats, key: "6")
-            tabButton("导出", tab: .export, key: "7")
+            tabButton("竞赛", tab: .competition, key: "5")
+            tabButton("知识", tab: .knowledge, key: "6")
+            tabButton("统计", tab: .stats, key: "7")
+            tabButton("导出", tab: .export, key: "8")
         }
 
         // 操作：数据动作

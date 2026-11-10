@@ -7,8 +7,9 @@ abstract final class PracticeSource {
   static const String manual = 'MANUAL';
   static const String kp = 'KP';
   static const String smart = 'SMART';
+  static const String bank = 'BANK';
 
-  static const List<String> values = [manual, kp, smart];
+  static const List<String> values = [manual, kp, smart, bank];
 }
 
 abstract final class PracticeSetStatus {
@@ -94,6 +95,10 @@ class PracticeProblemView {
     this.stemLatex = '',
     this.images = const <String>[],
     this.options = const <ChoiceOption>[],
+    this.codeBlocks = const <ProblemCodeBlock>[],
+    this.answerType = '',
+    this.partPromptText = '',
+    this.partPromptLatex = '',
   });
 
   factory PracticeProblemView.fromJson(JsonObject json) {
@@ -105,6 +110,12 @@ class PracticeProblemView {
       options: jsonList(json, 'options')
           .map((value) => ChoiceOption.fromJson(asJsonObject(value)))
           .toList(growable: false),
+      codeBlocks: jsonList(json, 'code_blocks')
+          .map((value) => ProblemCodeBlock.fromJson(asJsonObject(value)))
+          .toList(growable: false),
+      answerType: jsonString(json, 'answer_type'),
+      partPromptText: jsonString(json, 'part_prompt_text'),
+      partPromptLatex: jsonString(json, 'part_prompt_latex'),
     );
   }
 
@@ -115,6 +126,10 @@ class PracticeProblemView {
       stemLatex: content.stemLatex,
       images: content.images,
       options: content.options,
+      codeBlocks: content.codeBlocks,
+      answerType: content.answerType,
+      partPromptText: content.partPromptText,
+      partPromptLatex: content.partPromptLatex,
     );
   }
 
@@ -123,6 +138,10 @@ class PracticeProblemView {
   final String stemLatex;
   final List<String> images;
   final List<ChoiceOption> options;
+  final List<ProblemCodeBlock> codeBlocks;
+  final String answerType;
+  final String partPromptText;
+  final String partPromptLatex;
 }
 
 class PracticeItemView {
@@ -130,6 +149,10 @@ class PracticeItemView {
     required this.itemId,
     this.seq = 0,
     this.problem = const PracticeProblemView(),
+    this.partLabel = '',
+    this.maxScore = 0,
+    this.groupSeq = 0,
+    this.bankContentId = '',
   });
 
   factory PracticeItemView.fromJson(JsonObject json) {
@@ -137,12 +160,20 @@ class PracticeItemView {
       itemId: jsonString(json, 'item_id'),
       seq: jsonInt(json, 'seq'),
       problem: PracticeProblemView.fromJson(asJsonObject(json['problem'])),
+      partLabel: jsonString(json, 'part_label'),
+      maxScore: jsonDouble(json, 'max_score'),
+      groupSeq: jsonInt(json, 'group_seq'),
+      bankContentId: jsonString(json, 'bank_content_id'),
     );
   }
 
   final String itemId;
   final int seq;
   final PracticeProblemView problem;
+  final String partLabel;
+  final double maxScore;
+  final int groupSeq;
+  final String bankContentId;
 }
 
 class GeneratedProblem {
@@ -316,6 +347,30 @@ class RubricPoint {
 
 enum PracticeOutcome { pending, correct, partial, wrong }
 
+class AttemptReview {
+  const AttemptReview({
+    this.attemptId = '',
+    this.reviewerId = '',
+    this.scoreRatio = 0,
+    this.comment = '',
+    this.version = 0,
+  });
+
+  factory AttemptReview.fromJson(JsonObject json) => AttemptReview(
+    attemptId: jsonString(json, 'attempt_id'),
+    reviewerId: jsonString(json, 'reviewer_id'),
+    scoreRatio: jsonDouble(json, 'score_ratio'),
+    comment: jsonString(json, 'comment'),
+    version: jsonInt(json, 'version'),
+  );
+
+  final String attemptId;
+  final String reviewerId;
+  final double scoreRatio;
+  final String comment;
+  final int version;
+}
+
 class PracticeResultItem {
   const PracticeResultItem({
     required this.itemId,
@@ -329,6 +384,11 @@ class PracticeResultItem {
     this.gradingComment = '',
     this.durationMs = 0,
     this.sourceMistakeId = '',
+    this.partLabel = '',
+    this.maxScore = 0,
+    this.provisional = false,
+    this.review,
+    this.attemptId = '',
   });
 
   factory PracticeResultItem.fromJson(JsonObject json) {
@@ -350,6 +410,13 @@ class PracticeResultItem {
       gradingComment: jsonString(json, 'grading_comment'),
       durationMs: jsonInt(json, 'duration_ms'),
       sourceMistakeId: jsonString(json, 'source_mistake_id'),
+      partLabel: jsonString(json, 'part_label'),
+      maxScore: jsonDouble(json, 'max_score'),
+      provisional: jsonBool(json, 'provisional'),
+      review: json['review'] == null
+          ? null
+          : AttemptReview.fromJson(asJsonObject(json['review'])),
+      attemptId: jsonString(json, 'attempt_id'),
     );
   }
 
@@ -364,11 +431,18 @@ class PracticeResultItem {
   final String gradingComment;
   final int durationMs;
   final String sourceMistakeId;
+  final String partLabel;
+  final double maxScore;
+  final bool provisional;
+  final AttemptReview? review;
+  final String attemptId;
+
+  double? get effectiveScoreRatio => review?.scoreRatio ?? scoreRatio;
 
   /// Partial only when a ratio strictly between 0 and full marks is present;
   /// without score_ratio this falls back to the is_correct behavior.
   PracticeOutcome get outcome {
-    final ratio = scoreRatio;
+    final ratio = effectiveScoreRatio;
     if (isCorrect == null && ratio == null) {
       return PracticeOutcome.pending;
     }
@@ -392,6 +466,11 @@ class PracticeResultItem {
       gradingComment: gradingComment,
       durationMs: durationMs,
       sourceMistakeId: sourceMistakeId,
+      partLabel: partLabel,
+      maxScore: maxScore,
+      provisional: provisional,
+      review: review,
+      attemptId: attemptId,
     );
   }
 }
@@ -403,6 +482,10 @@ class CreatePracticeSetRequest {
     this.kpId,
     this.perMistake = 2,
     this.timeLimitS,
+    this.bankPaperId = '',
+    this.bankPaperRevision = 0,
+    this.bankProblems = const <JsonObject>[],
+    this.bankRequestId = '',
   });
 
   final String source;
@@ -410,6 +493,10 @@ class CreatePracticeSetRequest {
   final int? kpId;
   final int perMistake;
   final int? timeLimitS;
+  final String bankPaperId;
+  final int bankPaperRevision;
+  final List<JsonObject> bankProblems;
+  final String bankRequestId;
 
   JsonObject toJson() {
     return {
@@ -418,6 +505,12 @@ class CreatePracticeSetRequest {
       if (source == PracticeSource.kp && kpId != null) 'kp_id': kpId,
       'per_mistake': perMistake,
       if (timeLimitS != null) 'time_limit_s': timeLimitS,
+      if (source == PracticeSource.bank) ...{
+        if (bankPaperId.isNotEmpty) 'bank_paper_id': bankPaperId,
+        if (bankPaperId.isNotEmpty) 'bank_paper_revision': bankPaperRevision,
+        if (bankProblems.isNotEmpty) 'bank_problems': bankProblems,
+        'bank_request_id': bankRequestId,
+      },
     };
   }
 }
@@ -533,6 +626,7 @@ class PracticeSetResult {
     this.items = const <PracticeResultItem>[],
     this.earned,
     this.total,
+    this.maxTotal,
     this.fromCache = false,
   });
 
@@ -544,14 +638,18 @@ class PracticeSetResult {
           .toList(growable: false),
       earned: tryJsonDouble(json['earned']),
       total: tryJsonInt(json['total']),
+      maxTotal: tryJsonDouble(json['max_total']),
     );
   }
 
-  /// Sum of score ratios over graded items; null when the server omitted it.
+  /// Weighted points over graded items; null when the server omitted it.
   final double? earned;
 
   /// Number of graded items; null when the server omitted it.
   final int? total;
+
+  /// Full weighted score of the paper.
+  final double? maxTotal;
   final PracticeSet set;
   final List<PracticeResultItem> items;
   final bool fromCache;

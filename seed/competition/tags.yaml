@@ -1,0 +1,43 @@
+# 竞赛标签词表（受控词表，SEED_FORMAT.md §10）。
+# 赛事标签的 organizer 为主办方名称，仅作出处说明，不代表与主办方存在授权或合作关系；
+# whitelist_years 留空表示尚未登记任何年份的真题授权，授权确认后再逐年补充。
+tags:
+  - {code: contest.math.junior-league, facet: contest, subject: math, track: math-olympiad, name: 全国初中数学联合竞赛, organizer: 中国教育学会中学数学教学专业委员会, stages: [junior], sort_order: 10}
+  - {code: contest.math.senior-league, facet: contest, subject: math, track: math-olympiad, name: 全国高中数学联赛, organizer: 中国数学会, stages: [senior], sort_order: 20}
+  - {code: contest.math.cmo, facet: contest, subject: math, track: math-olympiad, name: 中国数学奥林匹克, organizer: 中国数学会, stages: [senior], sort_order: 30}
+  - {code: contest.physics.junior-applied, facet: contest, subject: physics, track: physics-olympiad, name: 全国初中应用物理竞赛, organizer: 中国教育学会物理教学专业委员会, stages: [junior], sort_order: 10}
+  - {code: contest.physics.cpho, facet: contest, subject: physics, track: physics-olympiad, name: 全国中学生物理竞赛, organizer: 中国物理学会, stages: [senior], sort_order: 20}
+  - {code: contest.chemistry.junior-quality, facet: contest, subject: chemistry, track: chemistry-olympiad, name: 全国初中学生化学素质和实验能力竞赛, organizer: 中国教育学会化学教学专业委员会, stages: [junior], sort_order: 10}
+  - {code: contest.chemistry.ccho, facet: contest, subject: chemistry, track: chemistry-olympiad, name: 中国化学奥林匹克, organizer: 中国化学会, stages: [senior], sort_order: 20}
+  - {code: contest.biology.league, facet: contest, subject: biology, track: biology-olympiad, name: 全国中学生生物学联赛, organizer: 中国动物学会、中国植物学会, stages: [senior], sort_order: 10}
+  - {code: contest.biology.cnbo, facet: contest, subject: biology, track: biology-olympiad, name: 全国中学生生物学竞赛, organizer: 中国动物学会、中国植物学会, stages: [senior], sort_order: 20}
+  - {code: contest.information.csp-j, facet: contest, subject: information, track: information-olympiad, name: CSP-J（入门级）, organizer: 中国计算机学会, stages: [primary, junior], sort_order: 10}
+  - {code: contest.information.csp-s, facet: contest, subject: information, track: information-olympiad, name: CSP-S（提高级）, organizer: 中国计算机学会, stages: [junior, senior], sort_order: 20}
+  - {code: contest.information.noip, facet: contest, subject: information, track: information-olympiad, name: 全国青少年信息学奥林匹克联赛, organizer: 中国计算机学会, stages: [junior, senior], sort_order: 30}
+  - {code: contest.information.noi, facet: contest, subject: information, track: information-olympiad, name: 全国青少年信息学奥林匹克竞赛, organizer: 中国计算机学会, stages: [junior, senior], sort_order: 40}
+
+  - {code: topic.math.algebra, facet: topic, subject: math, track: math-olympiad, name: 代数, stages: [junior, senior], sort_order: 110}
+  - {code: topic.math.inequality, facet: topic, subject: math, track: math-olympiad, name: 不等式, stages: [junior, senior], sort_order: 120}
+  - {code: topic.math.geometry, facet: topic, subject: math, track: math-olympiad, name: 几何, stages: [primary, junior, senior], sort_order: 130}
+  - {code: topic.math.number-theory, facet: topic, subject: math, track: math-olympiad, name: 数论, stages: [primary, junior, senior], sort_order: 140}
+  - {code: topic.math.combinatorics, facet: topic, subject: math, track: math-olympiad, name: 组合, stages: [primary, junior, senior], sort_order: 150}
+  - {code: topic.physics.mechanics, facet: topic, subject: physics, track: physics-olympiad, name: 力学, stages: [junior, senior], sort_order: 110}
+  - {code: topic.physics.electromagnetism, facet: topic, subject: physics, track: physics-olympiad, name: 电磁学, stages: [junior, senior], sort_order: 120}
+  - {code: topic.physics.thermal, facet: topic, subject: physics, track: physics-olympiad, name: 热学, stages: [junior, senior], sort_order: 130}
+  - {code: topic.physics.optics, facet: topic, subject: physics, track: physics-olympiad, name: 光学, stages: [junior, senior], sort_order: 140}
+  - {code: topic.physics.modern, facet: topic, subject: physics, track: physics-olympiad, name: 近代物理, stages: [senior], sort_order: 150}
+  - {code: topic.chemistry.structure, facet: topic, subject: chemistry, track: chemistry-olympiad, name: 物质结构, stages: [junior, senior], sort_order: 110}
+  - {code: topic.chemistry.principles, facet: topic, subject: chemistry, track: chemistry-olympiad, name: 化学反应原理, stages: [senior], sort_order: 120}
+  - {code: topic.chemistry.inorganic, facet: topic, subject: chemistry, track: chemistry-olympiad, name: 元素与无机化学, stages: [junior, senior], sort_order: 130}
+  - {code: topic.chemistry.organic, facet: topic, subject: chemistry, track: chemistry-olympiad, name: 有机化学, stages: [junior, senior], sort_order: 140}
+  - {code: topic.chemistry.analytical, facet: topic, subject: chemistry, track: chemistry-olympiad, name: 化学计量与分析, stages: [junior, senior], sort_order: 150}
+  - {code: topic.biology.cell-molecular, facet: topic, subject: biology, track: biology-olympiad, name: 细胞与分子生物学, stages: [junior, senior], sort_order: 110}
+  - {code: topic.biology.physiology, facet: topic, subject: biology, track: biology-olympiad, name: 动植物生理, stages: [junior, senior], sort_order: 120}
+  - {code: topic.biology.genetics-evolution, facet: topic, subject: biology, track: biology-olympiad, name: 遗传与进化, stages: [junior, senior], sort_order: 130}
+  - {code: topic.biology.ecology, facet: topic, subject: biology, track: biology-olympiad, name: 生态学, stages: [junior, senior], sort_order: 140}
+  - {code: topic.biology.systematics, facet: topic, subject: biology, track: biology-olympiad, name: 生物系统学, stages: [junior, senior], sort_order: 150}
+  - {code: topic.information.computer-basics, facet: topic, subject: information, track: information-olympiad, name: 计算机基础, stages: [primary, junior, senior], sort_order: 110}
+  - {code: topic.information.program-reading, facet: topic, subject: information, track: information-olympiad, name: 程序阅读与完善, stages: [primary, junior, senior], sort_order: 120}
+  - {code: topic.information.data-structures, facet: topic, subject: information, track: information-olympiad, name: 数据结构, stages: [junior, senior], sort_order: 130}
+  - {code: topic.information.algorithms, facet: topic, subject: information, track: information-olympiad, name: 算法设计, stages: [junior, senior], sort_order: 140}
+  - {code: topic.information.math, facet: topic, subject: information, track: information-olympiad, name: 信息学数学, stages: [primary, junior, senior], sort_order: 150}

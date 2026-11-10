@@ -95,6 +95,10 @@ func writeRPCError(w http.ResponseWriter, r *http.Request, err error) {
 			writeCursorExpired(w, r, parseMinSeq(st.Message()))
 			return
 		}
+		if code == "ASSIGNMENT_ANSWER_SHARE_REQUIRED" {
+			writeError(w, r, http.StatusPreconditionFailed, code, msg)
+			return
+		}
 		writeError(w, r, http.StatusConflict, code, msg)
 	case codes.AlreadyExists, codes.Aborted:
 		if m := retryAfterRe.FindStringSubmatch(msg); m != nil {

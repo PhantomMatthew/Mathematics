@@ -43,3 +43,9 @@ curricula:
   - {subject: labour, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 9}
   - {subject: inquiry, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 9}
   - {subject: technology, curriculum: senior-framework, grade_min: 10, grade_max: 12, min_concepts_per_grade: 9}
+tracks:
+  - {subject: math, track: math-olympiad, min_nodes_per_level: 6}
+  - {subject: physics, track: physics-olympiad, min_nodes_per_level: 6, notes: 第一阶段仅含理论部分}
+  - {subject: chemistry, track: chemistry-olympiad, min_nodes_per_level: 6, notes: 第一阶段仅含理论与笔试内容}
+  - {subject: biology, track: biology-olympiad, min_nodes_per_level: 6, notes: 第一阶段仅含理论与笔试内容}
+  - {subject: information, track: information-olympiad, min_nodes_per_level: 6, notes: 第一阶段仅含笔试，不含代码评测}

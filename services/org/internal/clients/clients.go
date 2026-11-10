@@ -18,6 +18,10 @@ import (
 // Practice 以学生身份建 KP 套卷（作业派发）。
 type Practice interface {
 	CreateKPSet(ctx context.Context, student uuid.UUID, kpID int64, perMistake int32, timeLimitS *int32) (setID string, err error)
+	CreateBankSet(ctx context.Context, student, paperID uuid.UUID, revision int32, requestID uuid.UUID, timeLimitS *int32) (setID string, err error)
+	DescribeBankPaper(ctx context.Context, actor, paperID uuid.UUID, revision int32) (*practicev1.DescribeBankPaperResponse, error)
+	GetStudentResult(ctx context.Context, student, setID uuid.UUID) (*practicev1.GetResultResponse, error)
+	ReviewAttempt(ctx context.Context, teacher, student, setID, attemptID uuid.UUID, scoreRatio float64, comment string, expectedVersion int32) (*practicev1.ReviewAttemptResponse, error)
 }
 
 // MistakePage 错题明细一页（仅班级开关 + 学生同意后才会被调用）。
@@ -57,6 +61,36 @@ func (c *PracticeClient) CreateKPSet(ctx context.Context, student uuid.UUID, kpI
 		return "", err
 	}
 	return resp.SetId, nil
+}
+
+func (c *PracticeClient) CreateBankSet(ctx context.Context, student, paperID uuid.UUID, revision int32, requestID uuid.UUID, timeLimitS *int32) (string, error) {
+	ctx = c.auth.AppendInternalCall(ctx, "org-svc", "practice", student)
+	resp, err := c.cli.CreatePracticeSet(ctx, &practicev1.CreatePracticeSetRequest{
+		Source: practicev1.PracticeSource_BANK, BankPaperId: paperID.String(),
+		BankPaperRevision: revision, BankRequestId: requestID.String(), TimeLimitS: timeLimitS,
+	})
+	if err != nil {
+		return "", err
+	}
+	return resp.SetId, nil
+}
+
+func (c *PracticeClient) DescribeBankPaper(ctx context.Context, actor, paperID uuid.UUID, revision int32) (*practicev1.DescribeBankPaperResponse, error) {
+	ctx = c.auth.AppendInternalCall(ctx, "org-svc", "practice", actor)
+	return c.cli.DescribeBankPaper(ctx, &practicev1.DescribeBankPaperRequest{PaperId: paperID.String(), Revision: revision})
+}
+
+func (c *PracticeClient) GetStudentResult(ctx context.Context, student, setID uuid.UUID) (*practicev1.GetResultResponse, error) {
+	ctx = c.auth.AppendInternalCall(ctx, "org-svc", "practice", student)
+	return c.cli.GetResult(ctx, &practicev1.GetResultRequest{Id: setID.String()})
+}
+
+func (c *PracticeClient) ReviewAttempt(ctx context.Context, teacher, student, setID, attemptID uuid.UUID, scoreRatio float64, comment string, expectedVersion int32) (*practicev1.ReviewAttemptResponse, error) {
+	ctx = c.auth.AppendInternalCall(ctx, "org-svc", "practice", teacher)
+	return c.cli.ReviewAttempt(ctx, &practicev1.ReviewAttemptRequest{
+		StudentId: student.String(), SetId: setID.String(), AttemptId: attemptID.String(),
+		ScoreRatio: scoreRatio, Comment: comment, ExpectedVersion: expectedVersion,
+	})
 }
 
 type MistakeClient struct {

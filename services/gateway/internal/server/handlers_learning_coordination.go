@@ -22,9 +22,13 @@ func onlineBody(w http.ResponseWriter, r *http.Request) (map[string]json.RawMess
 	if id := r.PathValue("id"); id != "" {
 		body["id"], _ = json.Marshal(id)
 	}
-	numeric := map[string]bool{"kp_id": true, "curriculum_id": true, "minutes": true, "days": true, "subject_id": true, "limit": true, "before_revision": true}
-	text := map[string]bool{"date": true, "time_zone": true, "scope": true, "stage": true, "cursor": true}
+	numeric := map[string]bool{"kp_id": true, "curriculum_id": true, "minutes": true, "days": true, "subject_id": true, "limit": true, "before_revision": true, "track_id": true, "tag_id": true, "year": true}
+	text := map[string]bool{"date": true, "time_zone": true, "scope": true, "stage": true, "cursor": true, "kind": true, "level": true, "view": true, "facet": true}
 	for key, values := range r.URL.Query() {
+		if key == "reveal" && len(values) == 1 && (values[0] == "true" || values[0] == "false") {
+			body[key] = json.RawMessage(values[0])
+			continue
+		}
 		if len(values) != 1 || !numeric[key] && !text[key] || len(values[0]) > 200 {
 			writeError(w, r, http.StatusBadRequest, "BAD_REQUEST", "invalid query field")
 			return nil, false
@@ -108,20 +112,23 @@ func (s *Server) registerLearningCoordinationRoutes() {
 		s.mux.HandleFunc(pattern, s.familyLearningEndpoint(action[0], action[1]))
 	}
 	for pattern, operation := range map[string]string{
-		"GET /knowledge/content":                "content.list",
-		"POST /knowledge/content":               "content.create",
-		"GET /knowledge/content/{id}":           "content.get",
-		"PUT /knowledge/content/{id}":           "content.update",
-		"POST /knowledge/content/{id}/submit":   "content.submit",
-		"POST /knowledge/content/{id}/review":   "content.review",
-		"POST /knowledge/content/{id}/publish":  "content.publish",
-		"POST /knowledge/content/{id}/rollback": "content.rollback",
-		"POST /knowledge/content/{id}/withdraw": "content.withdraw",
-		"GET /knowledge/content/{id}/history":   "content.history",
-		"GET /knowledge/coverage":               "content.coverage",
-		"POST /knowledge/content/issues":        "content.issue.create",
-		"GET /knowledge/content/issues":         "content.issue.list",
-		"PUT /knowledge/content/issues/{id}":    "content.issue.update",
+		"GET /knowledge/content":                        "content.list",
+		"POST /knowledge/content":                       "content.create",
+		"GET /knowledge/content/{id}":                   "content.get",
+		"PUT /knowledge/content/{id}":                   "content.update",
+		"POST /knowledge/content/{id}/submit":           "content.submit",
+		"POST /knowledge/content/{id}/review":           "content.review",
+		"POST /knowledge/content/{id}/publish":          "content.publish",
+		"POST /knowledge/content/{id}/rollback":         "content.rollback",
+		"POST /knowledge/content/{id}/withdraw":         "content.withdraw",
+		"GET /knowledge/content/{id}/history":           "content.history",
+		"GET /knowledge/coverage":                       "content.coverage",
+		"POST /knowledge/content/issues":                "content.issue.create",
+		"GET /knowledge/content/issues":                 "content.issue.list",
+		"PUT /knowledge/content/issues/{id}":            "content.issue.update",
+		"POST /knowledge/content/reviewers":             "content.reviewer.grant",
+		"GET /knowledge/content/reviewers":              "content.reviewer.list",
+		"POST /knowledge/content/reviewers/{id}/revoke": "content.reviewer.revoke",
 	} {
 		s.mux.HandleFunc(pattern, s.contentEndpoint(operation))
 	}

@@ -336,6 +336,10 @@ func (s *Server) handleCreateAssignment(w http.ResponseWriter, r *http.Request) 
 		DueAt                string   `json:"due_at"`
 		StudentIDs           []string `json:"student_ids"`
 		ReminderOffsetsHours *[]int32 `json:"reminder_offsets_hours"`
+		Kind                 string   `json:"kind"`
+		BankPaperID          string   `json:"bank_paper_id"`
+		BankPaperRevision    int32    `json:"bank_paper_revision"`
+		AnswerReviewEnabled  bool     `json:"answer_review_enabled"`
 	}
 	if !decodeJSON(w, r, &b) {
 		return
@@ -343,6 +347,8 @@ func (s *Server) handleCreateAssignment(w http.ResponseWriter, r *http.Request) 
 	req := &orgv1.CreateAssignmentRequest{
 		ClassId: r.PathValue("id"), Title: b.Title, KpId: b.KpID, PerMistake: b.PerMistake,
 		TimeLimitS: b.TimeLimitS, StudentIds: b.StudentIDs,
+		Kind: b.Kind, BankPaperId: b.BankPaperID, BankPaperRevision: b.BankPaperRevision,
+		AnswerReviewEnabled: b.AnswerReviewEnabled,
 	}
 	if b.ReminderOffsetsHours != nil {
 		req.SetReminderOffsets, req.ReminderOffsetsHours = true, *b.ReminderOffsetsHours
@@ -427,5 +433,42 @@ func (s *Server) handleWithdrawAssignment(w http.ResponseWriter, r *http.Request
 func (s *Server) handleListMyAssignments(w http.ResponseWriter, r *http.Request) {
 	s.orgDo(w, r, http.StatusOK, func(ctx context.Context, c orgv1.OrgServiceClient) (proto.Message, error) {
 		return c.ListMyAssignments(ctx, &orgv1.ListMyAssignmentsRequest{})
+	})
+}
+
+func (s *Server) handleSetAnswerShare(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		Shared bool `json:"shared"`
+	}
+	if !decodeJSON(w, r, &b) {
+		return
+	}
+	s.orgDo(w, r, http.StatusOK, func(ctx context.Context, c orgv1.OrgServiceClient) (proto.Message, error) {
+		return c.SetAssignmentAnswerShare(ctx, &orgv1.SetAssignmentAnswerShareRequest{AssignmentId: r.PathValue("id"), Shared: b.Shared})
+	})
+}
+
+func (s *Server) handleListAssignmentAnswers(w http.ResponseWriter, r *http.Request) {
+	s.orgDo(w, r, http.StatusOK, func(ctx context.Context, c orgv1.OrgServiceClient) (proto.Message, error) {
+		return c.ListAssignmentAnswers(ctx, &orgv1.ListAssignmentAnswersRequest{
+			AssignmentId: r.PathValue("id"), StudentId: r.PathValue("student_id"),
+		})
+	})
+}
+
+func (s *Server) handleReviewAssignmentAnswer(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		ScoreRatio      float64 `json:"score_ratio"`
+		Comment         string  `json:"comment"`
+		ExpectedVersion int32   `json:"expected_version"`
+	}
+	if !decodeJSON(w, r, &b) {
+		return
+	}
+	s.orgDo(w, r, http.StatusOK, func(ctx context.Context, c orgv1.OrgServiceClient) (proto.Message, error) {
+		return c.ReviewAssignmentAnswer(ctx, &orgv1.ReviewAssignmentAnswerRequest{
+			AssignmentId: r.PathValue("id"), StudentId: r.PathValue("student_id"), AttemptId: r.PathValue("attempt_id"),
+			ScoreRatio: b.ScoreRatio, Comment: b.Comment, ExpectedVersion: b.ExpectedVersion,
+		})
 	})
 }

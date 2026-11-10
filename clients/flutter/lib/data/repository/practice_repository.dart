@@ -244,7 +244,9 @@ class PracticeRepository {
         SyncScopes.practiceData,
         Mutation(
           mutationId: attemptId,
-          entityType: 'practice_attempt',
+          entityType: detail.set.source == PracticeSource.bank
+              ? 'bank_practice_attempt'
+              : 'practice_attempt',
           entityId: attemptId,
           op: SyncOps.create,
           clientUpdatedAt: attemptedAt,
@@ -471,6 +473,17 @@ class PracticeRepository {
     if (request.source == PracticeSource.kp &&
         (request.kpId == null || request.kpId! <= 0)) {
       throw ArgumentError('KP requires a knowledge point.');
+    }
+    if (request.source == PracticeSource.bank) {
+      final byPaper = request.bankPaperId.isNotEmpty;
+      if (request.bankRequestId.isEmpty ||
+          byPaper == request.bankProblems.isNotEmpty ||
+          (byPaper && request.bankPaperRevision < 1) ||
+          request.bankProblems.length > 30) {
+        throw ArgumentError(
+          'BANK requires one paper or 1-30 problems and a stable request id.',
+        );
+      }
     }
     if (request.perMistake < 1 || request.perMistake > 5) {
       throw ArgumentError.value(

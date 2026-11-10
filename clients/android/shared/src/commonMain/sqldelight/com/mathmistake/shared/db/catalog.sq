@@ -153,3 +153,94 @@ UPDATE kp_mappings SET sync_status = 'FAILED' WHERE id = :id;
 kpMappingsClear:
 DELETE FROM kp_mappings;
 
+
+
+CREATE TABLE competition_tracks (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+competitionTracksUpsert:
+INSERT OR REPLACE INTO competition_tracks(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+competitionTracksById:
+SELECT * FROM competition_tracks WHERE id = :id;
+
+competitionTracksAll:
+SELECT payload FROM competition_tracks;
+
+competitionTracksDelete:
+DELETE FROM competition_tracks WHERE id = :id;
+
+competitionTracksMarkSynced:
+UPDATE competition_tracks SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+competitionTracksMarkFailed:
+UPDATE competition_tracks SET sync_status = 'FAILED' WHERE id = :id;
+
+competitionTracksClear:
+DELETE FROM competition_tracks;
+
+CREATE TABLE competition_nodes (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+competitionNodesUpsert:
+INSERT OR REPLACE INTO competition_nodes(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+competitionNodesById:
+SELECT * FROM competition_nodes WHERE id = :id;
+
+competitionNodesAll:
+SELECT payload FROM competition_nodes;
+
+competitionNodesDelete:
+DELETE FROM competition_nodes WHERE id = :id;
+
+competitionNodesMarkSynced:
+UPDATE competition_nodes SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+competitionNodesMarkFailed:
+UPDATE competition_nodes SET sync_status = 'FAILED' WHERE id = :id;
+
+competitionNodesClear:
+DELETE FROM competition_nodes;
+
+CREATE TABLE competition_edges (
+    id TEXT NOT NULL PRIMARY KEY,
+    payload TEXT NOT NULL,
+    sync_seq INTEGER NOT NULL DEFAULT 0,
+    sync_status TEXT NOT NULL DEFAULT 'SYNCED',
+    local_updated_at TEXT NOT NULL DEFAULT ''
+);
+
+competitionEdgesUpsert:
+INSERT OR REPLACE INTO competition_edges(id, payload, sync_seq, sync_status, local_updated_at)
+VALUES (:id, :payload, :syncSeq, :syncStatus, :localUpdatedAt);
+
+competitionEdgesById:
+SELECT * FROM competition_edges WHERE id = :id;
+
+competitionEdgesAll:
+SELECT payload FROM competition_edges;
+
+competitionEdgesDelete:
+DELETE FROM competition_edges WHERE id = :id;
+
+competitionEdgesMarkSynced:
+UPDATE competition_edges SET sync_status = 'SYNCED', sync_seq = MAX(sync_seq, :syncSeq) WHERE id = :id;
+
+competitionEdgesMarkFailed:
+UPDATE competition_edges SET sync_status = 'FAILED' WHERE id = :id;
+
+competitionEdgesClear:
+DELETE FROM competition_edges;

@@ -101,6 +101,7 @@ type restMistake struct {
 	CreatedAt  string          `json:"created_at,omitempty"`
 	UpdatedAt  string          `json:"updated_at,omitempty"`
 	ArchivedAt string          `json:"archived_at,omitempty"` // 未归档时缺省
+	Provenance json.RawMessage `json:"provenance,omitempty"`
 }
 
 // restTag 对齐 openapi Tag；mistake_count 恒输出（0 也有意义）。
@@ -147,6 +148,7 @@ func mistakeDTO(m *mistakev1.Mistake) restMistake {
 		CreatedAt:  rfc3339(m.CreatedAt),
 		UpdatedAt:  rfc3339(m.UpdatedAt),
 		ArchivedAt: rfc3339(m.ArchivedAt),
+		Provenance: pjRaw(m.Provenance),
 	}
 }
 
@@ -275,28 +277,53 @@ func optionsDTO(opts []*commonv1.Option) []restOption {
 
 // restPracticeItemProblem 答题视图题目：只含题干字段（openapi 安全要点：
 // 判分前不含 answer/analysis；服务端已脱敏，网关再裁剪一层）。
+type restCodeBlock struct {
+	Language string `json:"language,omitempty"`
+	Source   string `json:"source,omitempty"`
+	Caption  string `json:"caption,omitempty"`
+}
+
 type restPracticeItemProblem struct {
-	ID        string       `json:"id"`
-	StemText  string       `json:"stem_text,omitempty"`
-	StemLatex string       `json:"stem_latex,omitempty"`
-	Images    []string     `json:"images,omitempty"`
-	Options   []restOption `json:"options,omitempty"`
+	ID              string          `json:"id"`
+	StemText        string          `json:"stem_text,omitempty"`
+	StemLatex       string          `json:"stem_latex,omitempty"`
+	Images          []string        `json:"images,omitempty"`
+	Options         []restOption    `json:"options,omitempty"`
+	CodeBlocks      []restCodeBlock `json:"code_blocks,omitempty"`
+	AnswerType      string          `json:"answer_type,omitempty"`
+	PartPromptText  string          `json:"part_prompt_text,omitempty"`
+	PartPromptLatex string          `json:"part_prompt_latex,omitempty"`
 }
 
 type restPracticeItemView struct {
-	ItemID  string                  `json:"item_id"`
-	Seq     int32                   `json:"seq"`
-	Problem restPracticeItemProblem `json:"problem"`
+	ItemID        string                  `json:"item_id"`
+	Seq           int32                   `json:"seq"`
+	Problem       restPracticeItemProblem `json:"problem"`
+	PartLabel     string                  `json:"part_label,omitempty"`
+	MaxScore      float64                 `json:"max_score,omitempty"`
+	GroupSeq      int32                   `json:"group_seq,omitempty"`
+	BankContentID string                  `json:"bank_content_id,omitempty"`
 }
 
 func practiceItemViewDTO(v *practicev1.PracticeItemView) restPracticeItemView {
-	item := restPracticeItemView{ItemID: v.ItemId, Seq: v.Seq}
+	item := restPracticeItemView{
+		ItemID: v.ItemId, Seq: v.Seq, PartLabel: v.PartLabel, MaxScore: v.MaxScore,
+		GroupSeq: v.GroupSeq, BankContentID: v.BankContentId,
+	}
 	item.Problem.ID = v.ProblemId
 	if c := v.Problem; c != nil {
 		item.Problem.StemText = c.StemText
 		item.Problem.StemLatex = c.StemLatex
 		item.Problem.Images = c.Images
 		item.Problem.Options = optionsDTO(c.Options)
+		item.Problem.AnswerType = c.AnswerType
+		item.Problem.PartPromptText = c.PartPromptText
+		item.Problem.PartPromptLatex = c.PartPromptLatex
+		for _, block := range c.CodeBlocks {
+			item.Problem.CodeBlocks = append(item.Problem.CodeBlocks, restCodeBlock{
+				Language: block.Language, Source: block.Source, Caption: block.Caption,
+			})
+		}
 	}
 	return item
 }
@@ -323,6 +350,19 @@ type restPracticeResultItem struct {
 	Rubric          []restRubricPoint         `json:"rubric,omitempty"`      // 部分分得分点（仅 FINISHED 套卷）
 	DurationMS      int32                     `json:"duration_ms"`
 	SourceMistakeID string                    `json:"source_mistake_id,omitempty"`
+	PartLabel       string                    `json:"part_label,omitempty"`
+	MaxScore        float64                   `json:"max_score,omitempty"`
+	Provisional     bool                      `json:"provisional,omitempty"`
+	Review          *restAttemptReview        `json:"review,omitempty"`
+	AttemptID       string                    `json:"attempt_id,omitempty"`
+}
+
+type restAttemptReview struct {
+	AttemptID  string  `json:"attempt_id"`
+	ReviewerID string  `json:"reviewer_id"`
+	ScoreRatio float64 `json:"score_ratio"`
+	Comment    string  `json:"comment,omitempty"`
+	Version    int32   `json:"version"`
 }
 
 type restRubricPoint struct {
@@ -347,6 +387,13 @@ func practiceResultItemDTO(it *practicev1.PracticeResultItem) restPracticeResult
 	if content == nil {
 		content = json.RawMessage("{}")
 	}
+	var review *restAttemptReview
+	if it.Review != nil {
+		review = &restAttemptReview{
+			AttemptID: it.Review.AttemptId, ReviewerID: it.Review.ReviewerId,
+			ScoreRatio: it.Review.ScoreRatio, Comment: it.Review.Comment, Version: it.Review.Version,
+		}
+	}
 	return restPracticeResultItem{
 		ItemID: it.ItemId,
 		Seq:    it.Seq,
@@ -363,6 +410,11 @@ func practiceResultItemDTO(it *practicev1.PracticeResultItem) restPracticeResult
 		Rubric:          rubricDTO(it.Rubric),
 		DurationMS:      it.DurationMs,
 		SourceMistakeID: it.SourceMistakeId,
+		PartLabel:       it.PartLabel,
+		MaxScore:        it.MaxScore,
+		Provisional:     it.Provisional,
+		Review:          review,
+		AttemptID:       it.AttemptId,
 	}
 }
 

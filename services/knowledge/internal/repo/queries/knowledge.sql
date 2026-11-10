@@ -7,8 +7,9 @@ SELECT * FROM subjects ORDER BY sort_order;
 SELECT * FROM subjects WHERE id = $1;
 
 -- name: ListPointsBySubject :many
+-- 课内知识树：竞赛轨道节点（track_id 非空）走 GetCompetitionTree，不混入
 SELECT * FROM knowledge_points
-WHERE subject_id = $1
+WHERE subject_id = $1 AND track_id IS NULL
 ORDER BY level, sort_order;
 
 -- name: GetPoint :one
@@ -37,10 +38,16 @@ ORDER BY e.weight DESC;
 SELECT version FROM catalog_meta WHERE id = 1;
 
 -- name: CatalogSnapshotPoints :many
-SELECT * FROM knowledge_points WHERE NOT deprecated ORDER BY id;
+SELECT * FROM knowledge_points WHERE NOT deprecated AND track_id IS NULL ORDER BY id;
 
 -- name: CatalogSnapshotEdges :many
-SELECT * FROM knowledge_edges WHERE reviewed ORDER BY id;
+-- 任一端点是竞赛轨道节点的边归 competition_edges 下发
+SELECT e.* FROM knowledge_edges e
+WHERE e.reviewed
+  AND NOT EXISTS (
+      SELECT 1 FROM knowledge_points k
+      WHERE k.id IN (e.from_kp, e.to_kp) AND k.track_id IS NOT NULL)
+ORDER BY e.id;
 
 -- ========== catalog 增量 diff（catalog_changes 变更日志，000014） ==========
 
@@ -78,7 +85,7 @@ SELECT * FROM curricula WHERE id = $1;
 
 -- name: ListPointsBySubjectCurriculum :many
 SELECT * FROM knowledge_points
-WHERE subject_id = $1 AND curriculum_id = $2
+WHERE subject_id = $1 AND curriculum_id = $2 AND track_id IS NULL
 ORDER BY level, sort_order;
 
 -- name: CatalogSnapshotCurricula :many
@@ -120,3 +127,73 @@ FROM kp_mappings m
 JOIN knowledge_points kp ON kp.id = CASE WHEN m.from_kp = $1 THEN m.to_kp ELSE m.from_kp END
 WHERE (m.from_kp = $1 OR m.to_kp = $1) AND NOT kp.deprecated
 ORDER BY (m.relation = 'EQUIVALENT') DESC, m.weight DESC, kp.id;
+
+-- ========== 竞赛轨道（000049） ==========
+
+-- name: CatalogSnapshotTracks :many
+SELECT * FROM competition_tracks ORDER BY id;
+
+-- name: CatalogSnapshotCompetitionNodes :many
+SELECT * FROM knowledge_points WHERE NOT deprecated AND track_id IS NOT NULL ORDER BY id;
+
+-- name: CatalogSnapshotCompetitionEdges :many
+SELECT e.* FROM knowledge_edges e
+WHERE e.reviewed
+  AND EXISTS (
+      SELECT 1 FROM knowledge_points k
+      WHERE k.id IN (e.from_kp, e.to_kp) AND k.track_id IS NOT NULL)
+ORDER BY e.id;
+
+-- name: ListCompetitionTracksBySubject :many
+-- subject_id = 0 返回全部学科的轨道
+SELECT * FROM competition_tracks
+WHERE NOT deprecated AND (sqlc.arg(subject_id)::smallint = 0 OR subject_id = sqlc.arg(subject_id)::smallint)
+ORDER BY subject_id, sort_order, id;
+
+-- name: ListUserCompetitionTrackIDs :many
+SELECT track_id FROM user_competition_tracks WHERE user_id = $1 ORDER BY track_id;
+
+-- name: UpsertUserCompetitionTrack :exec
+INSERT INTO user_competition_tracks (user_id, track_id) VALUES ($1, $2)
+ON CONFLICT (user_id, track_id) DO NOTHING;
+
+-- name: DeleteUserCompetitionTrack :exec
+DELETE FROM user_competition_tracks WHERE user_id = $1 AND track_id = $2;
+
+-- name: ListCompetitionNodesByTrack :many
+SELECT * FROM knowledge_points
+WHERE track_id = $1 AND NOT deprecated
+ORDER BY level, sort_order, id;
+
+-- name: ListCompetitionEdgesByTrack :many
+-- 只取已审核边（与 catalog 口径一致）；crosses_curriculum = 一端为课内节点
+SELECT e.id, e.from_kp, e.to_kp, e.type, e.weight,
+       f.name AS from_name, t.name AS to_name,
+       (f.track_id IS NULL OR t.track_id IS NULL)::boolean AS crosses_curriculum
+FROM knowledge_edges e
+JOIN knowledge_points f ON f.id = e.from_kp
+JOIN knowledge_points t ON t.id = e.to_kp
+WHERE e.reviewed AND NOT f.deprecated AND NOT t.deprecated
+  AND (f.track_id = $1 OR t.track_id = $1)
+ORDER BY e.id;
+
+-- name: ListCompetitionTagsPage :many
+-- 用户侧词表：排除 disabled 与已弃用；stages 与开放学段有交集；按 (sort_order, id) 游标分页
+SELECT * FROM competition_tags
+WHERE visibility <> 'disabled' AND NOT deprecated
+  AND (sqlc.arg(subject_id)::smallint = 0 OR subject_id = sqlc.arg(subject_id)::smallint)
+  AND (sqlc.arg(facet)::text = '' OR facet = sqlc.arg(facet)::text)
+  AND stages && sqlc.arg(stages)::text[]
+  AND (sort_order, id) > (sqlc.arg(after_sort_order)::smallint, sqlc.arg(after_id)::integer)
+ORDER BY sort_order, id
+LIMIT sqlc.arg(lim)::integer;
+
+-- name: ListCompetitionTagsUpdatedAfter :many
+-- 内部镜像（mistake-svc）：全部标签，含已弃用与 disabled；按 (updated_at, id) 游标分页
+SELECT * FROM competition_tags
+WHERE (updated_at, id) > (sqlc.arg(after_updated_at)::timestamptz, sqlc.arg(after_id)::integer)
+ORDER BY updated_at, id
+LIMIT sqlc.arg(lim)::integer;
+
+-- name: GetUserGrade :one
+SELECT grade FROM users WHERE id = $1;

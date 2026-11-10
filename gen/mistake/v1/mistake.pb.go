@@ -10,6 +10,7 @@ import (
 	v1 "github.com/phantommatthew/mathematics/gen/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -120,16 +121,18 @@ func (x *NotebookResponse) GetPayload() []byte {
 }
 
 type CreateMistakeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // UUID，调用方生成（幂等键）
-	SubjectId     int32                  `protobuf:"varint,2,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
-	Content       *v1.ProblemContent     `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
-	Source        string                 `protobuf:"bytes,4,opt,name=source,proto3" json:"source,omitempty"`
-	Difficulty    int32                  `protobuf:"varint,5,opt,name=difficulty,proto3" json:"difficulty,omitempty"`
-	KpIds         []int64                `protobuf:"varint,6,rep,packed,name=kp_ids,json=kpIds,proto3" json:"kp_ids,omitempty"`
-	TagIds        []string               `protobuf:"bytes,7,rep,name=tag_ids,json=tagIds,proto3" json:"tag_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	Id                  string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"` // UUID，调用方生成（幂等键）
+	SubjectId           int32                  `protobuf:"varint,2,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
+	Content             *v1.ProblemContent     `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	Source              string                 `protobuf:"bytes,4,opt,name=source,proto3" json:"source,omitempty"`
+	Difficulty          int32                  `protobuf:"varint,5,opt,name=difficulty,proto3" json:"difficulty,omitempty"`
+	KpIds               []int64                `protobuf:"varint,6,rep,packed,name=kp_ids,json=kpIds,proto3" json:"kp_ids,omitempty"`
+	TagIds              []string               `protobuf:"bytes,7,rep,name=tag_ids,json=tagIds,proto3" json:"tag_ids,omitempty"`
+	Provenance          *structpb.Struct       `protobuf:"bytes,8,opt,name=provenance,proto3" json:"provenance,omitempty"`
+	CompetitionTagCodes []string               `protobuf:"bytes,9,rep,name=competition_tag_codes,json=competitionTagCodes,proto3" json:"competition_tag_codes,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *CreateMistakeRequest) Reset() {
@@ -207,6 +210,20 @@ func (x *CreateMistakeRequest) GetKpIds() []int64 {
 func (x *CreateMistakeRequest) GetTagIds() []string {
 	if x != nil {
 		return x.TagIds
+	}
+	return nil
+}
+
+func (x *CreateMistakeRequest) GetProvenance() *structpb.Struct {
+	if x != nil {
+		return x.Provenance
+	}
+	return nil
+}
+
+func (x *CreateMistakeRequest) GetCompetitionTagCodes() []string {
+	if x != nil {
+		return x.CompetitionTagCodes
 	}
 	return nil
 }
@@ -459,6 +476,7 @@ type Mistake struct {
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	SyncSeq       int64                  `protobuf:"varint,13,opt,name=sync_seq,json=syncSeq,proto3" json:"sync_seq,omitempty"`
 	ArchivedAt    *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=archived_at,json=archivedAt,proto3" json:"archived_at,omitempty"` // 未归档时缺省
+	Provenance    *structpb.Struct       `protobuf:"bytes,15,opt,name=provenance,proto3" json:"provenance,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -587,6 +605,13 @@ func (x *Mistake) GetSyncSeq() int64 {
 func (x *Mistake) GetArchivedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.ArchivedAt
+	}
+	return nil
+}
+
+func (x *Mistake) GetProvenance() *structpb.Struct {
+	if x != nil {
+		return x.Provenance
 	}
 	return nil
 }
@@ -2035,12 +2060,12 @@ var File_mistake_v1_mistake_proto protoreflect.FileDescriptor
 const file_mistake_v1_mistake_proto_rawDesc = "" +
 	"\n" +
 	"\x18mistake/v1/mistake.proto\x12\n" +
-	"mistake.v1\x1a\x16common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"I\n" +
+	"mistake.v1\x1a\x16common/v1/common.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"I\n" +
 	"\x0fNotebookRequest\x12\x1c\n" +
 	"\toperation\x18\x01 \x01(\tR\toperation\x12\x18\n" +
 	"\apayload\x18\x02 \x01(\fR\apayload\",\n" +
 	"\x10NotebookResponse\x12\x18\n" +
-	"\apayload\x18\x01 \x01(\fR\apayload\"\xe2\x01\n" +
+	"\apayload\x18\x01 \x01(\fR\apayload\"\xcf\x02\n" +
 	"\x14CreateMistakeRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -2051,7 +2076,11 @@ const file_mistake_v1_mistake_proto_rawDesc = "" +
 	"difficulty\x18\x05 \x01(\x05R\n" +
 	"difficulty\x12\x15\n" +
 	"\x06kp_ids\x18\x06 \x03(\x03R\x05kpIds\x12\x17\n" +
-	"\atag_ids\x18\a \x03(\tR\x06tagIds\"\xb8\x01\n" +
+	"\atag_ids\x18\a \x03(\tR\x06tagIds\x127\n" +
+	"\n" +
+	"provenance\x18\b \x01(\v2\x17.google.protobuf.StructR\n" +
+	"provenance\x122\n" +
+	"\x15competition_tag_codes\x18\t \x03(\tR\x13competitionTagCodes\"\xb8\x01\n" +
 	"\x15ApplyOcrResultRequest\x12\x1d\n" +
 	"\n" +
 	"mistake_id\x18\x01 \x01(\tR\tmistakeId\x129\n" +
@@ -2070,7 +2099,7 @@ const file_mistake_v1_mistake_proto_rawDesc = "" +
 	"\x10unmastered_count\x18\x03 \x01(\x05R\x0funmasteredCount\x12!\n" +
 	"\ftotal_lapses\x18\x04 \x01(\x03R\vtotalLapses\">\n" +
 	"\x12GetKpStatsResponse\x12(\n" +
-	"\x05stats\x18\x01 \x03(\v2\x12.mistake.v1.KpStatR\x05stats\"\x8f\x04\n" +
+	"\x05stats\x18\x01 \x03(\v2\x12.mistake.v1.KpStatR\x05stats\"\xc8\x04\n" +
 	"\aMistake\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1d\n" +
@@ -2093,7 +2122,10 @@ const file_mistake_v1_mistake_proto_rawDesc = "" +
 	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x19\n" +
 	"\bsync_seq\x18\r \x01(\x03R\asyncSeq\x12;\n" +
 	"\varchived_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"archivedAt\"#\n" +
+	"archivedAt\x127\n" +
+	"\n" +
+	"provenance\x18\x0f \x01(\v2\x17.google.protobuf.StructR\n" +
+	"provenance\"#\n" +
 	"\x11GetMistakeRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\xfd\x02\n" +
 	"\x13ListMistakesRequest\x12\x1d\n" +
@@ -2277,74 +2309,77 @@ var file_mistake_v1_mistake_proto_goTypes = []any{
 	(*SyncPullRequest)(nil),            // 29: mistake.v1.SyncPullRequest
 	(*SyncPullResponse)(nil),           // 30: mistake.v1.SyncPullResponse
 	(*v1.ProblemContent)(nil),          // 31: common.v1.ProblemContent
-	(v1.MasteryStatus)(0),              // 32: common.v1.MasteryStatus
-	(*timestamppb.Timestamp)(nil),      // 33: google.protobuf.Timestamp
-	(*v1.PageRequest)(nil),             // 34: common.v1.PageRequest
-	(*v1.PageResponse)(nil),            // 35: common.v1.PageResponse
+	(*structpb.Struct)(nil),            // 32: google.protobuf.Struct
+	(v1.MasteryStatus)(0),              // 33: common.v1.MasteryStatus
+	(*timestamppb.Timestamp)(nil),      // 34: google.protobuf.Timestamp
+	(*v1.PageRequest)(nil),             // 35: common.v1.PageRequest
+	(*v1.PageResponse)(nil),            // 36: common.v1.PageResponse
 }
 var file_mistake_v1_mistake_proto_depIdxs = []int32{
 	31, // 0: mistake.v1.CreateMistakeRequest.content:type_name -> common.v1.ProblemContent
-	31, // 1: mistake.v1.ApplyOcrResultRequest.recognized:type_name -> common.v1.ProblemContent
-	5,  // 2: mistake.v1.GetKpStatsResponse.stats:type_name -> mistake.v1.KpStat
-	31, // 3: mistake.v1.Mistake.content:type_name -> common.v1.ProblemContent
-	32, // 4: mistake.v1.Mistake.mastery:type_name -> common.v1.MasteryStatus
-	33, // 5: mistake.v1.Mistake.created_at:type_name -> google.protobuf.Timestamp
-	33, // 6: mistake.v1.Mistake.updated_at:type_name -> google.protobuf.Timestamp
-	33, // 7: mistake.v1.Mistake.archived_at:type_name -> google.protobuf.Timestamp
-	32, // 8: mistake.v1.ListMistakesRequest.mastery:type_name -> common.v1.MasteryStatus
-	34, // 9: mistake.v1.ListMistakesRequest.page:type_name -> common.v1.PageRequest
-	33, // 10: mistake.v1.ListMistakesRequest.created_from:type_name -> google.protobuf.Timestamp
-	33, // 11: mistake.v1.ListMistakesRequest.created_to:type_name -> google.protobuf.Timestamp
-	33, // 12: mistake.v1.Tag.created_at:type_name -> google.protobuf.Timestamp
-	33, // 13: mistake.v1.Tag.updated_at:type_name -> google.protobuf.Timestamp
-	10, // 14: mistake.v1.ListTagsResponse.items:type_name -> mistake.v1.Tag
-	18, // 15: mistake.v1.BatchMistakeActionResponse.results:type_name -> mistake.v1.BatchItemResult
-	7,  // 16: mistake.v1.ListMistakesResponse.items:type_name -> mistake.v1.Mistake
-	35, // 17: mistake.v1.ListMistakesResponse.page:type_name -> common.v1.PageResponse
-	7,  // 18: mistake.v1.BatchGetMistakesResponse.items:type_name -> mistake.v1.Mistake
-	31, // 19: mistake.v1.ConfirmOcrRequest.content:type_name -> common.v1.ProblemContent
-	33, // 20: mistake.v1.Mutation.client_updated_at:type_name -> google.protobuf.Timestamp
-	24, // 21: mistake.v1.SyncPushRequest.mutations:type_name -> mistake.v1.Mutation
-	25, // 22: mistake.v1.SyncPushResponse.results:type_name -> mistake.v1.MutationResult
-	33, // 23: mistake.v1.SyncPushResponse.server_time:type_name -> google.protobuf.Timestamp
-	33, // 24: mistake.v1.Change.updated_at:type_name -> google.protobuf.Timestamp
-	28, // 25: mistake.v1.SyncPullResponse.changes:type_name -> mistake.v1.Change
-	33, // 26: mistake.v1.SyncPullResponse.server_time:type_name -> google.protobuf.Timestamp
-	0,  // 27: mistake.v1.MistakeService.Notebook:input_type -> mistake.v1.NotebookRequest
-	8,  // 28: mistake.v1.MistakeService.GetMistake:input_type -> mistake.v1.GetMistakeRequest
-	9,  // 29: mistake.v1.MistakeService.ListMistakes:input_type -> mistake.v1.ListMistakesRequest
-	21, // 30: mistake.v1.MistakeService.BatchGetMistakes:input_type -> mistake.v1.BatchGetMistakesRequest
-	11, // 31: mistake.v1.MistakeService.ListTags:input_type -> mistake.v1.ListTagsRequest
-	13, // 32: mistake.v1.MistakeService.CreateTag:input_type -> mistake.v1.CreateTagRequest
-	14, // 33: mistake.v1.MistakeService.UpdateTag:input_type -> mistake.v1.UpdateTagRequest
-	15, // 34: mistake.v1.MistakeService.DeleteTag:input_type -> mistake.v1.DeleteTagRequest
-	17, // 35: mistake.v1.MistakeService.BatchMistakeAction:input_type -> mistake.v1.BatchMistakeActionRequest
-	23, // 36: mistake.v1.MistakeService.ConfirmOcr:input_type -> mistake.v1.ConfirmOcrRequest
-	26, // 37: mistake.v1.MistakeService.SyncPush:input_type -> mistake.v1.SyncPushRequest
-	29, // 38: mistake.v1.MistakeService.SyncPull:input_type -> mistake.v1.SyncPullRequest
-	4,  // 39: mistake.v1.MistakeService.GetKpStats:input_type -> mistake.v1.GetKpStatsRequest
-	3,  // 40: mistake.v1.MistakeService.ApplyOcrResult:input_type -> mistake.v1.ApplyOcrResultRequest
-	2,  // 41: mistake.v1.MistakeService.CreateMistake:input_type -> mistake.v1.CreateMistakeRequest
-	1,  // 42: mistake.v1.MistakeService.Notebook:output_type -> mistake.v1.NotebookResponse
-	7,  // 43: mistake.v1.MistakeService.GetMistake:output_type -> mistake.v1.Mistake
-	20, // 44: mistake.v1.MistakeService.ListMistakes:output_type -> mistake.v1.ListMistakesResponse
-	22, // 45: mistake.v1.MistakeService.BatchGetMistakes:output_type -> mistake.v1.BatchGetMistakesResponse
-	12, // 46: mistake.v1.MistakeService.ListTags:output_type -> mistake.v1.ListTagsResponse
-	10, // 47: mistake.v1.MistakeService.CreateTag:output_type -> mistake.v1.Tag
-	10, // 48: mistake.v1.MistakeService.UpdateTag:output_type -> mistake.v1.Tag
-	16, // 49: mistake.v1.MistakeService.DeleteTag:output_type -> mistake.v1.DeleteTagResponse
-	19, // 50: mistake.v1.MistakeService.BatchMistakeAction:output_type -> mistake.v1.BatchMistakeActionResponse
-	7,  // 51: mistake.v1.MistakeService.ConfirmOcr:output_type -> mistake.v1.Mistake
-	27, // 52: mistake.v1.MistakeService.SyncPush:output_type -> mistake.v1.SyncPushResponse
-	30, // 53: mistake.v1.MistakeService.SyncPull:output_type -> mistake.v1.SyncPullResponse
-	6,  // 54: mistake.v1.MistakeService.GetKpStats:output_type -> mistake.v1.GetKpStatsResponse
-	7,  // 55: mistake.v1.MistakeService.ApplyOcrResult:output_type -> mistake.v1.Mistake
-	7,  // 56: mistake.v1.MistakeService.CreateMistake:output_type -> mistake.v1.Mistake
-	42, // [42:57] is the sub-list for method output_type
-	27, // [27:42] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	32, // 1: mistake.v1.CreateMistakeRequest.provenance:type_name -> google.protobuf.Struct
+	31, // 2: mistake.v1.ApplyOcrResultRequest.recognized:type_name -> common.v1.ProblemContent
+	5,  // 3: mistake.v1.GetKpStatsResponse.stats:type_name -> mistake.v1.KpStat
+	31, // 4: mistake.v1.Mistake.content:type_name -> common.v1.ProblemContent
+	33, // 5: mistake.v1.Mistake.mastery:type_name -> common.v1.MasteryStatus
+	34, // 6: mistake.v1.Mistake.created_at:type_name -> google.protobuf.Timestamp
+	34, // 7: mistake.v1.Mistake.updated_at:type_name -> google.protobuf.Timestamp
+	34, // 8: mistake.v1.Mistake.archived_at:type_name -> google.protobuf.Timestamp
+	32, // 9: mistake.v1.Mistake.provenance:type_name -> google.protobuf.Struct
+	33, // 10: mistake.v1.ListMistakesRequest.mastery:type_name -> common.v1.MasteryStatus
+	35, // 11: mistake.v1.ListMistakesRequest.page:type_name -> common.v1.PageRequest
+	34, // 12: mistake.v1.ListMistakesRequest.created_from:type_name -> google.protobuf.Timestamp
+	34, // 13: mistake.v1.ListMistakesRequest.created_to:type_name -> google.protobuf.Timestamp
+	34, // 14: mistake.v1.Tag.created_at:type_name -> google.protobuf.Timestamp
+	34, // 15: mistake.v1.Tag.updated_at:type_name -> google.protobuf.Timestamp
+	10, // 16: mistake.v1.ListTagsResponse.items:type_name -> mistake.v1.Tag
+	18, // 17: mistake.v1.BatchMistakeActionResponse.results:type_name -> mistake.v1.BatchItemResult
+	7,  // 18: mistake.v1.ListMistakesResponse.items:type_name -> mistake.v1.Mistake
+	36, // 19: mistake.v1.ListMistakesResponse.page:type_name -> common.v1.PageResponse
+	7,  // 20: mistake.v1.BatchGetMistakesResponse.items:type_name -> mistake.v1.Mistake
+	31, // 21: mistake.v1.ConfirmOcrRequest.content:type_name -> common.v1.ProblemContent
+	34, // 22: mistake.v1.Mutation.client_updated_at:type_name -> google.protobuf.Timestamp
+	24, // 23: mistake.v1.SyncPushRequest.mutations:type_name -> mistake.v1.Mutation
+	25, // 24: mistake.v1.SyncPushResponse.results:type_name -> mistake.v1.MutationResult
+	34, // 25: mistake.v1.SyncPushResponse.server_time:type_name -> google.protobuf.Timestamp
+	34, // 26: mistake.v1.Change.updated_at:type_name -> google.protobuf.Timestamp
+	28, // 27: mistake.v1.SyncPullResponse.changes:type_name -> mistake.v1.Change
+	34, // 28: mistake.v1.SyncPullResponse.server_time:type_name -> google.protobuf.Timestamp
+	0,  // 29: mistake.v1.MistakeService.Notebook:input_type -> mistake.v1.NotebookRequest
+	8,  // 30: mistake.v1.MistakeService.GetMistake:input_type -> mistake.v1.GetMistakeRequest
+	9,  // 31: mistake.v1.MistakeService.ListMistakes:input_type -> mistake.v1.ListMistakesRequest
+	21, // 32: mistake.v1.MistakeService.BatchGetMistakes:input_type -> mistake.v1.BatchGetMistakesRequest
+	11, // 33: mistake.v1.MistakeService.ListTags:input_type -> mistake.v1.ListTagsRequest
+	13, // 34: mistake.v1.MistakeService.CreateTag:input_type -> mistake.v1.CreateTagRequest
+	14, // 35: mistake.v1.MistakeService.UpdateTag:input_type -> mistake.v1.UpdateTagRequest
+	15, // 36: mistake.v1.MistakeService.DeleteTag:input_type -> mistake.v1.DeleteTagRequest
+	17, // 37: mistake.v1.MistakeService.BatchMistakeAction:input_type -> mistake.v1.BatchMistakeActionRequest
+	23, // 38: mistake.v1.MistakeService.ConfirmOcr:input_type -> mistake.v1.ConfirmOcrRequest
+	26, // 39: mistake.v1.MistakeService.SyncPush:input_type -> mistake.v1.SyncPushRequest
+	29, // 40: mistake.v1.MistakeService.SyncPull:input_type -> mistake.v1.SyncPullRequest
+	4,  // 41: mistake.v1.MistakeService.GetKpStats:input_type -> mistake.v1.GetKpStatsRequest
+	3,  // 42: mistake.v1.MistakeService.ApplyOcrResult:input_type -> mistake.v1.ApplyOcrResultRequest
+	2,  // 43: mistake.v1.MistakeService.CreateMistake:input_type -> mistake.v1.CreateMistakeRequest
+	1,  // 44: mistake.v1.MistakeService.Notebook:output_type -> mistake.v1.NotebookResponse
+	7,  // 45: mistake.v1.MistakeService.GetMistake:output_type -> mistake.v1.Mistake
+	20, // 46: mistake.v1.MistakeService.ListMistakes:output_type -> mistake.v1.ListMistakesResponse
+	22, // 47: mistake.v1.MistakeService.BatchGetMistakes:output_type -> mistake.v1.BatchGetMistakesResponse
+	12, // 48: mistake.v1.MistakeService.ListTags:output_type -> mistake.v1.ListTagsResponse
+	10, // 49: mistake.v1.MistakeService.CreateTag:output_type -> mistake.v1.Tag
+	10, // 50: mistake.v1.MistakeService.UpdateTag:output_type -> mistake.v1.Tag
+	16, // 51: mistake.v1.MistakeService.DeleteTag:output_type -> mistake.v1.DeleteTagResponse
+	19, // 52: mistake.v1.MistakeService.BatchMistakeAction:output_type -> mistake.v1.BatchMistakeActionResponse
+	7,  // 53: mistake.v1.MistakeService.ConfirmOcr:output_type -> mistake.v1.Mistake
+	27, // 54: mistake.v1.MistakeService.SyncPush:output_type -> mistake.v1.SyncPushResponse
+	30, // 55: mistake.v1.MistakeService.SyncPull:output_type -> mistake.v1.SyncPullResponse
+	6,  // 56: mistake.v1.MistakeService.GetKpStats:output_type -> mistake.v1.GetKpStatsResponse
+	7,  // 57: mistake.v1.MistakeService.ApplyOcrResult:output_type -> mistake.v1.Mistake
+	7,  // 58: mistake.v1.MistakeService.CreateMistake:output_type -> mistake.v1.Mistake
+	44, // [44:59] is the sub-list for method output_type
+	29, // [29:44] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_mistake_v1_mistake_proto_init() }

@@ -1,0 +1,26 @@
+# 草稿关系，均为 LLM_SUGGESTED，待教练审核。EXTENDS 只由课内节点指向竞赛节点。
+edges:
+  - {from: information.junior.framework.7.1.1, to: information.comp.informationolympiad.1.1.1, type: EXTENDS, weight: 0.8, source: LLM_SUGGESTED, note: 数字编码拓展到进制与补码。}
+  - {from: information.junior.framework.7.1.2, to: information.comp.informationolympiad.1.1.2, type: EXTENDS, weight: 0.5, source: LLM_SUGGESTED, note: 文件格式拓展到字符编码与存储单位。}
+  - {from: information.junior.framework.7.2.1, to: information.comp.informationolympiad.2.1.1, type: EXTENDS, weight: 0.8, source: LLM_SUGGESTED, note: 变量与状态拓展到执行追踪。}
+  - {from: information.junior.framework.8.2.1, to: information.comp.informationolympiad.2.1.2, type: EXTENDS, weight: 0.7, source: LLM_SUGGESTED, note: 列表处理拓展到数组与字符串。}
+  - {from: information.junior.framework.8.2.2, to: information.comp.informationolympiad.2.1.3, type: EXTENDS, weight: 0.7, source: LLM_SUGGESTED, note: 函数分解拓展到递归。}
+  - {from: information.junior.framework.9.2.3, to: information.comp.informationolympiad.4.1.2, type: EXTENDS, weight: 0.8, source: LLM_SUGGESTED, note: 算法效率拓展到复杂度分析。}
+  - {from: information.senior.framework.10.2.3, to: information.comp.informationolympiad.3.1.1, type: EXTENDS, weight: 0.7, source: LLM_SUGGESTED, note: 数据结构选择拓展到栈与队列。}
+  - {from: information.comp.informationolympiad.1.1.1, to: information.comp.informationolympiad.1.1.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 位运算基于二进制表示。}
+  - {from: information.comp.informationolympiad.1.1.1, to: information.comp.informationolympiad.1.1.4, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 浮点表示以二进制为基础。}
+  - {from: information.comp.informationolympiad.1.1.2, to: information.comp.informationolympiad.2.1.2, type: RELATED, weight: 0.5, source: LLM_SUGGESTED, note: 字符编码影响字符串处理。}
+  - {from: information.comp.informationolympiad.2.1.1, to: information.comp.informationolympiad.2.1.2, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 先会追踪基础语句再读数组与函数。}
+  - {from: information.comp.informationolympiad.2.1.2, to: information.comp.informationolympiad.2.1.3, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 递归以函数调用为基础。}
+  - {from: information.comp.informationolympiad.2.1.2, to: information.comp.informationolympiad.2.1.4, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 指针运算与数组下标对应。}
+  - {from: information.comp.informationolympiad.3.1.1, to: information.comp.informationolympiad.3.1.2, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 非递归遍历使用栈或队列。}
+  - {from: information.comp.informationolympiad.3.1.2, to: information.comp.informationolympiad.3.1.4, type: PREREQUISITE, weight: 0.8, source: LLM_SUGGESTED, note: 堆是特殊的完全二叉树。}
+  - {from: information.comp.informationolympiad.3.1.1, to: information.comp.informationolympiad.3.1.3, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 广度优先遍历使用队列。}
+  - {from: information.comp.informationolympiad.3.1.3, to: information.comp.informationolympiad.3.1.5, type: RELATED, weight: 0.6, source: LLM_SUGGESTED, note: 并查集常用于图的连通性。}
+  - {from: information.comp.informationolympiad.3.1.3, to: information.comp.informationolympiad.4.1.5, type: PREREQUISITE, weight: 0.9, source: LLM_SUGGESTED, note: 最短路需要图的存储。}
+  - {from: information.comp.informationolympiad.3.1.4, to: information.comp.informationolympiad.4.1.5, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 堆优化Dijkstra。}
+  - {from: information.comp.informationolympiad.4.1.1, to: information.comp.informationolympiad.4.1.2, type: PREREQUISITE, weight: 0.7, source: LLM_SUGGESTED, note: 排序是复杂度分析的典型例子。}
+  - {from: information.comp.informationolympiad.4.1.1, to: information.comp.informationolympiad.4.1.3, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 二分查找要求序列有序。}
+  - {from: information.comp.informationolympiad.2.1.3, to: information.comp.informationolympiad.4.1.4, type: PREREQUISITE, weight: 0.6, source: LLM_SUGGESTED, note: 记忆化搜索由递归过渡到动态规划。}
+  - {from: information.comp.informationolympiad.4.1.2, to: information.comp.informationolympiad.4.1.4, type: RELATED, weight: 0.5, source: LLM_SUGGESTED, note: 动态规划复杂度等于状态数乘转移代价。}
+  - {from: information.comp.informationolympiad.4.1.6, to: information.comp.informationolympiad.4.1.4, type: RELATED, weight: 0.5, source: LLM_SUGGESTED, note: 计数问题常用递推求解。}

@@ -241,6 +241,31 @@ public final class GRDBLocalStore: LocalStore, Sendable {
             try db.execute(sql: "ALTER TABLE mutations ADD COLUMN error_code TEXT")
             try db.execute(sql: "ALTER TABLE mutations ADD COLUMN error_message TEXT")
         }
+        migrator.registerMigration("syncSchemaV9") { db in
+            try db.execute(sql: """
+                CREATE TABLE competition_tracks (
+                    id TEXT PRIMARY KEY,
+                    payload TEXT NOT NULL,
+                    sync_seq INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE TABLE competition_nodes (
+                    id TEXT PRIMARY KEY,
+                    track_id INTEGER,
+                    parent_id INTEGER,
+                    payload TEXT NOT NULL,
+                    sync_seq INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE INDEX idx_competition_nodes_track ON competition_nodes(track_id);
+                CREATE TABLE competition_edges (
+                    id TEXT PRIMARY KEY,
+                    from_kp INTEGER,
+                    to_kp INTEGER,
+                    payload TEXT NOT NULL,
+                    sync_seq INTEGER NOT NULL DEFAULT 0
+                );
+                CREATE INDEX idx_competition_edges_from ON competition_edges(from_kp);
+                """)
+        }
         return migrator
     }()
 
@@ -266,6 +291,9 @@ public final class GRDBLocalStore: LocalStore, Sendable {
         case knowledgeEdges = "knowledge_edges"
         case curricula
         case kpMappings = "kp_mappings"
+        case competitionTracks = "competition_tracks"
+        case competitionNodes = "competition_nodes"
+        case competitionEdges = "competition_edges"
 
         init?(entityType: String) {
             switch entityType {
@@ -273,13 +301,16 @@ public final class GRDBLocalStore: LocalStore, Sendable {
             case "tag", "tags": self = .tags
             case "review_plan", "review_plans": self = .reviewPlans
             case "review_log", "review_logs": self = .reviewLogs
-            case "practice_set", "practice_sets": self = .practiceSets
-            case "practice_attempt", "practice_attempts": self = .practiceAttempts
+            case "practice_set", "practice_sets", "bank_practice_set": self = .practiceSets
+            case "practice_attempt", "practice_attempts", "bank_practice_attempt": self = .practiceAttempts
             case "subject", "subjects": self = .subjects
             case "knowledge_point", "knowledge_points": self = .knowledgePoints
             case "knowledge_edge", "knowledge_edges": self = .knowledgeEdges
             case "curriculum", "curricula": self = .curricula
             case "kp_mapping", "kp_mappings": self = .kpMappings
+            case "competition_track": self = .competitionTracks
+            case "competition_node": self = .competitionNodes
+            case "competition_edge": self = .competitionEdges
             default: return nil
             }
         }
@@ -289,7 +320,7 @@ public final class GRDBLocalStore: LocalStore, Sendable {
             case .userData: return [.mistakes, .tags]
             case .reviewData: return [.reviewPlans, .reviewLogs]
             case .practiceData: return [.practiceSets, .practiceAttempts]
-            case .catalog: return [.subjects, .curricula, .knowledgePoints, .knowledgeEdges, .kpMappings]
+            case .catalog: return [.subjects, .curricula, .knowledgePoints, .knowledgeEdges, .kpMappings, .competitionTracks, .competitionNodes, .competitionEdges]
             }
         }
 
@@ -298,7 +329,7 @@ public final class GRDBLocalStore: LocalStore, Sendable {
             case .mistakes, .tags: return .userData
             case .reviewPlans, .reviewLogs: return .reviewData
             case .practiceSets, .practiceAttempts: return .practiceData
-            case .subjects, .curricula, .knowledgePoints, .knowledgeEdges, .kpMappings: return .catalog
+            case .subjects, .curricula, .knowledgePoints, .knowledgeEdges, .kpMappings, .competitionTracks, .competitionNodes, .competitionEdges: return .catalog
             }
         }
 
@@ -755,6 +786,23 @@ public final class GRDBLocalStore: LocalStore, Sendable {
                                  payload["from_kp"]?.intValue,
                                  payload["to_kp"]?.intValue,
                                  payloadText, syncSeq])
+        case .competitionTracks:
+            try db.execute(sql: """
+                INSERT INTO competition_tracks (id, payload, sync_seq) VALUES (?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, sync_seq = excluded.sync_seq
+                """, arguments: [idText, payloadText, syncSeq])
+        case .competitionNodes:
+            try db.execute(sql: """
+                INSERT INTO competition_nodes (id, track_id, parent_id, payload, sync_seq) VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET track_id = excluded.track_id, parent_id = excluded.parent_id,
+                    payload = excluded.payload, sync_seq = excluded.sync_seq
+                """, arguments: [idText, payload["track_id"]?.intValue, payload["parent_id"]?.intValue, payloadText, syncSeq])
+        case .competitionEdges:
+            try db.execute(sql: """
+                INSERT INTO competition_edges (id, from_kp, to_kp, payload, sync_seq) VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(id) DO UPDATE SET from_kp = excluded.from_kp, to_kp = excluded.to_kp,
+                    payload = excluded.payload, sync_seq = excluded.sync_seq
+                """, arguments: [idText, payload["from_kp"]?.intValue, payload["to_kp"]?.intValue, payloadText, syncSeq])
         }
     }
 

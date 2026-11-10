@@ -1,0 +1,10 @@
+track: biology-olympiad
+name: 生物学竞赛知识框架（待审核）
+sort_order: 40
+version: 0.1.0-draft
+based_on: 围绕初中生物学竞赛与全国中学生生物学联赛、决赛常见考查方向原创起草；第一阶段仅含理论与笔试内容，不含实验操作考查；等级划分为组织位置，不代表主办方官方大纲，内容待教练审核。
+review_status: draft
+levels:
+  - {code: junior-contest, name: 初中生物学竞赛, sort_order: 10, stages: [junior]}
+  - {code: senior-league, name: 高中生物学联赛, sort_order: 20, stages: [senior]}
+  - {code: senior-final, name: 高中生物学竞赛决赛, sort_order: 30, stages: [senior]}

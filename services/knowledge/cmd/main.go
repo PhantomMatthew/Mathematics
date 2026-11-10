@@ -58,6 +58,8 @@ func main() {
 		log.Fatalf("auth config: %v", err)
 	}
 	authInterceptor := auth.UnaryInterceptor(authMgr, devMode, "knowledge")
+	// 调用方服务名在处理函数内二次校验（MirrorCompetitionTags → mistake-svc，GetContentSnapshot → practice-svc）
+	internalOnly := auth.RequireInternalMethods(devMode, internalOnlyMethods...)
 
 	stats, err := clients.NewStatsClient(mistakeAddr, authMgr)
 	if err != nil {
@@ -66,6 +68,11 @@ func main() {
 
 	grpcx.ServeWithOptions(addr, func(gs *grpc.Server) {
 		knowledgev1.RegisterKnowledgeServiceServer(gs, server.NewKnowledgeServer(pool, stats, server.WithSubjectProfiles(profiles)))
-	}, []grpc.UnaryServerInterceptor{authInterceptor},
+	}, []grpc.UnaryServerInterceptor{authInterceptor, internalOnly},
 		grpcx.WithServiceName("knowledge"), grpcx.WithNacos())
+}
+
+var internalOnlyMethods = []string{
+	knowledgev1.KnowledgeService_MirrorCompetitionTags_FullMethodName,
+	knowledgev1.KnowledgeService_GetContentSnapshot_FullMethodName,
 }

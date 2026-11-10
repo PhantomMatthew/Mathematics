@@ -1,0 +1,9 @@
+track: information-olympiad
+name: 信息学竞赛笔试知识框架（待审核）
+sort_order: 50
+version: 0.1.0-draft
+based_on: 围绕CSP-J与CSP-S第一轮笔试常见考查方向原创起草；第一阶段仅含笔试（选择、程序阅读与完善程序），不含上机编程与代码评测；等级划分为组织位置，不代表主办方官方大纲，内容待教练审核。
+review_status: draft
+levels:
+  - {code: csp-j-round1, name: CSP-J第一轮笔试, sort_order: 10, stages: [primary, junior]}
+  - {code: csp-s-round1, name: CSP-S第一轮笔试, sort_order: 20, stages: [junior, senior]}

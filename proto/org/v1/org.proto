@@ -5,6 +5,7 @@ package org.v1;
 option go_package = "github.com/phantommatthew/mathematics/gen/org/v1;orgv1";
 
 import "google/protobuf/timestamp.proto";
+import "practice/v1/practice.proto";
 
 // org-svc：班级/教师端（V4 toB）。组织 / 班级 / 成员角色 / 邀请码 / 班级聚合统计 / 作业。
 // 授权：成员关系 RBAC，角色存库（org_members / class_members），每个 RPC 由 handler 查库校验；
@@ -52,6 +53,9 @@ service OrgService {
   rpc UpdateAssignment(UpdateAssignmentRequest) returns (Assignment);
   rpc NudgeAssignment(NudgeAssignmentRequest) returns (NudgeAssignmentResponse);
   rpc ListMyAssignments(ListMyAssignmentsRequest) returns (ListMyAssignmentsResponse);
+  rpc SetAssignmentAnswerShare(SetAssignmentAnswerShareRequest) returns (Assignment);
+  rpc ListAssignmentAnswers(ListAssignmentAnswersRequest) returns (practice.v1.GetResultResponse);
+  rpc ReviewAssignmentAnswer(ReviewAssignmentAnswerRequest) returns (practice.v1.ReviewAttemptResponse);
 
   // 内部：user-svc 注销账号后的成员关系清理/匿名化（user.deleted 事件的同步补偿通道，仅 internal 令牌）
   rpc PurgeUserMemberships(PurgeUserMembershipsRequest) returns (PurgeUserMembershipsResponse);
@@ -286,6 +290,7 @@ message AssignmentStudent {
   bool has_score = 7;
   double score = 8;                  // 0~100，has_score 才有效
   google.protobuf.Timestamp finished_at = 9;
+  bool answer_shared = 10;
 }
 message AssignmentProgress {
   int32 total = 1;                   // 含匿名化行
@@ -311,6 +316,12 @@ message Assignment {
   string class_name = 12;
   bool withdrawn = 13;                       // 已撤回：不再产生提醒，学生列表不可见
   repeated int32 reminder_offsets_hours = 14; // 教师视角：截止前提醒偏移（小时，降序）；空 = 不提醒
+  string kind = 15;
+  string bank_paper_id = 16;
+  int32 bank_paper_revision = 17;
+  string bank_paper_title = 18;
+  bool answer_review_enabled = 19;
+  double max_total = 20;
 }
 message CreateAssignmentRequest {
   string class_id = 1;
@@ -322,6 +333,26 @@ message CreateAssignmentRequest {
   repeated string student_ids = 7;   // 空 = 全班学生
   repeated int32 reminder_offsets_hours = 8;  // 每项 1~168、最多 3 个；set_reminder_offsets=false 时缺省 [24]
   bool set_reminder_offsets = 9;     // gateway 在请求体带 reminder_offsets_hours 键时置 true（区分「缺省」与「空数组 = 不提醒」）
+  string kind = 10;                  // kp_variant（缺省）/ bank_paper
+  string bank_paper_id = 11;
+  int32 bank_paper_revision = 12;
+  bool answer_review_enabled = 13;
+}
+message SetAssignmentAnswerShareRequest {
+  string assignment_id = 1;
+  bool shared = 2;
+}
+message ListAssignmentAnswersRequest {
+  string assignment_id = 1;
+  string student_id = 2;
+}
+message ReviewAssignmentAnswerRequest {
+  string assignment_id = 1;
+  string student_id = 2;
+  string attempt_id = 3;
+  double score_ratio = 4;
+  string comment = 5;
+  int32 expected_version = 6;
 }
 message UpdateAssignmentRequest {
   string assignment_id = 1;

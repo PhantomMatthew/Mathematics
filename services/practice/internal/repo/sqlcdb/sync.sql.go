@@ -37,7 +37,7 @@ const insertAttemptFromSync = `-- name: InsertAttemptFromSync :one
 INSERT INTO practice_attempts (id, item_id, problem_id, user_id, user_answer, duration_ms, attempted_at)
 VALUES ($1, $2, $3, $4, $5, $6, $7)
 ON CONFLICT (id) DO NOTHING
-RETURNING id, item_id, problem_id, user_id, user_answer, is_correct, graded_by, duration_ms, reported, attempted_at, sync_seq, grade_retry_count, grade_last_error, mastery_backfill_at, grading_comment, score_ratio, rubric
+RETURNING id, item_id, problem_id, user_id, user_answer, is_correct, graded_by, duration_ms, reported, attempted_at, sync_seq, grade_retry_count, grade_last_error, mastery_backfill_at, grading_comment, score_ratio, rubric, provisional
 `
 
 type InsertAttemptFromSyncParams struct {
@@ -80,6 +80,7 @@ func (q *Queries) InsertAttemptFromSync(ctx context.Context, arg InsertAttemptFr
 		&i.GradingComment,
 		&i.ScoreRatio,
 		&i.Rubric,
+		&i.Provisional,
 	)
 	return i, err
 }
@@ -123,13 +124,19 @@ func (q *Queries) MinPracticeSyncSeq(ctx context.Context, userID uuid.UUID) (int
 }
 
 const pullAttemptChanges = `-- name: PullAttemptChanges :many
-SELECT id, item_id, problem_id, user_id, user_answer, is_correct, graded_by, duration_ms, reported, attempted_at, sync_seq, grade_retry_count, grade_last_error, mastery_backfill_at, grading_comment, score_ratio, rubric FROM (
-    SELECT DISTINCT ON (id) id, item_id, problem_id, user_id, user_answer, is_correct, graded_by, duration_ms, reported, attempted_at, sync_seq, grade_retry_count, grade_last_error, mastery_backfill_at, grading_comment, score_ratio, rubric
-    FROM practice_attempts
-    WHERE user_id = $1 AND sync_seq > $2
-    ORDER BY id, sync_seq DESC
+SELECT t.id, t.item_id, t.problem_id, t.user_id, t.user_answer, t.is_correct, t.graded_by,
+       t.duration_ms, t.reported, t.attempted_at, t.sync_seq, t.score_ratio,
+       t.grade_retry_count, t.grade_last_error, t.mastery_backfill_at, t.provisional,
+       (t.set_source = 'BANK') AS is_bank
+FROM (
+    SELECT DISTINCT ON (a.id) a.id, a.item_id, a.problem_id, a.user_id, a.user_answer, a.is_correct, a.graded_by, a.duration_ms, a.reported, a.attempted_at, a.sync_seq, a.grade_retry_count, a.grade_last_error, a.mastery_backfill_at, a.grading_comment, a.score_ratio, a.rubric, a.provisional, s.source AS set_source
+    FROM practice_attempts a
+    JOIN practice_items i ON i.id = a.item_id
+    JOIN practice_sets s ON s.id = i.set_id
+    WHERE a.user_id = $1 AND a.sync_seq > $2
+    ORDER BY a.id, a.sync_seq DESC
 ) t
-ORDER BY sync_seq
+ORDER BY t.sync_seq
 LIMIT $3
 `
 
@@ -139,15 +146,35 @@ type PullAttemptChangesParams struct {
 	Limit   int32     `json:"limit"`
 }
 
-func (q *Queries) PullAttemptChanges(ctx context.Context, arg PullAttemptChangesParams) ([]PracticeAttempt, error) {
+type PullAttemptChangesRow struct {
+	ID                uuid.UUID          `json:"id"`
+	ItemID            uuid.UUID          `json:"item_id"`
+	ProblemID         uuid.UUID          `json:"problem_id"`
+	UserID            uuid.UUID          `json:"user_id"`
+	UserAnswer        pgtype.Text        `json:"user_answer"`
+	IsCorrect         pgtype.Bool        `json:"is_correct"`
+	GradedBy          pgtype.Text        `json:"graded_by"`
+	DurationMs        pgtype.Int4        `json:"duration_ms"`
+	Reported          bool               `json:"reported"`
+	AttemptedAt       time.Time          `json:"attempted_at"`
+	SyncSeq           int64              `json:"sync_seq"`
+	ScoreRatio        pgtype.Float8      `json:"score_ratio"`
+	GradeRetryCount   int16              `json:"grade_retry_count"`
+	GradeLastError    pgtype.Text        `json:"grade_last_error"`
+	MasteryBackfillAt pgtype.Timestamptz `json:"mastery_backfill_at"`
+	Provisional       bool               `json:"provisional"`
+	IsBank            bool               `json:"is_bank"`
+}
+
+func (q *Queries) PullAttemptChanges(ctx context.Context, arg PullAttemptChangesParams) ([]PullAttemptChangesRow, error) {
 	rows, err := q.db.Query(ctx, pullAttemptChanges, arg.UserID, arg.SyncSeq, arg.Limit)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []PracticeAttempt
+	var items []PullAttemptChangesRow
 	for rows.Next() {
-		var i PracticeAttempt
+		var i PullAttemptChangesRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.ItemID,
@@ -160,12 +187,12 @@ func (q *Queries) PullAttemptChanges(ctx context.Context, arg PullAttemptChanges
 			&i.Reported,
 			&i.AttemptedAt,
 			&i.SyncSeq,
+			&i.ScoreRatio,
 			&i.GradeRetryCount,
 			&i.GradeLastError,
 			&i.MasteryBackfillAt,
-			&i.GradingComment,
-			&i.ScoreRatio,
-			&i.Rubric,
+			&i.Provisional,
+			&i.IsBank,
 		); err != nil {
 			return nil, err
 		}
@@ -178,8 +205,8 @@ func (q *Queries) PullAttemptChanges(ctx context.Context, arg PullAttemptChanges
 }
 
 const pullItemChanges = `-- name: PullItemChanges :many
-SELECT id, set_id, problem_id, mistake_id, seq, sync_seq FROM (
-    SELECT DISTINCT ON (i.id) i.id, i.set_id, i.problem_id, i.mistake_id, i.seq, i.sync_seq
+SELECT t.id, t.set_id, t.problem_id, t.mistake_id, t.seq, t.sync_seq, t.max_score, t.part_label, t.group_seq, t.set_source, (t.set_source = 'BANK') AS is_bank FROM (
+    SELECT DISTINCT ON (i.id) i.id, i.set_id, i.problem_id, i.mistake_id, i.seq, i.sync_seq, i.max_score, i.part_label, i.group_seq, s.source AS set_source
     FROM practice_items i
     JOIN practice_sets s ON s.id = i.set_id
     WHERE s.user_id = $1 AND i.sync_seq > $2
@@ -195,16 +222,30 @@ type PullItemChangesParams struct {
 	Limit   int32     `json:"limit"`
 }
 
+type PullItemChangesRow struct {
+	ID        uuid.UUID     `json:"id"`
+	SetID     uuid.UUID     `json:"set_id"`
+	ProblemID uuid.UUID     `json:"problem_id"`
+	MistakeID pgtype.UUID   `json:"mistake_id"`
+	Seq       int16         `json:"seq"`
+	SyncSeq   int64         `json:"sync_seq"`
+	MaxScore  pgtype.Float4 `json:"max_score"`
+	PartLabel pgtype.Text   `json:"part_label"`
+	GroupSeq  pgtype.Int2   `json:"group_seq"`
+	SetSource string        `json:"set_source"`
+	IsBank    bool          `json:"is_bank"`
+}
+
 // practice_items 无 user_id，经 set 归属过滤
-func (q *Queries) PullItemChanges(ctx context.Context, arg PullItemChangesParams) ([]PracticeItem, error) {
+func (q *Queries) PullItemChanges(ctx context.Context, arg PullItemChangesParams) ([]PullItemChangesRow, error) {
 	rows, err := q.db.Query(ctx, pullItemChanges, arg.UserID, arg.SyncSeq, arg.Limit)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []PracticeItem
+	var items []PullItemChangesRow
 	for rows.Next() {
-		var i PracticeItem
+		var i PullItemChangesRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.SetID,
@@ -212,6 +253,11 @@ func (q *Queries) PullItemChanges(ctx context.Context, arg PullItemChangesParams
 			&i.MistakeID,
 			&i.Seq,
 			&i.SyncSeq,
+			&i.MaxScore,
+			&i.PartLabel,
+			&i.GroupSeq,
+			&i.SetSource,
+			&i.IsBank,
 		); err != nil {
 			return nil, err
 		}
@@ -245,9 +291,9 @@ type PullProblemChangesParams struct {
 
 type PullProblemChangesRow struct {
 	ID              uuid.UUID     `json:"id"`
-	TaskID          uuid.UUID     `json:"task_id"`
+	TaskID          pgtype.UUID   `json:"task_id"`
 	UserID          uuid.UUID     `json:"user_id"`
-	MistakeID       uuid.UUID     `json:"mistake_id"`
+	MistakeID       pgtype.UUID   `json:"mistake_id"`
 	Content         []byte        `json:"content"`
 	ConfidenceScore pgtype.Float4 `json:"confidence_score"`
 	VerifyMethod    pgtype.Text   `json:"verify_method"`
@@ -292,8 +338,8 @@ func (q *Queries) PullProblemChanges(ctx context.Context, arg PullProblemChanges
 }
 
 const pullSetChanges = `-- name: PullSetChanges :many
-SELECT id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq FROM (
-    SELECT DISTINCT ON (id) id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq
+SELECT id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq, check_request_id, check_request_payload, first_opened_at, bank_paper_id, bank_paper_revision, bank_request_id, bank_request_payload FROM (
+    SELECT DISTINCT ON (id) id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq, check_request_id, check_request_payload, first_opened_at, bank_paper_id, bank_paper_revision, bank_request_id, bank_request_payload
     FROM practice_sets
     WHERE user_id = $1 AND sync_seq > $2
     ORDER BY id, sync_seq DESC
@@ -330,6 +376,13 @@ func (q *Queries) PullSetChanges(ctx context.Context, arg PullSetChangesParams) 
 			&i.CreatedAt,
 			&i.FinishedAt,
 			&i.SyncSeq,
+			&i.CheckRequestID,
+			&i.CheckRequestPayload,
+			&i.FirstOpenedAt,
+			&i.BankPaperID,
+			&i.BankPaperRevision,
+			&i.BankRequestID,
+			&i.BankRequestPayload,
 		); err != nil {
 			return nil, err
 		}

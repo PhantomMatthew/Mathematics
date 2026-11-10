@@ -337,6 +337,7 @@ class AssignmentStudent {
     this.practiceStatus = '',
     this.hasScore = false,
     this.score = 0,
+    this.answerShared = false,
   });
 
   factory AssignmentStudent.fromJson(JsonObject json) {
@@ -349,6 +350,7 @@ class AssignmentStudent {
       practiceStatus: jsonString(json, 'practice_status'),
       hasScore: jsonBool(json, 'has_score'),
       score: jsonDouble(json, 'score'),
+      answerShared: jsonBool(json, 'answer_shared'),
     );
   }
 
@@ -360,6 +362,7 @@ class AssignmentStudent {
   final String practiceStatus;
   final bool hasScore;
   final double score;
+  final bool answerShared;
 
   bool get failed => status == 'FAILED';
   bool get finished => practiceStatus == 'FINISHED';
@@ -413,6 +416,12 @@ class Assignment {
     this.reminderOffsetsHours = const <int>[],
     this.progress = const AssignmentProgress(),
     this.students = const <AssignmentStudent>[],
+    this.kind = 'kp_variant',
+    this.bankPaperId = '',
+    this.bankPaperRevision = 0,
+    this.bankPaperTitle = '',
+    this.answerReviewEnabled = false,
+    this.maxTotal = 0,
   });
 
   factory Assignment.fromJson(JsonObject json) {
@@ -433,6 +442,12 @@ class Assignment {
       students: jsonList(json, 'students')
           .map((value) => AssignmentStudent.fromJson(asJsonObject(value)))
           .toList(growable: false),
+      kind: jsonString(json, 'kind', 'kp_variant'),
+      bankPaperId: jsonString(json, 'bank_paper_id'),
+      bankPaperRevision: jsonInt(json, 'bank_paper_revision'),
+      bankPaperTitle: jsonString(json, 'bank_paper_title'),
+      answerReviewEnabled: jsonBool(json, 'answer_review_enabled'),
+      maxTotal: jsonDouble(json, 'max_total'),
     );
   }
 
@@ -452,6 +467,14 @@ class Assignment {
   final List<int> reminderOffsetsHours;
   final AssignmentProgress progress;
   final List<AssignmentStudent> students;
+  final String kind;
+  final String bankPaperId;
+  final int bankPaperRevision;
+  final String bankPaperTitle;
+  final bool answerReviewEnabled;
+  final double maxTotal;
+
+  bool get isBankPaper => kind == 'bank_paper';
 
   /// Student view: the single row that belongs to the caller.
   AssignmentStudent? get mine => students.isEmpty ? null : students.first;

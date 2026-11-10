@@ -19,18 +19,24 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	KnowledgeService_Content_FullMethodName           = "/knowledge.v1.KnowledgeService/Content"
-	KnowledgeService_GetSubjectProfile_FullMethodName = "/knowledge.v1.KnowledgeService/GetSubjectProfile"
-	KnowledgeService_GetTree_FullMethodName           = "/knowledge.v1.KnowledgeService/GetTree"
-	KnowledgeService_GetPoint_FullMethodName          = "/knowledge.v1.KnowledgeService/GetPoint"
-	KnowledgeService_GetLineage_FullMethodName        = "/knowledge.v1.KnowledgeService/GetLineage"
-	KnowledgeService_GetDiagnosis_FullMethodName      = "/knowledge.v1.KnowledgeService/GetDiagnosis"
-	KnowledgeService_GetKpPaths_FullMethodName        = "/knowledge.v1.KnowledgeService/GetKpPaths"
-	KnowledgeService_ListCurricula_FullMethodName     = "/knowledge.v1.KnowledgeService/ListCurricula"
-	KnowledgeService_GetUserCurricula_FullMethodName  = "/knowledge.v1.KnowledgeService/GetUserCurricula"
-	KnowledgeService_SetUserCurriculum_FullMethodName = "/knowledge.v1.KnowledgeService/SetUserCurriculum"
-	KnowledgeService_GetKpMappings_FullMethodName     = "/knowledge.v1.KnowledgeService/GetKpMappings"
-	KnowledgeService_CatalogPull_FullMethodName       = "/knowledge.v1.KnowledgeService/CatalogPull"
+	KnowledgeService_Content_FullMethodName                  = "/knowledge.v1.KnowledgeService/Content"
+	KnowledgeService_GetSubjectProfile_FullMethodName        = "/knowledge.v1.KnowledgeService/GetSubjectProfile"
+	KnowledgeService_GetTree_FullMethodName                  = "/knowledge.v1.KnowledgeService/GetTree"
+	KnowledgeService_GetPoint_FullMethodName                 = "/knowledge.v1.KnowledgeService/GetPoint"
+	KnowledgeService_GetLineage_FullMethodName               = "/knowledge.v1.KnowledgeService/GetLineage"
+	KnowledgeService_GetDiagnosis_FullMethodName             = "/knowledge.v1.KnowledgeService/GetDiagnosis"
+	KnowledgeService_GetKpPaths_FullMethodName               = "/knowledge.v1.KnowledgeService/GetKpPaths"
+	KnowledgeService_ListCurricula_FullMethodName            = "/knowledge.v1.KnowledgeService/ListCurricula"
+	KnowledgeService_GetUserCurricula_FullMethodName         = "/knowledge.v1.KnowledgeService/GetUserCurricula"
+	KnowledgeService_SetUserCurriculum_FullMethodName        = "/knowledge.v1.KnowledgeService/SetUserCurriculum"
+	KnowledgeService_GetKpMappings_FullMethodName            = "/knowledge.v1.KnowledgeService/GetKpMappings"
+	KnowledgeService_CatalogPull_FullMethodName              = "/knowledge.v1.KnowledgeService/CatalogPull"
+	KnowledgeService_ListCompetitionTracks_FullMethodName    = "/knowledge.v1.KnowledgeService/ListCompetitionTracks"
+	KnowledgeService_SetCompetitionEnrollment_FullMethodName = "/knowledge.v1.KnowledgeService/SetCompetitionEnrollment"
+	KnowledgeService_GetCompetitionTree_FullMethodName       = "/knowledge.v1.KnowledgeService/GetCompetitionTree"
+	KnowledgeService_ListCompetitionTags_FullMethodName      = "/knowledge.v1.KnowledgeService/ListCompetitionTags"
+	KnowledgeService_MirrorCompetitionTags_FullMethodName    = "/knowledge.v1.KnowledgeService/MirrorCompetitionTags"
+	KnowledgeService_GetContentSnapshot_FullMethodName       = "/knowledge.v1.KnowledgeService/GetContentSnapshot"
 )
 
 // KnowledgeServiceClient is the client API for KnowledgeService service.
@@ -54,6 +60,15 @@ type KnowledgeServiceClient interface {
 	GetKpMappings(ctx context.Context, in *GetKpMappingsRequest, opts ...grpc.CallOption) (*GetKpMappingsResponse, error)
 	// 同步（scope=catalog，仅下行，全局版本号制）
 	CatalogPull(ctx context.Context, in *CatalogPullRequest, opts ...grpc.CallOption) (*CatalogPullResponse, error)
+	// 竞赛轨道（受 COMPETITION_ENABLED_STAGES 部署开关与用户年级约束）
+	ListCompetitionTracks(ctx context.Context, in *ListCompetitionTracksRequest, opts ...grpc.CallOption) (*ListCompetitionTracksResponse, error)
+	SetCompetitionEnrollment(ctx context.Context, in *SetCompetitionEnrollmentRequest, opts ...grpc.CallOption) (*SetCompetitionEnrollmentResponse, error)
+	GetCompetitionTree(ctx context.Context, in *GetCompetitionTreeRequest, opts ...grpc.CallOption) (*GetCompetitionTreeResponse, error)
+	ListCompetitionTags(ctx context.Context, in *ListCompetitionTagsRequest, opts ...grpc.CallOption) (*ListCompetitionTagsResponse, error)
+	// 仅限内部（mistake-svc）：竞赛标签镜像，含已弃用与 disabled
+	MirrorCompetitionTags(ctx context.Context, in *MirrorCompetitionTagsRequest, opts ...grpc.CallOption) (*MirrorCompetitionTagsResponse, error)
+	// 仅限内部（practice-svc）：以学生身份取已发布题目/试卷快照
+	GetContentSnapshot(ctx context.Context, in *GetContentSnapshotRequest, opts ...grpc.CallOption) (*GetContentSnapshotResponse, error)
 }
 
 type knowledgeServiceClient struct {
@@ -184,6 +199,66 @@ func (c *knowledgeServiceClient) CatalogPull(ctx context.Context, in *CatalogPul
 	return out, nil
 }
 
+func (c *knowledgeServiceClient) ListCompetitionTracks(ctx context.Context, in *ListCompetitionTracksRequest, opts ...grpc.CallOption) (*ListCompetitionTracksResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCompetitionTracksResponse)
+	err := c.cc.Invoke(ctx, KnowledgeService_ListCompetitionTracks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *knowledgeServiceClient) SetCompetitionEnrollment(ctx context.Context, in *SetCompetitionEnrollmentRequest, opts ...grpc.CallOption) (*SetCompetitionEnrollmentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetCompetitionEnrollmentResponse)
+	err := c.cc.Invoke(ctx, KnowledgeService_SetCompetitionEnrollment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *knowledgeServiceClient) GetCompetitionTree(ctx context.Context, in *GetCompetitionTreeRequest, opts ...grpc.CallOption) (*GetCompetitionTreeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetCompetitionTreeResponse)
+	err := c.cc.Invoke(ctx, KnowledgeService_GetCompetitionTree_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *knowledgeServiceClient) ListCompetitionTags(ctx context.Context, in *ListCompetitionTagsRequest, opts ...grpc.CallOption) (*ListCompetitionTagsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCompetitionTagsResponse)
+	err := c.cc.Invoke(ctx, KnowledgeService_ListCompetitionTags_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *knowledgeServiceClient) MirrorCompetitionTags(ctx context.Context, in *MirrorCompetitionTagsRequest, opts ...grpc.CallOption) (*MirrorCompetitionTagsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MirrorCompetitionTagsResponse)
+	err := c.cc.Invoke(ctx, KnowledgeService_MirrorCompetitionTags_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *knowledgeServiceClient) GetContentSnapshot(ctx context.Context, in *GetContentSnapshotRequest, opts ...grpc.CallOption) (*GetContentSnapshotResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetContentSnapshotResponse)
+	err := c.cc.Invoke(ctx, KnowledgeService_GetContentSnapshot_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // KnowledgeServiceServer is the server API for KnowledgeService service.
 // All implementations must embed UnimplementedKnowledgeServiceServer
 // for forward compatibility.
@@ -205,6 +280,15 @@ type KnowledgeServiceServer interface {
 	GetKpMappings(context.Context, *GetKpMappingsRequest) (*GetKpMappingsResponse, error)
 	// 同步（scope=catalog，仅下行，全局版本号制）
 	CatalogPull(context.Context, *CatalogPullRequest) (*CatalogPullResponse, error)
+	// 竞赛轨道（受 COMPETITION_ENABLED_STAGES 部署开关与用户年级约束）
+	ListCompetitionTracks(context.Context, *ListCompetitionTracksRequest) (*ListCompetitionTracksResponse, error)
+	SetCompetitionEnrollment(context.Context, *SetCompetitionEnrollmentRequest) (*SetCompetitionEnrollmentResponse, error)
+	GetCompetitionTree(context.Context, *GetCompetitionTreeRequest) (*GetCompetitionTreeResponse, error)
+	ListCompetitionTags(context.Context, *ListCompetitionTagsRequest) (*ListCompetitionTagsResponse, error)
+	// 仅限内部（mistake-svc）：竞赛标签镜像，含已弃用与 disabled
+	MirrorCompetitionTags(context.Context, *MirrorCompetitionTagsRequest) (*MirrorCompetitionTagsResponse, error)
+	// 仅限内部（practice-svc）：以学生身份取已发布题目/试卷快照
+	GetContentSnapshot(context.Context, *GetContentSnapshotRequest) (*GetContentSnapshotResponse, error)
 	mustEmbedUnimplementedKnowledgeServiceServer()
 }
 
@@ -250,6 +334,24 @@ func (UnimplementedKnowledgeServiceServer) GetKpMappings(context.Context, *GetKp
 }
 func (UnimplementedKnowledgeServiceServer) CatalogPull(context.Context, *CatalogPullRequest) (*CatalogPullResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CatalogPull not implemented")
+}
+func (UnimplementedKnowledgeServiceServer) ListCompetitionTracks(context.Context, *ListCompetitionTracksRequest) (*ListCompetitionTracksResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListCompetitionTracks not implemented")
+}
+func (UnimplementedKnowledgeServiceServer) SetCompetitionEnrollment(context.Context, *SetCompetitionEnrollmentRequest) (*SetCompetitionEnrollmentResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetCompetitionEnrollment not implemented")
+}
+func (UnimplementedKnowledgeServiceServer) GetCompetitionTree(context.Context, *GetCompetitionTreeRequest) (*GetCompetitionTreeResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetCompetitionTree not implemented")
+}
+func (UnimplementedKnowledgeServiceServer) ListCompetitionTags(context.Context, *ListCompetitionTagsRequest) (*ListCompetitionTagsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListCompetitionTags not implemented")
+}
+func (UnimplementedKnowledgeServiceServer) MirrorCompetitionTags(context.Context, *MirrorCompetitionTagsRequest) (*MirrorCompetitionTagsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method MirrorCompetitionTags not implemented")
+}
+func (UnimplementedKnowledgeServiceServer) GetContentSnapshot(context.Context, *GetContentSnapshotRequest) (*GetContentSnapshotResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetContentSnapshot not implemented")
 }
 func (UnimplementedKnowledgeServiceServer) mustEmbedUnimplementedKnowledgeServiceServer() {}
 func (UnimplementedKnowledgeServiceServer) testEmbeddedByValue()                          {}
@@ -488,6 +590,114 @@ func _KnowledgeService_CatalogPull_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _KnowledgeService_ListCompetitionTracks_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListCompetitionTracksRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KnowledgeServiceServer).ListCompetitionTracks(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KnowledgeService_ListCompetitionTracks_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KnowledgeServiceServer).ListCompetitionTracks(ctx, req.(*ListCompetitionTracksRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _KnowledgeService_SetCompetitionEnrollment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetCompetitionEnrollmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KnowledgeServiceServer).SetCompetitionEnrollment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KnowledgeService_SetCompetitionEnrollment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KnowledgeServiceServer).SetCompetitionEnrollment(ctx, req.(*SetCompetitionEnrollmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _KnowledgeService_GetCompetitionTree_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCompetitionTreeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KnowledgeServiceServer).GetCompetitionTree(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KnowledgeService_GetCompetitionTree_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KnowledgeServiceServer).GetCompetitionTree(ctx, req.(*GetCompetitionTreeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _KnowledgeService_ListCompetitionTags_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListCompetitionTagsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KnowledgeServiceServer).ListCompetitionTags(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KnowledgeService_ListCompetitionTags_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KnowledgeServiceServer).ListCompetitionTags(ctx, req.(*ListCompetitionTagsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _KnowledgeService_MirrorCompetitionTags_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MirrorCompetitionTagsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KnowledgeServiceServer).MirrorCompetitionTags(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KnowledgeService_MirrorCompetitionTags_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KnowledgeServiceServer).MirrorCompetitionTags(ctx, req.(*MirrorCompetitionTagsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _KnowledgeService_GetContentSnapshot_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetContentSnapshotRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KnowledgeServiceServer).GetContentSnapshot(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KnowledgeService_GetContentSnapshot_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KnowledgeServiceServer).GetContentSnapshot(ctx, req.(*GetContentSnapshotRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // KnowledgeService_ServiceDesc is the grpc.ServiceDesc for KnowledgeService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -542,6 +752,30 @@ var KnowledgeService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CatalogPull",
 			Handler:    _KnowledgeService_CatalogPull_Handler,
+		},
+		{
+			MethodName: "ListCompetitionTracks",
+			Handler:    _KnowledgeService_ListCompetitionTracks_Handler,
+		},
+		{
+			MethodName: "SetCompetitionEnrollment",
+			Handler:    _KnowledgeService_SetCompetitionEnrollment_Handler,
+		},
+		{
+			MethodName: "GetCompetitionTree",
+			Handler:    _KnowledgeService_GetCompetitionTree_Handler,
+		},
+		{
+			MethodName: "ListCompetitionTags",
+			Handler:    _KnowledgeService_ListCompetitionTags_Handler,
+		},
+		{
+			MethodName: "MirrorCompetitionTags",
+			Handler:    _KnowledgeService_MirrorCompetitionTags_Handler,
+		},
+		{
+			MethodName: "GetContentSnapshot",
+			Handler:    _KnowledgeService_GetContentSnapshot_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

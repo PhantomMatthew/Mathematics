@@ -102,19 +102,21 @@ ORDER BY rank DESC
 LIMIT $4;
 
 -- name: InsertMistake :one
-INSERT INTO mistakes (id, user_id, subject_id, content, source, difficulty, ocr_confirmed)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO mistakes (id, user_id, subject_id, content, source, difficulty, ocr_confirmed, provenance)
+VALUES ($1, $2, $3, $4, $5, $6, $7, sqlc.narg(provenance))
 RETURNING *;
 
 -- name: UpdateMistakeByPush :one
--- 客户端可写字段白名单：content/source/difficulty/subject_id
+-- 客户端可写字段白名单：content/source/difficulty/subject_id/provenance
 -- mastery/ocr_status 由服务端流程（复习引擎/OCR）维护，客户端不可改
 -- deleted_at = NULL：tombstone 复活（对齐 tags.sql UpdateTagByPush；
 -- LWW 裁决客户端更新更新时同条 UPDATE 顺带摘除墓碑）
+-- provenance_set 为 false 时不改出处（旧客户端全量 push 不会清空出处）
 UPDATE mistakes
 SET subject_id = $3, content = $4, source = $5, difficulty = $6, deleted_at = NULL,
     ocr_confirmed = ocr_confirmed OR content IS DISTINCT FROM $4::jsonb,
-    ocr_status = CASE WHEN content IS DISTINCT FROM $4::jsonb THEN 'DONE'::ocr_status ELSE ocr_status END
+    ocr_status = CASE WHEN content IS DISTINCT FROM $4::jsonb THEN 'DONE'::ocr_status ELSE ocr_status END,
+    provenance = CASE WHEN sqlc.arg(provenance_set)::bool THEN sqlc.narg(provenance)::jsonb ELSE provenance END
 WHERE id = $1 AND user_id = $2
 RETURNING *;
 
@@ -224,11 +226,21 @@ WHERE m.user_id = $1
 GROUP BY mk.kp_id;
 
 -- name: InsertMistakeIdempotent :one
--- 跨服务创建（CreateMistake RPC）：调用方生成 UUID，重复调用返回既有记录
-INSERT INTO mistakes (id, user_id, subject_id, content, source, difficulty, ocr_confirmed)
-VALUES ($1, $2, $3, $4, $5, $6, true)
+-- 跨服务创建（CreateMistake RPC）：调用方生成 UUID，重复调用返回既有记录。
+-- 冲突时不改写出处。
+INSERT INTO mistakes (id, user_id, subject_id, content, source, difficulty, ocr_confirmed, provenance)
+VALUES ($1, $2, $3, $4, $5, $6, true, sqlc.narg(provenance))
 ON CONFLICT (id) DO NOTHING
 RETURNING *;
+
+-- name: ListSystemTagsByVocabCodes :many
+SELECT id, vocab_code FROM tags
+WHERE user_id IS NULL AND deleted_at IS NULL AND vocab_code = ANY(sqlc.arg(codes)::text[]);
+
+-- name: AttachMistakeTags :exec
+INSERT INTO mistake_tags (mistake_id, tag_id)
+SELECT sqlc.arg(mistake_id), unnest(sqlc.arg(tag_ids)::uuid[])
+ON CONFLICT (mistake_id, tag_id) DO UPDATE SET deleted_at = NULL;
 
 -- name: InsertSuggestedKps :exec
 -- OCR/AI 推荐知识点：未确认状态（confirmed=false），等用户确认页采纳

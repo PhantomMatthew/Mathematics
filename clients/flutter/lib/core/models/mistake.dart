@@ -10,6 +10,11 @@ class MistakeContent {
     this.myAnswer = '',
     this.analysis = '',
     this.noteImages = const <String>[],
+    this.codeBlocks = const <ProblemCodeBlock>[],
+    this.answerType = '',
+    this.partPromptText = '',
+    this.partPromptLatex = '',
+    this.rubric = const <ProblemRubricItem>[],
   });
 
   factory MistakeContent.fromJson(JsonObject json) {
@@ -24,6 +29,15 @@ class MistakeContent {
       myAnswer: jsonString(json, 'my_answer'),
       analysis: jsonString(json, 'analysis'),
       noteImages: jsonStringList(json, 'note_images'),
+      codeBlocks: jsonList(json, 'code_blocks')
+          .map((value) => ProblemCodeBlock.fromJson(asJsonObject(value)))
+          .toList(growable: false),
+      answerType: jsonString(json, 'answer_type'),
+      partPromptText: jsonString(json, 'part_prompt_text'),
+      partPromptLatex: jsonString(json, 'part_prompt_latex'),
+      rubric: jsonList(json, 'rubric')
+          .map((value) => ProblemRubricItem.fromJson(asJsonObject(value)))
+          .toList(growable: false),
     );
   }
 
@@ -35,6 +49,11 @@ class MistakeContent {
   final String myAnswer;
   final String analysis;
   final List<String> noteImages;
+  final List<ProblemCodeBlock> codeBlocks;
+  final String answerType;
+  final String partPromptText;
+  final String partPromptLatex;
+  final List<ProblemRubricItem> rubric;
 
   MistakeContent copyWith({
     String? stemText,
@@ -55,6 +74,11 @@ class MistakeContent {
       myAnswer: myAnswer ?? this.myAnswer,
       analysis: analysis ?? this.analysis,
       noteImages: noteImages ?? this.noteImages,
+      codeBlocks: codeBlocks,
+      answerType: answerType,
+      partPromptText: partPromptText,
+      partPromptLatex: partPromptLatex,
+      rubric: rubric,
     );
   }
 
@@ -68,8 +92,53 @@ class MistakeContent {
       'my_answer': myAnswer,
       'analysis': analysis,
       'note_images': noteImages,
+      if (codeBlocks.isNotEmpty)
+        'code_blocks': codeBlocks.map((block) => block.toJson()).toList(),
+      if (answerType.isNotEmpty) 'answer_type': answerType,
+      if (partPromptText.isNotEmpty) 'part_prompt_text': partPromptText,
+      if (partPromptLatex.isNotEmpty) 'part_prompt_latex': partPromptLatex,
+      if (rubric.isNotEmpty)
+        'rubric': rubric.map((item) => item.toJson()).toList(),
     };
   }
+}
+
+class ProblemCodeBlock {
+  const ProblemCodeBlock({
+    this.language = '',
+    this.source = '',
+    this.caption = '',
+  });
+
+  factory ProblemCodeBlock.fromJson(JsonObject json) => ProblemCodeBlock(
+    language: jsonString(json, 'language'),
+    source: jsonString(json, 'source'),
+    caption: jsonString(json, 'caption'),
+  );
+
+  final String language;
+  final String source;
+  final String caption;
+
+  JsonObject toJson() => {
+    'language': language,
+    'source': source,
+    'caption': caption,
+  };
+}
+
+class ProblemRubricItem {
+  const ProblemRubricItem({this.point = '', this.score = 0});
+
+  factory ProblemRubricItem.fromJson(JsonObject json) => ProblemRubricItem(
+    point: jsonString(json, 'point'),
+    score: jsonDouble(json, 'score'),
+  );
+
+  final String point;
+  final double score;
+
+  JsonObject toJson() => {'point': point, 'score': score};
 }
 
 class ChoiceOption {
@@ -105,6 +174,7 @@ class Mistake {
     this.difficulty = 0,
     this.tagIds = const <String>[],
     this.kpIds = const <int>[],
+    this.provenance = const <String, dynamic>{},
     DateTime? createdAt,
     DateTime? updatedAt,
     DateTime? archivedAt,
@@ -123,6 +193,7 @@ class Mistake {
       difficulty: jsonInt(json, 'difficulty'),
       tagIds: jsonStringList(json, 'tag_ids'),
       kpIds: jsonIntList(json, 'kp_ids'),
+      provenance: asJsonObject(json['provenance']),
       createdAt: parseRfc3339(json['created_at']),
       updatedAt: parseRfc3339(json['updated_at']),
       archivedAt: parseRfc3339(json['archived_at']),
@@ -138,6 +209,7 @@ class Mistake {
   final int difficulty;
   final List<String> tagIds;
   final List<int> kpIds;
+  final JsonObject provenance;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? archivedAt;
@@ -155,13 +227,14 @@ class Mistake {
       difficulty: difficulty,
       tagIds: tagIds,
       kpIds: kpIds,
+      provenance: provenance,
       createdAt: createdAt,
       updatedAt: updatedAt,
       archivedAt: value,
     );
   }
 
-  /// Keeps [archivedAt]; use [withArchivedAt] to change it.
+  /// Keeps [archivedAt] and [provenance]; use sync payloads to replace provenance.
   Mistake copyWith({
     String? id,
     int? subjectId,
@@ -185,6 +258,7 @@ class Mistake {
       difficulty: difficulty ?? this.difficulty,
       tagIds: tagIds ?? this.tagIds,
       kpIds: kpIds ?? this.kpIds,
+      provenance: provenance,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       archivedAt: archivedAt,
@@ -202,6 +276,7 @@ class Mistake {
       'difficulty': difficulty,
       'tag_ids': tagIds,
       'kp_ids': kpIds,
+      if (provenance.isNotEmpty) 'provenance': provenance,
       'created_at': formatRfc3339(createdAt),
       'updated_at': formatRfc3339(updatedAt),
       'archived_at': formatRfc3339(archivedAt),

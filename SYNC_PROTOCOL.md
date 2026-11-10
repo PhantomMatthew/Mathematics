@@ -36,8 +36,8 @@
 |---|---|---|---|
 | `user_data` | mistakes、tags、mistake_kps、mistake_tags | 双向 | mistake-svc |
 | `review_data` | review_plans（下行为主）、review_logs（上行 append-only） | 双向 | review-svc |
-| `practice_data` | generated_problems、practice_sets、practice_items（服务端生成，下行）；practice_attempts（上行 append-only） | 双向 | practice-svc |
-| `catalog` | subjects、curricula、knowledge_points、knowledge_edges、kp_mappings | **仅下行** | knowledge-svc |
+| `practice_data` | generated_problems、practice_sets、practice_items（服务端生成，下行）；practice_attempts（上行 append-only）。题库实体使用 `bank_problem`、`bank_practice_set`、`bank_practice_item`、`bank_practice_attempt` | 双向 | practice-svc |
+| `catalog` | subjects、curricula、knowledge_points、knowledge_edges、kp_mappings、competition_tracks、competition_nodes、competition_edges | **仅下行** | knowledge-svc |
 
 客户端为每个 scope 持久化一个 cursor（本地表 `sync_state(scope TEXT PRIMARY KEY, cursor BIGINT, last_synced_at)`）。
 
@@ -204,6 +204,7 @@ GET /sync/pull?scope=user_data&cursor=10231&limit=500
 - **裁剪策略**：seedctl apply 提交后保留最近 50 个版本的日志（`SEEDCTL_CATALOG_LOG_KEEP_VERSIONS`
   可调）；被裁剪区间的旧客户端 pull 时覆盖检测失败，自动走全量回退，无需特殊处理
 - **K12 教材元数据**（迁移 000033）：curriculum 实体新增嵌套 `metadata` 对象，包含 version、grade_min、grade_max、course_scope、review_status，以及可选 based_on/reviewed_by/reviewed_at。全量快照与 curriculum upsert 形状一致，不编码为 base64 字符串；旧包缺省字段由客户端按学段保守回退，不能视为已审核。元数据变更保留实体 ID 并推进版本，重复 apply 不产生空版本。教材筛选只影响展示，不移除已保存选择或历史错题关联。历史待审占位边重新导入后，因不再 reviewed，增量包将其转为 delete；这不删除知识点或错题。
+- **竞赛目录**（迁移 000049）：全量快照在既有五类之外增加 `competition_tracks`、`competition_nodes`、`competition_edges` 三个数组。增量实体类型为 `competition_track`、`competition_node`、`competition_edge`，排在既有五类之后。课内知识点与竞赛节点同表，按 `track_id` 是否为空互斥下发：课内点只出现在 `knowledge_point`，轨道节点只出现在 `competition_node`。未审核或已弃用的竞赛边、已弃用节点、不存在的轨道在增量里转为 delete。
 
 ## 6. 冲突规则
 
@@ -248,7 +249,12 @@ Pull 同样不得覆盖仍有 PENDING/FAILED mutation 的本地实体或复活�
 | generated_problems | ❌ | （仅下行） | — | status=FLAGGED 下行后客户端置灰 |
 | practice_sets / items | ❌ | （仅下行） | — | 创建动作走 REST 而非 sync |
 | practice_attempts | ✅ 追加 | create | 无冲突 | append-only |
+| bank_problem | ❌ | （仅下行） | — | 题库题目。下行剥离 `answer`、`analysis`、`rubric` |
+| bank_practice_set | ❌ | （仅下行） | — | 题库套卷，创建走 REST |
+| bank_practice_item | ❌ | （仅下行） | — | 题库套卷中的小题 |
+| bank_practice_attempt | ✅ 追加 | create | 无冲突 | 题库作答，append-only；可含 `provisional` |
 | catalog 三表 | ❌ | （仅下行） | — | 全局版本号 |
+| competition_track / competition_node / competition_edge | ❌ | （仅下行） | — | 见 §5.3；与课内知识点按 `track_id` 互斥 |
 
 `practice_attempts.grading_comment` 不进入 sync 下行 payload（包括已完结套卷），以免判分中的简评提前泄露答案。判分简评只通过已完结套卷的 `GetResult` / REST 成绩单可选纯文本字段 `grading_comment` 获取，旧客户端和旧记录保持兼容。
 
@@ -262,6 +268,7 @@ Pull 同样不得覆盖仍有 PENDING/FAILED mutation 的本地实体或复活�
 - **标签 create 复活**：对自己已软删的标签 id 再次 `create`，视作复活（而非主键冲突）。
 - **标签 delete 级联**：服务端软删标签的同时软删其全部 `mistake_tags`，并推进受影响错题的 `sync_seq`。其他设备会先后收到 `tag` 的 delete 与对应 `mistake` 的 upsert（新的 `tag_ids` 不含该标签），无需客户端自行摘除；客户端本地仍可乐观摘除，LWW 下结果一致。
 - **归档**：`mistakes.archived_at`。下行 payload（protojson）新增 `archived_at`（RFC3339，缺省/null = 未归档）；上行 payload 可选 `archived`（bool）。**缺省表示不改变**，因此旧客户端的全量 push 不会取消他人/其他设备已设的归档。归档不改变同步语义（plans/logs 照常下行，历史保留）；服务端 `GET /mistakes` 默认过滤，且 review 队列/提醒、practice 取样、导出、统计均排除归档错题（见 ARCHITECTURE.md §5.2.2）。**离线客户端**在本地构建复习队列/练习取样时也应排除 `archived_at` 非空的错题；取消归档后按原 `review_plans.next_review_at` 恢复，无需额外同步实体。归档/取消归档在状态真实变化时发出 outbox 事件 `mistake.archived` / `mistake.unarchived`。
+- **出处**：`mistakes.provenance`。下行 payload 带 `provenance` 对象（没有出处时缺省）。上行与归档相同，按字段是否出现区分：不带 `provenance` 键不修改；显式 `null` 清空；对象必须通过服务端校验后才写入。因此旧客户端的全量 push 不会清掉题库出处。`type` 以 `COMP_` 开头的标签只由词表镜像写入，客户端 create/update 返回 `VALIDATION_FAILED`，消息为 `reserved tag type`。
 - **批量操作（REST `POST /mistakes/batch`）** 不是同步行为，但其效果经 sync 下行：`delete` = 既有软删（下行为 delete 墓碑）；`add_tag/remove_tag/archive/unarchive` 推进错题 `sync_seq`，下行为 mistake upsert。批量结果里的 `sync_seq` 可用于客户端推进本地判断，但游标仍以 pull 的 `next_cursor` 为准。
 
 ## 8. 首次同步与重建

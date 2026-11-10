@@ -6,7 +6,7 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** v3 → v4（3.sqm：mutations.error_code）升级：用 v3 当时的建表 SQL 重建旧库并带数据。 */
+/** v3 → 最新版本升级：保留既有数据，并创建竞赛 catalog 表。 */
 class MigrationUpgradeTest {
 
     private fun exec(driver: SqlDriver, sql: String) {
@@ -47,7 +47,7 @@ class MigrationUpgradeTest {
 
         SyncDatabase.Schema.migrate(driver, 3, SyncDatabase.Schema.version)
 
-        assertEquals(4L, SyncDatabase.Schema.version)
+        assertEquals(5L, SyncDatabase.Schema.version)
         val r = rows(driver, "SELECT mutation_id, status, base_seq, payload, error_code FROM mutations ORDER BY mutation_id", 5)
         assertEquals(listOf("m1", "PENDING", "3", "{\"a\":1}", ""), r[0])
         assertEquals(listOf("m2", "DEAD", "0", null, ""), r[1])
@@ -55,5 +55,7 @@ class MigrationUpgradeTest {
         // 升级后可写入并读回错误码
         exec(driver, "UPDATE mutations SET error_code='TAG_NAME_DUPLICATE' WHERE mutation_id='m2'")
         assertEquals("TAG_NAME_DUPLICATE", rows(driver, "SELECT error_code FROM mutations WHERE mutation_id='m2'", 1)[0][0])
+        val competitionTables = rows(driver, "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'competition_%' ORDER BY name", 1)
+        assertEquals(listOf("competition_edges", "competition_nodes", "competition_tracks"), competitionTables.map { it[0] })
     }
 }

@@ -168,3 +168,10 @@ cd clients/android
 还需 Android 和 Windows / macOS / Linux 的引擎缺失、中文语音、前后台 / 睡眠、
 一次性恢复码、账号切换和无障碍物理设备验收；沙盒应用可能禁止桌面子进程，
 此时明确文本回退，不宣称平台语音已验证。
+
+
+# K12 竞赛与授权题库
+
+共享 `CompetitionClient` 与 Compose 页面提供轨道、题库、投稿审核、组卷和审核资格。题目支持多小问、权利声明、受控标签提议与显式答案；信息学只展示笔试内容，不执行代码。`bank_*` 同步实体复用原练习表，SQLDelight 迁移 4 增加 `competition_tracks/nodes/edges`，不丢失旧错题和同步游标。
+
+班级整卷作业使用独立 `answer_shared` 授权，不复用错题明细开关。教师仅在学生分享后读取 `attempt_id` 并按 `expected_version` 评分，撤回后不再显示评分入口。Android 与 Desktop 共用相同 API、模型和 Compose 流程，实际设备交互另行验收。

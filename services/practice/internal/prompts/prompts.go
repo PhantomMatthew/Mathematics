@@ -363,6 +363,74 @@ func ParsePartialGradeResult(raw string) (PartialGradeResult, error) {
 	}, nil
 }
 
+// RubricItem 是题目自带的评分细则，分值由服务端掌握。
+type RubricItem struct {
+	Point string
+	Score float64
+}
+
+// RubricGradeResult 只保留模型对每条细则的布尔判断。得分率由服务端按分值计算。
+type RubricGradeResult struct {
+	Awarded []bool
+	Comment string
+}
+
+const RubricGradeSchema = `{
+  "type": "object",
+  "required": ["awarded"],
+  "properties": {
+    "awarded": {"type": "array", "items": {"type": "boolean"}},
+    "comment": {"type": "string"}
+  }
+}`
+
+// BuildRubricGradeMessages 要求模型逐条判断细则是否得分，不输出分数。
+func BuildRubricGradeMessages(profile subjectprofile.Profile, stem, partPrompt, stdAnswer, solution string, rubric []RubricItem, userAnswer string) (system, user string) {
+	system = gradeSystem(profile)
+	var b strings.Builder
+	writeGradeMaterial(&b, stem, stdAnswer, solution, userAnswer)
+	if strings.TrimSpace(partPrompt) != "" {
+		b.WriteString("小问：" + partPrompt + "\n")
+	}
+	b.WriteString("判分规则：" + profile.GradingInstructions + "\n")
+	b.WriteString("按下列评分细则逐条判断学生是否得到该点。等价表述同样得分。不要输出分数。\n")
+	for i, item := range rubric {
+		fmt.Fprintf(&b, "%d. %s\n", i+1, item.Point)
+	}
+	b.WriteString(`只输出 JSON：{"awarded": [true/false, ...], "comment": "一句话总评"}，awarded 的长度必须与细则条数相同。`)
+	return system, b.String()
+}
+
+// ParseRubricGradeResult 拒绝条数不一致或缺少布尔值的结果。
+func ParseRubricGradeResult(raw string, n int) (RubricGradeResult, error) {
+	start := strings.Index(raw, "{")
+	end := strings.LastIndex(raw, "}")
+	if start < 0 || end <= start {
+		return RubricGradeResult{}, fmt.Errorf("no JSON in rubric grade response")
+	}
+	var payload struct {
+		Awarded []*bool `json:"awarded"`
+		Comment string  `json:"comment"`
+	}
+	if err := json.Unmarshal([]byte(raw[start:end+1]), &payload); err != nil {
+		return RubricGradeResult{}, fmt.Errorf("decode rubric grade result: %w", err)
+	}
+	if len(payload.Awarded) != n || n < 1 {
+		return RubricGradeResult{}, fmt.Errorf("awarded count %d, want %d", len(payload.Awarded), n)
+	}
+	awarded := make([]bool, n)
+	for i, item := range payload.Awarded {
+		if item == nil {
+			return RubricGradeResult{}, fmt.Errorf("awarded[%d] missing", i)
+		}
+		awarded[i] = *item
+	}
+	return RubricGradeResult{
+		Awarded: awarded,
+		Comment: truncateRunes(strings.TrimSpace(payload.Comment), maxGradeCommentRunes),
+	}, nil
+}
+
 func truncateRunes(s string, max int) string {
 	if utf8.RuneCountInString(s) <= max {
 		return s

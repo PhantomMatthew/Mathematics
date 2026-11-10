@@ -193,6 +193,7 @@ message DescribeBankPaperResponse {
   int32 subject_id = 2;
   double total_score = 3;
   int32 item_count = 4;
+  int32 duration_seconds = 5;
 }
 
 message ReviewAttemptRequest {

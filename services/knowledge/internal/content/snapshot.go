@@ -101,7 +101,7 @@ func snapshotPaper(ctx context.Context, tx pgx.Tx, req SnapshotRequest) (*Snapsh
 		FROM knowledge_content_documents d
 		JOIN knowledge_content_revisions r ON r.content_id=d.id AND r.revision=$2
 		WHERE d.id=$1 AND d.kind='paper' AND r.status='published'`, req.PaperID, req.PaperRevision).Scan(&subject, &published, &raw)
-	if errors.Is(err, pgx.ErrNoRows) || published == nil || *published != req.PaperRevision {
+	if errors.Is(err, pgx.ErrNoRows) || published == nil {
 		return nil, status.Error(codes.FailedPrecondition, "BANK_CONTENT_UNAVAILABLE")
 	}
 	if err != nil {
@@ -159,7 +159,7 @@ func loadSnapshotProblems(ctx context.Context, tx pgx.Tx, refs []SnapshotProblem
 			FROM knowledge_content_documents d
 			JOIN knowledge_content_revisions r ON r.content_id=d.id AND r.revision=$2
 			WHERE d.id=$1 AND r.status='published'`, ref.ContentID, ref.Revision).Scan(&kind, &itemSubject, &published, &raw)
-		if errors.Is(err, pgx.ErrNoRows) || kind != "problem" || published == nil || *published != ref.Revision {
+		if errors.Is(err, pgx.ErrNoRows) || kind != "problem" || published == nil {
 			return 0, nil, status.Error(codes.FailedPrecondition, "BANK_CONTENT_UNAVAILABLE")
 		}
 		if err != nil {

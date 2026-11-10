@@ -94,8 +94,16 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
     _evidence = TextEditingController(text: '${rights['evidence_note'] ?? ''}');
     _duration = TextEditingController(text: '${paper?.durationMinutes ?? 60}');
     _instructions = TextEditingController(text: paper?.instructions ?? '');
-    _code = TextEditingController();
-    _proposals = TextEditingController();
+    _code = TextEditingController(
+      text: problem?.codeBlocks.map((block) => block.source).join('\n') ?? '',
+    );
+    _proposals = TextEditingController(
+      text:
+          problem?.proposedTags
+              .map((tag) => '${tag.facet}:${tag.name}')
+              .join('\n') ??
+          '',
+    );
     _changeNote = TextEditingController();
     _stage =
         problem?.stages.firstOrNull ?? paper?.stages.firstOrNull ?? 'junior';
@@ -658,13 +666,19 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         'name': parts[1].trim(),
       });
     }
+    final originalProblem = widget.original?.problem;
+    final originalCode =
+        originalProblem?.codeBlocks.map((block) => block.source).join('\n') ??
+        '';
     return {
       'title': _title.text.trim(),
       'stem': {'text': _stem.text, 'latex': _stemLatex.text},
-      if (_code.text.trim().isNotEmpty)
-        'code_blocks': [
-          {'language': 'text', 'source': _code.text},
-        ],
+      'code_blocks': editorCodeBlocks(
+        originalProblem,
+        originalCode,
+        _code.text,
+      ),
+      'images': originalProblem?.images ?? const <String>[],
       'parts': [for (final part in _parts) part.toJson()],
       'kp_ids': kpIds,
       if (_level.isNotEmpty) 'competition_level': _level,
@@ -687,10 +701,7 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
   }
 
   JsonObject _paperBody() {
-    final selected = _publishedProblems
-        .where((problem) => _paperProblemIds.contains(problem.id))
-        .toList();
-    if (selected.isEmpty || selected.length > 60) {
+    if (_paperProblemIds.isEmpty || _paperProblemIds.length > 60) {
       throw const FormatException('请选择 1–60 道已发布题目');
     }
     return {
@@ -702,18 +713,11 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
       'stages': [_stage],
       if (_level.isNotEmpty) 'competition_level': _level,
       if (_trackId != null) 'track_id': _trackId,
-      'sections': [
-        {
-          'title': '试题',
-          'items': [
-            for (final problem in selected)
-              {
-                'content_id': problem.id,
-                'revision': problem.publishedRevision ?? problem.revision,
-              },
-          ],
-        },
-      ],
+      'sections': editorPaperSections(
+        widget.original?.paper,
+        _paperProblemIds,
+        _publishedProblems,
+      ),
       'instructions': _instructions.text,
       'rights': _rightsBody(),
       'change_note': _changeNote.text.trim(),
@@ -741,6 +745,88 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
 
   static String? _required(String? value) =>
       value == null || value.trim().isEmpty ? '必填' : null;
+}
+
+List<JsonObject> editorCodeBlocks(
+  ContentProblem? original,
+  String originalText,
+  String editedText,
+) {
+  if (original != null && editedText == originalText) {
+    return [
+      for (final block in original.codeBlocks)
+        {
+          'language': block.language,
+          'source': block.source,
+          if (block.caption.isNotEmpty) 'caption': block.caption,
+        },
+    ];
+  }
+  if (editedText.trim().isEmpty) return <JsonObject>[];
+  return [
+    {'language': 'text', 'source': editedText},
+  ];
+}
+
+List<JsonObject> editorPaperSections(
+  ContentPaper? original,
+  Set<String> selectedIds,
+  List<ContentDocument> available,
+) {
+  final originalIds = <String>{
+    if (original != null)
+      for (final section in original.sections)
+        for (final item in section.items) item.contentId,
+  };
+  if (original != null &&
+      originalIds.length == selectedIds.length &&
+      selectedIds.containsAll(originalIds)) {
+    return [
+      for (final section in original.sections)
+        {
+          'title': section.title,
+          'items': [
+            for (final item in section.items)
+              {'content_id': item.contentId, 'revision': item.revision},
+          ],
+        },
+    ];
+  }
+  final sections = <JsonObject>[];
+  if (original != null) {
+    for (final section in original.sections) {
+      final items = [
+        for (final item in section.items)
+          if (selectedIds.contains(item.contentId))
+            {'content_id': item.contentId, 'revision': item.revision},
+      ];
+      if (items.isNotEmpty) {
+        sections.add({'title': section.title, 'items': items});
+      }
+    }
+  }
+  final additions = available.where(
+    (document) =>
+        selectedIds.contains(document.id) && !originalIds.contains(document.id),
+  );
+  if (additions.isNotEmpty) {
+    if (sections.isEmpty) {
+      sections.add({'title': '试题', 'items': <JsonObject>[]});
+    }
+    final existing = (sections.first['items'] as List).cast<JsonObject>();
+    sections[0] = {
+      'title': sections.first['title'],
+      'items': [
+        ...existing,
+        for (final document in additions)
+          {
+            'content_id': document.id,
+            'revision': document.publishedRevision ?? document.revision,
+          },
+      ],
+    };
+  }
+  return sections;
 }
 
 class _ProblemPartDraft {

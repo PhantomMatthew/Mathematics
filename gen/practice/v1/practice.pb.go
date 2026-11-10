@@ -1459,13 +1459,14 @@ func (x *DescribeBankPaperRequest) GetRevision() int32 {
 }
 
 type DescribeBankPaperResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
-	SubjectId     int32                  `protobuf:"varint,2,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
-	TotalScore    float64                `protobuf:"fixed64,3,opt,name=total_score,json=totalScore,proto3" json:"total_score,omitempty"`
-	ItemCount     int32                  `protobuf:"varint,4,opt,name=item_count,json=itemCount,proto3" json:"item_count,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Title           string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	SubjectId       int32                  `protobuf:"varint,2,opt,name=subject_id,json=subjectId,proto3" json:"subject_id,omitempty"`
+	TotalScore      float64                `protobuf:"fixed64,3,opt,name=total_score,json=totalScore,proto3" json:"total_score,omitempty"`
+	ItemCount       int32                  `protobuf:"varint,4,opt,name=item_count,json=itemCount,proto3" json:"item_count,omitempty"`
+	DurationSeconds int32                  `protobuf:"varint,5,opt,name=duration_seconds,json=durationSeconds,proto3" json:"duration_seconds,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *DescribeBankPaperResponse) Reset() {
@@ -1522,6 +1523,13 @@ func (x *DescribeBankPaperResponse) GetTotalScore() float64 {
 func (x *DescribeBankPaperResponse) GetItemCount() int32 {
 	if x != nil {
 		return x.ItemCount
+	}
+	return 0
+}
+
+func (x *DescribeBankPaperResponse) GetDurationSeconds() int32 {
+	if x != nil {
+		return x.DurationSeconds
 	}
 	return 0
 }
@@ -2436,7 +2444,7 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"_max_total\"Q\n" +
 	"\x18DescribeBankPaperRequest\x12\x19\n" +
 	"\bpaper_id\x18\x01 \x01(\tR\apaperId\x12\x1a\n" +
-	"\brevision\x18\x02 \x01(\x05R\brevision\"\x90\x01\n" +
+	"\brevision\x18\x02 \x01(\x05R\brevision\"\xbb\x01\n" +
 	"\x19DescribeBankPaperResponse\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x1d\n" +
 	"\n" +
@@ -2444,7 +2452,8 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"\vtotal_score\x18\x03 \x01(\x01R\n" +
 	"totalScore\x12\x1d\n" +
 	"\n" +
-	"item_count\x18\x04 \x01(\x05R\titemCount\"\xd1\x01\n" +
+	"item_count\x18\x04 \x01(\x05R\titemCount\x12)\n" +
+	"\x10duration_seconds\x18\x05 \x01(\x05R\x0fdurationSeconds\"\xd1\x01\n" +
 	"\x14ReviewAttemptRequest\x12\x1d\n" +
 	"\n" +
 	"student_id\x18\x01 \x01(\tR\tstudentId\x12\x15\n" +

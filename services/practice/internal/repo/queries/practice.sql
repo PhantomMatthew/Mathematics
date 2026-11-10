@@ -227,3 +227,8 @@ UPDATE practice_attempt_reviews
 SET reviewer_id = $2, score_ratio = $3, comment = $4, version = version + 1, updated_at = now()
 WHERE attempt_id = $1 AND version = $5
 RETURNING attempt_id, reviewer_id, score_ratio, comment, version;
+
+-- name: ApplyAttemptReview :exec
+UPDATE practice_attempts
+SET is_correct = $2, graded_by = 'MANUAL', grading_comment = $3, score_ratio = $4, provisional = false
+WHERE id = $1;

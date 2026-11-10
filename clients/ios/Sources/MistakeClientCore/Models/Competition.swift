@@ -388,3 +388,38 @@ public struct CompetitionClient: Sendable {
         _ = try await call("/knowledge/content/reviewers/\(id)/revoke", "POST", .object(["reason": .string(reason)]))
     }
 }
+
+public enum CompetitionEditorCodec {
+    public static func codeBlocks(original: ContentProblem?, originalText: String, editedText: String) -> [JSONValue] {
+        if let original, editedText == originalText { return original.codeBlocks }
+        if editedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return [] }
+        return [.object(["language": .string("text"), "source": .string(editedText)])]
+    }
+
+    public static func paperSections(original: ContentPaper?, selectedIDs: Set<String>, available: [ContentDocument]) -> [JSONValue] {
+        let originalIDs = Set(original?.sections.flatMap { $0.items.map(\.contentID) } ?? [])
+        if let original, originalIDs.count == selectedIDs.count, selectedIDs.isSuperset(of: originalIDs) {
+            return original.sections.map { section in
+                .object([
+                    "title": .string(section.title),
+                    "items": .array(section.items.map { .object(["content_id": .string($0.contentID), "revision": .int(Int64($0.revision))]) }),
+                ])
+            }
+        }
+        var sections: [(title: String, items: [JSONValue])] = []
+        for section in original?.sections ?? [] {
+            let items = section.items.filter { selectedIDs.contains($0.contentID) }.map {
+                JSONValue.object(["content_id": .string($0.contentID), "revision": .int(Int64($0.revision))])
+            }
+            if !items.isEmpty { sections.append((section.title, items)) }
+        }
+        let additions = available.filter { selectedIDs.contains($0.id) && !originalIDs.contains($0.id) }
+        if !additions.isEmpty {
+            if sections.isEmpty { sections.append(("试题", [])) }
+            sections[0].items.append(contentsOf: additions.map {
+                .object(["content_id": .string($0.id), "revision": .int(Int64($0.publishedRevision ?? $0.revision))])
+            })
+        }
+        return sections.map { .object(["title": .string($0.title), "items": .array($0.items)]) }
+    }
+}

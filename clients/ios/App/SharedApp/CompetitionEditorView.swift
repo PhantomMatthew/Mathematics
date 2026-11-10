@@ -227,6 +227,11 @@ struct CompetitionEditorView: View {
             license = problem.rights["license"]?.displayText ?? "original"
             rightsHolder = problem.rights["rights_holder"]?.displayText ?? ""
             evidence = problem.rights["evidence_note"]?.displayText ?? ""
+            code = problem.codeBlocks.compactMap { $0["source"]?.stringValue }.joined(separator: "\n")
+            proposals = problem.proposedTags.compactMap { tag in
+                guard let facet = tag["facet"]?.stringValue, let name = tag["name"]?.stringValue else { return nil }
+                return "\(facet):\(name)"
+            }.joined(separator: "\n")
             parts = problem.parts.map(PartInput.init)
         }
         if let paper = original.paper {
@@ -274,10 +279,13 @@ struct CompetitionEditorView: View {
             }
             return .object(["key": .string("proposal-\(index + 1)"), "facet": .string(fields[0]), "name": .string(fields[1])])
         }
+        let originalProblem = request.original?.problem
+        let originalCode = originalProblem?.codeBlocks.compactMap { $0["source"]?.stringValue }.joined(separator: "\n") ?? ""
         return .object([
             "title": .string(title),
             "stem": .object(["text": .string(stem), "latex": .string(stemLatex)]),
-            "code_blocks": code.isEmpty ? .array([]) : .array([.object(["language": .string("text"), "source": .string(code)])]),
+            "code_blocks": .array(CompetitionEditorCodec.codeBlocks(original: originalProblem, originalText: originalCode, editedText: code)),
+            "images": .array(originalProblem?.images.map(JSONValue.string) ?? []),
             "parts": .array(try parts.map(partBody)),
             "kp_ids": .array(ids.map(JSONValue.int)),
             "competition_level": .string(level),
@@ -296,17 +304,13 @@ struct CompetitionEditorView: View {
     }
 
     private func paperBody() throws -> JSONValue {
-        let selected = publishedProblems.filter { selectedProblemIDs.contains($0.id) }
-        guard !selected.isEmpty, selected.count <= 60, contestTagID > 0 else { throw CompetitionEditorError.invalid("请选择 1–60 道题和赛事标签") }
+        guard !selectedProblemIDs.isEmpty, selectedProblemIDs.count <= 60, contestTagID > 0 else { throw CompetitionEditorError.invalid("请选择 1–60 道题和赛事标签") }
         return .object([
             "title": .string(title), "contest_tag_id": .int(Int64(contestTagID)),
             "year": .int(Int64(try integer(year, "年份"))), "round": .string(round),
             "duration_minutes": .int(Int64(try integer(duration, "时长"))),
             "stages": .array([.string(stage)]), "competition_level": .string(level), "track_id": .int(Int64(trackID)),
-            "sections": .array([.object([
-                "title": .string("试题"),
-                "items": .array(selected.map { .object(["content_id": .string($0.id), "revision": .int(Int64($0.publishedRevision ?? $0.revision))]) }),
-            ])]),
+            "sections": .array(CompetitionEditorCodec.paperSections(original: request.original?.paper, selectedIDs: selectedProblemIDs, available: publishedProblems)),
             "instructions": .string(instructions), "rights": rightsBody(), "change_note": .string(changeNote),
         ])
     }

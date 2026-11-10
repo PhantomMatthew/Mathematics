@@ -57,3 +57,35 @@ func competitionCatalogAndBankSync() async throws {
     }
     #expect(names == ["competition_edges", "competition_nodes", "competition_tracks"])
 }
+
+
+@Test("编辑器原样保留图片、代码块与试卷分组")
+func competitionEditorPreservesOriginalStructure() {
+    let problem = ContentProblem(.object([
+        "code_blocks": .array([
+            .object(["language": .string("cpp"), "source": .string("int main() {}"), "caption": .string("参考程序")]),
+            .object(["language": .string("text"), "source": .string("sample")]),
+        ]),
+        "images": .array([.string("content/author/image.png")]),
+    ]))
+    let source = "int main() {}\nsample"
+    let blocks = CompetitionEditorCodec.codeBlocks(original: problem, originalText: source, editedText: source)
+    #expect(blocks.count == 2)
+    #expect(blocks[0]["caption"]?.stringValue == "参考程序")
+    #expect(problem.images == ["content/author/image.png"])
+
+    let paper = ContentPaper(.object([
+        "sections": .array([
+            .object(["title": .string("选择"), "items": .array([.object(["content_id": .string("p1"), "revision": .int(2)])])]),
+            .object(["title": .string("证明"), "items": .array([.object(["content_id": .string("p2"), "revision": .int(3)])])]),
+        ]),
+    ]))
+    let unchanged = CompetitionEditorCodec.paperSections(original: paper, selectedIDs: ["p1", "p2"], available: [])
+    #expect(unchanged.map { $0["title"]?.stringValue } == ["选择", "证明"])
+    let added = ContentDocument(.object(["id": .string("p3"), "published_revision": .int(4)]))
+    let changed = CompetitionEditorCodec.paperSections(original: paper, selectedIDs: ["p2", "p3"], available: [added])
+    #expect(changed.count == 1)
+    #expect(changed[0]["title"]?.stringValue == "证明")
+    #expect(changed[0]["items"]?.arrayValue?.count == 2)
+    #expect(changed[0]["items"]?.arrayValue?[1]["revision"]?.intValue == 4)
+}

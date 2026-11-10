@@ -13,6 +13,29 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const applyAttemptReview = `-- name: ApplyAttemptReview :exec
+UPDATE practice_attempts
+SET is_correct = $2, graded_by = 'MANUAL', grading_comment = $3, score_ratio = $4, provisional = false
+WHERE id = $1
+`
+
+type ApplyAttemptReviewParams struct {
+	ID             uuid.UUID     `json:"id"`
+	IsCorrect      pgtype.Bool   `json:"is_correct"`
+	GradingComment pgtype.Text   `json:"grading_comment"`
+	ScoreRatio     pgtype.Float8 `json:"score_ratio"`
+}
+
+func (q *Queries) ApplyAttemptReview(ctx context.Context, arg ApplyAttemptReviewParams) error {
+	_, err := q.db.Exec(ctx, applyAttemptReview,
+		arg.ID,
+		arg.IsCorrect,
+		arg.GradingComment,
+		arg.ScoreRatio,
+	)
+	return err
+}
+
 const countSetAttemptsGraded = `-- name: CountSetAttemptsGraded :one
 SELECT count(*) FILTER (WHERE a.is_correct = true)::bigint AS correct,
        count(*) FILTER (WHERE a.is_correct IS NOT NULL)::bigint AS graded,

@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import com.mathmistake.shared.model.CompetitionTag
 import com.mathmistake.shared.model.CompetitionTrack
 import com.mathmistake.shared.model.ContentDocument
+import com.mathmistake.shared.model.ContentPaper
+import com.mathmistake.shared.model.ContentProblem
 import com.mathmistake.shared.model.ContentProblemPart
 import com.mathmistake.shared.net.CompetitionClient
 import kotlinx.coroutines.launch
@@ -131,7 +133,7 @@ fun CompetitionEditorDialog(
         error = null
         coroutineScope.launch {
             runCatching {
-                val body = if (kind == "problem") {
+                val base = if (kind == "problem") {
                     problemBody(
                         title, stem, stemLatex, code, kpIds, level, stage, difficulty, contestTagId,
                         year, round, number, sourceTitle, sourceUrl, selectedTagIds, proposals,
@@ -142,6 +144,20 @@ fun CompetitionEditorDialog(
                         title, contestTagId, year, round, duration, stage, level, trackId,
                         instructions, selectedProblemIds, publishedProblems, changeNote, rightsBody(),
                     )
+                }
+                val body = if (kind == "problem") {
+                    val originalProblem = original?.problem
+                    val originalCode = originalProblem?.codeBlocks?.joinToString("\n") { it.source }.orEmpty()
+                    JsonObject(base.toMutableMap().apply {
+                        put("code_blocks", editorCodeBlocks(originalProblem, originalCode, code))
+                        put("images", buildJsonArray {
+                            originalProblem?.images.orEmpty().forEach { add(JsonPrimitive(it)) }
+                        })
+                    })
+                } else {
+                    JsonObject(base.toMutableMap().apply {
+                        put("sections", editorPaperSections(original?.paper, selectedProblemIds, publishedProblems))
+                    })
                 }
                 client.save(original?.id ?: randomUuidV4(), kind, subjectId, original?.revision ?: 0, body)
             }.onSuccess { onSaved() }.onFailure { error = it.message }
@@ -310,7 +326,7 @@ private fun paperBody(
     rights: JsonObject,
 ): JsonObject {
     val chosen = available.filter { it.id in selected }
-    require(chosen.isNotEmpty() && chosen.size <= 60 && contestTagId > 0) { "请选择 1–60 道题和赛事标签" }
+    require(selected.isNotEmpty() && selected.size <= 60 && contestTagId > 0) { "请选择 1–60 道题和赛事标签" }
     return buildJsonObject {
         put("title", title)
         put("contest_tag_id", contestTagId)
@@ -361,6 +377,69 @@ private fun partBody(part: PartInput): JsonObject {
         put("max_score", score)
         put("rubric", buildJsonArray {
             rubric.forEach { (point, value) -> add(buildJsonObject { put("point", point); put("score", value) }) }
+        })
+    }
+}
+
+internal fun editorCodeBlocks(original: ContentProblem?, originalText: String, editedText: String) = buildJsonArray {
+    if (original != null && editedText == originalText) {
+        original.codeBlocks.forEach { block ->
+            add(buildJsonObject {
+                put("language", block.language)
+                put("source", block.source)
+                if (block.caption.isNotBlank()) put("caption", block.caption)
+            })
+        }
+    } else if (editedText.isNotBlank()) {
+        add(buildJsonObject {
+            put("language", "text")
+            put("source", editedText)
+        })
+    }
+}
+
+internal fun editorPaperSections(original: ContentPaper?, selectedIds: Set<String>, available: List<ContentDocument>) = buildJsonArray {
+    val originalIds = original?.sections.orEmpty().flatMap { section -> section.items.map { it.contentId } }.toSet()
+    if (original != null && originalIds.size == selectedIds.size && selectedIds.containsAll(originalIds)) {
+        original.sections.forEach { section ->
+            add(buildJsonObject {
+                put("title", section.title)
+                put("items", buildJsonArray {
+                    section.items.forEach { item ->
+                        add(buildJsonObject {
+                            put("content_id", item.contentId)
+                            put("revision", item.revision)
+                        })
+                    }
+                })
+            })
+        }
+        return@buildJsonArray
+    }
+    val sections = mutableListOf<Pair<String, MutableList<JsonObject>>>()
+    original?.sections.orEmpty().forEach { section ->
+        val items = section.items.filter { it.contentId in selectedIds }.map { item ->
+            buildJsonObject {
+                put("content_id", item.contentId)
+                put("revision", item.revision)
+            }
+        }.toMutableList()
+        if (items.isNotEmpty()) sections += section.title to items
+    }
+    val additions = available.filter { it.id in selectedIds && it.id !in originalIds }
+    if (additions.isNotEmpty()) {
+        if (sections.isEmpty()) sections += "试题" to mutableListOf()
+        sections[0].second.addAll(additions.map { document ->
+            buildJsonObject {
+                put("content_id", document.id)
+                put("revision", document.publishedRevision ?: document.revision)
+            }
+        })
+    }
+    sections.forEach { (title, items) ->
+        add(buildJsonObject {
+            put("title", title)
+            put("items", buildJsonArray { items.forEach(::add) })
         })
     }
 }

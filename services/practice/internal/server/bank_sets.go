@@ -42,12 +42,19 @@ func WithContentSnapshotter(s ContentSnapshotter) func(*PracticeServer) {
 }
 
 func (s *PracticeServer) createBankPracticeSet(ctx context.Context, uid uuid.UUID, req *practicev1.CreatePracticeSetRequest) (*practicev1.CreatePracticeSetResponse, error) {
-	if s.snapshots == nil {
-		return nil, status.Error(codes.Unavailable, "content snapshot unavailable")
-	}
 	requestID, payload, snapReq, err := bankRequest(req)
 	if err != nil {
 		return nil, err
+	}
+	existing, err := sqlcdb.New(s.pool).GetPracticeSetByBankRequest(ctx, sqlcdb.GetPracticeSetByBankRequestParams{UserID: uid, BankRequestID: pgtype.UUID{Bytes: requestID, Valid: true}})
+	if err == nil {
+		return existingBankPracticeSet(existing, payload)
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return nil, status.Errorf(codes.Internal, "lookup bank request: %v", err)
+	}
+	if s.snapshots == nil {
+		return nil, status.Error(codes.Unavailable, "content snapshot unavailable")
 	}
 	snap, err := s.snapshots.GetContentSnapshot(ctx, uid, snapReq)
 	if err != nil {
@@ -66,12 +73,9 @@ func (s *PracticeServer) createBankPracticeSet(ctx context.Context, uid uuid.UUI
 		return nil, status.Errorf(codes.Internal, "lock bank request: %v", err)
 	}
 	q := sqlcdb.New(tx)
-	existing, err := q.GetPracticeSetByBankRequest(ctx, sqlcdb.GetPracticeSetByBankRequestParams{UserID: uid, BankRequestID: pgtype.UUID{Bytes: requestID, Valid: true}})
+	existing, err = q.GetPracticeSetByBankRequest(ctx, sqlcdb.GetPracticeSetByBankRequestParams{UserID: uid, BankRequestID: pgtype.UUID{Bytes: requestID, Valid: true}})
 	if err == nil {
-		if bankPayloadSame(existing.BankRequestPayload, payload) {
-			return &practicev1.CreatePracticeSetResponse{SetId: existing.ID.String(), Status: statusToProto(existing.Status)}, nil
-		}
-		return nil, status.Error(codes.AlreadyExists, "BANK_REQUEST_CONFLICT")
+		return existingBankPracticeSet(existing, payload)
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return nil, status.Errorf(codes.Internal, "lookup bank request: %v", err)
@@ -137,6 +141,13 @@ func (s *PracticeServer) createBankPracticeSet(ctx context.Context, uid uuid.UUI
 		return nil, status.Errorf(codes.Internal, "commit: %v", err)
 	}
 	return &practicev1.CreatePracticeSetResponse{SetId: set.ID.String(), Status: practicev1.PracticeSetStatus_READY}, nil
+}
+
+func existingBankPracticeSet(existing sqlcdb.PracticeSet, payload []byte) (*practicev1.CreatePracticeSetResponse, error) {
+	if bankPayloadSame(existing.BankRequestPayload, payload) {
+		return &practicev1.CreatePracticeSetResponse{SetId: existing.ID.String(), Status: statusToProto(existing.Status)}, nil
+	}
+	return nil, status.Error(codes.AlreadyExists, "BANK_REQUEST_CONFLICT")
 }
 
 type bankPart struct {
@@ -312,6 +323,7 @@ func (s *PracticeServer) DescribeBankPaper(ctx context.Context, req *practicev1.
 	}
 	return &practicev1.DescribeBankPaperResponse{
 		Title: snap.Paper.Title, SubjectId: snap.SubjectId, TotalScore: snap.Paper.TotalScore, ItemCount: int32(count),
+		DurationSeconds: snap.Paper.DurationMinutes * 60,
 	}, nil
 }
 
@@ -375,14 +387,30 @@ func (s *PracticeServer) ReviewAttempt(ctx context.Context, req *practicev1.Revi
 		}
 		saved = sqlcdb.InsertAttemptReviewRow(updated)
 	}
-	if row.SetStatus == string(sqlcdb.PracticeStatusFINISHED) {
-		counts, err := q.CountSetAttemptsGraded(ctx, sqlcdb.CountSetAttemptsGradedParams{SetID: setID, UserID: student})
-		if err != nil {
-			return nil, status.Errorf(codes.Internal, "rescore: %v", err)
+	if err := q.ApplyAttemptReview(ctx, sqlcdb.ApplyAttemptReviewParams{
+		ID:             attemptID,
+		IsCorrect:      pgtype.Bool{Bool: req.ScoreRatio >= 0.999, Valid: true},
+		GradingComment: pgtype.Text{String: req.Comment, Valid: req.Comment != ""},
+		ScoreRatio:     pgtype.Float8{Float64: req.ScoreRatio, Valid: true},
+	}); err != nil {
+		return nil, status.Errorf(codes.Internal, "apply review: %v", err)
+	}
+	pending, err := q.CountSetPendingAttempts(ctx, setID)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "count pending after review: %v", err)
+	}
+	counts, err := q.CountSetAttemptsGraded(ctx, sqlcdb.CountSetAttemptsGradedParams{SetID: setID, UserID: student})
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "rescore: %v", err)
+	}
+	score := percentScore(counts.Earned, counts.Weight)
+	if pending == 0 {
+		if err := q.FinishPracticeSet(ctx, sqlcdb.FinishPracticeSetParams{ID: setID, Score: score}); err != nil {
+			return nil, status.Errorf(codes.Internal, "finish reviewed set: %v", err)
 		}
-		if err := q.RescoreFinishedSet(ctx, sqlcdb.RescoreFinishedSetParams{ID: setID, Score: percentScore(counts.Earned, counts.Weight)}); err != nil {
-			return nil, status.Errorf(codes.Internal, "rescore set: %v", err)
-		}
+	}
+	if err := q.RescoreFinishedSet(ctx, sqlcdb.RescoreFinishedSetParams{ID: setID, Score: score}); err != nil {
+		return nil, status.Errorf(codes.Internal, "rescore set: %v", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, status.Errorf(codes.Internal, "commit review: %v", err)

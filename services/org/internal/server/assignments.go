@@ -50,6 +50,19 @@ func timeLimitOf(t pgtype.Int4) int32 {
 	return 0
 }
 
+func assignmentTimeLimit(kind string, requested, paperSeconds int32) (int32, error) {
+	if kind != "bank_paper" {
+		return requested, nil
+	}
+	if paperSeconds <= 0 {
+		return 0, errPrecond("CONTENT_UNAVAILABLE", "试卷时长不可用")
+	}
+	if requested > 0 && requested != paperSeconds {
+		return 0, errBadRequest("bank_paper 使用试卷固定时长，time_limit_s 必须一致")
+	}
+	return paperSeconds, nil
+}
+
 // dispatch 为学生逐个创建 KP 练习集（以学生身份调用 practice-svc），把结果写入 assignment_students。
 // 单个学生失败不影响其他人，失败原因记录在 fail_code 供教师查看并可重新派发。
 func (s *OrgServer) dispatch(ctx context.Context, assignmentID uuid.UUID, kpID int64, perMistake int32, timeLimit *int32, students []uuid.UUID) error {
@@ -193,6 +206,7 @@ func (s *OrgServer) CreateAssignment(ctx context.Context, req *orgv1.CreateAssig
 	var paperID pgtype.UUID
 	var paperRev pgtype.Int4
 	var paperTitle pgtype.Text
+	var paperSeconds int32
 	switch kind {
 	case "kp_variant":
 		if _, err := q.GetKpName(ctx, req.KpId); errors.Is(err, pgx.ErrNoRows) {
@@ -216,6 +230,7 @@ func (s *OrgServer) CreateAssignment(ctx context.Context, req *orgv1.CreateAssig
 		paperID = pgtype.UUID{Bytes: paper, Valid: true}
 		paperRev = pgtype.Int4{Int32: req.BankPaperRevision, Valid: true}
 		paperTitle = pgtype.Text{String: desc.Title, Valid: desc.Title != ""}
+		paperSeconds = desc.DurationSeconds
 	default:
 		return nil, errBadRequest("kind 必须是 kp_variant 或 bank_paper")
 	}
@@ -248,12 +263,15 @@ func (s *OrgServer) CreateAssignment(ctx context.Context, req *orgv1.CreateAssig
 	if len(targets) == 0 {
 		return nil, errPrecond("NO_STUDENTS", "班级内没有可布置作业的学生")
 	}
+	limit, err := assignmentTimeLimit(kind, req.TimeLimitS, paperSeconds)
+	if err != nil {
+		return nil, err
+	}
 	var tl pgtype.Int4
 	var tlp *int32
-	if req.TimeLimitS > 0 {
-		tl = pgtype.Int4{Int32: req.TimeLimitS, Valid: true}
-		v := req.TimeLimitS
-		tlp = &v
+	if limit > 0 {
+		tl = pgtype.Int4{Int32: limit, Valid: true}
+		tlp = &limit
 	}
 	offsets := []int16{defaultOffsetHrs}
 	if req.SetReminderOffsets {

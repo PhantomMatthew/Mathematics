@@ -9,6 +9,32 @@ import (
 	"github.com/phantommatthew/mathematics/pkg/subjectprofile"
 )
 
+// Objective is shared by REST submission and the asynchronous sync grader.
+func Objective(profile subjectprofile.Profile, content map[string]any, userAnswer string) (correct, automatic bool) {
+	// 留空即未作答：任何题型都直接判错，不送 LLM。
+	if strings.TrimSpace(userAnswer) == "" {
+		return false, true
+	}
+	answer, _ := content["answer"].(string)
+	answerType, _ := content["answer_type"].(string)
+	var optionKeys []string
+	if options, ok := content["options"].([]any); ok {
+		for _, option := range options {
+			if fields, ok := option.(map[string]any); ok {
+				key, _ := fields["key"].(string)
+				optionKeys = append(optionKeys, key)
+			}
+		}
+	}
+	if !CanAutoGradePart(answerType, profile, answer, optionKeys) {
+		return false, false
+	}
+	if answerType == "program_output" {
+		return EqualProgramOutput(userAnswer, answer), true
+	}
+	return EqualFor(profile, userAnswer, answer, len(optionKeys) > 0), true
+}
+
 // EqualFor preserves language and scientific notation outside legacy math/option answers.
 func EqualFor(profile subjectprofile.Profile, a, b string, hasOptions bool) bool {
 	if profile.Comparison == subjectprofile.MathComparison || (hasOptions && isOptionAnswer(a) && isOptionAnswer(b)) {

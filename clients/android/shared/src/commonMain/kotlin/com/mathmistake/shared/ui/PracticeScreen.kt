@@ -124,6 +124,8 @@ private fun PracticeSetRow(state: AppState, set: PracticeSet) {
         when (set.status) {
             PracticeSetStatus.GENERATING ->
                 Text("生成中…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+            PracticeSetStatus.FAILED ->
+                Text("生成失败，请重新创建套卷", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             else -> TextButton(onClick = { state.openPracticeSet(set.id) }) {
                 Text(if (set.status == PracticeSetStatus.FINISHED) "查看成绩单" else "开始 / 继续作答")
             }
@@ -254,6 +256,8 @@ private fun PracticeSetScreen(state: AppState, detail: PracticeSetDetail, wide: 
             submission != null -> SubmissionScreen(state, detail.set.id, submission!!)
             detail.set.status == PracticeSetStatus.GENERATING ->
                 Text("套卷生成中…（自动刷新）", style = MaterialTheme.typography.bodyMedium)
+            detail.set.status == PracticeSetStatus.FAILED ->
+                Text("套卷生成失败，请重新创建", color = MaterialTheme.colorScheme.error)
             else -> AnsweringScreen(state, detail, wide)
         }
     }
@@ -607,5 +611,6 @@ private fun practiceStatusLabel(status: String): String = when (status) {
     PracticeSetStatus.READY -> "待开始"
     PracticeSetStatus.IN_PROGRESS -> "作答中"
     PracticeSetStatus.FINISHED -> "已完成"
+    PracticeSetStatus.FAILED -> "生成失败"
     else -> status
 }

@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"log"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -22,6 +23,7 @@ import (
 	"github.com/phantommatthew/mathematics/pkg/eventbus"
 	"github.com/phantommatthew/mathematics/pkg/outbox"
 	"github.com/phantommatthew/mathematics/pkg/subjectprofile"
+	"github.com/phantommatthew/mathematics/services/practice/internal/grading"
 	"github.com/phantommatthew/mathematics/services/practice/internal/pipeline"
 	"github.com/phantommatthew/mathematics/services/practice/internal/prompts"
 	"github.com/phantommatthew/mathematics/services/practice/internal/repo/sqlcdb"
@@ -34,6 +36,10 @@ const gradeBatchSize = 8
 // 死信作答由人工复核裁定（graded_by='MANUAL'）或修复故障后重置重排队（runbook 见 §9.4）。
 const maxGradeRetries int16 = 3
 
+// reconcileInterval 未完结套卷巡检的最小间隔。按套卷加锁后并发判分不再产生滞留，
+// 巡检只兜底存量与异常数据，不必随每次判分触发。
+const reconcileInterval = 5 * time.Minute
+
 type Grader struct {
 	pool     *pgxpool.Pool
 	llm      pipeline.LLMClient
@@ -42,6 +48,8 @@ type Grader struct {
 	batchSize int32
 	consumer  eventbus.Consumer // nil = 纯轮询（未配置 Kafka 的部署）
 	subjects  subjectprofile.Provider
+	// lastReconcile 上次巡检时刻（UnixNano）；tick 会被轮询与事件两个 goroutine 并发调用。
+	lastReconcile atomic.Int64
 }
 
 func (g *Grader) WithSubjectProvider(provider subjectprofile.Provider) *Grader {
@@ -89,6 +97,10 @@ func (g *Grader) Run(ctx context.Context) {
 
 func (g *Grader) tick(ctx context.Context) {
 	g.backfillManual(ctx)
+	if last, now := g.lastReconcile.Load(), time.Now().UnixNano(); now-last >= int64(reconcileInterval) &&
+		g.lastReconcile.CompareAndSwap(last, now) {
+		g.reconcileSets(ctx)
+	}
 
 	rows, err := g.gradeBatch(ctx)
 	if err != nil {
@@ -227,11 +239,15 @@ func (g *Grader) gradeOne(ctx context.Context, row sqlcdb.ListPendingAttemptsRow
 	var c map[string]any
 	_ = json.Unmarshal(row.Content, &c)
 	var out gradeOutcome
-	if row.VerifyMethod.String == "BANK" {
+	gradedBy := "LLM"
+	if correct, automatic := grading.Objective(profile, c, row.UserAnswer.String); automatic {
+		out.isCorrect = correct
+		gradedBy = "AUTO"
+	} else if row.VerifyMethod.String == "BANK" {
 		profile = subjectprofile.ResolveForCompetition(profile)
 		out, err = g.gradeBank(ctx, profile, c, row.UserAnswer.String)
 	} else {
-		out, err = g.grade(ctx, profile, strOf(c, "stem_text"), strOf(c, "answer"), strOf(c, "analysis"), row.UserAnswer.String)
+		out, err = g.grade(ctx, profile, questionText(c), strOf(c, "answer"), strOf(c, "analysis"), row.UserAnswer.String)
 	}
 	if err != nil {
 		return err
@@ -246,11 +262,14 @@ func (g *Grader) gradeOne(ctx context.Context, row sqlcdb.ListPendingAttemptsRow
 	defer tx.Rollback(ctx)
 	q := sqlcdb.New(tx)
 
+	if _, err := q.GetPracticeSetForUpdate(ctx, sqlcdb.GetPracticeSetForUpdateParams{ID: row.SetID, UserID: row.UserID}); err != nil {
+		return err
+	}
 	// 条件回写：0 行 = 已被其他实例判过，跳过（防重复发事件导致掌握度重复回灌）
 	n, err := q.GradeAttemptIfPending(ctx, sqlcdb.GradeAttemptIfPendingParams{
 		ID:             row.ID,
 		IsCorrect:      pgtype.Bool{Bool: out.isCorrect, Valid: true},
-		GradedBy:       pgtype.Text{String: "LLM", Valid: true},
+		GradedBy:       pgtype.Text{String: gradedBy, Valid: true},
 		GradingComment: pgtype.Text{String: comment, Valid: comment != ""},
 		ScoreRatio:     pgtype.Float8{Float64: derefFloat(out.scoreRatio), Valid: out.scoreRatio != nil},
 		Rubric:         out.rubricJSON,
@@ -293,6 +312,9 @@ func (g *Grader) markFailed(ctx context.Context, row sqlcdb.ListPendingAttemptsR
 	defer tx.Rollback(ctx)
 	q := sqlcdb.New(tx)
 
+	if _, err := q.GetPracticeSetForUpdate(ctx, sqlcdb.GetPracticeSetForUpdateParams{ID: row.SetID, UserID: row.UserID}); err != nil {
+		return err
+	}
 	res, err := q.MarkAttemptGradeFailed(ctx, sqlcdb.MarkAttemptGradeFailedParams{
 		ID:              row.ID,
 		GradeLastError:  pgtype.Text{String: truncate(cause.Error(), 500), Valid: true},
@@ -318,6 +340,10 @@ func (g *Grader) markFailed(ctx context.Context, row sqlcdb.ListPendingAttemptsR
 // finishSetIfDrained 套卷无活待判作答时完结：分数按已判分作答计（死信不计分母）；
 // 极端情况全灭（无任何已判作答）则分数留 NULL 照常完结，不再阻塞用户。
 func finishSetIfDrained(ctx context.Context, q *sqlcdb.Queries, setID, userID uuid.UUID) error {
+	unanswered, err := q.CountSetUnansweredItems(ctx, setID)
+	if err != nil || unanswered > 0 {
+		return err
+	}
 	pending, err := q.CountSetPendingAttempts(ctx, setID)
 	if err != nil {
 		return err
@@ -346,6 +372,38 @@ func finishSetIfDrained(ctx context.Context, q *sqlcdb.Queries, setID, userID uu
 	return q.RescoreFinishedSet(ctx, sqlcdb.RescoreFinishedSetParams{ID: setID, Score: score})
 }
 
+func (g *Grader) reconcileSets(ctx context.Context) {
+	sets, err := sqlcdb.New(g.pool).ListDrainedPracticeSets(ctx, gradeBatchSize)
+	if err != nil {
+		log.Printf("grader list drained sets: %v", err)
+		return
+	}
+	for _, set := range sets {
+		err := func() error {
+			tx, err := g.pool.Begin(ctx)
+			if err != nil {
+				return err
+			}
+			defer tx.Rollback(ctx)
+			q := sqlcdb.New(tx)
+			locked, err := q.GetPracticeSetForUpdate(ctx, sqlcdb.GetPracticeSetForUpdateParams{ID: set.ID, UserID: set.UserID})
+			if err != nil {
+				return err
+			}
+			if locked.Status != sqlcdb.PracticeStatusREADY && locked.Status != sqlcdb.PracticeStatusINPROGRESS {
+				return nil
+			}
+			if err := finishSetIfDrained(ctx, q, set.ID, set.UserID); err != nil {
+				return err
+			}
+			return tx.Commit(ctx)
+		}()
+		if err != nil {
+			log.Printf("grader reconcile set %s: %v", set.ID, err)
+		}
+	}
+}
+
 func truncate(s string, max int) string {
 	if len(s) <= max {
 		return s
@@ -357,10 +415,7 @@ func (g *Grader) gradeBank(ctx context.Context, profile subjectprofile.Profile, 
 	answerType := strOf(content, "answer_type")
 	provisional := answerType == "proof"
 	rubric := rubricItems(content["rubric"])
-	stem := strOf(content, "stem_text")
-	if prompt := strOf(content, "part_prompt_text"); prompt != "" {
-		stem = strings.TrimSpace(stem + "\n" + prompt)
-	}
+	stem := questionText(content)
 	if len(rubric) == 0 {
 		out, err := g.grade(ctx, profile, stem, strOf(content, "answer"), strOf(content, "analysis"), userAnswer)
 		if err != nil {
@@ -369,7 +424,7 @@ func (g *Grader) gradeBank(ctx context.Context, profile subjectprofile.Profile, 
 		out.provisional = provisional
 		return out, nil
 	}
-	sys, user := prompts.BuildRubricGradeMessages(profile, stem, strOf(content, "part_prompt_text"), strOf(content, "answer"), strOf(content, "analysis"), rubric, userAnswer)
+	sys, user := prompts.BuildRubricGradeMessages(profile, stem, "", strOf(content, "answer"), strOf(content, "analysis"), rubric, userAnswer)
 	raw, _, err := g.llm.Chat(ctx, "grade_answer", "", sys, user, prompts.RubricGradeSchema)
 	if err != nil {
 		return gradeOutcome{}, err
@@ -427,4 +482,21 @@ func strOf(m map[string]any, key string) string {
 		return v
 	}
 	return ""
+}
+
+func questionText(content map[string]any) string {
+	var parts []string
+	for _, key := range []string{"stem_text", "stem_latex", "part_prompt_text", "part_prompt_latex"} {
+		if text := strOf(content, key); strings.TrimSpace(text) != "" {
+			parts = append(parts, text)
+		}
+	}
+	if blocks, ok := content["code_blocks"].([]any); ok {
+		for _, raw := range blocks {
+			if block, ok := raw.(map[string]any); ok {
+				parts = append(parts, strOf(block, "caption"), strOf(block, "language"), strOf(block, "source"))
+			}
+		}
+	}
+	return strings.TrimSpace(strings.Join(parts, "\n"))
 }

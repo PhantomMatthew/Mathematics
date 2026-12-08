@@ -91,6 +91,20 @@ func (q *Queries) CountSetPendingAttempts(ctx context.Context, setID uuid.UUID) 
 	return pending, err
 }
 
+const countSetUnansweredItems = `-- name: CountSetUnansweredItems :one
+SELECT count(*)::bigint FROM practice_items i
+WHERE i.set_id = $1 AND NOT EXISTS (
+    SELECT 1 FROM practice_attempts a WHERE a.item_id = i.id
+)
+`
+
+func (q *Queries) CountSetUnansweredItems(ctx context.Context, setID uuid.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countSetUnansweredItems, setID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const countSetsCreatedToday = `-- name: CountSetsCreatedToday :one
 SELECT count(*)::bigint FROM practice_sets
 WHERE user_id = $1 AND created_at >= CURRENT_DATE
@@ -194,6 +208,43 @@ type GetPracticeSetByBankRequestParams struct {
 
 func (q *Queries) GetPracticeSetByBankRequest(ctx context.Context, arg GetPracticeSetByBankRequestParams) (PracticeSet, error) {
 	row := q.db.QueryRow(ctx, getPracticeSetByBankRequest, arg.UserID, arg.BankRequestID)
+	var i PracticeSet
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Title,
+		&i.Source,
+		&i.SubjectID,
+		&i.Status,
+		&i.TotalCount,
+		&i.TimeLimitS,
+		&i.Score,
+		&i.CreatedAt,
+		&i.FinishedAt,
+		&i.SyncSeq,
+		&i.CheckRequestID,
+		&i.CheckRequestPayload,
+		&i.FirstOpenedAt,
+		&i.BankPaperID,
+		&i.BankPaperRevision,
+		&i.BankRequestID,
+		&i.BankRequestPayload,
+	)
+	return i, err
+}
+
+const getPracticeSetForUpdate = `-- name: GetPracticeSetForUpdate :one
+SELECT id, user_id, title, source, subject_id, status, total_count, time_limit_s, score, created_at, finished_at, sync_seq, check_request_id, check_request_payload, first_opened_at, bank_paper_id, bank_paper_revision, bank_request_id, bank_request_payload FROM practice_sets WHERE id = $1 AND user_id = $2 FOR UPDATE
+`
+
+type GetPracticeSetForUpdateParams struct {
+	ID     uuid.UUID `json:"id"`
+	UserID uuid.UUID `json:"user_id"`
+}
+
+// Acquire before changing attempts, and retain through scoring and commit.
+func (q *Queries) GetPracticeSetForUpdate(ctx context.Context, arg GetPracticeSetForUpdateParams) (PracticeSet, error) {
+	row := q.db.QueryRow(ctx, getPracticeSetForUpdate, arg.ID, arg.UserID)
 	var i PracticeSet
 	err := row.Scan(
 		&i.ID,
@@ -576,6 +627,46 @@ func (q *Queries) InsertPracticeSet(ctx context.Context, arg InsertPracticeSetPa
 		&i.BankRequestPayload,
 	)
 	return i, err
+}
+
+const listDrainedPracticeSets = `-- name: ListDrainedPracticeSets :many
+SELECT s.id, s.user_id FROM practice_sets s
+WHERE s.status IN ('READY', 'IN_PROGRESS')
+  AND EXISTS (SELECT 1 FROM practice_items i WHERE i.set_id = s.id)
+  AND NOT EXISTS (
+    SELECT 1 FROM practice_items i WHERE i.set_id = s.id
+      AND (NOT EXISTS (SELECT 1 FROM practice_attempts a WHERE a.item_id = i.id)
+           OR EXISTS (SELECT 1 FROM practice_attempts a WHERE a.item_id = i.id
+                      AND a.is_correct IS NULL AND a.graded_by IS NULL))
+  )
+ORDER BY s.created_at, s.id
+LIMIT $1
+`
+
+type ListDrainedPracticeSetsRow struct {
+	ID     uuid.UUID `json:"id"`
+	UserID uuid.UUID `json:"user_id"`
+}
+
+// Repair sets stranded by an interrupted or older concurrent grader.
+func (q *Queries) ListDrainedPracticeSets(ctx context.Context, limit int32) ([]ListDrainedPracticeSetsRow, error) {
+	rows, err := q.db.Query(ctx, listDrainedPracticeSets, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListDrainedPracticeSetsRow
+	for rows.Next() {
+		var i ListDrainedPracticeSetsRow
+		if err := rows.Scan(&i.ID, &i.UserID); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listGradingDeadLetters = `-- name: ListGradingDeadLetters :many

@@ -20,6 +20,16 @@ struct PracticeTests {
 
     // MARK: - 模型解码
 
+    @Test("生成失败的套卷可解码且不可作答")
+    func failedSetDecodes() throws {
+        let set = try JSONDecoder().decode(
+            PracticeSet.self,
+            from: Data(#"{"id":"00000000-0000-0000-0000-000000000001","status":"FAILED"}"#.utf8)
+        )
+        #expect(set.status == .failed)
+        #expect(set.status?.isAnswerable == false)
+    }
+
     @Test("判分反馈可选，只有完成且已判分时呈现原始纯文本")
     func gradingFeedbackVisibility() throws {
         let id = UUID()

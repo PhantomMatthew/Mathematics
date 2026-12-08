@@ -303,6 +303,7 @@ class PracticeRepository {
         set: result.set,
         earned: result.earned,
         total: result.total,
+        maxTotal: result.maxTotal,
         items: result.items
             .map((item) {
               final problemId = problemIds[item.itemId] ?? '';

@@ -15,6 +15,7 @@ public struct PracticeSet: Codable, Identifiable, Hashable, Sendable {
         case ready = "READY"
         case inProgress = "IN_PROGRESS"
         case finished = "FINISHED"
+        case failed = "FAILED"
 
         /// 轮询终止态：首次 GET 答题视图会使 READY→IN_PROGRESS（openapi.yaml /practice/sets/{id}），
         /// 两者都表示题目已就绪可进入答题。

@@ -35,6 +35,38 @@ jobs:
       - name: Test
         run: go test ./...
 
+  # 练习域的交卷、判分与收尾回归依赖真实 PostgreSQL；其余包的 smoke 测试仍按需在本地运行。
+  go-practice-db:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: smoke
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      SMOKE_DATABASE_URL: postgres://postgres:postgres@localhost:5432/smoke?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Apply migrations
+        run: |
+          for migration in db/migrations/*.up.sql; do
+            psql -X -q -v ON_ERROR_STOP=1 "$SMOKE_DATABASE_URL" -f "$migration"
+          done
+      - name: Practice database tests
+        run: go test ./services/practice/... -p 1 -count=1
+
   seed:
     runs-on: ubuntu-latest
     steps:

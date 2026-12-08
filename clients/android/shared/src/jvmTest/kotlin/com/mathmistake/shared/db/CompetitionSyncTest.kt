@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 class CompetitionSyncTest {
     @Test
     fun catalogAndBankEntitiesPersistWithSchemaAliases() = runTest {
-        val store = SqlDelightLocalStore(createSyncDatabase())
+        val store = SqlDelightLocalStore(createSyncDatabase(":memory:"))
         store.applyChanges(
             SyncScopes.CATALOG,
             listOf(

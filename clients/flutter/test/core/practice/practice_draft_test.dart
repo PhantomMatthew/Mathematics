@@ -25,7 +25,7 @@ void main() {
     expect(answers[1].durationMs, 150);
     expect(answers[1].attemptId, 'attempt-1');
     expect(answers[2].userAnswer, '');
-    expect(answers[2].attemptId, isNull);
+    expect(answers[2].attemptId, 'attempt-2');
     expect(draft.answeredCount, 2);
 
     draft.answer('item-1', '');
@@ -33,7 +33,8 @@ void main() {
     answers = draft.export(['item-1', 'item-2', 'item-3']);
     expect(answers[0].attemptId, 'attempt-0');
     expect(answers[0].durationMs, 250);
-    expect(nextId, 2);
+    expect(answers[2].attemptId, 'attempt-2');
+    expect(nextId, 3);
 
     expect(draft.tryBeginSubmit(), isTrue);
     expect(draft.tryBeginSubmit(), isFalse);
@@ -44,7 +45,7 @@ void main() {
     expect(draft.isSubmitted, isTrue);
   });
 
-  test('倒计时到零进入过期状态，空白作答不生成 attempt_id', () {
+  test('倒计时到零进入过期状态，空白作答交卷时才生成稳定 attempt_id', () {
     var now = 0;
     var idCalls = 0;
     final draft = PracticeDraft(
@@ -62,7 +63,9 @@ void main() {
     expect(draft.isExpired, isFalse);
     draft.answer('item-1', '   ');
     expect(idCalls, 0);
-    expect(draft.export(['item-1']).single.attemptId, isNull);
+    expect(draft.export(['item-1']).single.attemptId, 'attempt');
+    expect(draft.export(['item-1']).single.attemptId, 'attempt');
+    expect(idCalls, 1);
     now = 2000;
     expect(draft.remainingSeconds, 0);
     expect(draft.isExpired, isTrue);

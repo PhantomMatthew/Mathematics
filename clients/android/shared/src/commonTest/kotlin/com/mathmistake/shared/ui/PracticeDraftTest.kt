@@ -99,27 +99,29 @@ class PracticeDraftTest {
         val first = draft.export(items)
         assertEquals("00000000-0000-4000-8000-000000000000", first[0].attemptId)
         assertEquals("00000000-0000-4000-8000-000000000001", first[1].attemptId)
-        assertNull(first[2].attemptId, "未作答题无 attempt_id")
-        assertEquals(2, ids.next, "改答案不消耗新 id")
+        assertEquals("00000000-0000-4000-8000-000000000002", first[2].attemptId, "未作答题交卷时补生成")
+        assertEquals(3, ids.next, "改答案不消耗新 id")
 
         val second = draft.export(items) // 重试交卷再次组装，id 必须不变
         assertEquals(first[0].attemptId, second[0].attemptId, "多次 export 同一题 id 稳定")
         assertEquals(first[1].attemptId, second[1].attemptId)
+        assertEquals(first[2].attemptId, second[2].attemptId, "留空题重试不产生第二条作答")
         assertNotEquals(first[0].attemptId, first[1].attemptId, "不同题目 id 不同")
     }
 
     @Test
-    fun blankAnswerDoesNotGenerateAttemptId() {
+    fun blankAnswerGetsAttemptIdOnlyOnExport() {
         val clock = FakeClock()
         val ids = FakeIds()
         val draft = PracticeDraft(nowMs = { clock.now }, newAttemptId = ids::generate)
         val items = listOf(item("i1", 1))
 
         draft.answer("i1", "   ") // 空白不算作答
-        assertNull(draft.export(items)[0].attemptId, "空白答案不生成 attempt_id")
-        assertEquals(0, ids.next)
-
-        draft.answer("i1", "B") // 之后真正作答才生成
+        assertEquals(0, ids.next, "空白答案在交卷前不生成 attempt_id")
         assertEquals("00000000-0000-4000-8000-000000000000", draft.export(items)[0].attemptId)
+
+        draft.answer("i1", "B") // 之后真正作答沿用同一 id
+        assertEquals("00000000-0000-4000-8000-000000000000", draft.export(items)[0].attemptId)
+        assertEquals(1, ids.next)
     }
 }

@@ -127,7 +127,22 @@ func (s *OpsServer) RequeueGrading(ctx context.Context, req *practicev1.RequeueG
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "invalid attempt_id")
 	}
-	q := sqlcdb.New(s.pool)
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "begin requeue: %v", err)
+	}
+	defer tx.Rollback(ctx)
+	q := sqlcdb.New(tx)
+	attempt, err := q.GetAttemptForReview(ctx, aid)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, status.Error(codes.NotFound, "attempt not found")
+	}
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "get attempt: %v", err)
+	}
+	if _, err := q.GetPracticeSetForUpdate(ctx, sqlcdb.GetPracticeSetForUpdateParams{ID: attempt.SetID, UserID: attempt.UserID}); err != nil {
+		return nil, status.Errorf(codes.Internal, "lock requeued set: %v", err)
+	}
 	n, err := q.RequeueDeadLetterAttempt(ctx, aid)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "requeue grading: %v", err)
@@ -145,6 +160,9 @@ func (s *OpsServer) RequeueGrading(ctx context.Context, req *practicev1.RequeueG
 			return nil, status.Error(codes.FailedPrecondition, "attempt is not a pending dead letter")
 		}
 		return &practicev1.RequeueGradingResponse{}, nil
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, status.Errorf(codes.Internal, "commit requeue: %v", err)
 	}
 	log.Printf("判分死信已重排队: attempt=%s", aid)
 	return &practicev1.RequeueGradingResponse{}, nil

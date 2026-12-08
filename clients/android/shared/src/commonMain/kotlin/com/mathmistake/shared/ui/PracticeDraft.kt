@@ -12,7 +12,7 @@ import kotlin.time.TimeSource
  *
  * 时长口径：focus() 进入某题开始计时，切走/交卷时结算累加（回看同一题累加多段）。
  *
- * 幂等口径：每题首次产生非空答案时生成一个 attemptId（UUID v4），草稿存续期间
+ * 幂等口径：每题首次产生非空答案或首次交卷时生成一个 attemptId（UUID v4），草稿存续期间
  * 稳定不变，提交重试/双击复用同一 id，服务端按 attempt_id 去重。
  */
 class PracticeDraft(
@@ -49,7 +49,8 @@ class PracticeDraft(
 
     /**
      * 导出交卷列表（顺序按 items 的 seq，由调用方传入排序后的题目）；
-     * 未作答的题 user_answer 为空串，duration_ms 为累计停留时长，attempt_id 为空。
+     * 未作答的题 user_answer 为空串，duration_ms 为累计停留时长；attempt_id 在此补生成并保持稳定，
+     * 重试交卷不会为留空的题产生第二条作答。
      */
     fun export(items: List<PracticeItemView>): List<PracticeAnswer> {
         settleFocused()
@@ -59,7 +60,7 @@ class PracticeDraft(
                 itemId = item.itemId,
                 userAnswer = answers[item.itemId].orEmpty(),
                 durationMs = durationsMs[item.itemId] ?: 0,
-                attemptId = attemptIds[item.itemId],
+                attemptId = attemptIds.getOrPut(item.itemId, newAttemptId),
             )
         }
     }

@@ -8,6 +8,30 @@ RETURNING *;
 -- name: GetPracticeSet :one
 SELECT * FROM practice_sets WHERE id = $1 AND user_id = $2;
 
+-- name: GetPracticeSetForUpdate :one
+-- Acquire before changing attempts, and retain through scoring and commit.
+SELECT * FROM practice_sets WHERE id = $1 AND user_id = $2 FOR UPDATE;
+
+-- name: CountSetUnansweredItems :one
+SELECT count(*)::bigint FROM practice_items i
+WHERE i.set_id = $1 AND NOT EXISTS (
+    SELECT 1 FROM practice_attempts a WHERE a.item_id = i.id
+);
+
+-- name: ListDrainedPracticeSets :many
+-- Repair sets stranded by an interrupted or older concurrent grader.
+SELECT s.id, s.user_id FROM practice_sets s
+WHERE s.status IN ('READY', 'IN_PROGRESS')
+  AND EXISTS (SELECT 1 FROM practice_items i WHERE i.set_id = s.id)
+  AND NOT EXISTS (
+    SELECT 1 FROM practice_items i WHERE i.set_id = s.id
+      AND (NOT EXISTS (SELECT 1 FROM practice_attempts a WHERE a.item_id = i.id)
+           OR EXISTS (SELECT 1 FROM practice_attempts a WHERE a.item_id = i.id
+                      AND a.is_correct IS NULL AND a.graded_by IS NULL))
+  )
+ORDER BY s.created_at, s.id
+LIMIT $1;
+
 -- name: ListPracticeSets :many
 -- 首页（无游标）；id 作次序 tiebreak 保证与游标页一致的全序。
 -- include_bank 为 false 时不返回题库套卷。

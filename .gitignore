@@ -59,3 +59,6 @@ secrets/
 # 工具/本地状态
 .mimosa/
 .devstack/
+.agents/
+.tasks/
+skills-lock.json

@@ -91,6 +91,13 @@ func (s *PracticeServer) processAttemptMutation(ctx context.Context, uid uuid.UU
 	}
 	defer tx.Rollback(ctx)
 	tq := sqlcdb.New(tx)
+	item, err := tq.GetSetItem(ctx, itemID)
+	if err != nil || item.ProblemID != problemID {
+		return attemptErrResult(m, "VALIDATION_FAILED", "unknown item_id or mismatched problem_id")
+	}
+	if _, err := tq.GetPracticeSetForUpdate(ctx, sqlcdb.GetPracticeSetForUpdateParams{ID: item.SetID, UserID: uid}); err != nil {
+		return attemptErrResult(m, "VALIDATION_FAILED", "practice set unavailable")
+	}
 
 	var result *practicev1.MutationResult
 	attempt, err := tq.InsertAttemptFromSync(ctx, sqlcdb.InsertAttemptFromSyncParams{

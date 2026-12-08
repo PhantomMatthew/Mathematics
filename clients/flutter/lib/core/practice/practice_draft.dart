@@ -64,7 +64,8 @@ class PracticeDraft {
             itemId: itemId,
             userAnswer: _answers[itemId] ?? '',
             durationMs: _durationsMs[itemId] ?? 0,
-            attemptId: _attemptIds[itemId],
+            // 留空的题也带稳定 ID：离线同步据此得知整卷已交，重试不产生重复作答。
+            attemptId: _attemptIds.putIfAbsent(itemId, _attemptIdGenerator),
           ),
         )
         .toList(growable: false);

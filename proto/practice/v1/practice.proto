@@ -43,6 +43,7 @@ enum PracticeSetStatus {
   READY = 2;
   IN_PROGRESS = 3;
   FINISHED = 4;
+  FAILED = 5; // 生成任务全部失败的终态，不可作答
 }
 
 message PracticeSet {
@@ -166,8 +167,8 @@ message SubmitAnswersRequest {
 }
 
 message SubmitAnswersResponse {
-  int32 graded_auto = 1;
-  int32 pending_llm = 2;
+  int32 graded_auto = 1; // 本次请求新判分的客观题数
+  int32 pending_llm = 2; // 整套卷当前仍待判分的作答数（不限本次请求）
   double preliminary_score = 3;
 }
 

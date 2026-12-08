@@ -32,7 +32,13 @@ enum PracticePolling {
     /// 生成超时（服务端卡 GENERATING）：达到最大轮询次数后抛出，由调用方提示
     enum PollingError: Error, Equatable, LocalizedError {
         case generatingTimeout
-        var errorDescription: String? { "套卷生成超时，请稍后重试" }
+        case generationFailed
+        var errorDescription: String? {
+            switch self {
+            case .generatingTimeout: "套卷生成超时，请稍后重试"
+            case .generationFailed: "套卷生成失败，请重新创建"
+            }
+        }
     }
 
     /// 默认轮询上限：120 次 × 2.5s ≈ 5 分钟（生成链路 LLM 耗时的合理上界）
@@ -53,6 +59,9 @@ enum PracticePolling {
             let detail = try await service.set(id: setID)
             await onUpdate(detail)
             let status = detail.set.status ?? .generating
+            if status == .failed {
+                throw PollingError.generationFailed
+            }
             if status.isAnswerable || status == .finished {
                 return detail
             }
@@ -612,6 +621,8 @@ private struct PracticeSetRow: View {
             Text("作答中").foregroundStyle(.orange)
         case .finished:
             Text("已完成").foregroundStyle(.green)
+        case .failed:
+            Text("生成失败").foregroundStyle(.red)
         case nil:
             EmptyView()
         }

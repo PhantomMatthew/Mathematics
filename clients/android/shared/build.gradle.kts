@@ -78,3 +78,10 @@ sqldelight {
         }
     }
 }
+
+// 测试不得读写真实用户目录（desktop 的库、草稿与令牌都落在 ~/.mathmistakes）。
+tasks.withType<Test>().configureEach {
+    val home = layout.buildDirectory.dir("test-home")
+    doFirst { home.get().asFile.apply { deleteRecursively(); mkdirs() } }
+    systemProperty("user.home", home.get().asFile.absolutePath)
+}

@@ -86,6 +86,7 @@ const (
 	PracticeSetStatus_READY                           PracticeSetStatus = 2
 	PracticeSetStatus_IN_PROGRESS                     PracticeSetStatus = 3
 	PracticeSetStatus_FINISHED                        PracticeSetStatus = 4
+	PracticeSetStatus_FAILED                          PracticeSetStatus = 5 // 生成任务全部失败的终态，不可作答
 )
 
 // Enum value maps for PracticeSetStatus.
@@ -96,6 +97,7 @@ var (
 		2: "READY",
 		3: "IN_PROGRESS",
 		4: "FINISHED",
+		5: "FAILED",
 	}
 	PracticeSetStatus_value = map[string]int32{
 		"PRACTICE_SET_STATUS_UNSPECIFIED": 0,
@@ -103,6 +105,7 @@ var (
 		"READY":                           2,
 		"IN_PROGRESS":                     3,
 		"FINISHED":                        4,
+		"FAILED":                          5,
 	}
 )
 
@@ -1228,8 +1231,8 @@ func (x *SubmitAnswersRequest) GetAnswers() []*Answer {
 
 type SubmitAnswersResponse struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
-	GradedAuto       int32                  `protobuf:"varint,1,opt,name=graded_auto,json=gradedAuto,proto3" json:"graded_auto,omitempty"`
-	PendingLlm       int32                  `protobuf:"varint,2,opt,name=pending_llm,json=pendingLlm,proto3" json:"pending_llm,omitempty"`
+	GradedAuto       int32                  `protobuf:"varint,1,opt,name=graded_auto,json=gradedAuto,proto3" json:"graded_auto,omitempty"` // 本次请求新判分的客观题数
+	PendingLlm       int32                  `protobuf:"varint,2,opt,name=pending_llm,json=pendingLlm,proto3" json:"pending_llm,omitempty"` // 整套卷当前仍待判分的作答数（不限本次请求）
 	PreliminaryScore float64                `protobuf:"fixed64,3,opt,name=preliminary_score,json=preliminaryScore,proto3" json:"preliminary_score,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -2526,14 +2529,16 @@ const file_practice_v1_practice_proto_rawDesc = "" +
 	"\x06MANUAL\x10\x01\x12\x06\n" +
 	"\x02KP\x10\x02\x12\t\n" +
 	"\x05SMART\x10\x03\x12\b\n" +
-	"\x04BANK\x10\x04*r\n" +
+	"\x04BANK\x10\x04*~\n" +
 	"\x11PracticeSetStatus\x12#\n" +
 	"\x1fPRACTICE_SET_STATUS_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
 	"GENERATING\x10\x01\x12\t\n" +
 	"\x05READY\x10\x02\x12\x0f\n" +
 	"\vIN_PROGRESS\x10\x03\x12\f\n" +
-	"\bFINISHED\x10\x042\xe8\a\n" +
+	"\bFINISHED\x10\x04\x12\n" +
+	"\n" +
+	"\x06FAILED\x10\x052\xe8\a\n" +
 	"\x0fPracticeService\x12b\n" +
 	"\x11CreatePracticeSet\x12%.practice.v1.CreatePracticeSetRequest\x1a&.practice.v1.CreatePracticeSetResponse\x12Y\n" +
 	"\x0eGetPracticeSet\x12\".practice.v1.GetPracticeSetRequest\x1a#.practice.v1.GetPracticeSetResponse\x12_\n" +

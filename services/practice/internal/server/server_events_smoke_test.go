@@ -193,8 +193,8 @@ func TestSubmitAnswersIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("重复提交: %v", err)
 	}
-	if resp2.GradedAuto != 0 || resp2.PendingLlm != 0 {
-		t.Fatalf("重复提交应全部跳过: graded_auto=%d pending_llm=%d", resp2.GradedAuto, resp2.PendingLlm)
+	if resp2.GradedAuto != 0 || resp2.PendingLlm != 1 {
+		t.Fatalf("重复提交不应重判，但仍应报告待判作答: graded_auto=%d pending_llm=%d", resp2.GradedAuto, resp2.PendingLlm)
 	}
 	var attempts, events int
 	if err := pool.QueryRow(ctx,

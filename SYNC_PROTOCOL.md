@@ -256,6 +256,8 @@ Pull 同样不得覆盖仍有 PENDING/FAILED mutation 的本地实体或复活�
 | catalog 三表 | ❌ | （仅下行） | — | 全局版本号 |
 | competition_track / competition_node / competition_edge | ❌ | （仅下行） | — | 见 §5.3；与课内知识点按 `track_id` 互斥 |
 
+离线交卷须为套卷内**每道题**上行一条 `practice_attempt`，留空的题 `user_answer` 为空串、`mutation_id` 与在线交卷的 `attempt_id` 相同。服务端在每题都有作答且无待判作答时才完结套卷；空白作答直接判错。上行作答与 REST 交卷使用同一套判分规则，客观题不经 LLM。`item_id` 必须属于本人套卷且与 `problem_id` 对应，否则返回 `VALIDATION_FAILED`。
+
 `practice_attempts.grading_comment` 不进入 sync 下行 payload（包括已完结套卷），以免判分中的简评提前泄露答案。判分简评只通过已完结套卷的 `GetResult` / REST 成绩单可选纯文本字段 `grading_comment` 获取，旧客户端和旧记录保持兼容。
 
 > 注意：**「创建练习套卷」「请求生成变式题」不是同步行为**，是即时 REST 调用（需要网络，返回 task_id），结果经 sync 下行到本地。离线时这些入口置灰。

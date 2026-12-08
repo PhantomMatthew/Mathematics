@@ -565,6 +565,15 @@ routes:
 
 判分：客观题字符串比对即时出分；主观题留 `is_correct=NULL`，由判分 worker（practice-svc `internal/worker/grader.go`）轮询捞取，经 `grade_answer` 任务 LLM 判分（输出 is_correct + 简评），回写、`practice.graded` 事件、套卷完结算分同一事务；并发安全靠条件回写（`WHERE is_correct IS NULL`），重复判分不重复发事件。判分结果回灌 `review_plans`（见 §8.4）。
 
+判分与收尾的一致性约束：
+
+- **同一套判分规则**：REST 交卷与 `practice_data` 同步上行的作答共用 `grading.Objective`。同步上行的作答先入队，判分 worker 对客观题（选择、数值、程序输出等）直接比对并记 `graded_by='AUTO'`，不调用 LLM；只有主观题才进入 LLM。交给 LLM 的题面包含题干与小问的文字、LaTeX 以及代码块。
+- **按套卷串行收尾**：交卷、同步上行、判分回写、死信、人工评分与死信重排队都先对 `practice_sets` 行加 `FOR UPDATE`，再改作答并判断是否完结；并发判完最后几道题不会互相看不到对方而漏掉收尾。
+- **完结条件看库内状态**：套卷每道题都有作答且没有待判作答才完结。`SubmitAnswersResponse.pending_llm` 是整套卷当前仍待判的作答数，不是本次请求新增的数量，因此重试交卷不会把仍有待判主观题的套卷提前完结；`graded_auto` 仍只计本次新判的客观题。
+- **留空即交卷**：客户端交卷时为留空的题也提交一条空作答并带稳定 `attempt_id`（Flutter 同时写入离线队列），服务端据此得知整卷已交；空白作答任何题型都直接判错（`AUTO`），不送 LLM。仍在同步途中的套卷不会被提前完结。
+- **巡检兜底**：判分 worker 至多每 5 分钟巡检一次已满足完结条件却仍未完结的套卷并补收尾（迁移 `000054` 提供所需索引）。
+- **生成失败可见**：`PracticeSetStatus.FAILED` 经 gRPC、REST 与同步下行透传，客户端据此停止等待并提示重新创建。
+
 判分简评持久化到 `practice_attempts.grading_comment`（可空文本），与 `is_correct` / `graded_by` 同次条件回写，重复 grader 不得覆盖首个结果或简评。仅套卷 `FINISHED` 且作答实际已判分时，通过 `GetResult` / REST 成绩单的可选 `grading_comment` 纯文本字段返回；客户端应按文本展示，不作为 HTML。空简评、旧记录、客观题与未判作答兼容字段缺省。简评刻意不进入 attempt sync payload，避免在套卷完结前泄露解答；成绩单须从结果接口获取。
 
 #### 过程分/部分分判分（迁移 `000026`）

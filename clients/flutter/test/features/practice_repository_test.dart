@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:math_mistakes/core/models/mistake.dart';
 import 'package:math_mistakes/core/models/practice.dart';
 import 'package:math_mistakes/core/models/sync.dart';
+import 'package:math_mistakes/core/practice/practice_draft.dart';
 import 'package:math_mistakes/data/repository/practice_repository.dart';
 
 import 'test_doubles.dart';
@@ -123,6 +124,12 @@ void main() {
       ),
       throwsA(isA<TimeoutException>()),
     );
+    harness.api.getPracticeSetHandler = (id) async =>
+        _detail(id, status: 'FAILED');
+    await expectLater(
+      harness.repository.practice.waitForPracticeSet('failed-set'),
+      throwsA(isA<PracticeException>()),
+    );
 
     final sleepStarted = Completer<void>();
     final unfinished = Completer<void>();
@@ -194,6 +201,54 @@ void main() {
     });
   });
 
+  test('在线交卷失败时，留空的题也进入离线队列以便服务端判断整卷已交', () async {
+    final harness = AppWidgetHarness(sleeper: (_) async {});
+    harness.api.submitPracticeError = StateError('offline');
+    final detail = PracticeSetDetail(
+      set: PracticeSet(id: 'set-1', status: 'READY', totalCount: 2),
+      items: const [
+        PracticeItemView(
+          itemId: 'item-1',
+          problem: PracticeProblemView(id: 'problem-1'),
+        ),
+        PracticeItemView(
+          itemId: 'item-2',
+          problem: PracticeProblemView(id: 'problem-2'),
+        ),
+      ],
+    );
+    var nextId = 0;
+    final draft = PracticeDraft(
+      nowMs: () => 0,
+      attemptIdGenerator: () => 'attempt-${nextId++}',
+    )..answer('item-1', 'A');
+
+    for (var attempt = 0; attempt < 2; attempt += 1) {
+      await expectLater(
+        harness.repository.practice.submitPracticeAnswers(
+          detail,
+          draft.export(['item-1', 'item-2']),
+        ),
+        throwsA(
+          isA<PracticeSubmissionException>().having(
+            (error) => error.queued,
+            'queued',
+            isTrue,
+          ),
+        ),
+      );
+    }
+
+    final queued = await harness.store.pendingMutations(
+      SyncScopes.practiceData,
+    );
+    expect(queued.map((mutation) => mutation.payload!['item_id']), [
+      'item-1',
+      'item-2',
+    ]);
+    expect(queued.last.payload!['user_answer'], '');
+  });
+
   test('practice_data 离线只读缓存可回退，未 FINISHED 不返回答案成绩', () async {
     final harness = AppWidgetHarness();
     await _seedCache(harness);
@@ -224,10 +279,13 @@ void main() {
     );
   });
 
-  test('在线结果缺 problem.id 时用答题详情补全举报所需 ID', () async {
+  test('补全在线结果 problem.id 时保留题库加权分母', () async {
     final harness = AppWidgetHarness();
     harness.api.getPracticeResultHandler = (id) async => PracticeSetResult(
-      set: PracticeSet(id: id, status: 'FINISHED'),
+      set: PracticeSet(id: id, status: 'FINISHED', source: 'BANK'),
+      earned: 70,
+      total: 2,
+      maxTotal: 100,
       items: [
         PracticeResultItem(
           itemId: 'item-1',
@@ -242,6 +300,7 @@ void main() {
     final result = await harness.repository.practice.getPracticeResult('set-1');
 
     expect(result.items.single.problem.id, 'problem-1');
+    expect(result.maxTotal, 100);
   });
 }
 

@@ -240,6 +240,7 @@ object PracticeSetStatus {
     const val READY = "READY"
     const val IN_PROGRESS = "IN_PROGRESS"
     const val FINISHED = "FINISHED"
+    const val FAILED = "FAILED"
 }
 
 /** 套卷来源：MANUAL 手选错题 / KP 按知识点 / SMART 智能组卷。 */

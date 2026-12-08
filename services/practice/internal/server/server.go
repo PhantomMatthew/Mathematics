@@ -578,6 +578,13 @@ func (s *PracticeServer) SubmitAnswers(ctx context.Context, req *practicev1.Subm
 	defer tx.Rollback(ctx)
 	q := sqlcdb.New(tx)
 
+	set, err = q.GetPracticeSetForUpdate(ctx, sqlcdb.GetPracticeSetForUpdateParams{ID: setID, UserID: uid})
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "lock set: %v", err)
+	}
+	if set.Status != sqlcdb.PracticeStatusREADY && set.Status != sqlcdb.PracticeStatusINPROGRESS {
+		return nil, status.Errorf(codes.FailedPrecondition, "SET_NOT_SUBMITTABLE: 套卷状态 %s 不可交卷", set.Status)
+	}
 	var gradedAuto, pendingLLM int32
 	for _, ans := range req.Answers {
 		itemID, err := uuid.Parse(ans.ItemId)
@@ -612,25 +619,11 @@ func (s *PracticeServer) SubmitAnswers(ctx context.Context, req *practicev1.Subm
 		// 客观题即时判分；主观题留 NULL，由判分 worker 异步处理
 		// （internal/worker/grader.go：回写 + practice.graded 事件 + 完结套卷同一事务）
 		content := mustJSON(item.Content)
-		stdAnswer := strOf(content, "answer")
 		profile, ok := subjects[item.SubjectID.Int16]
 		if !item.SubjectID.Valid || !ok {
 			return nil, status.Error(codes.FailedPrecondition, "submission subject changed")
 		}
-		var optionKeys []string
-		if options, ok := content["options"].([]any); ok {
-			for _, option := range options {
-				if fields, ok := option.(map[string]any); ok {
-					optionKeys = append(optionKeys, strOf(fields, "key"))
-				}
-			}
-		}
-		answerType := strOf(content, "answer_type")
-		if grading.CanAutoGradePart(answerType, profile, stdAnswer, optionKeys) {
-			correct := grading.EqualFor(profile, ans.UserAnswer, stdAnswer, len(optionKeys) > 0)
-			if answerType == "program_output" {
-				correct = grading.EqualProgramOutput(ans.UserAnswer, stdAnswer)
-			}
+		if correct, automatic := grading.Objective(profile, content, ans.UserAnswer); automatic {
 			if err := q.UpdateAttemptGrading(ctx, sqlcdb.UpdateAttemptGradingParams{
 				ID:        attemptID,
 				IsCorrect: pgtype.Bool{Bool: correct, Valid: true},
@@ -669,7 +662,11 @@ func (s *PracticeServer) SubmitAnswers(ctx context.Context, req *practicev1.Subm
 	if denom > 0 {
 		score = counts.Earned / denom * 100
 	}
-	if pendingLLM == 0 && counts.Graded > 0 {
+	pending, err := q.CountSetPendingAttempts(ctx, setID)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "count pending attempts: %v", err)
+	}
+	if pending == 0 && counts.Graded > 0 {
 		if err := q.FinishPracticeSet(ctx, sqlcdb.FinishPracticeSetParams{
 			ID: setID, Score: pgtype.Float4{Float32: float32(score), Valid: true},
 		}); err != nil {
@@ -696,7 +693,7 @@ func (s *PracticeServer) SubmitAnswers(ctx context.Context, req *practicev1.Subm
 
 	return &practicev1.SubmitAnswersResponse{
 		GradedAuto:       gradedAuto,
-		PendingLlm:       pendingLLM,
+		PendingLlm:       int32(pending),
 		PreliminaryScore: score,
 	}, nil
 }
@@ -941,6 +938,8 @@ func statusToProto(s sqlcdb.PracticeStatus) practicev1.PracticeSetStatus {
 		return practicev1.PracticeSetStatus_IN_PROGRESS
 	case sqlcdb.PracticeStatusFINISHED:
 		return practicev1.PracticeSetStatus_FINISHED
+	case sqlcdb.PracticeStatusFAILED:
+		return practicev1.PracticeSetStatus_FAILED
 	}
 	return practicev1.PracticeSetStatus_PRACTICE_SET_STATUS_UNSPECIFIED
 }

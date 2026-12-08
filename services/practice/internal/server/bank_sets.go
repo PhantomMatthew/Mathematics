@@ -363,6 +363,9 @@ func (s *PracticeServer) ReviewAttempt(ctx context.Context, req *practicev1.Revi
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "load attempt: %v", err)
 	}
+	if _, err := q.GetPracticeSetForUpdate(ctx, sqlcdb.GetPracticeSetForUpdateParams{ID: setID, UserID: student}); err != nil {
+		return nil, status.Errorf(codes.Internal, "lock reviewed set: %v", err)
+	}
 	var saved sqlcdb.InsertAttemptReviewRow
 	if req.ExpectedVersion == 0 {
 		saved, err = q.InsertAttemptReview(ctx, sqlcdb.InsertAttemptReviewParams{

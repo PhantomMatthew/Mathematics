@@ -2025,9 +2025,9 @@ paths:
                     required: [item_id, user_answer]
                     properties:
                       item_id:      { type: string, format: uuid }
-                      user_answer:  { type: string }
+                      user_answer:  { type: string, description: 留空的题提交空串，直接判错，不进入 LLM 判分 }
                       duration_ms:  { type: integer }
-                      attempt_id:   { type: string, format: uuid, description: 客户端作答 UUID，幂等锚点；重试/双击复用同一 id，服务端去重 }
+                      attempt_id:   { type: string, format: uuid, description: 客户端作答 UUID，幂等锚点；重试/双击复用同一 id，服务端去重。留空的题同样应带稳定 id }
       responses:
         '200':
           description: 判分概况（主观题 pending）
@@ -2036,8 +2036,8 @@ paths:
               schema:
                 type: object
                 properties:
-                  graded_auto:   { type: integer }
-                  pending_llm:   { type: integer }
+                  graded_auto:   { type: integer, description: 本次请求新判分的客观题数；重试时已入库的作答不重复计数 }
+                  pending_llm:   { type: integer, description: 整套卷当前仍待判分的作答数（不限本次请求）；大于 0 时套卷未完结，重试交卷不会因此提前出分 }
                   preliminary_score: { type: number }
 
   /practice/sets/{id}/result:
@@ -3710,7 +3710,7 @@ components:
         title:        { type: string }
         source:       { type: string, enum: [MANUAL, KP, SMART, BANK] }
         subject_id:   { type: integer }
-        status:       { type: string, enum: [GENERATING, READY, IN_PROGRESS, FINISHED] }
+        status:       { type: string, enum: [GENERATING, READY, IN_PROGRESS, FINISHED, FAILED] }
         total_count:  { type: integer }
         time_limit_s: { type: integer, nullable: true }
         score:        { type: number, nullable: true, description: '0~100，加权得分率 = Σ(权重 × 有效得分率) / Σ权重 × 100。权重缺省为 1。有效得分率优先取人工评分。' }

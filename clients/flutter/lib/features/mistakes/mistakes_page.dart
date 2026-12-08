@@ -260,6 +260,7 @@ class _MistakesPageState extends State<MistakesPage> {
                 width: 160,
                 child: DropdownButtonFormField<int>(
                   key: const ValueKey('mistakeKnowledgePointFilter'),
+                  isExpanded: true,
                   initialValue: selectedKnowledgePointId,
                   decoration: const InputDecoration(
                     labelText: '知识点',

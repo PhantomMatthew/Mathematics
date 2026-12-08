@@ -10,6 +10,29 @@ import 'package:math_mistakes/data/db/memory_local_store.dart';
 import 'test_doubles.dart';
 
 void main() {
+  testWidgets('长知识点名称不会导致筛选下拉框横向溢出', (tester) async {
+    _useSurface(tester);
+    final harness = AppWidgetHarness();
+    const longName = '用于验证狭窄布局中超长知识点名称能够正确省略显示的测试知识点';
+    await harness.store.applyChanges(SyncScopes.catalog, [
+      _change(1, 'subject', '1', const Subject(id: 1, name: '数学').toJson()),
+      _change(
+        2,
+        'knowledge_point',
+        '11',
+        const KnowledgePoint(id: 11, subjectId: 1, name: longName).toJson(),
+      ),
+    ], 2);
+    await _pumpApp(tester, harness);
+
+    await tester.tap(find.byKey(const ValueKey('mistakeKnowledgePointFilter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(longName));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('标签管理可新建编辑自定义标签，系统预置只读', (tester) async {
     _useSurface(tester);
     final harness = AppWidgetHarness();

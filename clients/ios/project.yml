@@ -8,7 +8,7 @@ options:
 # 本地 SwiftPM 包：核心层 MistakeClientCore（Models / ReviewEngine / APIClient / SyncEngine）
 packages:
   MistakeClient:
-    path: ./
+    path: "."  # XcodeGen 会将 ./ 生成为文件系统根目录 /
   SwiftMath:
     url: https://github.com/mgriebling/SwiftMath.git
     from: 1.7.3
@@ -36,7 +36,7 @@ targets:
       path: App/iOS/Info.plist
       properties:
         CFBundleName: MistakeApp
-        CFBundleDisplayName: 错题本
+        CFBundleDisplayName: 学而时习
         UILaunchScreen: { }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # 拍照录入（Capture 模块）需要相机权限
@@ -50,6 +50,8 @@ targets:
         MistakeAPIBaseURL: $(MISTAKE_API_BASE_URL)
     entitlements:
       path: App/iOS/MistakeApp.entitlements
+      properties:
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.phantommatthew.mistake.ios
@@ -71,8 +73,8 @@ targets:
     info:
       path: App/macOS/Info.plist
       properties:
-        CFBundleName: MistakeAppMac
-        CFBundleDisplayName: 错题本
+        CFBundleName: 学而时习
+        CFBundleDisplayName: 学而时习
         LSMinimumSystemVersion: "13.0"
         NSPrincipalClass: NSApplication
         # 网关地址（同 iOS target；xcconfig 注入 MISTAKE_API_BASE_URL）
@@ -80,3 +82,37 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.phantommatthew.mistake.macos
+
+  # macOS 界面（学而时习）的逻辑与渲染测试：以 MistakeAppMac 为宿主
+  MistakeAppMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - Tests/MacAppTests
+    dependencies:
+      - target: MistakeAppMac
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phantommatthew.mistake.macos.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+# 显式声明 scheme：只给某个 target 写 scheme 会让 XcodeGen 不再为其余 target 自动生成
+schemes:
+  MistakeApp:
+    build:
+      targets:
+        MistakeApp: all
+    run:
+      config: Debug
+  MistakeAppMac:
+    build:
+      targets:
+        MistakeAppMac: all
+        MistakeAppMacTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - MistakeAppMacTests

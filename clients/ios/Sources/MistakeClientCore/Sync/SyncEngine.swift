@@ -23,6 +23,18 @@ public enum SyncError: Error, Equatable, Sendable {
     case transport(String)
 }
 
+extension SyncError: LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .cursorExpired(let seq): "同步游标已过期（最早可用序列 \(seq)）"
+        case .tokenExpired: "登录已过期"
+        case .rateLimited(let sec): "请求过于频繁" + (sec.map { "，\($0) 秒后重试" } ?? "")
+        case .serverError(let status): "服务端错误（HTTP \(status)）"
+        case .transport(let message): "网络错误：\(message)"
+        }
+    }
+}
+
 /// syncAll 的单 scope 失败汇总：单 scope 失败不中断其余 scope，
 /// 全部跑完后统一抛出（调度层只记日志，下轮重试）。
 public struct SyncAllError: Error, Sendable {

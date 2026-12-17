@@ -487,8 +487,7 @@ extension AppEnvironment {
     ///
     /// 启动流程：access 有效直接进首页；refresh 有效则先静默恢复，其余情况回登录页。
     /// 恢复期间不启动同步，避免与 401 刷新竞争。
-    static func live(baseURL: URL = defaultBaseURL()) -> AppEnvironment {
-        let tokenStore = KeychainTokenStore()
+    static func live(baseURL: URL = defaultBaseURL(), tokenStore: TokenStore = KeychainTokenStore(), localStore: GRDBLocalStore? = nil) -> AppEnvironment {
 
         // APIClient 与 AuthSession 互相依赖（client 需要 token 回调，session 需要 client.refresh），
         // 用 box 先建 client 再回填 session。
@@ -514,7 +513,7 @@ extension AppEnvironment {
 
         // 本地库打不开按 §8.3 删库重建（游标随新库归零触发全量重拉），
         // 重建仍失败才是不可恢复启动故障
-        let store = try! GRDBLocalStore.makeDefaultWithRecovery()
+        let store = localStore ?? (try! GRDBLocalStore.makeDefaultWithRecovery())
         let engine = SyncEngine(store: store, api: client)
         final class EnvironmentBox: @unchecked Sendable { var env: AppEnvironment? }
         let envBox = EnvironmentBox()

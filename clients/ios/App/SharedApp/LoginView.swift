@@ -83,11 +83,10 @@ final class LoginViewModel: ObservableObject {
     /// 60s 重发间隔（openapi.yaml /auth/sms-code）
     private func startCountdown() {
         countdown = 60
-        Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] timer in
-            Task { @MainActor in
-                guard let self else { timer.invalidate(); return }
-                self.countdown -= 1
-                if self.countdown <= 0 { timer.invalidate() }
+        Task { [weak self] in
+            while let remaining = self?.countdown, remaining > 0 {
+                do { try await Task.sleep(for: .seconds(1)) } catch { return }
+                self?.countdown = remaining - 1
             }
         }
     }

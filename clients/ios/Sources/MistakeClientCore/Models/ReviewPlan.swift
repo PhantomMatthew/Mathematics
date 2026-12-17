@@ -39,6 +39,21 @@ public struct ReviewPlan: Codable, Identifiable, Hashable, Sendable {
         self.mastery = mastery
     }
 
+    /// 服务端用 protojson 下发：值为 0 的字段（review_count / lapse_count 等）整个省略，
+    /// 所以这些计数缺省按 0 读，否则新建的复习计划整条解不出来。
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        mistakeID = try c.decode(UUID.self, forKey: .mistakeID)
+        nextReviewAt = try c.decode(Date.self, forKey: .nextReviewAt)
+        intervalDays = try c.decodeIfPresent(Double.self, forKey: .intervalDays) ?? 0
+        easeFactor = try c.decodeIfPresent(Double.self, forKey: .easeFactor) ?? 2.5
+        reviewCount = try c.decodeIfPresent(Int.self, forKey: .reviewCount) ?? 0
+        lapseCount = try c.decodeIfPresent(Int.self, forKey: .lapseCount) ?? 0
+        consecutiveRemembered = try c.decodeIfPresent(Int.self, forKey: .consecutiveRemembered)
+        mastery = try c.decodeIfPresent(Mastery.self, forKey: .mastery)
+    }
+
     enum CodingKeys: String, CodingKey {
         case id
         case mistakeID = "mistake_id"

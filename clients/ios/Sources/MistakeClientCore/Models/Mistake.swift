@@ -154,6 +154,29 @@ public struct Mistake: Codable, Identifiable, Hashable, Sendable {
         self.updatedAt = updatedAt
     }
 
+    /// 服务端下行 payload 由 protojson 生成，int64 数组（kp_ids）以字符串形式出现；
+    /// 本地回写的 payload 是数字。两种都要能读，否则带知识点的错题整条被读路径丢弃。
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        subjectID = try c.decode(Int.self, forKey: .subjectID)
+        content = try c.decodeIfPresent(MistakeContent.self, forKey: .content) ?? MistakeContent()
+        mastery = try c.decodeIfPresent(Mastery.self, forKey: .mastery)
+        ocrStatus = try c.decodeIfPresent(OCRStatus.self, forKey: .ocrStatus)
+        source = try c.decodeIfPresent(String.self, forKey: .source)
+        difficulty = try c.decodeIfPresent(Int.self, forKey: .difficulty)
+        tagIDs = try c.decodeIfPresent([UUID].self, forKey: .tagIDs)
+        if let numbers = try? c.decodeIfPresent([Int64].self, forKey: .kpIDs) {
+            kpIDs = numbers
+        } else if let texts = try c.decodeIfPresent([String].self, forKey: .kpIDs) {
+            kpIDs = texts.compactMap { Int64($0) }
+        }
+        provenance = try c.decodeIfPresent([String: JSONValue].self, forKey: .provenance)
+        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt)
+        updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt)
+        archivedAt = try c.decodeIfPresent(Date.self, forKey: .archivedAt)
+    }
+
     // convertFromSnakeCase 会把 subject_id → subjectId，与 subjectID 不匹配，
     // 故显式声明 CodingKeys 对齐 wire 格式。
     enum CodingKeys: String, CodingKey {

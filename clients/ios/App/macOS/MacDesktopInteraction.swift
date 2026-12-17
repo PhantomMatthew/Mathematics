@@ -18,9 +18,9 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
 /// 唤起主窗口并激活 App（菜单命令 / 菜单栏 / 全局快捷键共用）
 @MainActor
-func activateMainWindow(env: AppEnvironment, openWindow: OpenWindowAction, tab: MainTab? = nil) {
-    if let tab {
-        env.selectedTab = tab
+func activateMainWindow(store: ZYStore, openWindow: OpenWindowAction, page: ZYPage? = nil) {
+    if let page {
+        store.go(page)
     }
     openWindow(id: "main")
     if #available(macOS 14.0, *) {
@@ -32,52 +32,54 @@ func activateMainWindow(env: AppEnvironment, openWindow: OpenWindowAction, tab: 
 
 // MARK: - 菜单命令与快捷键（SwiftUI Commands）
 
-/// 应用内菜单：文件（快速录入/打开主窗口）+ 视图（七个 tab 切换）+ 操作（立即同步）。
+/// 应用内菜单：文件（快速录入/搜索/打开主窗口）+ 视图（页面切换）+ 操作（立即同步/专注）。
 struct MacMenuCommands: Commands {
-    let env: AppEnvironment
+    let store: ZYStore
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
-        // 文件：替换默认的「新建窗口」项
         CommandGroup(replacing: .newItem) {
             Button("快速录入错题") {
-                activateMainWindow(env: env, openWindow: openWindow, tab: .capture)
+                activateMainWindow(store: store, openWindow: openWindow, page: .capture)
             }
             .keyboardShortcut("n", modifiers: .command)
 
+            Button("搜索…") {
+                activateMainWindow(store: store, openWindow: openWindow)
+                store.modal = .palette
+            }
+            .keyboardShortcut("k", modifiers: .command)
+
             Button("打开主窗口") {
-                activateMainWindow(env: env, openWindow: openWindow)
+                activateMainWindow(store: store, openWindow: openWindow)
             }
             .keyboardShortcut("0", modifiers: .command)
         }
 
-        // 视图：八个 tab 切换（Cmd+1…8，与 RootView 的 TabView 顺序一致）
+        // 视图：前九个页面 ⌘1…⌘9，其余通过侧栏或搜索进入
         CommandGroup(after: .sidebar) {
             Divider()
-            tabButton("今日复习", tab: .review, key: "1")
-            tabButton("错题", tab: .mistakes, key: "2")
-            tabButton("录入", tab: .capture, key: "3")
-            tabButton("练习", tab: .practice, key: "4")
-            tabButton("竞赛", tab: .competition, key: "5")
-            tabButton("知识", tab: .knowledge, key: "6")
-            tabButton("统计", tab: .stats, key: "7")
-            tabButton("导出", tab: .export, key: "8")
-        }
-
-        // 操作：数据动作
-        CommandMenu("操作") {
-            Button("立即同步") {
-                Task { await env.sync.syncNow() }
+            ForEach(Array(ZYPage.navigation.prefix(9).enumerated()), id: \.element) { i, page in
+                Button(page.title) {
+                    activateMainWindow(store: store, openWindow: openWindow, page: page)
+                }
+                .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
             }
-            .keyboardShortcut("r", modifiers: .command)
+            Divider()
+            Button("显示或隐藏侧栏") {
+                store.sidebarMini = !(store.sidebarMini ?? false)
+            }
+            .keyboardShortcut("s", modifiers: [.command, .option])
         }
-    }
 
-    private func tabButton(_ title: String, tab: MainTab, key: KeyEquivalent) -> some View {
-        Button(title) {
-            activateMainWindow(env: env, openWindow: openWindow, tab: tab)
+        CommandMenu("操作") {
+            Button("立即同步") { store.syncNow() }
+                .keyboardShortcut("r", modifiers: .command)
+            Button(store.focus.on ? "结束专注" : "开始专注") {
+                if store.focus.on { store.finishFocus(completed: false) } else { store.startFocus() }
+            }
+            .keyboardShortcut("f", modifiers: [.command, .shift])
         }
-        .keyboardShortcut(key, modifiers: .command)
     }
 }
 
@@ -85,53 +87,31 @@ struct MacMenuCommands: Commands {
 
 /// 菜单栏图标内容：今日待复习数 + 快速操作（打开主窗口/快速录入/立即同步/退出）。
 struct MacMenuBarContent: View {
-    let env: AppEnvironment
+    @ObservedObject var store: ZYStore
     @Environment(\.openWindow) private var openWindow
-    /// 今日待复习数（本地库直读，断网可用；加载失败则不显示该行）
-    @State private var dueCount: Int?
-    @State private var isSyncing = false
 
     var body: some View {
-        if let dueCount {
-            Text("今日待复习：\(dueCount) 题")
-        }
+        Text("今日待复习：\(store.dueCount) 题")
 
         Divider()
 
         Button("打开主窗口") {
-            activateMainWindow(env: env, openWindow: openWindow)
+            activateMainWindow(store: store, openWindow: openWindow)
         }
         Button("快速录入") {
-            activateMainWindow(env: env, openWindow: openWindow, tab: .capture)
+            activateMainWindow(store: store, openWindow: openWindow, page: .capture)
         }
-        Button(isSyncing ? "同步中…" : "立即同步") {
-            sync()
+        Button(store.syncing ? "同步中…" : "立即同步") {
+            store.syncNow()
         }
-        .disabled(isSyncing)
+        .disabled(store.syncing)
 
         Divider()
 
-        Button("退出错题本") {
+        Button("退出学而时习") {
             NSApp.terminate(nil)
         }
         .keyboardShortcut("q")
-
-        // 菜单每次展开时刷新待复习数
-        .task { await refreshDueCount() }
-    }
-
-    private func sync() {
-        isSyncing = true
-        Task {
-            await env.sync.syncNow()
-            isSyncing = false
-            await refreshDueCount()
-        }
-    }
-
-    /// 待复习数：本地库生成队列（离线优先，§9.3）；失败静默（菜单栏仅作提示）
-    private func refreshDueCount() async {
-        dueCount = (try? await env.review.todayQueue())?.count
     }
 }
 
@@ -153,7 +133,7 @@ final class GlobalHotKeyMonitor: @unchecked Sendable {
     private var monitor: Any?
     private let action: @MainActor @Sendable () -> Void
 
-    /// action 在主 actor 执行（切 tab / 开窗均为 UI 动作）
+    /// action 在主 actor 执行（切页 / 开窗均为 UI 动作）
     init(action: @escaping @MainActor @Sendable () -> Void) {
         self.action = action
     }

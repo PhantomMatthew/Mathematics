@@ -128,9 +128,39 @@ xcodegen generate       # 生成 MistakeApp.xcodeproj（不入库）
 open MistakeApp.xcodeproj
 ```
 
-两个 target：`MistakeApp`（iOS 16+）/ `MistakeAppMac`（macOS 13+），共用
-`App/SharedApp/` 视图层与本地包 `MistakeClientCore`。预览用 `AppEnvironment.mock`
-（不触网）；App 入口用 `AppEnvironment.live`（Keychain token + GRDB + 网关 APIClient）。
+两个 App target：`MistakeApp`（iOS 16+）/ `MistakeAppMac`（macOS 13+），都依赖本地包
+`MistakeClientCore`。
+
+- **iOS**：使用 `App/SharedApp/` 视图层。预览用 `AppEnvironment.mock`（不触网）；
+  App 入口用 `AppEnvironment.live`（Keychain token + GRDB + 网关 APIClient）。
+- **macOS**：主窗口是「学而时习」界面（`App/macOS/Zhiyue/`，视觉参考 Dribbble 教育仪表盘：
+  悬浮侧栏、亮蓝主色、AI 导师与教材/错题并排）。默认连本机后端（`AppEnvironment.live`，
+  `ZYLive.swift` 把真实模型映射成界面模型）：手机号登录、错题（含原图与 LaTeX）、今日复习、
+  标签、知识图谱、拍照录入、同步都是真实数据；AI 导师、资料库、学习计划、竞赛、班级与家庭、
+  模型设置仍是演示数据，页头会显示「演示数据」。启动参数 `-ZYDemo` 则完全用 `ZYSeed.swift`
+  的演示数据。`SharedApp/` 里的 `LoginView` 等仍被 iOS 使用，macOS 不再引用它们。
+  菜单、菜单栏、全局快捷键、错题独立窗口在 `MacDesktopInteraction.swift` / `MistakeAppMac.swift`。
+
+连本机后端调试（后端用 `make devstack-up` 启动）：
+
+```bash
+python3 scripts/import_samples.py --due-now   # 把 samples/ 的 75 题 + 59 张照片导入 13800001212 账号，并设为立即到期
+```
+
+登录页点「获取验证码」后，DEBUG 构建会出现「填入开发验证码」按钮（执行
+`scripts/dev-sms-code.sh <手机号>` 读 `sms_codes` 表）。导入时 outbox relay 逐条同步投递，
+75 个复习计划约需 1–2 分钟才全部生成。
+
+macOS 界面的测试（`Tests/MacAppTests/`，宿主为 `MistakeAppMac`）：
+
+```bash
+cd clients/ios
+xcodebuild test -project MistakeApp.xcodeproj -scheme MistakeAppMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
+# 同时把各页面渲染成 PNG 以便目视检查（注意 TEST_RUNNER_ 前缀才会传给测试进程）：
+TEST_RUNNER_ZY_SNAPSHOT_DIR=/tmp/zy-snap xcodebuild test ...同上
+# 再加 TEST_RUNNER_ZY_LIVE_PHONE=13800001212，会额外跑 ZYLiveTests：连本机后端，用内存令牌和内存库登录、
+# 拉取样例数据、读受保护原图、拍照录入并保存（跑完会删掉测试题）。
+```
 
 App 源码不经 `swift build`，用 typecheck 验证（macOS 13 + iOS 16 SDK 各一遍）。
 注意 iOS 侧需要先用 `--triple/--sdk` 编出 iphonesimulator 变体的核心模块

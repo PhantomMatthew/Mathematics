@@ -17,13 +17,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.core.content.FileProvider
 import androidx.compose.ui.platform.LocalContext
 import com.mathmistake.shared.ui.App
 import com.mathmistake.shared.ui.AppState
 import com.mathmistake.shared.ui.parsePushRoute
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.InputStream
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,31 +80,48 @@ private fun MistakeApp(state: AppState) {
             FcmPushManager.refreshRegistration(context, (context.applicationContext as MistakeApplication).graph)
         }
     }
-    // 相册选图（Photo Picker，免存储权限）；拿到字节后走 STS 直传录入链路（ARCHITECTURE.md §5）
-    val pickLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia(),
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult // 用户取消
-        val resolver = context.contentResolver
-        // 读字节/采样压缩为阻塞 IO：移 Dispatchers.IO，回调线程（主线程）不解码大图
+    fun processImage(uri: Uri) {
         composeScope.launch {
-            val prepared = withContext(Dispatchers.IO) { readAndConstrainImage(resolver, uri) }
+            val prepared = withContext(Dispatchers.IO) {
+                readAndConstrainImage(context.contentResolver, uri)
+            }
             if (prepared == null) {
                 state.showPlatformError("图片读取失败，请换一张重试")
                 return@launch
             }
             val (bytes, ext) = prepared
             state.onCaptureImage(bytes, ext)
-            // 端侧 ML Kit 中文识别预览：录入等待期的本地即时反馈，结果仅进 UI 状态（服务端 OCR 为权威）
             OcrPreview.recognize(bytes) { preview -> state.setOcrPreview(preview) }
         }
+    }
+    val pickLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri != null) processImage(uri)
+    }
+    var cameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture(),
+    ) { captured ->
+        val uri = cameraUri
+        cameraUri = null
+        if (captured && uri != null) processImage(uri)
     }
     App(state, onCapture = {
         pickLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }, onOpenUrl = { url ->
-        // 导出 download_url 为预签名 GET（免 Bearer）：交系统浏览器打开
         runCatching {
             context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        }
+    }, onCamera = {
+        runCatching {
+            val output = File(context.cacheDir, "captures/${UUID.randomUUID()}.jpg")
+            check(output.parentFile?.mkdirs() == true || output.parentFile?.isDirectory == true)
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.pdfshare", output)
+            cameraUri = uri
+            cameraLauncher.launch(uri)
+        }.onFailure {
+            state.showPlatformError("无法启动系统相机，请改用相册或文件导入")
         }
     })
 }

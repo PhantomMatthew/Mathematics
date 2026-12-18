@@ -1,3 +1,13 @@
+# 知阅 · 学而时习原生界面
+
+Android 使用 Kotlin Multiplatform + Compose，与 Desktop 共用最新界面和真实 `AppState` / `AppRepository` 数据链路。手机底部为首页、复习、错题、录入、AI 导师、更多；宽屏显示 14 个完整侧栏入口，PDF 导出位于更多菜单。首页读取个人资料、统计、今日到期队列、错题与薄弱知识点，不使用独立演示数据。
+
+新增 `ZhiyueTheme.kt`、`ZhiyueShell.kt`、`ZhiyueHome.kt`、`ZhiyueTutor.kt`。现有错题、复习、练习、知识图谱、笔记、学习计划、统计、竞赛、班级、家庭、设置与导出页面继续复用。AI 首页提问只预填，仍需选择来源、预览完整外发载荷并明确确认；模型与隐私页展示实际边界，不提供虚构模型配置。
+
+录入支持系统相机和 Photo Picker：相机图片经应用私有 `cacheDir/captures` 与 FileProvider 交给外部相机应用，待处理 URI 可随 Activity 状态恢复；两种方式都沿用原有图片压缩、STS 上传、ML Kit 预览和服务端 OCR 确认链路，无需 CAMERA 权限。
+
+本批验证：57 个 JVM 测试套件共 286 项测试零失败，`:androidApp:assembleDebug`、`:androidApp:lintDebug` 和 `:desktopApp:compileKotlin` 通过。Debug APK 位于 `androidApp/build/outputs/apk/debug/androidApp-debug.apk`。系统相机、相册和真实设备上的页面交互仍需设备验收。
+
 # Android / Desktop 在线笔记工作区
 
 设置中的「笔记与学习工作区」以及错题详情的档案入口可打开同一共享界面：不可变原始快照、本人确认的错因、档案编辑、自评重做 / 订正历史、明确确认后的第三级答案提示。安全 JSON 写入有独立本机 REST 待发送队列，不加入旧离线同步协议，也不修改原有掌握度。原有复习、练习、归档、导出仍在主导航中。

@@ -67,15 +67,21 @@ import kotlinx.coroutines.launch
 
 enum class Screen(val label: String) {
     Login("登录"),
+    Home("学习首页"),
     TodayReview("今日复习"),
     Mistakes("错题本"),
     Capture("录入"),
-    Practice("练习"),
+    Tutor("AI 导师"),
+    Practice("举一反三"),
     Competition("竞赛"),
     Knowledge("知识图谱"),
-    Stats("统计"),
-    Export("导出"),
+    Library("资料库"),
+    LearningPlan("学习计划"),
+    Stats("学习报告"),
+    Export("PDF 导出"),
     Settings("设置"),
+    ModelPrivacy("模型与隐私"),
+    Community("班级与家庭"),
     Family("家庭与家长"),
     Profile("个人资料"),
     Curricula("教材版本"),
@@ -83,6 +89,7 @@ enum class Screen(val label: String) {
     Classes("班级"),
     Notebook("笔记工作区"),
     SheetImport("整页裁切导入"),
+    More("更多"),
 }
 
 /**
@@ -147,6 +154,9 @@ class AppState(
     }
     private val _screen = MutableStateFlow(Screen.Login)
     val screen: StateFlow<Screen> = _screen
+
+    private val _tutorQuestion = MutableStateFlow("")
+    val tutorQuestion: StateFlow<String> = _tutorQuestion
 
     private val _token = MutableStateFlow<TokenPair?>(null)
     val token: StateFlow<TokenPair?> = _token
@@ -329,7 +339,7 @@ class AppState(
         scope.launch {
             val tokens = repo.restoreSession() ?: return@launch
             _token.value = tokens
-            _screen.value = Screen.TodayReview
+            _screen.value = Screen.Home
             refreshToday()
             refreshMistakes()
             refreshTags()
@@ -339,6 +349,19 @@ class AppState(
 
     fun navigate(to: Screen) {
         _screen.value = to
+    }
+
+    fun refreshHome() {
+        refreshProfile()
+        refreshToday()
+        refreshMistakes()
+        refreshStats()
+        refreshKnowledge()
+    }
+
+    fun openTutor(question: String = "") {
+        _tutorQuestion.value = question.trim()
+        navigate(Screen.Tutor)
     }
 
     private var pendingPushRoute: PushRoute? = null
@@ -359,7 +382,7 @@ class AppState(
 
     private suspend fun applyPushRoute(route: PushRoute) {
         when (route) {
-            PushRoute.Home -> navigate(Screen.TodayReview)
+            PushRoute.Home -> navigate(Screen.Home)
             is PushRoute.ClassHome -> openClasses()
             is PushRoute.PracticeSet -> {
                 val mine = runCatching { repo.myAssignments() }.getOrNull()
@@ -398,7 +421,7 @@ class AppState(
         try {
             _token.value = repo.login(phone, code, confirmRestore)
             _coolingRestore.value = null
-            navigate(Screen.TodayReview)
+            navigate(Screen.Home)
             refreshToday()
             refreshMistakes()
             refreshTags()
@@ -411,7 +434,7 @@ class AppState(
     fun learnerLogin(credentials: kotlinx.serialization.json.JsonObject) = run("独立学习账号登录失败") {
         _token.value = repo.learnerLogin(credentials)
         _coolingRestore.value = null
-        navigate(Screen.TodayReview)
+        navigate(Screen.Home)
         refreshToday(); refreshMistakes(); refreshTags(); consumePendingPush()
     }
 

@@ -20,7 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -57,46 +57,70 @@ import com.mathmistake.shared.review.Grade
  *   导出 DONE 的 download_url 为预签名 GET（免 Bearer），交给系统浏览器/查看器。
  */
 @Composable
-fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit = {}) {
+fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit = {}, onCamera: (() -> Unit)? = null) {
     val screen by state.screen.collectAsState()
     val error by state.error.collectAsState()
     val busy by state.busy.collectAsState()
     val focusControls by state.focusControls.collectAsState()
     val focusSession by state.focusSession.collectAsState()
 
-    MaterialTheme {
-        // BoxWithConstraints 判断宽屏（MPP 安全；calculateWindowSizeClass 为 Android 专用）
+    ZhiyueTheme {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = isWideLayout(maxWidth.value)
-            Column(Modifier.fillMaxSize().padding(16.dp)) {
-                if (screen != Screen.Login) NavBar(state, screen)
-                FocusHost(state)
-                error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                    Spacer(Modifier.height(8.dp))
-                }
-                if (busy) CircularProgressIndicator()
-                if (focusControls && focusSession != null && screen != Screen.Login) {
-                    FocusWorkspace(focusSession!!, state, onBack = { state.focusControls.value = false })
-                } else when (screen) {
-                    Screen.Login -> LoginScreen(state)
-                    // 错题/练习宽屏双栏；其余单栏屏宽屏下限制最大宽度居中，窄屏行为不变
-                    Screen.TodayReview -> ConstrainedWidth(wide) { TodayReviewScreen(state) }
-                    Screen.Mistakes -> MistakeListScreen(state, wide)
-                    Screen.Capture -> ConstrainedWidth(wide) { CaptureScreen(state, onCapture) }
-                    Screen.Practice -> PracticeScreen(state, wide)
-                    Screen.Competition -> ConstrainedWidth(wide) { CompetitionWorkspace(state) }
-                    Screen.Knowledge -> ConstrainedWidth(wide) { KnowledgeScreen(state) }
-                    Screen.Stats -> ConstrainedWidth(wide) { StatsScreen(state) }
-                    Screen.Export -> ConstrainedWidth(wide) { ExportScreen(state, onOpenUrl) }
-                    Screen.Settings -> ConstrainedWidth(wide) { SettingsScreen(state) }
-                    Screen.Family -> ConstrainedWidth(wide) { FamilyWorkspace(state, onCapture) }
-                    Screen.Profile -> ConstrainedWidth(wide) { ProfileScreen(state) }
-                    Screen.Curricula -> ConstrainedWidth(wide) { CurriculaScreen(state) }
-                    Screen.Notifications -> ConstrainedWidth(wide) { NotificationSettingsScreen(state) }
-                    Screen.Classes -> ConstrainedWidth(wide) { ClassesScreen(state) }
-                    Screen.Notebook -> ConstrainedWidth(wide) { NotebookWorkspace(state) }
-                    Screen.SheetImport -> ConstrainedWidth(wide) { SheetImportScreen(state) }
+            if (screen == Screen.Login) {
+                LoginScreen(state)
+                return@BoxWithConstraints
+            }
+            val shellDestination = when (screen) {
+                Screen.Classes, Screen.Family -> Screen.Community
+                else -> screen
+            }
+            ZhiyueShell(
+                current = shellDestination,
+                wide = wide,
+                onNavigate = { destination -> navigateZhiyue(state, destination) },
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    FocusHost(state)
+                    error?.let {
+                        Text(
+                            it,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Box(Modifier.weight(1f)) {
+                        if (focusControls && focusSession != null) {
+                            ZhiyuePage { FocusWorkspace(focusSession!!, state, onBack = { state.focusControls.value = false }) }
+                        } else when (screen) {
+                            Screen.Home -> ZhiyueHomePage(state, wide)
+                            Screen.Tutor -> ZhiyueTutorPage(state)
+                            Screen.More -> ZhiyueMorePage { destination -> navigateZhiyue(state, destination) }
+                            Screen.Community -> ZhiyueCommunityPage { destination -> navigateZhiyue(state, destination) }
+                            Screen.ModelPrivacy -> ZhiyueModelPrivacyPage()
+                            Screen.TodayReview -> ZhiyuePage { ConstrainedWidth(wide) { TodayReviewScreen(state) } }
+                            Screen.Mistakes -> ZhiyuePage { MistakeListScreen(state, wide) }
+                            Screen.Capture -> ZhiyuePage { ConstrainedWidth(wide) { CaptureScreen(state, onCapture, onCamera = onCamera ?: onCapture) } }
+                            Screen.Practice -> ZhiyuePage { PracticeScreen(state, wide) }
+                            Screen.Competition -> ZhiyuePage { ConstrainedWidth(wide) { CompetitionWorkspace(state) } }
+                            Screen.Knowledge -> ZhiyuePage { ConstrainedWidth(wide) { KnowledgeScreen(state) } }
+                            Screen.Library -> NotebookWorkspace(state, initialSection = "notebooks")
+                            Screen.LearningPlan -> NotebookWorkspace(state, initialSection = "plans")
+                            Screen.Stats -> ZhiyuePage { ConstrainedWidth(wide) { StatsScreen(state) } }
+                            Screen.Export -> ZhiyuePage { ConstrainedWidth(wide) { ExportScreen(state, onOpenUrl) } }
+                            Screen.Settings -> ZhiyuePage { ConstrainedWidth(wide) { SettingsScreen(state) } }
+                            Screen.Family -> ZhiyuePage { ConstrainedWidth(wide) { FamilyWorkspace(state, onCapture) } }
+                            Screen.Profile -> ZhiyuePage { ConstrainedWidth(wide) { ProfileScreen(state) } }
+                            Screen.Curricula -> ZhiyuePage { ConstrainedWidth(wide) { CurriculaScreen(state) } }
+                            Screen.Notifications -> ZhiyuePage { ConstrainedWidth(wide) { NotificationSettingsScreen(state) } }
+                            Screen.Classes -> ZhiyuePage { ConstrainedWidth(wide) { ClassesScreen(state) } }
+                            Screen.Notebook -> ZhiyuePage { NotebookWorkspace(state) }
+                            Screen.SheetImport -> ZhiyuePage { ConstrainedWidth(wide) { SheetImportScreen(state) } }
+                            Screen.Login -> Unit
+                        }
+                    }
                 }
             }
         }
@@ -104,30 +128,23 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
 }
 
 @Composable
-private fun NavBar(state: AppState, current: Screen) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        for (s in listOf(Screen.TodayReview, Screen.Mistakes, Screen.Capture, Screen.Practice, Screen.Competition, Screen.Knowledge, Screen.Stats, Screen.Export, Screen.Classes, Screen.Settings)) {
-            if (s == current) {
-                Button(onClick = { state.focusControls.value = false }) { Text(s.label) }
-            } else {
-                OutlinedButton(onClick = {
-                    state.focusControls.value = false
-                    state.navigate(s)
-                    if (s == Screen.TodayReview) state.refreshToday()
-                    if (s == Screen.Mistakes) { state.refreshMistakes(); state.refreshTags() }
-                    if (s == Screen.Practice) state.refreshPracticeSets()
-                    if (s == Screen.Capture) state.refreshSubjects()
-                    if (s == Screen.Knowledge) state.refreshKnowledge()
-                    if (s == Screen.Export) state.refreshExports()
-                    if (s == Screen.Classes) state.refreshClasses()
-                }) { Text(s.label) }
-            }
-        }
+private fun ZhiyuePage(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().padding(16.dp), content = { content() })
+}
+
+private fun navigateZhiyue(state: AppState, destination: Screen) {
+    state.focusControls.value = false
+    if (destination == Screen.Tutor) state.openTutor() else state.navigate(destination)
+    when (destination) {
+        Screen.TodayReview -> state.refreshToday()
+        Screen.Mistakes -> { state.refreshMistakes(); state.refreshTags() }
+        Screen.Practice -> state.refreshPracticeSets()
+        Screen.Capture -> state.refreshSubjects()
+        Screen.Knowledge -> state.refreshKnowledge()
+        Screen.Export -> state.refreshExports()
+        Screen.Classes -> state.refreshClasses()
+        else -> Unit
     }
-    Spacer(Modifier.height(12.dp))
 }
 
 @Composable
@@ -182,7 +199,7 @@ private fun LoginScreen(state: AppState) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("错题本", style = MaterialTheme.typography.headlineMedium)
+        Text("学而时习", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
         OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("手机号") })
         Spacer(Modifier.height(8.dp))
@@ -1026,7 +1043,7 @@ private fun TagManagerDialog(state: AppState, tags: List<Tag>, mistakes: List<Mi
  *   平台拿到字节后回调 AppState.onCaptureImage。
  */
 @Composable
-internal fun CaptureScreen(state: AppState, onCapture: () -> Unit, onSheetImport: () -> Unit = { state.navigate(Screen.SheetImport) }) {
+internal fun CaptureScreen(state: AppState, onCapture: () -> Unit, onSheetImport: () -> Unit = { state.navigate(Screen.SheetImport) }, onCamera: () -> Unit = onCapture) {
     val capture by state.captureMistake.collectAsState()
     val busy by state.busy.collectAsState()
     val subjects by state.subjects.collectAsState()
@@ -1125,8 +1142,13 @@ internal fun CaptureScreen(state: AppState, onCapture: () -> Unit, onSheetImport
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = onCapture, enabled = !busy && subjects.any { it.id == subjectId }) {
-                    Text("拍照 / 导入图片")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onCamera, enabled = !busy && subjects.any { it.id == subjectId }) {
+                        Text("拍照录入")
+                    }
+                    OutlinedButton(onClick = onCapture, enabled = !busy && subjects.any { it.id == subjectId }) {
+                        Text("相册 / 文件")
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(

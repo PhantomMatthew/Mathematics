@@ -14,8 +14,10 @@ import kotlinx.serialization.json.*
 
 @Composable
 fun AssistedLearningWorkspace(state: AppState, identity: String, mistakeId: String?, onBack: () -> Unit,
-    onAssisted:(String,String)->Unit={_,_->}) {
-    val fields = remember { mutableStateMapOf("source_id" to mistakeId.orEmpty()) }
+    onAssisted:(String,String)->Unit={_,_->}, initialQuestion: String = "") {
+    val fields = remember { mutableStateMapOf("source_id" to mistakeId.orEmpty()).apply {
+        if (initialQuestion.isNotBlank()) put("message", initialQuestion)
+    } }
     val requestIds=remember {mutableMapOf<String,String>()}
     fun stableId(key:String):String {
         if(requestIds.size>=100&&!requestIds.containsKey(key))requestIds.remove(requestIds.keys.first())

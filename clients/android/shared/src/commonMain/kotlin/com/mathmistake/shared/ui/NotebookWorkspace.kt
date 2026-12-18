@@ -49,9 +49,9 @@ private fun JsonElement.pretty() = notebookJson.encodeToString(JsonElement.seria
 expect fun NotebookFileControls(text: String, onImport: (String) -> Unit, onError: (String) -> Unit)
 
 @Composable
-fun NotebookWorkspace(state: AppState, initialPlanId: String? = null, initialMistakeId: String? = null, onBack: (() -> Unit)? = null) {
+fun NotebookWorkspace(state: AppState, initialPlanId: String? = null, initialMistakeId: String? = null, onBack: (() -> Unit)? = null, initialSection: String? = null) {
     var mistakeId by remember { mutableStateOf(initialMistakeId ?: state.notebookMistakeId) }
-    var section by remember { mutableStateOf(if (initialPlanId != null) "plans" else if (mistakeId == null) "notebooks" else "record") }
+    var section by remember { mutableStateOf(initialSection ?: if (initialPlanId != null) "plans" else if (mistakeId == null) "notebooks" else "record") }
     var notebookId by remember { mutableStateOf<String?>(null) }
     var planId by remember { mutableStateOf(initialPlanId) }
     var data by remember { mutableStateOf(JsonObject(emptyMap())) }

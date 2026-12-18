@@ -2,4 +2,5 @@
 <paths>
     <!-- PDF 预览写入 cacheDir/exports，仅此目录经 FileProvider 对分享目标授予临时读权限 -->
     <cache-path name="exports" path="exports/" />
+    <cache-path name="captures" path="captures/" />
 </paths>

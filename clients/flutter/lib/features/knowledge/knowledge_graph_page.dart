@@ -34,11 +34,13 @@ class KnowledgeGraphPage extends StatefulWidget {
     this.initialSubjectId,
     this.initialFocusId,
     this.layoutRunner,
+    this.embedded = false,
   });
 
   final int? initialSubjectId;
   final int? initialFocusId;
   final GraphLayoutRunner? layoutRunner;
+  final bool embedded;
 
   @override
   State<KnowledgeGraphPage> createState() => _KnowledgeGraphPageState();
@@ -200,7 +202,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('知识图谱')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('知识图谱')),
       body: Column(
         children: [
           if (_loading) const LinearProgressIndicator(),

@@ -9,9 +9,17 @@ const focusPrivacy =
     '应用内切换页面继续本次会话，顶部可随时控制；提醒仅在应用前台显示，遵守服务器免打扰与开关，不申请系统通知权限。';
 
 class FocusPage extends StatefulWidget {
-  const FocusPage({super.key, required this.session, this.managed = false});
+  const FocusPage({
+    super.key,
+    required this.session,
+    this.managed = false,
+    this.initialWork,
+  });
   final FocusSession session;
   final bool managed;
+
+  /// 侧栏「专注模式」卡片选的专注分钟数；已有进行中的会话时以会话为准。
+  final String? initialWork;
   @override
   State<FocusPage> createState() => _FocusPageState();
 }
@@ -25,6 +33,7 @@ class _FocusPageState extends State<FocusPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    work = widget.initialWork ?? work;
     final current = s.session;
     if (current != null && s.status != 'ended') {
       goal = current['goal'] as String? ?? '';

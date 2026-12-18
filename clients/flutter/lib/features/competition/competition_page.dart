@@ -12,7 +12,9 @@ import 'package:math_mistakes/shared/error_message.dart';
 import 'package:uuid/uuid.dart';
 
 class CompetitionPage extends StatefulWidget {
-  const CompetitionPage({super.key});
+  const CompetitionPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<CompetitionPage> createState() => _CompetitionPageState();
@@ -89,7 +91,8 @@ class _CompetitionPageState extends State<CompetitionPage> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('K12 竞赛与题库'),
+          toolbarHeight: widget.embedded ? 48 : null,
+          title: widget.embedded ? null : const Text('K12 竞赛与题库'),
           actions: [
             if (_content?.canManageReviewers ?? false)
               IconButton(

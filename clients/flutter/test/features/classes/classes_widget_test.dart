@@ -152,8 +152,8 @@ void main() {
     final harness = AppWidgetHarness();
     harness.api.curriculumOverview = const CurriculumOverview(
       curricula: [
-        Curriculum(id: 10, subjectId: 1, name: '人教版'),
-        Curriculum(id: 20, subjectId: 1, name: '北师大版'),
+        Curriculum(id: 10, subjectId: 1, name: '人教版', stage: 'junior'),
+        Curriculum(id: 20, subjectId: 1, name: '北师大版', stage: 'junior'),
       ],
     );
     await _seedSubject(harness);
@@ -437,8 +437,7 @@ void main() {
     ];
     await tester.pumpWidget(MathApp(repository: harness.repository));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('知识'));
-    await tester.pumpAndSettle();
+    await openZhiyueSection(tester, 'graph');
     await tester.tap(find.byKey(const ValueKey('knowledgePoint_11')));
     await tester.pumpAndSettle();
 
@@ -585,8 +584,7 @@ Future<void> _openSettingsTile(
 ) async {
   await tester.pumpWidget(MathApp(repository: harness.repository));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('设置'));
-  await tester.pumpAndSettle();
+  await openZhiyueSection(tester, 'settings');
   final tile = find.byKey(ValueKey(key));
   await tester.ensureVisible(tile);
   await tester.tap(tile);

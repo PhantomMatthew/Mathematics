@@ -81,8 +81,7 @@ void main() {
     knowledgeGraphLayoutRunner = _inlineLayout;
     await tester.pumpWidget(MathApp(repository: harness.repository));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('知识'));
-    await tester.pumpAndSettle();
+    await openZhiyueSection(tester, 'graph');
     await tester.tap(find.byKey(const ValueKey('knowledgeGraphButton')));
     await tester.pumpAndSettle();
 

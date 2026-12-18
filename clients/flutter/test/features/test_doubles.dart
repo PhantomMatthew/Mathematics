@@ -1,4 +1,7 @@
 import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:math_mistakes/features/zhiyue/zhiyue_shell_widgets.dart';
 import 'package:math_mistakes/core/upload/pending_upload_file_store.dart';
 import 'package:math_mistakes/core/upload/upload_queue.dart';
 import 'package:dio/dio.dart';
@@ -1034,4 +1037,56 @@ class AppWidgetHarness {
   late final FakeAppApi api;
   late final AppRepository repository;
   int localChangeCalls = 0;
+}
+
+Future<void> openZhiyueSection(WidgetTester tester, String section) async {
+  const primaryLabels = {
+    'home': '首页',
+    'review': '复习',
+    'mistakes': '错题',
+    'capture': '录入',
+    'tutor': 'AI 导师',
+  };
+  final compact = find.byType(NavigationBar).evaluate().isNotEmpty;
+  if (compact && primaryLabels.containsKey(section)) {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(primaryLabels[section]!),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return;
+  }
+  if (compact) {
+    await tester.tap(find.byTooltip('更多页面'));
+    await tester.pumpAndSettle();
+    final destination = find.byKey(ValueKey('more_$section'));
+    await tester.scrollUntilVisible(
+      destination,
+      300,
+      scrollable: find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(destination);
+    await tester.pump();
+    await tester.tap(destination);
+    await tester.pumpAndSettle();
+    return;
+  }
+  final destination = find.byKey(ValueKey('sidebar_$section'));
+  await tester.scrollUntilVisible(
+    destination,
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byType(ZhiyueSidebar),
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.tap(destination);
+  await tester.pumpAndSettle();
 }

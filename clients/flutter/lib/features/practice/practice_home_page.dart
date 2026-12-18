@@ -9,7 +9,9 @@ import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 
 class PracticeHomePage extends StatefulWidget {
-  const PracticeHomePage({super.key});
+  const PracticeHomePage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<PracticeHomePage> createState() => _PracticeHomePageState();
@@ -42,7 +44,8 @@ class _PracticeHomePageState extends State<PracticeHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('举一反三'),
+        toolbarHeight: widget.embedded ? 48 : null,
+        title: widget.embedded ? null : const Text('举一反三'),
         actions: [
           IconButton(
             tooltip: '竞赛题库',

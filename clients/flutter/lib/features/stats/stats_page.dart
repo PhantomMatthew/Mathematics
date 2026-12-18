@@ -10,7 +10,9 @@ import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 
 class StatsPage extends StatefulWidget {
-  const StatsPage({super.key});
+  const StatsPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<StatsPage> createState() => _StatsPageState();
@@ -42,7 +44,7 @@ class _StatsPageState extends State<StatsPage> {
   Widget build(BuildContext context) {
     final snapshot = _snapshot;
     return Scaffold(
-      appBar: AppBar(title: const Text('统计与薄弱分析')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('统计与薄弱分析')),
       body: Column(
         children: [
           if (_loading) const LinearProgressIndicator(),

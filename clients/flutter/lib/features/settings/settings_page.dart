@@ -12,7 +12,9 @@ import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -55,7 +57,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final repository = AppScope.repositoryOf(context);
     final phone = repository.currentUser?.phone ?? '';
     return Scaffold(
-      appBar: AppBar(title: const Text('设置')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('设置')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

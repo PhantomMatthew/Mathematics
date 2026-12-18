@@ -8,8 +8,15 @@ import 'package:math_mistakes/features/capture/image_capture_service.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
 
 class ImageCapturePage extends StatefulWidget {
-  const ImageCapturePage({super.key, this.initialMistake});
+  const ImageCapturePage({
+    super.key,
+    this.initialMistake,
+    this.embedded = false,
+    this.onCompleted,
+  });
   final Mistake? initialMistake;
+  final bool embedded;
+  final VoidCallback? onCompleted;
 
   @override
   State<ImageCapturePage> createState() => _ImageCapturePageState();
@@ -58,11 +65,15 @@ class _ImageCapturePageState extends State<ImageCapturePage> {
   Widget build(BuildContext context) {
     final controller = _controller;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          controller?.stage == ImageCaptureStage.confirming ? '确认识别结果' : '图片录入',
-        ),
-      ),
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Text(
+                controller?.stage == ImageCaptureStage.confirming
+                    ? '确认识别结果'
+                    : '图片录入',
+              ),
+            ),
       body: controller == null
           ? const Center(child: CircularProgressIndicator())
           : AnimatedBuilder(
@@ -145,7 +156,7 @@ class _ImageCapturePageState extends State<ImageCapturePage> {
         const SizedBox(height: 8),
         OutlinedButton(
           key: const ValueKey('captureQueuedDoneButton'),
-          onPressed: () => Navigator.of(context).pop(true),
+          onPressed: _complete,
           child: const Text('返回错题列表'),
         ),
       ],
@@ -420,6 +431,15 @@ class _ImageCapturePageState extends State<ImageCapturePage> {
     _analysisController.text = recognized.content.analysis;
   }
 
+  void _complete() {
+    final onCompleted = widget.onCompleted;
+    if (onCompleted != null) {
+      onCompleted();
+    } else {
+      Navigator.of(context).pop(true);
+    }
+  }
+
   Future<void> _confirm() async {
     final controller = _controller!;
     if (!(_formKey.currentState?.validate() ?? false)) {
@@ -432,7 +452,7 @@ class _ImageCapturePageState extends State<ImageCapturePage> {
       analysis: _analysisController.text,
     );
     if (mounted && success) {
-      Navigator.of(context).pop(true);
+      _complete();
     }
   }
 
@@ -466,7 +486,7 @@ class _ImageCapturePageState extends State<ImageCapturePage> {
       analysis: _analysisController.text,
     );
     if (mounted && success) {
-      Navigator.of(context).pop(true);
+      _complete();
     }
   }
 }

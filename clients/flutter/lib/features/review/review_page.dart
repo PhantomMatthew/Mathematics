@@ -6,7 +6,9 @@ import 'package:math_mistakes/shared/error_message.dart';
 import 'package:math_mistakes/shared/math_formula.dart';
 
 class ReviewPage extends StatefulWidget {
-  const ReviewPage({super.key});
+  const ReviewPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<ReviewPage> createState() => _ReviewPageState();
@@ -38,7 +40,7 @@ class _ReviewPageState extends State<ReviewPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('今日复习')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('今日复习')),
       body: Column(
         children: [
           if (_loading) const LinearProgressIndicator(),

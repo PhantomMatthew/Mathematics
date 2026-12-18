@@ -8,7 +8,9 @@ import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 
 class KnowledgePage extends StatefulWidget {
-  const KnowledgePage({super.key});
+  const KnowledgePage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<KnowledgePage> createState() => _KnowledgePageState();
@@ -43,7 +45,8 @@ class _KnowledgePageState extends State<KnowledgePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('知识'),
+        toolbarHeight: widget.embedded ? 48 : null,
+        title: widget.embedded ? null : const Text('知识'),
         actions: [
           IconButton(
             key: const ValueKey('knowledgeGraphButton'),

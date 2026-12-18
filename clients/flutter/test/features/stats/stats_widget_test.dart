@@ -47,10 +47,9 @@ void main() {
     await tester.pumpWidget(MathApp(repository: harness.repository));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('统计'));
-    await tester.pumpAndSettle();
+    await openZhiyueSection(tester, 'stats');
 
-    expect(find.text('统计与薄弱分析'), findsOneWidget);
+    expect(find.text('学习报告'), findsOneWidget);
     expect(find.text('一元二次方程'), findsOneWidget);
     expect(find.text('薄弱度 0.75 · 错题 4 · 未掌握 3 · 遗忘 2'), findsOneWidget);
     expect(find.byKey(const ValueKey('trendChart')), findsOneWidget);
@@ -70,8 +69,7 @@ void main() {
     harness.api.statsOverviewError = StateError('offline');
     await tester.pumpWidget(MathApp(repository: harness.repository));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('统计'));
-    await tester.pumpAndSettle();
+    await openZhiyueSection(tester, 'stats');
 
     expect(find.byKey(const ValueKey('retryStatsButton')), findsOneWidget);
     harness.api.statsOverviewError = null;

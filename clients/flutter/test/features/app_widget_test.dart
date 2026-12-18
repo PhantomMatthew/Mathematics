@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:math_mistakes/features/zhiyue/zhiyue_shell_widgets.dart';
 import 'package:math_mistakes/app.dart';
 import 'package:math_mistakes/core/models/catalog.dart';
 import 'package:math_mistakes/core/models/mistake.dart';
@@ -34,7 +35,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('confirmRestoreButton')));
     await tester.pumpAndSettle();
     expect(harness.api.lastConfirmRestore, isTrue);
-    expect(find.text('错题'), findsWidgets);
+    expect(find.text('继续学习'), findsOneWidget);
+    await tester.tap(find.text('错题'));
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('addMistakeButton')), findsOneWidget);
   });
 
@@ -44,6 +47,8 @@ void main() {
     await _seedSubject(harness.store);
     await _pumpApp(tester, harness.repository);
 
+    await tester.tap(find.text('错题'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('addMistakeButton')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -83,7 +88,7 @@ void main() {
     await _seedDueReview(store);
     await _pumpApp(tester, repository);
 
-    await tester.tap(find.text('今日复习'));
+    await tester.tap(find.text('复习'));
     await tester.pumpAndSettle();
     expect(find.text('计算 2 + 2'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('revealAnswerButton')));
@@ -111,16 +116,16 @@ void main() {
     expect(pending.single.payload?['grade'], Grade.remembered);
   });
 
-  testWidgets('窄屏使用 NavigationBar，宽屏使用 NavigationRail', (tester) async {
+  testWidgets('窄屏使用 NavigationBar，宽屏使用悬浮侧栏', (tester) async {
     _useSurface(tester, const Size(390, 844));
     final harness = AppWidgetHarness();
     await _pumpApp(tester, harness.repository);
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(ZhiyueSidebar), findsNothing);
 
     tester.view.physicalSize = const Size(1100, 900);
     await tester.pump();
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(ZhiyueSidebar), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 
@@ -129,8 +134,7 @@ void main() {
     final harness = AppWidgetHarness();
     await _seedSubject(harness.store);
     await _pumpApp(tester, harness.repository);
-    await tester.tap(find.text('设置'));
-    await tester.pumpAndSettle();
+    await _openSettings(tester);
     await tester.tap(find.byKey(const ValueKey('profileTile')));
     await tester.pumpAndSettle();
     expect(find.text('小明'), findsOneWidget);
@@ -168,8 +172,7 @@ void main() {
     final harness = AppWidgetHarness();
     await _seedSubject(harness.store);
     await _pumpApp(tester, harness.repository);
-    await tester.tap(find.text('设置'));
-    await tester.pumpAndSettle();
+    await _openSettings(tester);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('deleteAccountButton')),
       150,
@@ -226,8 +229,7 @@ void main() {
     await _pumpApp(tester, harness.repository);
     expect(await harness.store.fetchSubjects(), isNotEmpty);
 
-    await tester.tap(find.text('设置'));
-    await tester.pumpAndSettle();
+    await _openSettings(tester);
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('logoutButton')),
       150,
@@ -247,6 +249,21 @@ void main() {
 
 Future<void> _pumpApp(WidgetTester tester, AppRepository repository) async {
   await tester.pumpWidget(MathApp(repository: repository));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _openSettings(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('更多页面'));
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(
+    find.byKey(const ValueKey('more_settings')),
+    300,
+    scrollable: find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(Scrollable),
+    ),
+  );
+  await tester.tap(find.byKey(const ValueKey('more_settings')));
   await tester.pumpAndSettle();
 }
 

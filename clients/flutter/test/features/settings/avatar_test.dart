@@ -141,8 +141,7 @@ void main() {
       MathApp(repository: harness.repository, imageCaptureService: capture),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('设置'));
-    await tester.pumpAndSettle();
+    await openZhiyueSection(tester, 'settings');
     await tester.tap(find.byKey(const ValueKey('profileTile')));
     await tester.pumpAndSettle();
 

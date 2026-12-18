@@ -2,7 +2,7 @@
 PROTOC_GEN_GO      := $(shell which protoc-gen-go)
 PROTOC_GEN_GO_GRPC := $(shell which protoc-gen-go-grpc)
 
-.PHONY: proto build test fmt migrate-up migrate-down seed-validate compose-up compose-down devstack-up devstack-e2e devstack-e2e-extra devstack-down flutter-analyze flutter-test flutter-smoke flutter-apk
+.PHONY: proto build test fmt migrate-up migrate-down seed-validate compose-up compose-down devstack-up devstack-e2e devstack-e2e-extra devstack-down flutter-analyze flutter-test flutter-smoke flutter-apk flutter-linux
 
 ## 重新生成 protobuf 代码（proto/ → gen/）
 proto:
@@ -81,3 +81,7 @@ flutter-apk:
 		export JAVA_HOME="$$JDK_DIR"; export PATH="$$JAVA_HOME/bin:$$PATH"; \
 	fi; \
 	cd clients/flutter/android && ./gradlew --init-script ../tool/gradle-mirrors.init.gradle :app:assembleDebug
+
+## 在 Linux 主机构建 Flutter GTK 客户端
+flutter-linux:
+	cd clients/flutter && flutter build linux --debug

@@ -20,6 +20,7 @@ Future<void> _ensureLocalNotifications() async {
       android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       iOS: DarwinInitializationSettings(),
       macOS: DarwinInitializationSettings(),
+      linux: LinuxInitializationSettings(defaultActionName: '打开通知'),
     ),
   );
   await _localNotificationInitialization;
@@ -44,6 +45,7 @@ Future<void> showRemoteNotification(RemoteMessage message) async {
       ),
       iOS: DarwinNotificationDetails(),
       macOS: DarwinNotificationDetails(),
+      linux: LinuxNotificationDetails(),
     ),
   );
 }

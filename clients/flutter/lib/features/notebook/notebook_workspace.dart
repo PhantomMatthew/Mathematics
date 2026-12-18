@@ -71,11 +71,13 @@ class NotebookWorkspace extends StatefulWidget {
     this.request,
     this.store,
     this.initialPlanId,
+    this.embedded = false,
   });
   final String? mistakeId;
   final NotebookRequest? request;
   final LearningStore? store;
   final String? initialPlanId;
+  final bool embedded;
 
   @override
   State<NotebookWorkspace> createState() => _NotebookWorkspaceState();
@@ -549,7 +551,9 @@ class _NotebookWorkspaceState extends State<NotebookWorkspace>
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(_mistakeId == null ? '笔记工作区' : '错题档案与重做')),
+        appBar: widget.embedded
+            ? null
+            : AppBar(title: Text(_mistakeId == null ? '笔记工作区' : '错题档案与重做')),
         body: MediaQuery(
           data: MediaQuery.of(context).copyWith(
             textScaler: _simple

@@ -15,12 +15,16 @@ class AssistedLearningPage extends StatefulWidget {
     this.mistakeId,
     this.loadImage,
     this.onAssisted,
+    this.embedded = false,
+    this.initialPrompt,
   });
   final LearningSend send;
   final Future<bool> Function() sameAccount;
   final String? mistakeId;
   final Future<Uint8List> Function(String)? loadImage;
   final void Function(String, String)? onAssisted;
+  final bool embedded;
+  final String? initialPrompt;
   @override
   State<AssistedLearningPage> createState() => _AssistedLearningPageState();
 }
@@ -93,6 +97,7 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     fields['source_id'] = TextEditingController(text: widget.mistakeId ?? '');
+    fields['message'] = TextEditingController(text: widget.initialPrompt ?? '');
     guard = Timer.periodic(const Duration(seconds: 1), (_) async {
       if (!await widget.sameAccount() && mounted) setState(clear);
     });
@@ -225,7 +230,9 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
       SelectableText(const JsonEncoder.withIndent('  ').convert(value));
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('本人引导对话 / 暂定分步评估')),
+    appBar: widget.embedded
+        ? null
+        : AppBar(title: const Text('本人引导对话 / 暂定分步评估')),
     body: ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -234,6 +241,7 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
         ),
         if (busy) const LinearProgressIndicator(),
         if (error != null) Text(error!),
+        input('message', '本轮问题（最多2000字）', lines: 3),
         CheckboxListTile(
           value: optIn,
           title: const Text('本人明确选择使用 AI 引导（不代表已同意外发）'),
@@ -382,7 +390,6 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
             },
             sameAccount: widget.sameAccount,
           ),
-          input('message', '本轮问题（最多2000字）', lines: 3),
           CheckboxListTile(
             value: reveal,
             title: const Text('本轮明确请求揭示答案（默认只引导）'),

@@ -10,7 +10,9 @@ import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 
 class ExportPage extends StatefulWidget {
-  const ExportPage({super.key});
+  const ExportPage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<ExportPage> createState() => _ExportPageState();
@@ -49,7 +51,8 @@ class _ExportPageState extends State<ExportPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PDF 导出'),
+        toolbarHeight: widget.embedded ? 48 : null,
+        title: widget.embedded ? null : const Text('PDF 导出'),
         actions: [
           IconButton(
             key: const ValueKey('refreshExportsButton'),

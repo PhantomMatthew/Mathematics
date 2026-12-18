@@ -42,7 +42,10 @@ Future<ProductionDependencies> createProductionDependencies() async {
   final store = DriftLocalStore(database);
   final tokenStore = SecureTokenStore();
   final catalogEtagStore = SecureCatalogEtagStore();
-  final deviceId = await SecureDeviceIdStore().getOrCreate();
+  final applicationSupport = await getApplicationSupportDirectory();
+  final deviceId = await SecureDeviceIdStore(
+    fallbackFile: File('${applicationSupport.path}/device_id'),
+  ).getOrCreate();
 
   late final AppRepository repository;
   late final SyncScheduler syncScheduler;
@@ -68,9 +71,14 @@ Future<ProductionDependencies> createProductionDependencies() async {
     syncEngine: syncEngine,
     syncExecutor: lock.run,
     onLocalChange: () => syncScheduler.onLocalChange(),
-    onBeforeLogout: () =>
-        apiClient.unregisterPushToken(Platform.isIOS ? 'fcm_ios' : 'android'),
-    uploadFileStore: DiskPendingUploadFileStore(getApplicationSupportDirectory),
+    onBeforeLogout: () async {
+      if (Platform.isAndroid || Platform.isIOS) {
+        await apiClient.unregisterPushToken(
+          Platform.isIOS ? 'fcm_ios' : 'android',
+        );
+      }
+    },
+    uploadFileStore: DiskPendingUploadFileStore(() async => applicationSupport),
   );
   syncScheduler = SyncScheduler(repository.syncNow);
   final uploadScheduler = UploadScheduler(

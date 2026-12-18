@@ -27,12 +27,16 @@ class LearningPage extends StatefulWidget {
     required this.sameAccount,
     this.uploadImage,
     this.mistakeId,
+    this.initialTab = 'papers',
+    this.embedded = false,
   });
   final LearningStore store;
   final LearningSend send;
   final Future<bool> Function() sameAccount;
   final Future<String> Function(Uint8List, String)? uploadImage;
   final String? mistakeId;
+  final String initialTab;
+  final bool embedded;
   @override
   State<LearningPage> createState() => _LearningPageState();
 }
@@ -40,7 +44,7 @@ class LearningPage extends StatefulWidget {
 class _LearningPageState extends State<LearningPage>
     with WidgetsBindingObserver {
   final fields = <String, String>{};
-  String tab = 'papers';
+  late String tab = widget.initialTab;
   Map<String, dynamic> data = {};
   String? error;
   bool busy = false;
@@ -1317,7 +1321,9 @@ class _LearningPageState extends State<LearningPage>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('整卷 · 过程 · 检查 · 补救学习')),
+    appBar: widget.embedded
+        ? null
+        : AppBar(title: const Text('整卷 · 过程 · 检查 · 补救学习')),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [

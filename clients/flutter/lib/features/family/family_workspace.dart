@@ -7,8 +7,9 @@ import 'family_coordination.dart';
 import 'family_safety_page.dart';
 
 class FamilyWorkspace extends StatefulWidget {
-  const FamilyWorkspace({super.key, this.controller});
+  const FamilyWorkspace({super.key, this.controller, this.embedded = false});
   final FamilyController? controller;
+  final bool embedded;
   @override
   State<FamilyWorkspace> createState() => _FamilyWorkspaceState();
 }
@@ -294,7 +295,7 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
   Widget build(BuildContext context) {
     if (_model == null || !m.valid) {
       return Scaffold(
-        appBar: AppBar(title: const Text('家庭与家长')),
+        appBar: widget.embedded ? null : AppBar(title: const Text('家庭与家长')),
         body: const Text('账号已改变，请关闭后重新打开'),
       );
     }
@@ -305,7 +306,8 @@ class _FamilyWorkspaceState extends State<FamilyWorkspace> {
     final planLocked = m.locked('plan');
     return Scaffold(
       appBar: AppBar(
-        title: const Text('家庭与家长'),
+        toolbarHeight: widget.embedded ? 48 : null,
+        title: widget.embedded ? null : const Text('家庭与家长'),
         actions: [
           IconButton(
             onPressed: m.busy ? null : m.load,

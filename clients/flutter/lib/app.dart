@@ -9,6 +9,7 @@ import 'package:math_mistakes/features/capture/image_capture_service.dart';
 import 'package:math_mistakes/features/export/export_link_opener.dart';
 import 'package:math_mistakes/features/export/pdf_preview_services.dart';
 import 'package:math_mistakes/features/shell/app_shell.dart';
+import 'package:math_mistakes/features/zhiyue/zhiyue_theme.dart';
 import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/features/notebook/focus_page.dart';
 
@@ -166,15 +167,9 @@ class _MathAppState extends State<MathApp> {
             );
           },
         ),
-        title: '错题本',
+        title: '学而时习',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-          inputDecorationTheme: const InputDecorationTheme(
-            border: OutlineInputBorder(),
-          ),
-        ),
+        theme: buildZhiyueTheme(),
         home: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {

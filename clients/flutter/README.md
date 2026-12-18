@@ -1,6 +1,6 @@
 # 数学错题 Flutter 客户端
 
-`clients/flutter/` 是独立于现有 Swift、Kotlin 实现的并行跨平台客户端，目标平台为 iOS、Android、macOS 和 Windows。它直接复用仓库的 REST 契约、同步协议和复习算法测试规格，不与原生客户端共享端内代码。
+`clients/flutter/` 是独立于现有 Swift、Kotlin 实现的并行跨平台客户端，目标平台为 iOS、Android、macOS、Windows 和 Linux。它直接复用仓库的 REST 契约、同步协议和复习算法测试规格，不与原生客户端共享端内代码。
 
 ## 当前功能
 
@@ -19,9 +19,17 @@
 - 错题、复习、练习及知识点详情的 LaTeX 原生公式渲染。
 - 窄屏导航与宽屏双栏/侧边导航响应式布局。
 - iOS/Android Firebase 推送、令牌注册与刷新、登录后补报、前台/后台本地通知，以及收到消息后的同步；data-only 消息在独立 isolate 中处理。
-- Workmanager 有网约束周期同步，后台 isolate 独立打开并关闭 Drift 数据库；macOS/Windows 不启用移动推送或该周期任务。
+- Workmanager 有网约束周期同步，后台 isolate 独立打开并关闭 Drift 数据库；macOS/Windows/Linux 不启用移动推送或该周期任务，桌面端登出也不会注销移动推送令牌。
 
 Firebase 配置属于部署输入：Android 将 `google-services.json` 放到 `android/app/`，iOS 配置 `GoogleService-Info.plist`、签名与 APNs 凭证。配置缺失时推送停用并记录错误，离线功能仍可使用；平台收发和后台任务需另行验收。
+
+## 知阅 · 学而时习界面
+
+当前界面与 `docs/design/zhiyue-v2/` 和原生 Apple 客户端使用同一套知阅视觉与信息架构：手机底部保留首页、复习、错题、录入、AI 导师和更多，宽屏显示可滚动完整侧栏。主入口包括首页、今日复习、错题本、录入、AI 导师、举一反三、知识图谱、资料库、学习计划、学习报告、竞赛、班级与家庭、设置及模型与隐私，PDF 导出位于更多菜单。
+
+首页通过现有 `AppRepository` 读取个人资料、统计、到期复习、错题和薄弱知识点，不使用独立演示数据。首页提问会预填到本人 AI 引导页；仍需选择授权来源、预览完整外发内容并明确确认。各业务页复用既有离线库、同步、OCR、练习、家庭授权与导出实现。图片录入在嵌入外壳保存、放弃或离线排队完成后返回错题列表。
+
+本批验证：`flutter analyze --no-pub` 无问题，353 项单元/Widget 测试通过、1 项跳过。Flutter 3.47.8 Linux x86_64 Release 构建通过，并在 Xvfb + GNOME Keyring 环境运行 15 秒且无 Flutter 框架错误。iOS 模拟器与 macOS debug 构建此前通过。Android debug 构建目前被 `flutter_tts 4.2.5` 的上游 AGP 9 兼容问题阻断：插件仍应用旧 `kotlin-android` 插件；详见 `https://github.com/dlutton/flutter_tts/issues/645`。未通过关闭 AGP built-in Kotlin 或移除朗读功能绕过。
 
 ## 环境要求
 
@@ -29,6 +37,7 @@ Firebase 配置属于部署输入：Android 将 `google-services.json` 放到 `a
 - Android：JDK 25（已验证 Temurin 25.0.4.1）、Gradle 9.1.0、Android Gradle Plugin 9.0.1、Kotlin Gradle Plugin 2.3.20（AGP built-in Kotlin）；应用的 Java/Kotlin 编译目标仍为 11。Android SDK 36（compileSdk）、NDK 27.0.12077973；最低 Android API 24（Flutter 3.47.8 默认值）。
 - Apple：iOS 16+/macOS 13+ 的工程配置已就绪，插件构建还需要可用的 CocoaPods。
 - Windows：需要在 Windows 主机上安装 Flutter 桌面构建依赖并验证，macOS 不能交叉构建 Windows 安装包。
+- Linux：使用 GTK 3 Runner；需要 Clang、CMake、Ninja、pkg-config、GTK 3 开发包及安全存储插件使用的 libsecret 开发包。Ubuntu/Debian 可安装 `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev libsqlite3-dev`。须在 Linux 主机或 Linux 容器中构建；运行 bundle 还需要 EGL/OpenGL 运行库（Ubuntu/Debian 的 `libegl1`、`libgl1`、`libgles2`）。设备 ID 在 Secret Service 不可用时降级到应用支持目录的 `device_id` 文件；登录令牌仍要求 GNOME Keyring、KWallet 等 Secret Service，不写入明文文件。
 
 ## 本地运行
 
@@ -44,6 +53,10 @@ make devstack-up
 cd clients/flutter
 flutter pub get
 flutter run -d <device>
+# Linux 桌面：
+flutter run -d linux
+# 或在仓库根目录构建 Debug bundle：
+make flutter-linux
 ```
 
 默认网关地址：Android 模拟器为 `http://10.0.2.2:9080`，其他平台为 `http://localhost:9080`。可用编译期参数覆盖：
@@ -125,7 +138,7 @@ flutter config --jdk-dir="<jdk-17-home>"
 练习成绩通过 REST 可选字段 `grading_comment` 展示纯文本「判分反馈」，仅在套卷 FINISHED 且该题已判分时显示；
 旧响应缺省兼容，反馈不依赖同步下发。
 
-当前实测基线：格式和静态分析无问题，139 项单元/Widget 测试全绿，devstack 八步冒烟全绿；JDK 25 下 Android debug APK、Android lint 与 `make flutter-apk` 通过，iOS 模拟器构建通过。
+当前实测基线：格式和静态分析无问题，353 项单元/Widget 测试通过、1 项跳过；devstack 八步冒烟此前全绿，iOS 模拟器与 macOS 构建此前通过，Flutter 3.47.8 Linux x86_64 Release 构建及启动检查通过。Android 当前构建阻断见「知阅 · 学而时习界面」一节。
 
 Android 构建仍会显示 Firebase Core、Workmanager 的旧 KGP 迁移警告，以及 NDK 27 与插件建议 NDK 28.2 的版本提示；本次未因此扩大依赖或 NDK 升级。后续 Flutter/AGP 大版本升级前需处理相关兼容警告。
 
@@ -297,8 +310,9 @@ flutter test --no-pub
 flutter build apk --debug --no-pub
 flutter build ios --simulator --no-pub
 flutter build macos --debug --no-pub
+flutter build linux --debug --no-pub
 ```
-Windows 构建和平台语音包 / 中文语音的可用性须在对应系统实际验证。
+Windows 构建和平台语音包 / 中文语音的可用性须在对应系统实际验证。Linux 无 `flutter_tts` 平台实现，朗读会明确退回可选中文本。
 
 
 # K12 竞赛与授权题库

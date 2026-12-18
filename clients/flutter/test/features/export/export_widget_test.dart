@@ -15,8 +15,7 @@ void main() {
     final pending = Completer<CreateExportResponse>();
     harness.api.createExportHandler = (_) => pending.future;
     await _pumpApp(tester, harness);
-    await tester.tap(find.text('导出'));
-    await tester.pumpAndSettle();
+    await openZhiyueSection(tester, 'export');
     await tester.tap(find.byKey(const ValueKey('createExportButton')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('exportShuffleSwitch')));
@@ -74,8 +73,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('导出'));
-    await tester.pumpAndSettle();
+    await openZhiyueSection(tester, 'export');
     expect(calls, 1);
 
     await tester.pump(const Duration(milliseconds: 2600));
@@ -125,8 +123,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('导出'));
-    await tester.pumpAndSettle();
+    await openZhiyueSection(tester, 'export');
 
     expect(find.text('服务器本地文件：exports/local-sample.pdf'), findsOneWidget);
     expect(find.byKey(const ValueKey('openExport_export-local')), findsNothing);

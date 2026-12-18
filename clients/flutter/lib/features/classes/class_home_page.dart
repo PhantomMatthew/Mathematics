@@ -10,7 +10,9 @@ import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 
 class ClassHomePage extends StatefulWidget {
-  const ClassHomePage({super.key});
+  const ClassHomePage({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<ClassHomePage> createState() => _ClassHomePageState();
@@ -34,7 +36,7 @@ class _ClassHomePageState extends State<ClassHomePage> {
   Widget build(BuildContext context) {
     final org = AppScope.repositoryOf(context).org;
     return Scaffold(
-      appBar: AppBar(title: const Text('班级')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('班级')),
       body: AsyncSection<ClassHome>(
         key: ValueKey('classHome_$_revision'),
         load: org.loadHome,

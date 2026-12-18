@@ -12,9 +12,14 @@ import 'package:math_mistakes/shared/app_controller.dart';
 import 'package:math_mistakes/shared/error_message.dart';
 
 class MistakesPage extends StatefulWidget {
-  const MistakesPage({super.key, this.initialKnowledgePointId});
+  const MistakesPage({
+    super.key,
+    this.initialKnowledgePointId,
+    this.embedded = false,
+  });
 
   final int? initialKnowledgePointId;
+  final bool embedded;
 
   @override
   State<MistakesPage> createState() => _MistakesPageState();
@@ -67,7 +72,10 @@ class _MistakesPageState extends State<MistakesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_selecting ? '已选 ${_selected.length}' : '错题'),
+        toolbarHeight: widget.embedded ? 48 : null,
+        title: widget.embedded && !_selecting
+            ? null
+            : Text(_selecting ? '已选 ${_selected.length}' : '错题'),
         actions: [
           if (_selecting)
             IconButton(

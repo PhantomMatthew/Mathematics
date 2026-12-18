@@ -218,8 +218,7 @@ void main() {
     );
     await _pumpApp(tester, harness);
 
-    await tester.tap(find.text('设置'));
-    await tester.pumpAndSettle();
+    await openZhiyueSection(tester, 'settings');
     expect(find.text('死信 mutation：2'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('manageDeadMutationsButton')));
     await tester.pumpAndSettle();
@@ -263,6 +262,7 @@ void main() {
 Future<void> _pumpApp(WidgetTester tester, AppWidgetHarness harness) async {
   await tester.pumpWidget(MathApp(repository: harness.repository));
   await tester.pumpAndSettle();
+  await openZhiyueSection(tester, 'mistakes');
 }
 
 Future<void> _seedCatalogAndTags(InMemoryLocalStore store) async {

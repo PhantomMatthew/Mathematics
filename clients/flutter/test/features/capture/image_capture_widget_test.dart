@@ -177,8 +177,7 @@ Future<void> _pumpApp(
 }
 
 Future<void> _openCapture(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('captureMistakeButton')));
-  await tester.pumpAndSettle();
+  await openZhiyueSection(tester, 'capture');
   expect(find.byKey(const ValueKey('captureCameraButton')), findsOneWidget);
   expect(find.byKey(const ValueKey('captureGalleryButton')), findsOneWidget);
   expect(find.byKey(const ValueKey('captureFileButton')), findsOneWidget);

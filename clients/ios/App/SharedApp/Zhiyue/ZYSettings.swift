@@ -9,7 +9,7 @@ struct ZYSettingsPage: View {
 
     var body: some View {
         ZYScroll {
-            HStack(alignment: .top, spacing: 16) {
+            ZYAdaptiveStack {
                 VStack(spacing: 16) { profile; textbook; ai; }.frame(maxWidth: .infinity)
                 VStack(spacing: 16) { notify; data; account }.frame(maxWidth: .infinity)
             }
@@ -79,7 +79,7 @@ struct ZYSettingsPage: View {
     private var ai: some View {
         let r = s.route(.tutor)
         return card("cpu", "AI 模型") {
-            row("辅导对话", "\(r.label) · " + (r.cloud ? "内容会发送到服务商" : "内容不离开这台 Mac")) { EmptyView() }
+            row("辅导对话", "\(r.label) · " + (r.cloud ? "内容会发送到服务商" : "内容不离开这台设备")) { EmptyView() }
             row("今日用量", "\(s.usedAI) / \(s.quota) 次") { EmptyView() }
             Button { s.go(.models) } label: { Label("打开模型设置", systemImage: "cpu").frame(maxWidth: .infinity) }.buttonStyle(.zy(.primary, wide: true))
             Text(verbatim: "服务商与密钥、每项任务用哪个模型、知识库索引、用量和隐私，都在模型设置里。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
@@ -138,7 +138,7 @@ struct ZYModelsPage: View {
         ZYScroll {
             VStack(alignment: .leading, spacing: 14) {
                 Button { s.go(.settings) } label: { Label("返回设置", systemImage: "chevron.left") }.buttonStyle(.zy(.normal, small: true))
-                HStack(alignment: .top, spacing: 16) {
+                ZYAdaptiveStack {
                     VStack(spacing: 16) { providers; privacy }.frame(maxWidth: .infinity)
                     VStack(spacing: 16) { routes; index; usage }.frame(maxWidth: .infinity)
                 }
@@ -247,7 +247,7 @@ struct ZYProviderCard: View {
                 Image(systemName: p.local ? "cpu" : "cloud").foregroundStyle(ZY.blueDark).frame(width: 40, height: 40).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ZY.blueSoft))
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: p.name).font(ZY.font(14, .semibold))
-                    Text(verbatim: (p.local ? "在这台 Mac 上运行，内容不上传" : "内容会发送到服务商") + (p.on && !p.ready ? " · 还没有填写密钥" : "")).font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                    Text(verbatim: (p.local ? "在这台设备上运行，内容不上传" : "内容会发送到服务商") + (p.on && !p.ready ? " · 还没有填写密钥" : "")).font(ZY.font(12.5)).foregroundStyle(ZY.sub)
                 }
                 Spacer()
                 Toggle("", isOn: Binding(get: { p.on }, set: { _ in s.toggleProvider(id) })).toggleStyle(ZYSwitchStyle()).labelsHidden().accessibilityLabel("启用 \(p.name)")

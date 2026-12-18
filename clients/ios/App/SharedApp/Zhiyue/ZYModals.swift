@@ -1,5 +1,9 @@
 import SwiftUI
+#if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 
 /// 所有弹窗的外壳：标题 + 关闭按钮 + 内容
 struct ZYSheet<Content: View>: View {
@@ -17,7 +21,11 @@ struct ZYSheet<Content: View>: View {
             }
             content()
         }
-        .padding(26).frame(width: width).background(Color.white).preferredColorScheme(.light)
+        .padding(26)
+        .frame(maxWidth: width)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white)
+        .preferredColorScheme(.light)
     }
 }
 
@@ -107,7 +115,7 @@ struct ZYPalette: View {
             .frame(minHeight: 60, alignment: .top)
             Text(verbatim: "回车打开第一项 · Esc 关闭").font(ZY.font(12)).foregroundStyle(ZY.sub)
         }
-        .padding(24).frame(width: 560).background(Color.white).preferredColorScheme(.light)
+        .padding(24).frame(maxWidth: 560).background(Color.white).preferredColorScheme(.light)
         .onAppear { focused = true }
         .background(Button("") { s.closeModal() }.keyboardShortcut(.cancelAction).opacity(0))
     }
@@ -478,7 +486,7 @@ struct ZYExportSheet: View {
 
     var body: some View {
         ZYSheet(title: "导出与打印", width: 940) {
-            HStack(alignment: .top, spacing: 18) {
+            ZYAdaptiveStack(spacing: 18) {
                 VStack(alignment: .leading, spacing: 12) {
                     ZYSegmented(items: [(ZYExportKind.mistakes, "错题集"), (.report, "学习报告")], selection: $s.exportKind)
                     if s.exportKind == .mistakes {
@@ -494,7 +502,7 @@ struct ZYExportSheet: View {
                     Spacer()
                     Button { ZYPrinter.print(s) } label: { Label("打印 / 存为 PDF", systemImage: "printer").frame(maxWidth: .infinity) }.buttonStyle(.zy(.primary, wide: true))
                 }
-                .frame(width: 250)
+                .frame(maxWidth: 250)
                 ScrollView { ZYSheetPreview().padding(16) }
                     .frame(height: 440).background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(hex: 0xECEEF2)))
             }
@@ -570,6 +578,7 @@ struct ZYSheetPreview: View {
 @MainActor
 enum ZYPrinter {
     static func print(_ s: ZYStore) {
+        #if os(macOS)
         let view = ZYSheetPreview(width: 540).environmentObject(s)
         let host = NSHostingView(rootView: view)
         host.frame = NSRect(x: 0, y: 0, width: 540, height: 800)
@@ -582,5 +591,13 @@ enum ZYPrinter {
         let op = NSPrintOperation(view: host, printInfo: info)
         op.showsPrintPanel = true
         op.run()
+        #else
+        let host = UIHostingController(rootView: ZYSheetPreview(width: 540).environmentObject(s))
+        host.view.frame = CGRect(x: 0, y: 0, width: 540, height: 800)
+        host.view.layoutIfNeeded()
+        let printer = UIPrintInteractionController.shared
+        printer.printingItem = host.view
+        printer.present(animated: true)
+        #endif
     }
 }

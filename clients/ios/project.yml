@@ -83,6 +83,19 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.phantommatthew.mistake.macos
 
+  MistakeAppIOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - Tests/iOSAppTests
+    dependencies:
+      - target: MistakeApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phantommatthew.mistake.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+
   # macOS 界面（学而时习）的逻辑与渲染测试：以 MistakeAppMac 为宿主
   MistakeAppMacTests:
     type: bundle.unit-test
@@ -103,8 +116,13 @@ schemes:
     build:
       targets:
         MistakeApp: all
+        MistakeAppIOSTests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - MistakeAppIOSTests
   MistakeAppMac:
     build:
       targets:

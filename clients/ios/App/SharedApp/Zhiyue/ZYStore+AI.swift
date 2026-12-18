@@ -1,5 +1,4 @@
 import SwiftUI
-import AppKit
 
 struct ZYResolvedRoute {
     let provider: ZYProvider

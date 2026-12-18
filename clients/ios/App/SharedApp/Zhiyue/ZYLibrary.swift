@@ -5,11 +5,16 @@ import UniformTypeIdentifiers
 
 struct ZYLibraryPage: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
 
     var body: some View {
         ZYFit {
             VStack(alignment: .leading, spacing: 12) {
-                tabs
+                if compact {
+                    ScrollView(.horizontal, showsIndicators: false) { tabs }
+                } else {
+                    tabs
+                }
                 switch s.libTab {
                 case .book: ZYReaderView()
                 case .note: ZYNotesView()
@@ -46,29 +51,54 @@ struct ZYLibraryPage: View {
 struct ZYReaderView: View {
     @EnvironmentObject private var s: ZYStore
     @Environment(\.zyContentWidth) private var width
+    @Environment(\.zyCompact) private var compact
     @State private var selection: (text: String, rect: CGRect)?
     @State private var clearToken = 0
+    @State private var showTOC = false
+    @State private var showAI = false
 
     var body: some View {
         let sec = s.section(s.libSection)
         let i = s.sections.firstIndex { $0.id == sec.id } ?? 0
         let inline = width >= 980
-        HStack(alignment: .top, spacing: 16) {
-            toc(sec).frame(width: s.aiPanelReader && inline ? 210 : (width < 760 ? 180 : 230))
-            ScrollViewReader { proxy in
-                ZYPane(padding: 0) { article(sec, i).padding(.vertical, 30).padding(.horizontal, width < 760 ? 24 : 44) }
-                    .onChange(of: s.libFlash) { _ in
-                        withAnimation { proxy.scrollTo("keysentence", anchor: .center) }
-                    }
-                    .overlay(alignment: .trailing) {
-                        if s.aiPanelReader, !inline {
-                            ZYAIPanel(link: ZYLink(kind: .section, id: sec.id)).frame(width: 330)
-                                .shadow(color: Color(hex: 0x1B2A5A, opacity: 0.18), radius: 22, x: -8)
+        if compact {
+            VStack(spacing: 10) {
+                HStack {
+                    Button { showTOC = true } label: { Label("教材目录", systemImage: "list.bullet") }.buttonStyle(.zy(.normal, small: true))
+                    Spacer()
+                    Button { showAI = true } label: { Label("AI 导师", systemImage: "sparkles") }.buttonStyle(.zy(.soft, small: true))
+                }
+                ScrollViewReader { proxy in
+                    ZYPane(padding: 0) { article(sec, i).padding(.vertical, 24).padding(.horizontal, 18) }
+                        .onChange(of: s.libFlash) { _ in
+                            withAnimation { proxy.scrollTo("keysentence", anchor: .center) }
                         }
-                    }
+                }
             }
-            .frame(maxWidth: .infinity)
-            if s.aiPanelReader, inline { ZYAIPanel(link: ZYLink(kind: .section, id: sec.id)).frame(width: 320) }
+            .sheet(isPresented: $showTOC) { toc(sec).padding(12).presentationDetents([.medium, .large]) }
+            .sheet(isPresented: $showAI) {
+                ZYAIPanel(link: ZYLink(kind: .section, id: sec.id)).padding(12).presentationDetents([.medium, .large])
+            }
+            .onChange(of: s.libSection) { _ in showTOC = false }
+            .onChange(of: s.aiPanelReader) { value in if value { showAI = true } }
+        } else {
+            HStack(alignment: .top, spacing: 16) {
+                toc(sec).frame(width: s.aiPanelReader && inline ? 210 : (width < 760 ? 180 : 230))
+                ScrollViewReader { proxy in
+                    ZYPane(padding: 0) { article(sec, i).padding(.vertical, 30).padding(.horizontal, width < 760 ? 24 : 44) }
+                        .onChange(of: s.libFlash) { _ in
+                            withAnimation { proxy.scrollTo("keysentence", anchor: .center) }
+                        }
+                        .overlay(alignment: .trailing) {
+                            if s.aiPanelReader, !inline {
+                                ZYAIPanel(link: ZYLink(kind: .section, id: sec.id)).frame(width: 330)
+                                    .shadow(color: Color(hex: 0x1B2A5A, opacity: 0.18), radius: 22, x: -8)
+                            }
+                        }
+                }
+                .frame(maxWidth: .infinity)
+                if s.aiPanelReader, inline { ZYAIPanel(link: ZYLink(kind: .section, id: sec.id)).frame(width: 320) }
+            }
         }
     }
 
@@ -184,57 +214,80 @@ struct ZYParabolaFigure: View {
 
 struct ZYNotesView: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
+    @State private var showNoteList = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            ZYPane(padding: 10) {
-                VStack(spacing: 4) {
-                    if s.notes.isEmpty { Text(verbatim: "还没有笔记。").font(ZY.font(13)).foregroundStyle(ZY.sub).padding(14) }
-                    ForEach(s.notes) { n in
-                        Button { s.libNote = n.id } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: n.title.isEmpty ? "未命名笔记" : n.title).font(ZY.font(14, .semibold)).lineLimit(1)
-                                Text(verbatim: ZYText.plain(n.body.components(separatedBy: "\n").first ?? "").isEmpty ? "空白" : ZYText.plain(n.body.components(separatedBy: "\n").first ?? "")).font(ZY.font(12.5)).foregroundStyle(ZY.sub).lineLimit(1)
-                                Text(verbatim: n.at).font(ZY.font(11)).foregroundStyle(ZY.faint)
-                            }
-                            .padding(.horizontal, 13).padding(.vertical, 11).frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(n.id == s.libNote ? ZY.blueSoft : .clear)).contentShape(Rectangle())
+        if compact {
+            VStack(spacing: 10) {
+                HStack {
+                    Button { showNoteList = true } label: { Label("全部笔记", systemImage: "list.bullet") }.buttonStyle(.zy(.normal, small: true))
+                    Spacer()
+                }
+                noteEditor
+            }
+            .sheet(isPresented: $showNoteList) {
+                noteList.padding(12).presentationDetents([.medium, .large])
+            }
+            .onChange(of: s.libNote) { _ in showNoteList = false }
+        } else {
+            HStack(alignment: .top, spacing: 16) {
+                noteList.frame(width: 250)
+                noteEditor
+            }
+        }
+    }
+
+    private var noteList: some View {
+        ZYPane(padding: 10) {
+            VStack(spacing: 4) {
+                if s.notes.isEmpty { Text(verbatim: "还没有笔记。").font(ZY.font(13)).foregroundStyle(ZY.sub).padding(14) }
+                ForEach(s.notes) { n in
+                    Button { s.libNote = n.id } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: n.title.isEmpty ? "未命名笔记" : n.title).font(ZY.font(14, .semibold)).lineLimit(1)
+                            Text(verbatim: ZYText.plain(n.body.components(separatedBy: "\n").first ?? "").isEmpty ? "空白" : ZYText.plain(n.body.components(separatedBy: "\n").first ?? "")).font(ZY.font(12.5)).foregroundStyle(ZY.sub).lineLimit(1)
+                            Text(verbatim: n.at).font(ZY.font(11)).foregroundStyle(ZY.faint)
+                        }
+                        .padding(.horizontal, 13).padding(.vertical, 11).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(n.id == s.libNote ? ZY.blueSoft : .clear)).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var noteEditor: some View {
+        ZYPane {
+            if let id = s.libNote, let n = s.note(id) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        TextField("笔记标题", text: Binding(get: { n.title }, set: { s.updateNote(id, title: $0) })).textFieldStyle(.plain).font(ZY.font(22, .semibold)).accessibilityLabel("笔记标题")
+                        ZYIconButton(symbol: "trash", label: "移到回收站", size: 34, bordered: true) {
+                            s.confirm("删除这条笔记？", "它会移到回收站，之后可以在「设置 → 数据与同步」里恢复。", label: "移到回收站") { s.deleteNote(id) }
+                        }
+                    }
+                    if let l = n.link, let info = s.sourceInfo(l) {
+                        Button { s.open(l) } label: {
+                            Label("关联：\(info.name)", systemImage: info.symbol).font(ZY.font(12, .semibold)).foregroundStyle(ZY.blueDark)
+                                .padding(.horizontal, 11).frame(height: 26).background(Capsule().fill(Color(hex: 0xF1F6FE))).overlay(Capsule().stroke(Color(hex: 0xD3E4FD)))
                         }
                         .buttonStyle(.plain)
                     }
-                }
-            }
-            .frame(width: 250)
-            ZYPane {
-                if let id = s.libNote, let n = s.note(id) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            TextField("笔记标题", text: Binding(get: { n.title }, set: { s.updateNote(id, title: $0) })).textFieldStyle(.plain).font(ZY.font(22, .semibold)).accessibilityLabel("笔记标题")
-                            ZYIconButton(symbol: "trash", label: "移到回收站", size: 34, bordered: true) {
-                                s.confirm("删除这条笔记？", "它会移到回收站，之后可以在「设置 → 数据与同步」里恢复。", label: "移到回收站") { s.deleteNote(id) }
-                            }
-                        }
-                        if let l = n.link, let info = s.sourceInfo(l) {
-                            Button { s.open(l) } label: {
-                                Label("关联：\(info.name)", systemImage: info.symbol).font(ZY.font(12, .semibold)).foregroundStyle(ZY.blueDark)
-                                    .padding(.horizontal, 11).frame(height: 26).background(Capsule().fill(Color(hex: 0xF1F6FE))).overlay(Capsule().stroke(Color(hex: 0xD3E4FD)))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        TextEditor(text: Binding(get: { n.body }, set: { s.updateNote(id, body: $0) })).zyEditor(minHeight: 150).frame(height: 170)
-                            .overlay(alignment: .topLeading) { if n.body.isEmpty { Text(verbatim: "写下你的理解。公式写在 $ $ 之间。").font(ZY.font(14)).foregroundStyle(ZY.faint).padding(15).allowsHitTesting(false) } }
-                            .accessibilityLabel("笔记内容")
-                        Text(verbatim: "预览").font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.sub)
-                        VStack(alignment: .leading, spacing: 6) {
-                            if n.body.isEmpty { Text(verbatim: "这里显示排版后的笔记").foregroundStyle(ZY.faint) }
-                            ForEach(Array(n.body.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in ZYMathText(line, size: 15) }
-                        }
-                        .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color(hex: 0xD5D9E2), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    TextEditor(text: Binding(get: { n.body }, set: { s.updateNote(id, body: $0) })).zyEditor(minHeight: 150).frame(height: 170)
+                        .overlay(alignment: .topLeading) { if n.body.isEmpty { Text(verbatim: "写下你的理解。公式写在 $ $ 之间。").font(ZY.font(14)).foregroundStyle(ZY.faint).padding(15).allowsHitTesting(false) } }
+                        .accessibilityLabel("笔记内容")
+                    Text(verbatim: "预览").font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.sub)
+                    VStack(alignment: .leading, spacing: 6) {
+                        if n.body.isEmpty { Text(verbatim: "这里显示排版后的笔记").foregroundStyle(ZY.faint) }
+                        ForEach(Array(n.body.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in ZYMathText(line, size: 15) }
                     }
-                } else {
-                    ZYEmpty(symbol: "doc.text", text: "新建一条笔记，记下自己的理解").frame(minHeight: 300)
+                    .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color(hex: 0xD5D9E2), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                 }
+            } else {
+                ZYEmpty(symbol: "doc.text", text: "新建一条笔记，记下自己的理解").frame(minHeight: 300)
             }
         }
     }
@@ -281,7 +334,7 @@ struct ZYFindView: View {
                 Image(systemName: "magnifyingglass")
                 TextField("在教材、笔记、错题和导入的资料里检索", text: $s.libQuery).textFieldStyle(.plain).accessibilityLabel("检索知识库")
             }
-            .font(ZY.font(13.5)).foregroundStyle(ZY.sub).padding(.horizontal, 16).frame(width: 460, height: 40).background(Capsule().fill(.white))
+            .font(ZY.font(13.5)).foregroundStyle(ZY.sub).padding(.horizontal, 16).frame(maxWidth: 460).frame(height: 40).background(Capsule().fill(.white))
             let q = s.libQuery
             let results = s.kbSearch(q)
             ZYPane {

@@ -17,7 +17,7 @@ struct ZYPracticePage: View {
     }
 
     private var setup: some View {
-        HStack(alignment: .top, spacing: 16) {
+        ZYAdaptiveStack {
             VStack(alignment: .leading, spacing: 14) {
                 Text(verbatim: "生成一组练习").font(ZY.font(15.5, .semibold))
                 ZYLabeled(title: "出题依据") {
@@ -172,26 +172,50 @@ struct ZYPracticePage: View {
 
 struct ZYGraphPage: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
 
     var body: some View {
-        ZYFit {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
-                    ZYSegmented(items: [(false, "图谱"), (true, "列表")], selection: $s.graphList)
-                    chip(nil, "全部", s.kps.count)
-                    chip(.u, "未掌握", s.kps.filter { $0.status == .u }.count)
-                    chip(.r, "复习中", s.kps.filter { $0.status == .r }.count)
-                    chip(.m, "已掌握", s.kps.filter { $0.status == .m }.count)
-                    Spacer()
-                    Text(verbatim: s.isLive ? "圆圈里的数字是掌握度，连线从上级知识点指向下级" : "圆圈里的数字是掌握度，连线表示先修关系").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
-                }
-                HStack(alignment: .top, spacing: 16) {
+        if compact {
+            ZYScroll {
+                VStack(alignment: .leading, spacing: 12) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ZYSegmented(items: [(false, "图谱"), (true, "列表")], selection: $s.graphList)
+                            chip(nil, "全部", s.kps.count)
+                            chip(.u, "未掌握", s.kps.filter { $0.status == .u }.count)
+                            chip(.r, "复习中", s.kps.filter { $0.status == .r }.count)
+                            chip(.m, "已掌握", s.kps.filter { $0.status == .m }.count)
+                        }
+                    }
                     Group {
                         if s.graphList { list } else { graph }
                     }
+                    .frame(height: 430)
                     .background(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous).fill(.white))
                     .clipShape(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous))
-                    ZYPane { ZYKPDetail() }.frame(width: 300)
+                    ZYPane { ZYKPDetail() }
+                }
+            }
+        } else {
+            ZYFit {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 10) {
+                        ZYSegmented(items: [(false, "图谱"), (true, "列表")], selection: $s.graphList)
+                        chip(nil, "全部", s.kps.count)
+                        chip(.u, "未掌握", s.kps.filter { $0.status == .u }.count)
+                        chip(.r, "复习中", s.kps.filter { $0.status == .r }.count)
+                        chip(.m, "已掌握", s.kps.filter { $0.status == .m }.count)
+                        Spacer()
+                        Text(verbatim: s.isLive ? "圆圈里的数字是掌握度，连线从上级知识点指向下级" : "圆圈里的数字是掌握度，连线表示先修关系").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                    }
+                    HStack(alignment: .top, spacing: 16) {
+                        Group {
+                            if s.graphList { list } else { graph }
+                        }
+                        .background(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous).fill(.white))
+                        .clipShape(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous))
+                        ZYPane { ZYKPDetail() }.frame(width: 300)
+                    }
                 }
             }
         }

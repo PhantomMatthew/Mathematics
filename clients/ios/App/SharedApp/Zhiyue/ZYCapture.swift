@@ -40,7 +40,7 @@ struct ZYCapturePage: View {
 
     private var sources: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 16) {
+            ZYAdaptiveStack {
                 card("camera", "拍照或导入图片", "识别单道题目，自动提取题干和公式", s.isLive ? "选择照片" : "使用示例照片", .photo)
                 card("viewfinder", "整页试卷", "检测题目区域，一次导入多道题", "使用示例试卷", .page)
                 card("keyboard", "手动录入", "直接输入题干、答案和解析", "开始输入", .manual)
@@ -73,10 +73,10 @@ struct ZYCapturePage: View {
         case .manual:
             ZYCaptureFormView().frame(maxWidth: 720, alignment: .leading).zyCard(padding: 24)
         case .photo:
-            HStack(alignment: .top, spacing: 16) {
+            ZYAdaptiveStack {
                 VStack(spacing: 8) {
                     if let img = s.cap.image {
-                        Image(nsImage: img).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        Image(zyImage: img).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .accessibilityLabel("你选择的照片")
                     } else {
                         ZYPhotoSample(kind: .photo, scanning: s.cap.progress < 100)
@@ -90,7 +90,7 @@ struct ZYCapturePage: View {
                 .frame(maxWidth: .infinity, alignment: .leading).zyCard()
             }
         case .page:
-            HStack(alignment: .top, spacing: 16) {
+            ZYAdaptiveStack {
                 VStack(spacing: 8) {
                     ZYPhotoSample(kind: .page, scanning: s.cap.progress < 100)
                     Text(verbatim: "示例试卷 · 点击右侧题目可以取消或重新选中").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
@@ -183,12 +183,12 @@ struct ZYCaptureFormView: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color(hex: 0xD5D9E2), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-            HStack(spacing: 12) {
+            ZYAdaptiveStack(spacing: 12) {
                 ZYLabeled(title: "我的答案") { TextField("", text: $s.cap.form.mine).zyField() }
                 ZYLabeled(title: "正确答案") { TextField("", text: $s.cap.form.answer).zyField() }
             }
             ZYLabeled(title: "解析（可选）") { TextEditor(text: $s.cap.form.solution).zyEditor(minHeight: 50).frame(height: 62) }
-            HStack(spacing: 12) {
+            ZYAdaptiveStack(spacing: 12) {
                 ZYLabeled(title: "知识点") { ZYSelect(options: s.captureKPs.map { ($0.id, $0.name) }, selection: $s.cap.form.kp) }
                 ZYLabeled(title: "难度") { ZYSelect(options: [1, 2, 3].map { ($0, String(repeating: "★", count: $0)) }, selection: $s.cap.form.difficulty) }
             }

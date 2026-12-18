@@ -5,15 +5,18 @@ import SwiftUI
 struct ZYMistakesPage: View {
     @EnvironmentObject private var s: ZYStore
     @Environment(\.zyContentWidth) private var width
+    @Environment(\.zyCompact) private var compact
     /// 三栏（列表 + 详情 + AI 面板）至少需要这么宽；不够时 AI 面板改为覆盖在详情上方
     private let threePane: CGFloat = 1020
 
     var body: some View {
         ZYFit {
             VStack(alignment: .leading, spacing: 12) {
-                toolbar
+                if compact { compactToolbar } else { toolbar }
                 if s.mistakesTab == .papers {
                     ZYPapersView()
+                } else if compact {
+                    compactMistakes
                 } else {
                     let showAI = s.aiPanelMistake && s.selectedMistake.flatMap { s.mistake($0) } != nil
                     let inline = width >= threePane
@@ -35,6 +38,77 @@ struct ZYMistakesPage: View {
             }
         }
         .onAppear { s.ensureMistakeSelection() }
+        .sheet(isPresented: $s.aiPanelPresented) {
+            if let id = s.selectedMistake {
+                ZYAIPanel(link: ZYLink(kind: .mistake, id: id))
+                    .padding(12)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+            }
+        }
+    }
+
+    private var compactMistakes: some View {
+        Group {
+            if s.mistakeDetailPresented {
+                VStack(spacing: 10) {
+                    HStack {
+                        Button { s.mistakeDetailPresented = false } label: {
+                            Label("返回错题列表", systemImage: "chevron.left")
+                        }
+                        .buttonStyle(.zy(.normal, small: true))
+                        Spacer()
+                        ZYIconButton(symbol: "sparkles", label: "问 AI 导师", size: 34, bordered: true) {
+                            s.aiPanelPresented = true
+                        }
+                    }
+                    ZYPane { ZYMistakeDetail() }
+                }
+            } else {
+                ZYMistakeList()
+            }
+        }
+    }
+
+    private var compactToolbar: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                ZYSegmented(items: [(ZYMistakesTab.list, "错题"), (ZYMistakesTab.papers, "整卷")], selection: $s.mistakesTab)
+                Spacer()
+                if s.mistakesTab == .papers {
+                    Button { s.modal = .newPaper } label: { Label("新建", systemImage: "plus") }.buttonStyle(.zy(.primary, small: true))
+                } else {
+                    Menu {
+                        Button("笔记本") { s.modal = .books }
+                        Button("标签") { s.modal = .tags }
+                        Button("导出") { s.modal = .export }
+                    } label: { Image(systemName: "ellipsis") }
+                    .buttonStyle(.zy(.normal, small: true))
+                    Button { s.go(.capture) } label: { Label("录入", systemImage: "plus") }.buttonStyle(.zy(.primary, small: true))
+                }
+            }
+            if s.mistakesTab == .list {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                    TextField("搜索题干、知识点、来源", text: $s.filter.query)
+                        .textFieldStyle(.plain)
+                        .accessibilityLabel("搜索错题")
+                        .onChange(of: s.filter.query) { _ in s.ensureMistakeSelection() }
+                }
+                .font(ZY.font(13)).foregroundStyle(ZY.sub)
+                .padding(.horizontal, 14).frame(height: 38).frame(maxWidth: .infinity)
+                .background(Capsule().fill(.white))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        chip(nil, "全部", s.mistakes.count)
+                        chip(.u, "未掌握", s.count(.u))
+                        chip(.r, "复习中", s.count(.r))
+                        chip(.m, "已掌握", s.count(.m))
+                        scopeMenu
+                    }
+                }
+            }
+        }
     }
 
     private var toolbar: some View {
@@ -140,7 +214,7 @@ struct ZYMistakeList: View {
                     .padding(20)
                 }
                 ForEach(list) { m in
-                    Button { s.selectedMistake = m.id } label: {
+                    Button { s.selectedMistake = m.id; s.mistakeDetailPresented = true } label: {
                         VStack(alignment: .leading, spacing: 5) {
                             HStack(spacing: 6) {
                                 Text(verbatim: s.kp(m.kp).name).font(ZY.font(11.5, .semibold)).foregroundStyle(ZY.sub)
@@ -167,6 +241,7 @@ struct ZYMistakeList: View {
 
 struct ZYMistakeDetail: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
 
     var body: some View {
         if let id = s.selectedMistake, let m = s.mistake(id) {
@@ -186,7 +261,9 @@ struct ZYMistakeDetail: View {
                 ZYChip(text: String(repeating: "★", count: m.difficulty) + String(repeating: "☆", count: 3 - m.difficulty))
                 Spacer()
                 ZYIconButton(symbol: "pencil", label: "编辑", size: 34, bordered: true) { s.modal = .editMistake(m.id) }
+                #if os(macOS)
                 ZYIconButton(symbol: "macwindow", label: "在独立窗口打开", size: 34, bordered: true) { OpenDetailWindow.open(m.id) }
+                #endif
                 ZYIconButton(symbol: "trash", label: "移到回收站", size: 34, bordered: true) {
                     s.confirm("删除这道错题？", "它会移到回收站，并从复习队列中移除。之后可以在「设置 → 数据与同步」里恢复。", label: "移到回收站") { s.deleteMistake(m.id) }
                 }
@@ -229,8 +306,8 @@ struct ZYMistakeDetail: View {
                 }
                 Button { s.toggleAnswer(m.id) } label: { Label(s.shownAnswers.contains(m.id) ? "收起答案" : "查看答案与解析", systemImage: "eye") }.buttonStyle(.zy)
                 Button { s.modal = .redo(m.id) } label: { Label("重做一遍", systemImage: "arrow.counterclockwise") }.buttonStyle(.zy(.primary))
-                if !s.aiPanelMistake {
-                    Button { s.aiPanelMistake = true } label: { Label("问 AI 导师", systemImage: "sparkles") }.buttonStyle(.zy(.soft))
+                if !s.aiPanelMistake || compact {
+                    Button { if compact { s.aiPanelPresented = true } else { s.aiPanelMistake = true } } label: { Label("问 AI 导师", systemImage: "sparkles") }.buttonStyle(.zy(.soft))
                 }
                 Button { s.toggleDiagnosis(m.id) } label: { Label(s.diagShown.contains(m.id) ? "收起错因分析" : "分析错因", systemImage: "magnifyingglass") }.buttonStyle(.zy)
                 Button { s.startAssess(m.id); s.tutorMode = .assess; s.go(.tutor) } label: { Label("分步评估", systemImage: "checkmark") }.buttonStyle(.zy)
@@ -290,6 +367,7 @@ enum OpenDetailWindow {
     static func open(_ id: String) { handler?(id) }
 }
 
+#if os(macOS)
 struct ZYMistakeWindow: View {
     @EnvironmentObject private var s: ZYStore
     @Environment(\.openWindow) private var openWindow
@@ -321,6 +399,8 @@ struct ZYMistakeWindow: View {
     }
 }
 
+#endif
+
 struct ZYMistakeDetailFor: View {
     @EnvironmentObject private var s: ZYStore
     let id: String
@@ -334,74 +414,100 @@ struct ZYMistakeDetailFor: View {
 
 struct ZYPapersView: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
 
     var body: some View {
         let p = s.papers.first { $0.id == s.selectedPaper } ?? s.papers.first
-        HStack(alignment: .top, spacing: 16) {
-            ScrollView {
-                VStack(spacing: 4) {
-                    if s.papers.isEmpty { Text(verbatim: "还没有整卷。").font(ZY.font(13)).foregroundStyle(ZY.sub).padding(20) }
-                    ForEach(s.papers) { x in
-                        Button { s.selectedPaper = x.id } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack { Text(verbatim: x.kind).font(ZY.font(11.5, .semibold)).foregroundStyle(ZY.sub); Spacer(); Text(verbatim: x.at).font(ZY.font(11.5)).foregroundStyle(ZY.sub) }
-                                Text(verbatim: x.name).font(ZY.font(14, .semibold))
-                                Text(verbatim: "\(x.items.count) 题 · 做错 \(x.items.filter { $0.mark == .no }.count) · 漏答 \(x.items.filter { $0.mark == .skip }.count)").font(ZY.font(13)).foregroundStyle(ZY.sub)
-                            }
-                            .padding(.horizontal, 14).padding(.vertical, 12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(x.id == p?.id ? ZY.blueSoft : .clear))
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(10)
-            }
-            .background(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous).fill(.white))
-            .clipShape(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous))
-            .frame(width: 330)
-
-            ZYPane {
+        if compact {
+            VStack(spacing: 10) {
                 if let p {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 8) {
-                            Text(verbatim: p.name).font(ZY.font(20, .semibold))
+                    Menu {
+                        ForEach(s.papers) { x in Button(x.name) { s.selectedPaper = x.id } }
+                    } label: {
+                        HStack {
+                            Text(p.name).font(ZY.font(14, .semibold)).lineLimit(1)
                             Spacer()
-                            ZYChip(text: "做对 \(p.items.filter { $0.mark == .ok }.count)", tone: .green)
-                            ZYChip(text: "做错 \(p.items.filter { $0.mark == .no }.count)", tone: .pink)
-                            ZYChip(text: "漏答 \(p.items.filter { $0.mark == .skip }.count)", tone: .yellow)
+                            Image(systemName: "chevron.down")
                         }
-                        Text(verbatim: "整卷里的题不会自动变成错题。做对和漏答的题都保留在这里，由你决定哪些收进错题本。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
-                        ForEach(Array(p.items.enumerated()), id: \.offset) { i, it in
-                            let q = s.question(it.q)
-                            VStack(alignment: .leading, spacing: 10) {
-                                HStack(alignment: .top, spacing: 4) {
-                                    Text(verbatim: "\(i + 1).").font(ZY.font(15, .bold))
-                                    ZYMathText(q.stem, size: 15)
-                                }
-                                HStack(spacing: 8) {
-                                    ZYSegmented(items: [(ZYPaperMark.ok, "做对"), (.no, "做错"), (.skip, "漏答")], selection: Binding(
-                                        get: { it.mark }, set: { s.setMark(paper: p.id, index: i, $0) }), small: true)
-                                    Spacer()
-                                    if it.mark == .no || it.mark == .skip {
-                                        if let mid = it.mistakeID, s.mistake(mid) != nil {
-                                            Button("已在错题本，查看") { s.openMistake(mid) }.buttonStyle(.plain).font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.blueDark)
-                                        } else {
-                                            Button { s.addPaperMistake(paper: p.id, index: i) } label: { Label("收进错题本", systemImage: "book.closed") }.buttonStyle(.zy(.normal, small: true))
-                                        }
-                                    } else if it.mark == .pending {
-                                        Text(verbatim: "还没有标记").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                        .padding(.horizontal, 14).frame(height: 42)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+                    }
+                }
+                paperDetail(p)
+            }
+        } else {
+            HStack(alignment: .top, spacing: 16) {
+                paperList(current: p).frame(width: 330)
+                paperDetail(p)
+            }
+        }
+    }
+
+    private func paperList(current p: ZYPaper?) -> some View {
+        ScrollView {
+            VStack(spacing: 4) {
+                if s.papers.isEmpty { Text(verbatim: "还没有整卷。").font(ZY.font(13)).foregroundStyle(ZY.sub).padding(20) }
+                ForEach(s.papers) { x in
+                    Button { s.selectedPaper = x.id } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack { Text(verbatim: x.kind).font(ZY.font(11.5, .semibold)).foregroundStyle(ZY.sub); Spacer(); Text(verbatim: x.at).font(ZY.font(11.5)).foregroundStyle(ZY.sub) }
+                            Text(verbatim: x.name).font(ZY.font(14, .semibold))
+                            Text(verbatim: "\(x.items.count) 题 · 做错 \(x.items.filter { $0.mark == .no }.count) · 漏答 \(x.items.filter { $0.mark == .skip }.count)").font(ZY.font(13)).foregroundStyle(ZY.sub)
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(x.id == p?.id ? ZY.blueSoft : .clear))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(10)
+        }
+        .background(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous).fill(.white))
+        .clipShape(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous))
+    }
+
+    private func paperDetail(_ p: ZYPaper?) -> some View {
+        ZYPane {
+            if let p {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        Text(verbatim: p.name).font(ZY.font(20, .semibold))
+                        Spacer()
+                        ZYChip(text: "做对 \(p.items.filter { $0.mark == .ok }.count)", tone: .green)
+                        ZYChip(text: "做错 \(p.items.filter { $0.mark == .no }.count)", tone: .pink)
+                        ZYChip(text: "漏答 \(p.items.filter { $0.mark == .skip }.count)", tone: .yellow)
+                    }
+                    Text(verbatim: "整卷里的题不会自动变成错题。做对和漏答的题都保留在这里，由你决定哪些收进错题本。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                    ForEach(Array(p.items.enumerated()), id: \.offset) { i, it in
+                        let q = s.question(it.q)
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(alignment: .top, spacing: 4) {
+                                Text(verbatim: "\(i + 1).").font(ZY.font(15, .bold))
+                                ZYMathText(q.stem, size: 15)
+                            }
+                            HStack(spacing: 8) {
+                                ZYSegmented(items: [(ZYPaperMark.ok, "做对"), (.no, "做错"), (.skip, "漏答")], selection: Binding(
+                                    get: { it.mark }, set: { s.setMark(paper: p.id, index: i, $0) }), small: true)
+                                Spacer()
+                                if it.mark == .no || it.mark == .skip {
+                                    if let mid = it.mistakeID, s.mistake(mid) != nil {
+                                        Button("已在错题本，查看") { s.openMistake(mid) }.buttonStyle(.plain).font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.blueDark)
+                                    } else {
+                                        Button { s.addPaperMistake(paper: p.id, index: i) } label: { Label("收进错题本", systemImage: "book.closed") }.buttonStyle(.zy(.normal, small: true))
                                     }
+                                } else if it.mark == .pending {
+                                    Text(verbatim: "还没有标记").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
                                 }
                             }
-                            .padding(.top, 12)
-                            .overlay(alignment: .top) { Rectangle().fill(ZY.line).frame(height: 1) }
                         }
+                        .padding(.top, 12)
+                        .overlay(alignment: .top) { Rectangle().fill(ZY.line).frame(height: 1) }
                     }
-                } else {
-                    ZYEmpty(symbol: "doc", text: "新建一份整卷，逐题记录对错").frame(minHeight: 300)
                 }
+            } else {
+                ZYEmpty(symbol: "doc", text: "新建一份整卷，逐题记录对错").frame(minHeight: 300)
             }
         }
     }

@@ -4,6 +4,7 @@ import SwiftUI
 
 struct ZYLoginView: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
     private enum Tab { case phone, account }
     private enum Mode { case login, handoff, recover }
 
@@ -23,12 +24,21 @@ struct ZYLoginView: View {
     @State private var busy = false
 
     var body: some View {
-        HStack(spacing: 0) {
-            hero.frame(maxWidth: .infinity, maxHeight: .infinity)
+        if compact {
             ScrollView {
-                form.frame(width: 380).padding(.vertical, 30).frame(maxWidth: .infinity, minHeight: 560)
+                VStack(spacing: 0) {
+                    hero.frame(height: 230)
+                    form.padding(20).frame(maxWidth: 420).frame(maxWidth: .infinity)
+                }
             }
-            .frame(maxWidth: .infinity)
+        } else {
+            HStack(spacing: 0) {
+                hero.frame(maxWidth: .infinity, maxHeight: .infinity)
+                ScrollView {
+                    form.frame(width: 380).padding(.vertical, 30).frame(maxWidth: .infinity, minHeight: 560)
+                }
+                .frame(maxWidth: .infinity)
+            }
         }
     }
 
@@ -89,7 +99,7 @@ struct ZYLoginView: View {
                     Button(countdown > 0 ? "\(countdown) 秒后重发" : "获取验证码", action: sendCode).buttonStyle(.zy).disabled(countdown > 0)
                 }
             }
-            #if DEBUG
+            #if DEBUG && os(macOS)
             if s.isLive {
                 Button("填入开发验证码") { fillDevCode() }.buttonStyle(.zy(.normal, small: true))
             }
@@ -119,7 +129,11 @@ struct ZYLoginView: View {
                             Text(verbatim: "档案「\(s.user.name)」· 来自 妈妈 · 10 分钟内有效").font(ZY.font(14))
                             Text(verbatim: "家长希望继续看到下面这些内容，勾选你同意共享的：").font(ZY.font(12)).foregroundStyle(ZY.sub)
                             ForEach([("report", "学习报告"), ("mistakes", "错题本"), ("focus", "专注记录"), ("plan", "学习计划")], id: \.0) { key, title in
+                                #if os(macOS)
                                 Toggle(title, isOn: Binding(get: { share[key] ?? false }, set: { share[key] = $0 })).toggleStyle(.checkbox)
+                                #else
+                                Toggle(title, isOn: Binding(get: { share[key] ?? false }, set: { share[key] = $0 })).toggleStyle(.switch)
+                                #endif
                             }
                         }
                     }
@@ -163,7 +177,7 @@ struct ZYLoginView: View {
         }
     }
 
-    #if DEBUG
+    #if DEBUG && os(macOS)
     private func fillDevCode() {
         guard phone.range(of: "^1\\d{10}$", options: .regularExpression) != nil else { error = "请先输入手机号并点「获取验证码」。"; return }
         Task {

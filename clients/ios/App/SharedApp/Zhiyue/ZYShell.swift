@@ -1,5 +1,7 @@
 import SwiftUI
+#if os(macOS)
 import AppKit
+#endif
 
 private struct ZYWideKey: EnvironmentKey { static let defaultValue = true }
 private struct ZYContentWidthKey: EnvironmentKey { static let defaultValue: CGFloat = 1100 }
@@ -55,6 +57,7 @@ extension ZYStore {
 
 // MARK: - 根视图
 
+#if os(macOS)
 struct ZYRootView: View {
     @EnvironmentObject private var s: ZYStore
 
@@ -83,6 +86,7 @@ struct ZYRootView: View {
         }
     }
 }
+#endif
 
 struct ZYToast: View {
     @EnvironmentObject private var s: ZYStore
@@ -331,17 +335,18 @@ struct ZYFocusCard: View {
 
 struct ZYHeader: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 if s.page == .home {
                     Text(verbatim: "\(s.greeting)，\(s.user.name)\n" + (s.dueCount > 0 ? "今天有 \(s.dueCount) 道错题待复习 ✍️" : "今日复习已完成 🎉"))
-                        .font(.system(size: 38, weight: .semibold))
+                        .font(.system(size: compact ? 30 : 38, weight: .semibold))
                         .lineSpacing(4)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(verbatim: s.page.title).font(.system(size: 30, weight: .semibold))
+                    Text(verbatim: s.page.title).font(.system(size: compact ? 26 : 30, weight: .semibold))
                 }
                 if let sub = s.subtitle {
                     Text(verbatim: sub).font(ZY.font(13.5)).foregroundStyle(ZY.sub)
@@ -369,9 +374,9 @@ struct ZYHeader: View {
                     .popover(isPresented: $s.showNotices, arrowEdge: .bottom) { ZYNoticesView() }
             }
         }
-        .padding(.leading, 38)
-        .padding(.trailing, 28)
-        .padding(.top, 26)
+        .padding(.leading, compact ? 16 : 38)
+        .padding(.trailing, compact ? 16 : 28)
+        .padding(.top, compact ? 16 : 26)
         .padding(.bottom, 6)
     }
 }
@@ -455,17 +460,32 @@ struct ZYPageBody: View {
     }
 }
 
+struct ZYAdaptiveStack<Content: View>: View {
+    @Environment(\.zyCompact) private var compact
+    var spacing: CGFloat = 16
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        if compact {
+            VStack(alignment: .leading, spacing: spacing) { content() }
+        } else {
+            HStack(alignment: .top, spacing: spacing) { content() }
+        }
+    }
+}
+
 /// 一般页面：留边距、可滚动
 struct ZYScroll<Content: View>: View {
+    @Environment(\.zyCompact) private var compact
     @ViewBuilder var content: () -> Content
 
     var body: some View {
         ScrollView {
             content()
-                .padding(.leading, 38)
-                .padding(.trailing, 28)
+                .padding(.leading, compact ? 16 : 38)
+                .padding(.trailing, compact ? 16 : 28)
                 .padding(.top, 14)
-                .padding(.bottom, 28)
+                .padding(.bottom, compact ? 88 : 28)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
         }
     }
@@ -473,14 +493,15 @@ struct ZYScroll<Content: View>: View {
 
 /// 固定高度页面：内部分栏各自滚动
 struct ZYFit<Content: View>: View {
+    @Environment(\.zyCompact) private var compact
     @ViewBuilder var content: () -> Content
 
     var body: some View {
         content()
-            .padding(.leading, 38)
-            .padding(.trailing, 28)
+            .padding(.leading, compact ? 16 : 38)
+            .padding(.trailing, compact ? 16 : 28)
             .padding(.top, 14)
-            .padding(.bottom, 24)
+            .padding(.bottom, compact ? 82 : 24)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }

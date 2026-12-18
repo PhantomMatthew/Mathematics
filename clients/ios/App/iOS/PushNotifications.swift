@@ -9,17 +9,20 @@ final class PushNotificationManager: NSObject, UIApplicationDelegate, UNUserNoti
     private var scheduler: SyncScheduler?
     private var cachedToken: String?
     private var uploadTask: Task<Void, Never>?
+    private var registrationEnabled = true
     /// 点击通知后的深链回调（由 App 入口接到 AppEnvironment.handlePush）
     var onRoute: ((PushRoute) -> Void)?
 
-    func configure(deviceID: UUID, service: PushTokenService, scheduler: SyncScheduler?) {
+    func configure(deviceID: UUID, service: PushTokenService, scheduler: SyncScheduler?, enabled: Bool = true) {
         self.deviceID = deviceID
         self.service = service
         self.scheduler = scheduler
+        registrationEnabled = enabled
         UNUserNotificationCenter.current().delegate = self
     }
 
     func register() {
+        guard registrationEnabled else { return }
         Task {
             do {
                 let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .badge, .sound])

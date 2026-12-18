@@ -5,12 +5,13 @@ import SwiftUI
 struct ZYHomePage: View {
     @EnvironmentObject private var s: ZYStore
     @Environment(\.zyWide) private var wide
+    @Environment(\.zyCompact) private var compact
     @State private var ask = ""
 
     var body: some View {
         ZYScroll {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top, spacing: 16) {
+                ZYAdaptiveStack {
                     accuracyCard.frame(maxWidth: .infinity)
                     timeCard.frame(maxWidth: .infinity)
                 }
@@ -21,9 +22,9 @@ struct ZYHomePage: View {
                     Button("查看计划") { s.go(.plan) }.buttonStyle(.plain).font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.blueDark)
                 }
                 .padding(.top, 22).padding(.bottom, 12)
-                HStack(alignment: .top, spacing: 16) {
+                ZYAdaptiveStack {
                     VStack(spacing: 12) { continueRows }
-                    aiCard.frame(width: 258)
+                    aiCard.frame(width: compact ? nil : 258)
                 }
                 if !wide { ZYRailContent().padding(.top, 24) }
             }

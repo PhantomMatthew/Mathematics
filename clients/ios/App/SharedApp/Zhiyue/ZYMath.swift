@@ -1,6 +1,10 @@
 import SwiftUI
-import AppKit
 import SwiftMath
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 /// 公式与文字混排。
 /// 数据里的公式写在 `$ $` 之间，内容是 LaTeX；`[[ ]]` 标出教材里的关键句。
@@ -48,7 +52,7 @@ enum ZYText {
 @MainActor
 enum ZYMathRenderer {
     struct Piece {
-        let image: NSImage
+        let image: ZYImage
         let descent: CGFloat
         let size: CGSize
     }
@@ -56,8 +60,8 @@ enum ZYMathRenderer {
     private static var cache: [String: Piece] = [:]
 
     static func piece(_ latex: String, size: CGFloat, color: Color, display: Bool = false) -> Piece? {
-        let ns = NSColor(color).usingColorSpace(.sRGB) ?? .black
-        let key = "\(latex)|\(size)|\(ns.redComponent),\(ns.greenComponent),\(ns.blueComponent)|\(display)"
+        let ns = ZYNativeColor(color)
+        let key = "\(latex)|\(size)|\(zyColorKey(color))|\(display)"
         if let hit = cache[key] { return hit }
 
         let mode: MTMathUILabelMode = display ? .display : .text
@@ -66,10 +70,18 @@ enum ZYMathRenderer {
         label.fontSize = size
         label.labelMode = mode
         label.textAlignment = .left
+        #if os(macOS)
         let fit = label.fittingSize
+        #else
+        let fit = label.intrinsicContentSize
+        #endif
         guard label.error == nil, fit.width > 0, fit.height > 0 else { return nil }
         label.frame = CGRect(origin: .zero, size: fit)
+        #if os(macOS)
         label.layout()
+        #else
+        label.layoutIfNeeded()
+        #endif
         let descent = label.displayList?.descent ?? 0
 
         let renderer = MTMathImage(latex: latex, fontSize: size, textColor: ns, labelMode: mode, textAlignment: .left)
@@ -90,7 +102,7 @@ func zyRichText(_ source: String, size: CGFloat = 15, weight: Font.Weight = .reg
     var parts: [Text] = []
     for (i, seg) in cleaned.components(separatedBy: "$").enumerated() where !seg.isEmpty {
         if i % 2 == 1, let p = ZYMathRenderer.piece(seg, size: size, color: color) {
-            parts.append(Text(Image(nsImage: p.image)).baselineOffset(-p.descent))
+            parts.append(Text(Image(zyImage: p.image)).baselineOffset(-p.descent))
         } else {
             parts.append(Text(verbatim: i % 2 == 1 ? ZYText.latexToPlain(seg) : seg)
                 .font(.system(size: size, weight: weight)).foregroundColor(color))
@@ -136,7 +148,7 @@ struct ZYMathBlock: View {
 
     var body: some View {
         if let p = ZYMathRenderer.piece(latex, size: size, color: color, display: true) {
-            Image(nsImage: p.image).accessibilityLabel(ZYText.latexToPlain(latex))
+            Image(zyImage: p.image).accessibilityLabel(ZYText.latexToPlain(latex))
         } else {
             Text(verbatim: latex).font(.system(size: size, design: .serif)).foregroundStyle(color)
         }
@@ -150,12 +162,12 @@ final class ZYMathAttachment: NSTextAttachment {
 }
 
 @MainActor
-func zyAttributed(_ source: String, size: CGFloat, color: Color, highlight: NSColor?, lineSpacing: CGFloat = 8) -> NSAttributedString {
+func zyAttributed(_ source: String, size: CGFloat, color: Color, highlight: ZYNativeColor?, lineSpacing: CGFloat = 8) -> NSAttributedString {
     let out = NSMutableAttributedString()
-    let ns = NSColor(color)
+    let ns = ZYNativeColor(color)
     let style = NSMutableParagraphStyle()
     style.lineSpacing = lineSpacing
-    let font = NSFont.systemFont(ofSize: size)
+    let font = ZYNativeFont.systemFont(ofSize: size)
     var inHighlight = false
     for chunk in source.replacingOccurrences(of: "]]", with: "[[").components(separatedBy: "[[") {
         // 每遇到一次 [[ 或 ]] 就翻转高亮状态（`]]` 已统一替换成 `[[`）
@@ -182,6 +194,7 @@ func zyAttributed(_ source: String, size: CGFloat, color: Color, highlight: NSCo
     return out
 }
 
+#if os(macOS)
 final class ZYSelectableTextView: NSTextView {
     override var acceptsFirstResponder: Bool { true }
 }
@@ -211,7 +224,7 @@ struct ZYReaderText: NSViewRepresentable {
         view.isVerticallyResizable = false
         view.isHorizontallyResizable = false
         view.delegate = context.coordinator
-        view.selectedTextAttributes = [.backgroundColor: NSColor(ZY.blue).withAlphaComponent(0.25)]
+        view.selectedTextAttributes = [.backgroundColor: ZYNativeColor(ZY.blue).withAlphaComponent(0.25)]
         return view
     }
 
@@ -223,13 +236,13 @@ struct ZYReaderText: NSViewRepresentable {
             let all = NSMutableAttributedString()
             for (i, p) in paragraphs.enumerated() {
                 let a = NSMutableAttributedString(attributedString: zyAttributed(
-                    p.text, size: p.size, color: p.color, highlight: NSColor(ZY.yellow), lineSpacing: p.size * 0.55))
+                    p.text, size: p.size, color: p.color, highlight: ZYNativeColor(ZY.yellow), lineSpacing: p.size * 0.55))
                 let style = NSMutableParagraphStyle()
                 style.lineSpacing = p.size * 0.55
                 style.paragraphSpacing = i == paragraphs.count - 1 ? 0 : p.spacingAfter
                 a.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: a.length))
                 if p.hit {
-                    a.addAttribute(.backgroundColor, value: NSColor(ZY.yellowSoft), range: NSRange(location: 0, length: a.length))
+                    a.addAttribute(.backgroundColor, value: ZYNativeColor(ZY.yellowSoft), range: NSRange(location: 0, length: a.length))
                 }
                 all.append(a)
                 if i < paragraphs.count - 1 { all.append(NSAttributedString(string: "\n")) }
@@ -278,3 +291,90 @@ struct ZYReaderText: NSViewRepresentable {
         }
     }
 }
+#else
+struct ZYReaderText: UIViewRepresentable {
+    struct Paragraph: Equatable {
+        var text: String
+        var size: CGFloat = 16
+        var color: Color = ZY.ink
+        var hit = false
+        var spacingAfter: CGFloat = 10
+    }
+
+    let paragraphs: [Paragraph]
+    var onSelect: ((String, CGRect)?) -> Void
+    var clearToken = 0
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.isEditable = false
+        view.isSelectable = true
+        view.isScrollEnabled = false
+        view.backgroundColor = .clear
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.delegate = context.coordinator
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        context.coordinator.parent = self
+        let key = paragraphs.map { "\($0.text)|\($0.hit)|\($0.size)" }.joined(separator: "\n")
+        if context.coordinator.key != key {
+            context.coordinator.key = key
+            let all = NSMutableAttributedString()
+            for (i, p) in paragraphs.enumerated() {
+                let a = NSMutableAttributedString(attributedString: zyAttributed(
+                    p.text, size: p.size, color: p.color, highlight: ZYNativeColor(ZY.yellow), lineSpacing: p.size * 0.55))
+                let style = NSMutableParagraphStyle()
+                style.lineSpacing = p.size * 0.55
+                style.paragraphSpacing = i == paragraphs.count - 1 ? 0 : p.spacingAfter
+                a.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: a.length))
+                if p.hit {
+                    a.addAttribute(.backgroundColor, value: ZYNativeColor(ZY.yellowSoft), range: NSRange(location: 0, length: a.length))
+                }
+                all.append(a)
+                if i < paragraphs.count - 1 { all.append(NSAttributedString(string: "\n")) }
+            }
+            view.textStorage.setAttributedString(all)
+        }
+        if context.coordinator.clearToken != clearToken {
+            context.coordinator.clearToken = clearToken
+            view.selectedRange = NSRange(location: 0, length: 0)
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        let width = proposal.width ?? 640
+        let fit = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: width, height: ceil(fit.height) + 2)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    @MainActor
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var parent: ZYReaderText
+        var key = ""
+        var clearToken = 0
+
+        init(_ parent: ZYReaderText) { self.parent = parent }
+
+        func textViewDidChangeSelection(_ view: UITextView) {
+            let range = view.selectedRange
+            guard range.length > 0 else { parent.onSelect(nil); return }
+            var text = ""
+            view.attributedText.enumerateAttributes(in: range) { attrs, r, _ in
+                if let att = attrs[.attachment] as? ZYMathAttachment {
+                    text += ZYText.latexToPlain(att.latex)
+                } else {
+                    text += (view.text as NSString).substring(with: r)
+                }
+            }
+            let glyphs = view.layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            let rect = view.layoutManager.boundingRect(forGlyphRange: glyphs, in: view.textContainer)
+            parent.onSelect((text.trimmingCharacters(in: .whitespacesAndNewlines), rect))
+        }
+    }
+}
+#endif

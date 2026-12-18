@@ -1,5 +1,7 @@
 import SwiftUI
+#if os(macOS)
 import AppKit
+#endif
 
 /// 学而时习 macOS 界面的设计系统：颜色、卡片、按钮、标签、开关、环形图、换行布局。
 /// 视觉参考 Dribbble「Online academy education dashboard」：淡紫外框、悬浮白色侧栏、亮蓝主色、胶囊图表。
@@ -472,6 +474,7 @@ struct ZYLogo: View {
 
 // MARK: - 窗口配置
 
+#if os(macOS)
 /// 取得宿主 NSWindow 并配置为无标题栏、可拖动背景的无边框外观。
 struct ZYWindowConfigurator: NSViewRepresentable {
     var minSize = NSSize(width: 980, height: 660)
@@ -496,6 +499,7 @@ struct ZYWindowConfigurator: NSViewRepresentable {
         window.minSize = minSize
     }
 }
+#endif
 
 // MARK: - 头像
 
@@ -512,7 +516,7 @@ struct ZYAvatar: View {
     var body: some View {
         ZStack {
             if let img = s.user.image {
-                Image(nsImage: img).resizable().scaledToFill()
+                Image(zyImage: img).resizable().scaledToFill()
             } else {
                 LinearGradient(colors: zyAvatarGradients[s.user.avatar % zyAvatarGradients.count], startPoint: .topLeading, endPoint: .bottomTrailing)
                 Text(verbatim: String(s.user.name.prefix(1))).font(.system(size: size * 0.42, weight: .semibold)).foregroundStyle(.white)

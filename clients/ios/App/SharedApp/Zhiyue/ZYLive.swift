@@ -1,5 +1,4 @@
 import SwiftUI
-import AppKit
 import MistakeClientCore
 
 // MARK: - 真实数据 → 界面模型
@@ -379,7 +378,7 @@ extension ZYStore {
             defer { photoTasks[key] = nil }
             guard let scope = await notebook.notebookScope(),
                   let data = try? await notebook.notebookImage(reference: key, scope: scope),
-                  let img = NSImage(data: data) else { return }
+                  let img = ZYImage(data: data) else { return }
             photos[key] = img
         }
     }
@@ -404,13 +403,17 @@ extension ZYStore {
             cap = c
             return
         }
+        #if os(macOS)
         guard let url = ZYFiles.pickFiles(multiple: false, types: [.image]).first, let data = try? Data(contentsOf: url) else { return }
         liveCapture(photo: data, name: url.deletingPathExtension().lastPathComponent)
+        #else
+        showCaptureSourcePicker = true
+        #endif
     }
 
     /// 用一张照片开始录入（选择面板和测试都走这里）
     func liveCapture(photo data: Data, name: String) {
-        guard let img = NSImage(data: data) else { toast("这个文件不是可识别的图片"); return }
+        guard let img = ZYImage(data: data) else { toast("这个文件不是可识别的图片"); return }
         var c = ZYCapture()
         c.mode = .photo
         c.step = 2
@@ -485,7 +488,8 @@ extension ZYStore {
         }
     }
 
-    static func jpeg(_ image: NSImage, maxEdge: CGFloat) -> Data? {
+    static func jpeg(_ image: ZYImage, maxEdge: CGFloat) -> Data? {
+        #if os(macOS)
         guard let rep = image.representations.first else { return nil }
         let w = CGFloat(rep.pixelsWide), h = CGFloat(rep.pixelsHigh)
         let k = min(1, maxEdge / max(w, h, 1))
@@ -497,11 +501,22 @@ extension ZYStore {
         image.draw(in: NSRect(origin: .zero, size: size), from: .zero, operation: .copy, fraction: 1)
         NSGraphicsContext.restoreGraphicsState()
         return out.representation(using: .jpeg, properties: [.compressionFactor: 0.82])
+        #else
+        let w = image.size.width * image.scale, h = image.size.height * image.scale
+        let k = min(1, maxEdge / max(w, h, 1))
+        let size = CGSize(width: max(1, (w * k).rounded()), height: max(1, (h * k).rounded()))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        return renderer.jpegData(withCompressionQuality: 0.82) { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+        #endif
     }
 
     // MARK: 开发验证码（仅 DEBUG）
 
-    #if DEBUG
+    #if DEBUG && os(macOS)
     /// 读开发库里最新的短信验证码；先在登录页点过「获取验证码」才有
     nonisolated static func devSMSCode(phone: String) async -> String? {
         let root = (0..<6).reduce(URL(fileURLWithPath: #filePath)) { u, _ in u.deletingLastPathComponent() }
@@ -535,7 +550,7 @@ struct ZYMistakePhotos: View {
                 ForEach(keys, id: \.self) { key in
                     Group {
                         if let img = s.photos[key] {
-                            Image(nsImage: img).resizable().scaledToFit().frame(maxHeight: maxHeight)
+                            Image(zyImage: img).resizable().scaledToFit().frame(maxHeight: maxHeight)
                                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                                 .accessibilityLabel("题目原图")
                         } else {

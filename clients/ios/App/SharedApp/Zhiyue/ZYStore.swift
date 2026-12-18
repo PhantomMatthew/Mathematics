@@ -1,5 +1,4 @@
 import SwiftUI
-import AppKit
 import MistakeClientCore
 
 enum ZYMistakesTab: Hashable { case list, papers }
@@ -33,7 +32,7 @@ struct ZYUser {
     var phone = "13800000001"
     var book = "人教 A 版"
     var avatar = 0
-    var image: NSImage?
+    var image: ZYImage?
 }
 
 struct ZYReviewState {
@@ -84,6 +83,11 @@ struct ZYPractice {
     var index = 0
 }
 
+enum ZYFileRequest: String, Identifiable {
+    case avatar, library, backup, capture
+    var id: String { rawValue }
+}
+
 struct ZYCaptureForm {
     var stem = ""
     var mine = ""
@@ -106,7 +110,7 @@ struct ZYCapture {
     var regions = [true, true, true]
     var saved: [String] = []
     /// 连真实后端时：选中的照片、服务端上的错题 id、出错提示
-    var image: NSImage?
+    var image: ZYImage?
     var remoteID: String?
     var failure: String?
 }
@@ -169,6 +173,10 @@ final class ZYStore: ObservableObject {
     @Published var sidebarMini: Bool?
     @Published var modal: ZYModal?
     @Published var showNotices = false
+    @Published var showCaptureSourcePicker = false
+    @Published var fileRequest: ZYFileRequest?
+    @Published var mistakeDetailPresented = false
+    @Published var aiPanelPresented = false
     @Published var toastText: String?
     @Published var syncing = false
     @Published var syncAt = "今天 08:12"
@@ -282,7 +290,7 @@ final class ZYStore: ObservableObject {
     @Published var liveReady = false
     @Published var liveBusy = false
     @Published var liveError: String?
-    @Published var photos: [String: NSImage] = [:]
+    @Published var photos: [String: ZYImage] = [:]
     var photoTasks: [String: Task<Void, Never>] = [:]
     var planIDs: [String: UUID] = [:]
     var liveOriginals: [String: Mistake] = [:]
@@ -399,6 +407,7 @@ final class ZYStore: ObservableObject {
         filter = ZYMistakeFilter()
         mistakesTab = .list
         selectedMistake = id
+        mistakeDetailPresented = true
         go(.mistakes)
     }
     func openKP(_ id: String) { selectedKP = id; graphList = false; graphFilter = nil; go(.graph) }

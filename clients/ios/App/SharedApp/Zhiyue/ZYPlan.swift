@@ -4,12 +4,13 @@ import SwiftUI
 
 struct ZYPlanPage: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
     private let days = Array(-2...4)
 
     var body: some View {
         ZYScroll {
             VStack(spacing: 16) {
-                HStack(spacing: 10) {
+                HStack(spacing: compact ? 4 : 10) {
                     ForEach(days, id: \.self) { d in
                         let date = ZYDate.offset(d), n = s.events(on: d).count, on = s.planDay == d
                         Button { s.planDay = d } label: {
@@ -26,7 +27,7 @@ struct ZYPlanPage: View {
                     }
                 }
                 let ev = s.events(on: s.planDay), done = ev.filter(\.done).count
-                HStack(alignment: .top, spacing: 16) {
+                ZYAdaptiveStack {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Text(verbatim: "\(ZYDate.md(s.planDay)) · \(ZYDate.weekday(ZYDate.offset(s.planDay)))").font(ZY.font(15.5, .semibold))
@@ -71,7 +72,7 @@ struct ZYPlanPage: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading).zyCard()
                     }
-                    .frame(width: 280)
+                    .frame(width: compact ? nil : 280)
                 }
             }
         }
@@ -82,6 +83,7 @@ struct ZYPlanPage: View {
 
 struct ZYStatsPage: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
     @State private var week = 0
 
     var body: some View {
@@ -89,17 +91,17 @@ struct ZYStatsPage: View {
             let h = s.practiceHistory, ok = h.reduce(0) { $0 + $1.correct }, n = h.reduce(0) { $0 + $1.count }
             let fs = s.focusLog.reduce(0) { $0 + $1.seconds }
             VStack(spacing: 16) {
-                HStack(spacing: 16) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: compact ? 2 : 4), spacing: 12) {
                     kpi("book.closed", "错题总数", "\(s.mistakes.count)", "道")
                     kpi("checkmark.circle", "已掌握", "\(s.count(.m))", "道")
                     kpi("pencil", "练习正确率", "\(n > 0 ? Int((Double(ok) / Double(n) * 100).rounded()) : 0)", "%")
                     kpi("scope", "累计专注", "\(Int((Double(fs) / 60).rounded()))", "分钟")
                 }
-                HStack(alignment: .top, spacing: 16) {
+                ZYAdaptiveStack {
                     line.frame(maxWidth: .infinity).zyCard()
-                    donut.frame(width: 360).zyCard()
+                    donut.frame(width: compact ? nil : 360).zyCard()
                 }
-                HStack(alignment: .top, spacing: 16) {
+                ZYAdaptiveStack {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack { Text(verbatim: "知识点掌握度").font(ZY.font(15.5, .semibold)); Spacer(); Button("打开知识图谱") { s.go(.graph) }.buttonStyle(.plain).font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.blueDark) }
                         ForEach(s.weakKPs) { k in
@@ -243,54 +245,79 @@ struct ZYStatsPage: View {
 
 struct ZYCompetePage: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
 
     var body: some View {
+        let c = s.comps.first { $0.id == s.compSelected } ?? s.comps[0]
+        let hn = s.compHints[c.id] ?? 0, sol = s.compSolution.contains(c.id)
         ZYFit {
-            let c = s.comps.first { $0.id == s.compSelected } ?? s.comps[0]
-            let hn = s.compHints[c.id] ?? 0, sol = s.compSolution.contains(c.id)
-            HStack(alignment: .top, spacing: 16) {
-                ZYPane(padding: 10) {
-                    VStack(spacing: 4) {
-                        ForEach(s.comps) { x in
-                            Button { s.compSelected = x.id } label: {
-                                VStack(alignment: .leading, spacing: 5) {
-                                    HStack {
-                                        Text(verbatim: x.category).font(ZY.font(11.5, .semibold)).foregroundStyle(ZY.sub)
-                                        Spacer()
-                                        Text(verbatim: String(repeating: "★", count: x.level) + String(repeating: "☆", count: 3 - x.level)).font(.system(size: 12)).foregroundStyle(Color(hex: 0xF0A81C))
-                                        if x.done { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(ZY.greenInk) }
-                                    }
-                                    Text(verbatim: x.title).font(ZY.font(14, .semibold))
-                                    ZYMathText(x.question, size: 13, lineSpacing: 3).lineLimit(2)
-                                }
-                                .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
-                                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(x.id == c.id ? ZY.blueSoft : .clear)).contentShape(Rectangle())
+            if compact {
+                VStack(spacing: 10) {
+                    Menu {
+                        ForEach(s.comps) { x in Button(x.title) { s.compSelected = x.id } }
+                    } label: {
+                        HStack {
+                            Text(c.title).font(ZY.font(14, .semibold)).lineLimit(1)
+                            Spacer()
+                            Image(systemName: "chevron.down")
+                        }
+                        .padding(.horizontal, 14).frame(height: 42)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+                    }
+                    detail(c, hn: hn, sol: sol)
+                }
+            } else {
+                HStack(alignment: .top, spacing: 16) {
+                    competitionList(current: c).frame(width: 330)
+                    detail(c, hn: hn, sol: sol)
+                }
+            }
+        }
+    }
+
+    private func competitionList(current c: ZYComp) -> some View {
+        ZYPane(padding: 10) {
+            VStack(spacing: 4) {
+                ForEach(s.comps) { x in
+                    Button { s.compSelected = x.id } label: {
+                        VStack(alignment: .leading, spacing: 5) {
+                            HStack {
+                                Text(verbatim: x.category).font(ZY.font(11.5, .semibold)).foregroundStyle(ZY.sub)
+                                Spacer()
+                                Text(verbatim: String(repeating: "★", count: x.level) + String(repeating: "☆", count: 3 - x.level)).font(.system(size: 12)).foregroundStyle(Color(hex: 0xF0A81C))
+                                if x.done { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(ZY.greenInk) }
                             }
-                            .buttonStyle(.plain)
+                            Text(verbatim: x.title).font(ZY.font(14, .semibold))
+                            ZYMathText(x.question, size: 13, lineSpacing: 3).lineLimit(2)
                         }
+                        .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(x.id == c.id ? ZY.blueSoft : .clear)).contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
-                .frame(width: 330)
-                ZYPane {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 8) {
-                            ZYChip(text: c.category)
-                            ZYChip(text: String(repeating: "★", count: c.level) + String(repeating: "☆", count: 3 - c.level))
-                            ZYChip(text: c.done ? "已解决" : "未解决", tone: c.done ? .green : .yellow)
-                        }
-                        Text(verbatim: c.title).font(.system(size: 28, weight: .semibold)).padding(.top, 4)
-                        ZYMathText(c.question, size: 17, lineSpacing: 7).padding(.vertical, 6)
-                        ForEach(0..<min(hn, c.hints.count), id: \.self) { i in ZYNoticeBox(title: "提示 \(i + 1) / \(c.hints.count)", tone: .yellow) { ZYMathText(c.hints[i]) } }
-                        if sol { ZYNoticeBox(title: "参考解答", tone: .green) { ZYMathText(c.solution) } }
-                        ZYFlow(spacing: 8, lineSpacing: 8) {
-                            if hn < c.hints.count { Button { s.compHints[c.id, default: 0] += 1 } label: { Label(hn > 0 ? "再看一条提示" : "看一条提示", systemImage: "lightbulb") }.buttonStyle(.zy) }
-                            Button { if sol { s.compSolution.remove(c.id) } else { s.compSolution.insert(c.id) } } label: { Label(sol ? "收起解答" : "查看解答", systemImage: "eye") }.buttonStyle(.zy)
-                            Button { s.toggleCompDone(c.id) } label: { Label(c.done ? "标为未解决" : "我解出来了", systemImage: "checkmark") }.buttonStyle(.zy(c.done ? .normal : .primary))
-                        }
-                        .padding(.top, 8)
-                        Text(verbatim: "演示原型内置 \(s.comps.count) 道示例题。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
-                    }
+            }
+        }
+    }
+
+    private func detail(_ c: ZYComp, hn: Int, sol: Bool) -> some View {
+        ZYPane {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    ZYChip(text: c.category)
+                    ZYChip(text: String(repeating: "★", count: c.level) + String(repeating: "☆", count: 3 - c.level))
+                    ZYChip(text: c.done ? "已解决" : "未解决", tone: c.done ? .green : .yellow)
                 }
+                Text(verbatim: c.title).font(.system(size: 28, weight: .semibold)).padding(.top, 4)
+                ZYMathText(c.question, size: 17, lineSpacing: 7).padding(.vertical, 6)
+                ForEach(0..<min(hn, c.hints.count), id: \.self) { i in ZYNoticeBox(title: "提示 \(i + 1) / \(c.hints.count)", tone: .yellow) { ZYMathText(c.hints[i]) } }
+                if sol { ZYNoticeBox(title: "参考解答", tone: .green) { ZYMathText(c.solution) } }
+                ZYFlow(spacing: 8, lineSpacing: 8) {
+                    if hn < c.hints.count { Button { s.compHints[c.id, default: 0] += 1 } label: { Label(hn > 0 ? "再看一条提示" : "看一条提示", systemImage: "lightbulb") }.buttonStyle(.zy) }
+                    Button { if sol { s.compSolution.remove(c.id) } else { s.compSolution.insert(c.id) } } label: { Label(sol ? "收起解答" : "查看解答", systemImage: "eye") }.buttonStyle(.zy)
+                    Button { s.toggleCompDone(c.id) } label: { Label(c.done ? "标为未解决" : "我解出来了", systemImage: "checkmark") }.buttonStyle(.zy(c.done ? .normal : .primary))
+                }
+                .padding(.top, 8)
+                Text(verbatim: "演示原型内置 \(s.comps.count) 道示例题。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
             }
         }
     }

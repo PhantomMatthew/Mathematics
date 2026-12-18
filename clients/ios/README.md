@@ -51,9 +51,10 @@ clients/ios/
 │   └── SyncSchedulerTests.swift   # 防抖合并 / 运行期触发补轮 / syncNow 等待收尾
 └── App/                           # SwiftUI App 骨架（XcodeGen 双 target，不参与 swift build）
     ├── SharedApp/                 #   跨平台视图 + ViewModel + DI 容器 + mock 服务 + 生产接线（LiveServices）
-    │                              #   + OnDeviceTextRecognizer.swift（Vision 端侧识别，双端可用）
+    │   └── Zhiyue/                #   学而时习共享设计系统、页面、状态与真实后端映射
     ├── iOS/                       #   MistakeApp.swift（@main）+ BackgroundSync.swift（BGTaskScheduler）
-    │                              #   + DocumentScannerView.swift（VisionKit 拍照扫描，canImport 隔离）
+    │   ├── Zhiyue/                #   iPhone 底部导航、iPad 侧栏、相机/相册/文件导入
+    │   └── DocumentScannerView.swift
     └── macOS/                     #   MistakeAppMac.swift（@main：WindowGroup×2 + MenuBarExtra）
                                    #   + MacDesktopInteraction.swift（菜单命令/菜单栏/全局快捷键/关窗不退出）
 ```
@@ -131,14 +132,15 @@ open MistakeApp.xcodeproj
 两个 App target：`MistakeApp`（iOS 16+）/ `MistakeAppMac`（macOS 13+），都依赖本地包
 `MistakeClientCore`。
 
-- **iOS**：使用 `App/SharedApp/` 视图层。预览用 `AppEnvironment.mock`（不触网）；
-  App 入口用 `AppEnvironment.live`（Keychain token + GRDB + 网关 APIClient）。
-- **macOS**：主窗口是「学而时习」界面（`App/macOS/Zhiyue/`，视觉参考 Dribbble 教育仪表盘：
-  悬浮侧栏、亮蓝主色、AI 导师与教材/错题并排）。默认连本机后端（`AppEnvironment.live`，
-  `ZYLive.swift` 把真实模型映射成界面模型）：手机号登录、错题（含原图与 LaTeX）、今日复习、
-  标签、知识图谱、拍照录入、同步都是真实数据；AI 导师、资料库、学习计划、竞赛、班级与家庭、
-  模型设置仍是演示数据，页头会显示「演示数据」。启动参数 `-ZYDemo` 则完全用 `ZYSeed.swift`
-  的演示数据。`SharedApp/` 里的 `LoginView` 等仍被 iOS 使用，macOS 不再引用它们。
+- **iPhone / iPad**：使用原生 SwiftUI「学而时习」界面。`App/iOS/Zhiyue/` 负责平台外壳，
+  iPhone 使用底部主导航、单栏内容和详情弹层，iPad 使用侧栏并按内容区宽度切换单栏/多栏。
+  `App/SharedApp/Zhiyue/` 与 macOS 共享页面、设计系统、状态及 `ZYLive.swift` 真实后端映射。
+  支持手机号登录、错题与原图、LaTeX、今日复习、标签、知识图谱、相机/相册录入和同步；
+  AI 导师、资料库、学习计划、竞赛、班级与家庭、模型设置仍是演示数据。启动参数 `-ZYDemo`
+  使用全部演示数据并跳过推送注册，`-ZYPage review` 等参数可直接打开指定页面用于调试。
+- **macOS**：主窗口使用同一套「学而时习」共享模块（视觉参考 Dribbble 教育仪表盘：
+  悬浮侧栏、亮蓝主色、AI 导师与教材/错题并排）。默认连本机后端（`AppEnvironment.live`），
+  演示页面页头显示「演示数据」。启动参数 `-ZYDemo` 则完全用 `ZYSeed.swift` 的演示数据。
   菜单、菜单栏、全局快捷键、错题独立窗口在 `MacDesktopInteraction.swift` / `MistakeAppMac.swift`。
 
 连本机后端调试（后端用 `make devstack-up` 启动）：
@@ -150,6 +152,14 @@ python3 scripts/import_samples.py --due-now   # 把 samples/ 的 75 题 + 59 张
 登录页点「获取验证码」后，DEBUG 构建会出现「填入开发验证码」按钮（执行
 `scripts/dev-sms-code.sh <手机号>` 读 `sms_codes` 表）。导入时 outbox relay 逐条同步投递，
 75 个复习计划约需 1–2 分钟才全部生成。
+
+iPhone / iPad 的逻辑与双尺寸渲染测试（`Tests/iOSAppTests/`，宿主为 `MistakeApp`）：
+
+```bash
+cd clients/ios
+xcodebuild test -project MistakeApp.xcodeproj -scheme MistakeApp -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
+# 设置 ZY_LIVE_PHONE / ZY_LIVE_CODE（经 TEST_RUNNER_ 前缀注入）可额外验证真实后端登录、样例数据与原图。
+```
 
 macOS 界面的测试（`Tests/MacAppTests/`，宿主为 `MistakeAppMac`）：
 
@@ -187,21 +197,21 @@ SWIFTMATH_IOS=.build/SwiftMath/.build/out/Intermediates.noindex/SwiftMath.build/
 # macOS 13 SDK（显式 Swift 6；再以 Swift 5 严格并发模式跑一遍，共四组合）
 xcrun swiftc -typecheck -swift-version 6 -target arm64-apple-macosx13 -sdk $(xcrun --show-sdk-path) \
   -I .build/out/Products/Debug -I "$SWIFTMATH_MAC" -Xcc -fmodule-map-file=$GRDBMAP \
-  App/SharedApp/*.swift App/macOS/*.swift
+  App/SharedApp/*.swift App/SharedApp/Zhiyue/*.swift App/macOS/*.swift
 xcrun swiftc -typecheck -swift-version 5 -strict-concurrency=complete \
   -target arm64-apple-macosx13 -sdk $(xcrun --show-sdk-path) \
   -I .build/out/Products/Debug -I "$SWIFTMATH_MAC" -Xcc -fmodule-map-file=$GRDBMAP \
-  App/SharedApp/*.swift App/macOS/*.swift
+  App/SharedApp/*.swift App/SharedApp/Zhiyue/*.swift App/macOS/*.swift
 # iOS 16 SDK（模拟器，同样两种语言模式各一遍）
 xcrun swiftc -typecheck -swift-version 6 -target arm64-apple-ios16.0-simulator \
   -sdk $(xcrun --sdk iphonesimulator --show-sdk-path) \
   -I .build/out/Products/Debug-iphonesimulator -I "$SWIFTMATH_IOS" -Xcc -fmodule-map-file=$GRDBMAP \
-  App/SharedApp/*.swift App/iOS/*.swift
+  App/SharedApp/*.swift App/SharedApp/Zhiyue/*.swift App/iOS/*.swift App/iOS/Zhiyue/*.swift
 xcrun swiftc -typecheck -swift-version 5 -strict-concurrency=complete \
   -target arm64-apple-ios16.0-simulator \
   -sdk $(xcrun --sdk iphonesimulator --show-sdk-path) \
   -I .build/out/Products/Debug-iphonesimulator -I "$SWIFTMATH_IOS" -Xcc -fmodule-map-file=$GRDBMAP \
-  App/SharedApp/*.swift App/iOS/*.swift
+  App/SharedApp/*.swift App/SharedApp/Zhiyue/*.swift App/iOS/*.swift App/iOS/Zhiyue/*.swift
 ```
 
 ## 连接本地后端

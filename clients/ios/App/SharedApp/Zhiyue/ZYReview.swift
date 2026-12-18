@@ -4,13 +4,14 @@ import SwiftUI
 
 struct ZYReviewPage: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
 
     var body: some View {
         ZYScroll {
             if let m = s.currentReview {
-                HStack(alignment: .top, spacing: 16) {
+                ZYAdaptiveStack {
                     main(m).frame(maxWidth: .infinity)
-                    side(m).frame(width: 270)
+                    side(m).frame(width: compact ? nil : 270)
                 }
                 .frame(maxWidth: 1080)
             } else {
@@ -54,7 +55,7 @@ struct ZYReviewPage: View {
             .zyCard(padding: 24)
 
             if s.review.shown {
-                HStack(spacing: 10) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: compact ? 2 : 4), spacing: 10) {
                     ForEach(Array(ZYGrade.allCases.enumerated()), id: \.element) { i, g in
                         Button { s.grade(g) } label: {
                             ZStack(alignment: .topTrailing) {

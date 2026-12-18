@@ -22,46 +22,65 @@ struct ZYGroupsPage: View {
 
 struct ZYClassesView: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
     @State private var code = ""
+    @State private var showAssignments = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            ZYPane {
-                VStack(alignment: .leading, spacing: 10) {
-                    if s.classes.isEmpty { Text(verbatim: "还没有加入班级。").foregroundStyle(ZY.sub) }
-                    ForEach(s.classes) { c in
-                        HStack(spacing: 12) {
-                            Image(systemName: "person.2").foregroundStyle(ZY.blueDark).frame(width: 40, height: 40).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ZY.blueSoft))
-                            VStack(alignment: .leading, spacing: 0) { Text(verbatim: c.name).font(ZY.font(14, .semibold)); Text(verbatim: c.teacher + (c.count > 0 ? " · \(c.count) 人" : "")).font(ZY.font(12.5)).foregroundStyle(ZY.sub) }
-                            Spacer()
-                            Button("退出") {
-                                s.confirm("退出班级？", "退出后不再收到这个班级的作业，已提交的作业不受影响。", label: "退出班级") { s.leaveClass(c.id) }
-                            }.buttonStyle(.plain).font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.blueDark)
+        if compact {
+            VStack(spacing: 10) {
+                HStack {
+                    Button { showAssignments = true } label: { Label("班级与作业", systemImage: "list.bullet") }.buttonStyle(.zy(.normal, small: true))
+                    Spacer()
+                }
+                ZYPane { detail }
+            }
+            .sheet(isPresented: $showAssignments) {
+                assignmentList.padding(12).presentationDetents([.medium, .large])
+            }
+            .onChange(of: s.selectedAssignment) { _ in showAssignments = false }
+        } else {
+            HStack(alignment: .top, spacing: 16) {
+                assignmentList.frame(width: 330)
+                ZYPane { detail }
+            }
+        }
+    }
+
+    private var assignmentList: some View {
+        ZYPane {
+            VStack(alignment: .leading, spacing: 10) {
+                if s.classes.isEmpty { Text(verbatim: "还没有加入班级。").foregroundStyle(ZY.sub) }
+                ForEach(s.classes) { c in
+                    HStack(spacing: 12) {
+                        Image(systemName: "person.2").foregroundStyle(ZY.blueDark).frame(width: 40, height: 40).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ZY.blueSoft))
+                        VStack(alignment: .leading, spacing: 0) { Text(verbatim: c.name).font(ZY.font(14, .semibold)); Text(verbatim: c.teacher + (c.count > 0 ? " · \(c.count) 人" : "")).font(ZY.font(12.5)).foregroundStyle(ZY.sub) }
+                        Spacer()
+                        Button("退出") {
+                            s.confirm("退出班级？", "退出后不再收到这个班级的作业，已提交的作业不受影响。", label: "退出班级") { s.leaveClass(c.id) }
+                        }.buttonStyle(.plain).font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.blueDark)
+                    }
+                    .padding(12).background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ZY.field))
+                }
+                HStack(spacing: 10) {
+                    TextField("输入 6 位班级码", text: $code).zyField().onSubmit(join).accessibilityLabel("班级码")
+                    Button("加入", action: join).buttonStyle(.zy)
+                }
+                Text(verbatim: "演示：任意 6 位字母或数字都可以加入一个示例班级。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                Text(verbatim: "作业").font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.sub).padding(.top, 8)
+                if s.assignments.isEmpty { Text(verbatim: "暂时没有作业。").font(ZY.font(12.5)).foregroundStyle(ZY.sub) }
+                ForEach(s.assignments) { a in
+                    Button { s.selectedAssignment = a.id } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack { Text(verbatim: a.title).font(ZY.font(14, .semibold)); Spacer(); ZYChip(text: a.state.label, tone: a.state.tone) }
+                            Text(verbatim: "截止 \(a.due)").font(ZY.font(13)).foregroundStyle(ZY.sub)
                         }
-                        .padding(12).background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ZY.field))
+                        .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(a.id == s.selectedAssignment ? ZY.blueSoft : .clear)).contentShape(Rectangle())
                     }
-                    HStack(spacing: 10) {
-                        TextField("输入 6 位班级码", text: $code).zyField().onSubmit(join).accessibilityLabel("班级码")
-                        Button("加入", action: join).buttonStyle(.zy)
-                    }
-                    Text(verbatim: "演示：任意 6 位字母或数字都可以加入一个示例班级。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
-                    Text(verbatim: "作业").font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.sub).padding(.top, 8)
-                    if s.assignments.isEmpty { Text(verbatim: "暂时没有作业。").font(ZY.font(12.5)).foregroundStyle(ZY.sub) }
-                    ForEach(s.assignments) { a in
-                        Button { s.selectedAssignment = a.id } label: {
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack { Text(verbatim: a.title).font(ZY.font(14, .semibold)); Spacer(); ZYChip(text: a.state.label, tone: a.state.tone) }
-                                Text(verbatim: "截止 \(a.due)").font(ZY.font(13)).foregroundStyle(ZY.sub)
-                            }
-                            .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(a.id == s.selectedAssignment ? ZY.blueSoft : .clear)).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .frame(width: 330)
-            ZYPane { detail }
         }
     }
 
@@ -116,7 +135,7 @@ struct ZYFamilyView: View {
 
     var body: some View {
         ScrollView {
-            HStack(alignment: .top, spacing: 16) {
+            ZYAdaptiveStack {
                 VStack(spacing: 16) {
                     members
                     proposals
@@ -221,36 +240,56 @@ struct ZYFamilyView: View {
 
 struct ZYTeachView: View {
     @EnvironmentObject private var s: ZYStore
+    @Environment(\.zyCompact) private var compact
     @State private var score = ""
     @State private var note = ""
+    @State private var showAssignments = false
 
     var body: some View {
         let a = s.teaching.first { $0.id == s.teachSelected } ?? s.teaching.first
-        HStack(alignment: .top, spacing: 16) {
-            ZYPane {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "person.2").foregroundStyle(ZY.blueDark).frame(width: 40, height: 40).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ZY.blueSoft))
-                        VStack(alignment: .leading, spacing: 0) { Text(verbatim: "高一（2）班 · 数学").font(ZY.font(14, .semibold)); Text(verbatim: "我是任课老师 · 5 名学生").font(ZY.font(12.5)).foregroundStyle(ZY.sub) }
-                    }
-                    .padding(12).background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ZY.field))
-                    HStack { Text(verbatim: "我布置的作业").font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.sub); Spacer(); Button { s.modal = .assign } label: { Label("布置作业", systemImage: "plus") }.buttonStyle(.zy(.primary, small: true)) }.padding(.top, 6)
-                    ForEach(s.teaching) { t in
-                        Button { s.teachSelected = t.id; s.teachStudent = nil } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: t.title).font(ZY.font(14, .semibold))
-                                Text(verbatim: "截止 \(t.due) · 已交 \(t.subs.filter { $0.state != .todo }.count) / \(t.subs.count)").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
-                            }
-                            .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(t.id == a?.id ? ZY.blueSoft : .clear)).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    Text(verbatim: "演示教师视角，学生和作答都是示例数据。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+        if compact {
+            VStack(spacing: 10) {
+                HStack {
+                    Button { showAssignments = true } label: { Label("作业列表", systemImage: "list.bullet") }.buttonStyle(.zy(.normal, small: true))
+                    Spacer()
+                    Button { s.modal = .assign } label: { Label("布置作业", systemImage: "plus") }.buttonStyle(.zy(.primary, small: true))
                 }
+                ZYPane { if let a { detail(a) } else { ZYEmpty(symbol: "doc", text: "还没有布置作业").frame(minHeight: 300) } }
             }
-            .frame(width: 330)
-            ZYPane { if let a { detail(a) } else { ZYEmpty(symbol: "doc", text: "还没有布置作业").frame(minHeight: 300) } }
+            .sheet(isPresented: $showAssignments) {
+                assignmentList(current: a).padding(12).presentationDetents([.medium, .large])
+            }
+            .onChange(of: s.teachSelected) { _ in showAssignments = false }
+        } else {
+            HStack(alignment: .top, spacing: 16) {
+                assignmentList(current: a).frame(width: 330)
+                ZYPane { if let a { detail(a) } else { ZYEmpty(symbol: "doc", text: "还没有布置作业").frame(minHeight: 300) } }
+            }
+        }
+    }
+
+    private func assignmentList(current a: ZYTeachAssignment?) -> some View {
+        ZYPane {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    Image(systemName: "person.2").foregroundStyle(ZY.blueDark).frame(width: 40, height: 40).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ZY.blueSoft))
+                    VStack(alignment: .leading, spacing: 0) { Text(verbatim: "高一（2）班 · 数学").font(ZY.font(14, .semibold)); Text(verbatim: "我是任课老师 · 5 名学生").font(ZY.font(12.5)).foregroundStyle(ZY.sub) }
+                }
+                .padding(12).background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ZY.field))
+                HStack { Text(verbatim: "我布置的作业").font(ZY.font(12.5, .semibold)).foregroundStyle(ZY.sub); Spacer(); Button { s.modal = .assign } label: { Label("布置作业", systemImage: "plus") }.buttonStyle(.zy(.primary, small: true)) }.padding(.top, 6)
+                ForEach(s.teaching) { t in
+                    Button { s.teachSelected = t.id; s.teachStudent = nil } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: t.title).font(ZY.font(14, .semibold))
+                            Text(verbatim: "截止 \(t.due) · 已交 \(t.subs.filter { $0.state != .todo }.count) / \(t.subs.count)").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(t.id == a?.id ? ZY.blueSoft : .clear)).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                Text(verbatim: "演示教师视角，学生和作答都是示例数据。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+            }
         }
     }
 

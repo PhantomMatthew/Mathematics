@@ -1,24 +1,26 @@
-# 错题整理 App（Mathematics）
+# 错题整理 App（Exercitare / Mathematics）
 
 面向 K12（小学、初中、高中）学生的错题整理工具。核心价值链：**录入（拍照/OCR）→ 归类（学科/知识点/错因）→ 复习（间隔重复）→ 举一反三（LLM 变式题）→ 诊断（知识体系 + 薄弱分析）**。
 
-Go 1.27 monorepo 后端（微服务：gRPC + PostgreSQL + Redis + Kafka + Nacos）+ 原生客户端（iOS/macOS Swift、Android/桌面 Compose Multiplatform）+ 并行 Flutter 跨平台客户端（iOS/Android/macOS/Windows）。各客户端经 REST 边缘网关（services/gateway，9080）访问后端；APISIX 为生产前置。架构基准见 `ARCHITECTURE.md`，所有实现决策应与其对齐。
+Go 1.27 monorepo 后端（微服务：gRPC + PostgreSQL + Redis + Kafka + Nacos）+ 原生客户端（iOS/macOS Swift、Android/桌面 Compose Multiplatform）+ 并行 Flutter 跨平台客户端（iOS/Android/macOS/Windows）。各客户端经 REST 边缘网关（services/gateway，9080）访问后端；APISIX 为生产前置。架构基准见 `docs/ARCHITECTURE.md`，所有实现决策应与其对齐。
 
 ## 文档索引
 
 | 文档 | 内容 |
 |---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | 架构设计 v1.1：微服务划分、数据归属、复习引擎、LLM 网关、同步原则 |
-| [K12_LEARNING_ASSISTANT_PLAN.md](K12_LEARNING_ASSISTANT_PLAN.md) | 全面学习辅助规划：站内学习行为分析、典型用户与授权边界；规划不代表功能已实现 |
-| [K12_PENDING_TASKS.md](K12_PENDING_TASKS.md) | 最新未完成任务：优先级、依赖、完成标准及外部验收边界 |
-| [SYNC_PROTOCOL.md](SYNC_PROTOCOL.md) | 离线优先同步协议 v1.0：push/pull 报文、sync_seq 游标、冲突裁决 |
-| [SEED_FORMAT.md](SEED_FORMAT.md) | 知识点种子数据格式规范（knowledge-svc 冷启动内容） |
+| [文档总览](docs/README.md) | 架构、协议、规划、评审、功能和发布文档统一索引 |
+| [跨端教材导入](docs/TEXTBOOK_IMPORT.md) | Apple、Flutter、Kotlin 的教材导入、OCR、存储和验证边界 |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | 架构设计 v1.1：微服务划分、数据归属、复习引擎、LLM 网关、同步原则 |
+| [K12_LEARNING_ASSISTANT_PLAN.md](docs/K12_LEARNING_ASSISTANT_PLAN.md) | 全面学习辅助规划：站内学习行为分析、典型用户与授权边界；规划不代表功能已实现 |
+| [K12_PENDING_TASKS.md](docs/K12_PENDING_TASKS.md) | 最新未完成任务：优先级、依赖、完成标准及外部验收边界 |
+| [SYNC_PROTOCOL.md](docs/SYNC_PROTOCOL.md) | 离线优先同步协议 v1.0：push/pull 报文、sync_seq 游标、冲突裁决 |
+| [SEED_FORMAT.md](docs/SEED_FORMAT.md) | 知识点种子数据格式规范（knowledge-svc 冷启动内容） |
 | [openapi.yaml](openapi.yaml) | 客户端 REST 契约 v0.1（由 services/gateway 实现，转译到后端 gRPC） |
 | [review_algorithm_test_cases.json](review_algorithm_test_cases.json) | 复习算法（SM-2 简化版）跨端共享测试用例 |
 
 ## K12 覆盖与内容状态
 
-教材选择支持小学（1–6）、初中（7–9）、高中（10–12），可跨学段学习，原有错题关联不变。课程框架包括小学语数英/科学/道德与法治、高中九门主要学科、初中生物/历史/地理/道德与法治，以及三个学段的音乐、美术、体育与健康、信息科技、劳动、综合实践和高中通用技术；详见 `ARCHITECTURE.md` §10.7。
+教材选择支持小学（1–6）、初中（7–9）、高中（10–12），可跨学段学习，原有错题关联不变。课程框架包括小学语数英/科学/道德与法治、高中九门主要学科、初中生物/历史/地理/道德与法治，以及三个学段的音乐、美术、体育与健康、信息科技、劳动、综合实践和高中通用技术；详见 `docs/ARCHITECTURE.md` §10.7。
 
 `*-framework` 是**待教师审核的原创课程框架草稿**，不是完整的出版社教材版本，也不代表已完成全部 K12 课程与题型评测。新增脉络边未经审核不展示。现有 `junior-rjb`、`junior-bsd` 保留，不重置教材选择或历史错题。
 
@@ -41,7 +43,7 @@ go run ./cmd/seedctl apply ./seed --create-subject
 - **主动朗读**：三端提供主动朗读、停止、语速与文字替代；不申请麦克风或后台录音。账号／环境切换与后台停止朗读；没有可用系统引擎、Flutter Linux 或受限桌面环境时明确退回文字，不冒充已播放。
 - **人工争议流程**：参与者提交真实争议后的案件、补充信息及申诉；`FAMILY_CASE_OPERATOR_IDS` 明确配置的人员可受理、请求补充并裁决，默认没有处理人员。只记录最小说明和外部编号，365 天保留、有界审计；裁决不认证法定监护身份，也不恢复共享，仍需学习者新授权。仅配置账号不代表真实法律渠道或运营人员已经落实。
 
-本批软件按“先实现、后统一测试、最后实机验收”的顺序交付。完整状态与尚需真实设备、人员、合法内容和长期效果证据的工作见 [K12_PENDING_TASKS.md](K12_PENDING_TASKS.md)。
+本批软件按“先实现、后统一测试、最后实机验收”的顺序交付。完整状态与尚需真实设备、人员、合法内容和长期效果证据的工作见 [K12_PENDING_TASKS.md](docs/K12_PENDING_TASKS.md)。
 
 ## 快速开始
 
@@ -143,7 +145,30 @@ make devstack-down  # 停止全部服务
 
 周期报告端到端测试使用本人订阅及专用测试记录，通过数据库将最新完整周期设为到期，再等待真实工作器生成并通知；启动前设置 `LEARNING_REPORT_INTERVAL=1s` 可缩短等待。该测试调时不是公共 API，也不改变正常订阅不补发历史的语义。
 
-前置：docker 容器 mistake-pg / mistakes-dev-kafka / mistake-redis 存在（脚本会自动 docker start；SeaweedFS S3 容器缺失时自动创建）。日志在 `.devstack/logs/`。真实 LLM 联调：把 `.devstack/llm-mock.yaml` 换成按 `services/llmgateway/config.example.yaml` 填好 key 的配置。
+Kimi 本地配置可统一放在项目根目录 `.env`（已 gitignore）：`cp .env.example .env`，填写对应 Key 后运行 `make devstack-up`。默认样例使用 Kimi Coding Plan OCR；使用标准 API 时把 `OCR_PROVIDER` 改为 `kimi`。运行 `scripts/devstack.sh config` 可检查 Provider、模型和配置路径，不会显示 Key；显式传入的 shell 环境变量优先于 `.env`。文本任务启用真实模型时，还需准备 `services/llmgateway/config.yaml` 并取消 `.env` 中 `LLM_GATEWAY_CONFIG` 的注释；只使用 Kimi OCR 时文本任务可继续走 mock。
+
+前置：docker 容器 mistake-pg / mistakes-dev-kafka / mistake-redis 存在（脚本会自动 docker start；SeaweedFS S3 容器缺失时自动创建）。日志在 `.devstack/logs/`。真实 LLM 联调：把 `.devstack/llm-mock.yaml` 换成按 `services/llmgateway/config.example.yaml` 填好 key 的配置。文本模型除 DeepSeek/Qwen 外，也可在该样例中启用 Kimi、Kimi Coding Plan 或 GLM provider 并调整路由。
+
+拍照 OCR 可直接使用 Kimi、Kimi Coding Plan 或 GLM 视觉模型（默认分别为 `k3.1-pro-highspeed`、`k3.1-pro-highspeed`、`glm-4.5v`）。devstack 的 S3 对象存储配置会被 OCR 服务复用，图片以 Base64 发送给所选供应商：
+
+```bash
+# Kimi 视觉 OCR；KIMI_OCR_MODEL / KIMI_OCR_ENDPOINT 可覆盖默认模型和完整接口地址
+export MOONSHOT_API_KEY="你的 Kimi Key"       # 也支持 KIMI_API_KEY
+export OCR_PROVIDER=kimi
+make devstack-up
+
+# 或使用 Kimi Coding Plan（独立 Key，默认 k3.1-pro-highspeed，可覆盖为 kimi-for-coding）
+export KIMI_CODING_API_KEY="你的 Kimi Coding Plan Key"
+export OCR_PROVIDER=kimi-coding
+# 可选：export KIMI_CODING_OCR_MODEL="kimi-for-coding"
+# 可选：export KIMI_CODING_OCR_ENDPOINT="https://api.kimi.com/coding/v1/chat/completions"
+make devstack-up
+
+# 或改用 GLM 视觉 OCR；GLM_OCR_MODEL / GLM_OCR_ENDPOINT 同理
+export GLM_API_KEY="你的 GLM Key"             # 也支持 ZAI_API_KEY
+export OCR_PROVIDER=glm
+make devstack-up
+```
 
 对象存储：devstack 默认 S3 模式（SeaweedFS 容器，localhost:59000，凭证 minioadmin/minioadmin，桶 mistakes-dev 自动创建）；`DEVSTACK_STORAGE=local make devstack-up` 退回本地盘模式。生产切换：`OBJECT_STORAGE=s3` + `S3_ENDPOINT/S3_BUCKET/S3_ACCESS_KEY/S3_SECRET_KEY`（可选 `S3_USE_SSL`、`S3_PUBLIC_ENDPOINT`）。
 
@@ -194,7 +219,7 @@ make migrate-up     # 默认 DATABASE_URL=postgres://postgres:postgres@localhost
 ### 4. 种子数据校验
 
 ```bash
-make seed-validate  # 等价于 go run ./cmd/seedctl validate ./seed（SEED_FORMAT.md §6）
+make seed-validate  # 等价于 go run ./cmd/seedctl validate ./seed（docs/SEED_FORMAT.md §6）
 ```
 
 ### 5. 多学科策略
@@ -251,7 +276,7 @@ knowledge-svc 内置数学、语文、英语、物理、化学提示词策略；
 │   └── reviewengine/       # SM-2 简化版复习算法（共享测试用例 JSON 校验）
 ├── cmd/seedctl/            # 种子数据校验/导入工具
 ├── db/migrations/          # golang-migrate DDL（000001_*.up/down.sql 等）
-├── seed/math/              # 知识点种子数据（SEED_FORMAT.md）
+├── seed/math/              # 知识点种子数据（docs/SEED_FORMAT.md）
 ├── deploy/
 │   ├── compose/            # 本地开发依赖栈 docker-compose.yml
 │   └── apisix/             # APISIX standalone 路由表 apisix.yaml

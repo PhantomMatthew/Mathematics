@@ -12,6 +12,7 @@ import (
 	mistakev1 "github.com/phantommatthew/mathematics/gen/mistake/v1"
 	"github.com/phantommatthew/mathematics/pkg/auth"
 	"github.com/phantommatthew/mathematics/pkg/grpcx"
+	"github.com/phantommatthew/mathematics/services/ocr/internal/provider"
 )
 
 // OcrResultWriter 适配 mistake-svc：OCR 识别结果回写
@@ -42,11 +43,31 @@ func (w *OcrResultWriter) Apply(ctx context.Context, userID uuid.UUID, mistakeID
 	return err
 }
 
-// RecognizedContent 把 provider 结果组装为 ProblemContent（原图保留在 images 便于对照确认页）。
-func RecognizedContent(imageURL, text, latex string) *commonv1.ProblemContent {
-	return &commonv1.ProblemContent{
-		StemText:  text,
-		StemLatex: latex,
-		Images:    []string{imageURL},
+// RecognizedContent 把 provider 结果组装为 ProblemContent（原图和可见错题标记一并保留）。
+func RecognizedContent(imageURL string, result provider.Result) *commonv1.ProblemContent {
+	content := &commonv1.ProblemContent{
+		StemText:        result.Text,
+		StemLatex:       result.Latex,
+		Images:          []string{imageURL},
+		Answer:          result.Answer,
+		Analysis:        result.Analysis,
+		MistakeMarks:    result.MistakeMarks,
+		QuestionCount:   int32(result.QuestionCount),
+		LlmIncorrect:    result.LLMIncorrect,
+		IncorrectReason: result.IncorrectReason,
 	}
+	for _, question := range result.Questions {
+		content.Questions = append(content.Questions, &commonv1.ProblemContent{
+			StemText:        question.Text,
+			StemLatex:       question.Latex,
+			Images:          []string{imageURL},
+			Answer:          question.Answer,
+			Analysis:        question.Analysis,
+			MistakeMarks:    question.MistakeMarks,
+			QuestionCount:   1,
+			LlmIncorrect:    question.LLMIncorrect,
+			IncorrectReason: question.IncorrectReason,
+		})
+	}
+	return content
 }

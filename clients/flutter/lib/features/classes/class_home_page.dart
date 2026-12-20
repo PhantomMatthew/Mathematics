@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/org.dart';
-import 'package:math_mistakes/data/repository/org_repository.dart';
-import 'package:math_mistakes/features/classes/async_section.dart';
-import 'package:math_mistakes/features/classes/class_detail_page.dart';
-import 'package:math_mistakes/features/classes/join_class_page.dart';
-import 'package:math_mistakes/features/classes/my_assignments_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/org.dart';
+import 'package:exercitare/data/repository/org_repository.dart';
+import 'package:exercitare/features/classes/async_section.dart';
+import 'package:exercitare/features/classes/class_detail_page.dart';
+import 'package:exercitare/features/classes/join_class_page.dart';
+import 'package:exercitare/features/classes/my_assignments_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class ClassHomePage extends StatefulWidget {
   const ClassHomePage({super.key, this.embedded = false});

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/mistakes/tag_form_dialog.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/mistakes/tag_form_dialog.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class TagManagementPage extends StatefulWidget {
   const TagManagementPage({super.key});

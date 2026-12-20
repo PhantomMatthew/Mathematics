@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 #if os(macOS)
 import AppKit
 #endif

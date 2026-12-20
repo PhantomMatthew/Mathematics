@@ -1,4 +1,4 @@
-import MistakeClientCore
+import ExercitareClientCore
 import UIKit
 import UserNotifications
 

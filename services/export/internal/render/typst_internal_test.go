@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -127,6 +128,23 @@ func TestGoldenK12FormulasCompile(t *testing.T) {
 	stderr, err = compileTypst(ctx, bin, dir, fontDir, "export.typ", "export.pdf")
 	if err != nil {
 		t.Fatalf("golden 文档编译失败:\n%s", stderr)
+	}
+}
+
+func TestRetestPaperSourceHasStudentFieldsAndBlankAreas(t *testing.T) {
+	doc := buildTypstDoc(exportv1.ExportType_RETEST_PAPER, []*mistakev1.Mistake{{
+		Content: &commonv1.ProblemContent{StemText: "计算 1+1", Answer: "2", Analysis: "直接相加"},
+	}})
+	source := doc.source()
+	for _, want := range []string{"姓名：", "班级：", "日期：", "#for _ in range(4)"} {
+		if !strings.Contains(source, want) {
+			t.Errorf("整卷源缺少 %q", want)
+		}
+	}
+	for _, unwanted := range []string{"答案：", "解析："} {
+		if strings.Contains(source, unwanted) {
+			t.Errorf("整卷源不应包含 %q", unwanted)
+		}
 	}
 }
 

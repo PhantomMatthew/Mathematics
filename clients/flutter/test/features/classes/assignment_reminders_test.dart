@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/org.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/features/classes/assignment_pages.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/org.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/features/classes/assignment_pages.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 import '../test_doubles.dart';
 

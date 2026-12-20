@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
-import 'package:math_mistakes/core/models/captured_image.dart';
-import 'package:math_mistakes/core/upload/pending_upload.dart';
-import 'package:math_mistakes/core/upload/pending_upload_file_store.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/db/local_store.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/captured_image.dart';
+import 'package:exercitare/core/upload/pending_upload.dart';
+import 'package:exercitare/core/upload/pending_upload_file_store.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/db/local_store.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 /// Not worth retrying automatically; the item moves to the failed state.
 class UploadPermanentFailure implements Exception {

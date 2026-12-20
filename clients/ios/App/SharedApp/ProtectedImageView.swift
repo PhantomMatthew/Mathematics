@@ -1,4 +1,4 @@
-import MistakeClientCore
+import ExercitareClientCore
 import SwiftUI
 #if canImport(UIKit)
 import UIKit

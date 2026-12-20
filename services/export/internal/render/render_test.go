@@ -8,6 +8,7 @@ import (
 	"context"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -84,6 +85,20 @@ func TestPDFRetestPaper(t *testing.T) {
 	}
 	if got := pdfPageCount(pdf); got != 1 { // 3 题 = 1 页
 		t.Fatalf("页数 = %d, want 1", got)
+	}
+}
+
+func TestHTMLRetestPaperHasStudentFieldsAndBlankAreas(t *testing.T) {
+	html := render.HTML(exportv1.ExportType_RETEST_PAPER, testMistakes(1))
+	for _, want := range []string{"姓名：", "班级：", "日期：", `class="answer-blank"`} {
+		if !strings.Contains(html, want) {
+			t.Errorf("HTML 整卷缺少 %q", want)
+		}
+	}
+	for _, unwanted := range []string{"答案：", "解析："} {
+		if strings.Contains(html, unwanted) {
+			t.Errorf("HTML 整卷不应包含 %q", unwanted)
+		}
 	}
 }
 

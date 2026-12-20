@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:math_mistakes/core/models/export.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/features/export/export_link_opener.dart';
+import 'package:exercitare/core/models/export.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/features/export/export_link_opener.dart';
 
 abstract interface class ExportApi {
   Future<CreateExportResponse> createExport(

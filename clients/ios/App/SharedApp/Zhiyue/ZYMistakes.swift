@@ -76,9 +76,11 @@ struct ZYMistakesPage: View {
                 ZYSegmented(items: [(ZYMistakesTab.list, "错题"), (ZYMistakesTab.papers, "整卷")], selection: $s.mistakesTab)
                 Spacer()
                 if s.mistakesTab == .papers {
+                    Button { s.modal = .retestPaper } label: { Label("错题组卷", systemImage: "doc") }.buttonStyle(.zy(.normal, small: true))
                     Button { s.modal = .newPaper } label: { Label("新建", systemImage: "plus") }.buttonStyle(.zy(.primary, small: true))
                 } else {
                     Menu {
+                        Button("错题组卷") { s.modal = .retestPaper }
                         Button("笔记本") { s.modal = .books }
                         Button("标签") { s.modal = .tags }
                         Button("导出") { s.modal = .export }
@@ -129,9 +131,11 @@ struct ZYMistakesPage: View {
                 }
                 Spacer(minLength: 0)
                 if s.mistakesTab == .papers {
+                    Button { s.modal = .retestPaper } label: { Label("错题组卷", systemImage: "doc") }.buttonStyle(.zy(.normal, small: true))
                     Button { s.modal = .newPaper } label: { Label("新建整卷", systemImage: "plus") }.buttonStyle(.zy(.primary, small: true))
                 } else if width < 900 {
                     Menu {
+                        Button("错题组卷") { s.modal = .retestPaper }
                         Button("笔记本") { s.modal = .books }
                         Button("标签") { s.modal = .tags }
                         Button("导出") { s.modal = .export }
@@ -142,6 +146,7 @@ struct ZYMistakesPage: View {
                 } else {
                     Button { s.modal = .books } label: { Label("笔记本", systemImage: "book") }.buttonStyle(.zy(.normal, small: true))
                     Button { s.modal = .tags } label: { Label("标签", systemImage: "tag") }.buttonStyle(.zy(.normal, small: true))
+                    Button { s.modal = .retestPaper } label: { Label("组卷", systemImage: "doc") }.buttonStyle(.zy(.normal, small: true))
                     Button { s.modal = .export } label: { Label("导出", systemImage: "printer") }.buttonStyle(.zy(.normal, small: true))
                     Button { s.go(.capture) } label: { Label("录入", systemImage: "plus") }.buttonStyle(.zy(.primary, small: true))
                     ZYIconButton(symbol: "sparkles", label: "AI 导师面板", size: 34, active: s.aiPanelMistake, bordered: true) { s.aiPanelMistake.toggle() }
@@ -653,8 +658,14 @@ struct ZYMessagesView: View {
                         .frame(width: 32, height: 32).background(Circle().fill(LinearGradient(colors: [ZY.cyan, ZY.blue], startPoint: .topLeading, endPoint: .bottomTrailing)))
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(m.text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
+                    ForEach(Array(ZYLatex.normalizeTutor(m.text).components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
                         ZYMathText(line, size: compact ? 14 : 15, lineSpacing: 6)
+                    }
+                    if let provider = m.provider, let model = m.model {
+                        Text(verbatim: "\(provider) · \(model)").font(ZY.font(11)).foregroundStyle(ZY.sub)
+                    }
+                    if let uncertainty = m.uncertainty, !uncertainty.isEmpty {
+                        Text(verbatim: "不确定性：\(uncertainty)").font(ZY.font(11.5)).foregroundStyle(ZY.sub)
                     }
                     HStack(alignment: .center, spacing: 8) {
                         ZYFlow(spacing: 6, lineSpacing: 6) {

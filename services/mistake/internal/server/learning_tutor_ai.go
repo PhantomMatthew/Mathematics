@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"log"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -59,7 +60,7 @@ func learningAIContext(messages []learningai.Message) error {
 }
 
 // learningAIOperation runs inside Notebook's per-owner transaction/advisory lock.
-// The external call holds that lock for at most 25 seconds. The independent
+// The external call holds that lock for at most 90 seconds. The independent
 // request ledger intentionally survives an outer transaction rollback.
 func (s *MistakeServer) learningAIOperation(ctx context.Context, tx pgx.Tx, uid uuid.UUID, op string, payload []byte, llm llmgatewayv1.LLMGatewayServiceClient) (json.RawMessage, error) {
 	if err := coordinationOwner(ctx, uid); err != nil {
@@ -121,7 +122,7 @@ func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, e
 	for _, m := range messages {
 		protoMessages = append(protoMessages, &llmgatewayv1.ChatMessage{Role: m.Role, Content: m.Content})
 	}
-	callCtx, cancel := context.WithTimeout(ctx, 25*time.Second)
+	callCtx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	resp, callErr := llm.Chat(callCtx, &llmgatewayv1.ChatRequest{
 		TaskType: task, Messages: protoMessages, Temperature: 0.2, MaxTokens: 4096,
@@ -133,10 +134,13 @@ func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, e
 	})
 	valid := callErr == nil && resp != nil && strings.TrimSpace(resp.Provider) != "" && strings.TrimSpace(resp.Model) != "" &&
 		len(resp.Provider) <= 200 && len(resp.Model) <= 200
+	var validationErr error
 	if valid {
-		valid = validate([]byte(resp.Content)) == nil
+		validationErr = validate([]byte(resp.Content))
+		valid = validationErr == nil
 	}
 	if !valid {
+		log.Printf("learning AI request rejected purpose=%s callErr=%v validationErr=%v", purpose, callErr, validationErr)
 		// A canceled caller must not leave the ledger's outcome dependent on its
 		// context. A crash may still leave pending, which also refuses re-send.
 		saveCtx, saveCancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
@@ -145,7 +149,11 @@ func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, e
 			return out, status.Error(codes.Unavailable, "model outcome uncertain; stable request ID will not be resent")
 		}
 		if callErr != nil {
+			log.Printf("learning AI provider call failed purpose=%s: %v", purpose, callErr)
 			return out, status.Error(codes.Unavailable, "model unavailable; no tutoring/assessment result saved; request ID will not be resent")
+		}
+		if validationErr != nil {
+			log.Printf("learning AI output rejected purpose=%s: %v", purpose, validationErr)
 		}
 		return out, status.Error(codes.FailedPrecondition, "model output rejected: invalid structure, evidence or provenance; no model success saved")
 	}

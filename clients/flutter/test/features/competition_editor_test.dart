@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/competition.dart';
-import 'package:math_mistakes/features/competition/content_editor_page.dart';
+import 'package:exercitare/core/models/competition.dart';
+import 'package:exercitare/features/competition/content_editor_page.dart';
 
 void main() {
   test('unchanged editor code keeps every original block and caption', () {

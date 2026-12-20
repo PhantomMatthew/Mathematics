@@ -65,7 +65,6 @@ struct ZYRootView: View {
         ZStack(alignment: .bottom) {
             ZY.frame.ignoresSafeArea()
             VStack(spacing: 0) {
-                Color.clear.frame(height: 20)
                 Group {
                     if s.loggedIn { ZYShell() } else { ZYLoginView() }
                 }
@@ -76,8 +75,6 @@ struct ZYRootView: View {
             }
             ZYToast()
         }
-        // 隐藏标题栏后窗口仍带标题栏的安全区；忽略它，顶部留白才只剩红绿灯那一行
-        .ignoresSafeArea(.container, edges: .top)
         .background(ZYWindowConfigurator())
         .frame(minWidth: 980, minHeight: 660)
         .preferredColorScheme(.light)

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:math_mistakes/core/models/auth.dart';
-import 'package:math_mistakes/core/models/json_utils.dart';
+import 'package:exercitare/core/models/auth.dart';
+import 'package:exercitare/core/models/json_utils.dart';
 
 abstract interface class TokenStore {
   Future<TokenPair?> load();

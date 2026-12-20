@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/curriculum.dart';
-import 'package:math_mistakes/core/models/org.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/data/repository/org_repository.dart';
-import 'package:math_mistakes/features/classes/assignment_pages.dart';
-import 'package:math_mistakes/features/practice/practice_answer_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/curriculum.dart';
+import 'package:exercitare/core/models/org.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/data/repository/org_repository.dart';
+import 'package:exercitare/features/classes/assignment_pages.dart';
+import 'package:exercitare/features/practice/practice_answer_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 import '../test_doubles.dart';
 
@@ -435,7 +435,7 @@ void main() {
         weight: 0.9,
       ),
     ];
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
     await openZhiyueSection(tester, 'graph');
     await tester.tap(find.byKey(const ValueKey('knowledgePoint_11')));
@@ -582,7 +582,7 @@ Future<void> _openSettingsTile(
   AppWidgetHarness harness,
   String key,
 ) async {
-  await tester.pumpWidget(MathApp(repository: harness.repository));
+  await tester.pumpWidget(ExercitareApp(repository: harness.repository));
   await tester.pumpAndSettle();
   await openZhiyueSection(tester, 'settings');
   final tile = find.byKey(ValueKey(key));

@@ -1,4 +1,4 @@
-import MistakeClientCore
+import ExercitareClientCore
 import SwiftUI
 
 #if os(iOS)
@@ -377,7 +377,7 @@ struct AssistedLearningView: View {
         action("提交本人确认文字") {
           guard model.confirmed else { throw NotebookInput.InputError.invalid("需核对文字") }
           model.assessment = try await model.request(
-            model.assessmentPath("/transcription"), "PUT",
+            model.assessmentPath("/transcription"), "POST",
             [
               "text": .string(model.text("transcript")), "confirmed": .bool(true),
             ])
@@ -400,7 +400,7 @@ struct AssistedLearningView: View {
         json(.array(model.rubric))
         action("保存用户声明量规") {
           model.assessment = try await model.request(
-            model.assessmentPath("/rubric"), "PUT",
+            model.assessmentPath("/rubric"), "POST",
             [
               "steps": .array(model.rubric), "declaration": .string("user_declared"),
             ])

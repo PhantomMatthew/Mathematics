@@ -15,7 +15,7 @@ kotlin {
     // SQLDelight 插件进入 buildscript classpath 后 Kotlin DSL 的类型安全 accessor 不再生成
     // `android {}`（会回退到 KGP 已弃用的 androidTarget 成员函数），故直接用 ExtensionAware API。
     (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
-        namespace = "com.mathmistake.shared"
+        namespace = "com.exercitare.shared"
         compileSdk = 37 // CMP 1.12 的 androidx.compose 依赖要求 ≥37
         minSdk = 26
 
@@ -63,10 +63,17 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             // token 静态加密：EncryptedSharedPreferences（master key 进 Android Keystore）
             implementation(libs.androidx.security.crypto)
+            implementation(libs.mlkit.text.recognition.chinese)
+            implementation(libs.pdfbox.android)
         }
         findByName("jvmMain")?.dependencies {
             implementation(libs.ktor.client.cio)
             implementation(libs.sqldelight.sqlite.driver)
+            implementation(libs.pdfbox)
+            implementation(libs.imageio.webp)
+        }
+        findByName("jvmTest")?.dependencies {
+            implementation(compose.desktop.currentOs)
         }
     }
 }
@@ -74,12 +81,12 @@ kotlin {
 sqldelight {
     databases {
         create("SyncDatabase") {
-            packageName.set("com.mathmistake.shared.db")
+            packageName.set("com.exercitare.shared.db")
         }
     }
 }
 
-// 测试不得读写真实用户目录（desktop 的库、草稿与令牌都落在 ~/.mathmistakes）。
+// 测试不得读写真实用户目录（desktop 的库、草稿与令牌都落在 ~/.exercitare）。
 tasks.withType<Test>().configureEach {
     val home = layout.buildDirectory.dir("test-home")
     doFirst { home.get().asFile.apply { deleteRecursively(); mkdirs() } }

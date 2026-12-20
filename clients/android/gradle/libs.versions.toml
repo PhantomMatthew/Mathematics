@@ -21,6 +21,9 @@ androidxSecurityCrypto = "1.1.0"
 latex = "1.6.3-kt2.1.0"
 firebaseBom = "34.7.0"
 googleServices = "4.4.4"
+pdfbox = "2.0.31"
+pdfboxAndroid = "2.0.27.0"
+imageio = "3.12.0"
 
 [libraries]
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
@@ -43,6 +46,9 @@ latex-renderer = { module = "io.github.huarangmeng:latex-renderer", version.ref 
 latex-fonts-katex = { module = "io.github.huarangmeng:latex-fonts-katex", version.ref = "latex" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
+pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfboxAndroid" }
+imageio-webp = { module = "com.twelvemonkeys.imageio:imageio-webp", version.ref = "imageio" }
 
 [plugins]
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

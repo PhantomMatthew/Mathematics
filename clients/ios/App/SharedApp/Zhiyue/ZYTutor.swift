@@ -16,7 +16,11 @@ struct ZYTutorPage: View {
                     ZYSegmented(items: [(ZYTutorMode.chat, "对话"), (.assess, "分步评估")], selection: $s.tutorMode)
                     Spacer()
                     if !compact { ZYChip(text: "今日 AI 调用 \(s.usedAI) / \(s.quota)") }
-                    Button { s.go(.models) } label: { ZYChip(text: r.label, symbol: r.cloud ? "cloud" : "cpu") }.buttonStyle(.plain).help("打开模型设置")
+                    if s.isLive {
+                        ZYChip(text: "服务端模型 · 逐次授权", symbol: "cloud")
+                    } else {
+                        Button { s.go(.models) } label: { ZYChip(text: r.label, symbol: r.cloud ? "cloud" : "cpu") }.buttonStyle(.plain).help("打开模型设置")
+                    }
                 }
                 if s.tutorMode == .assess { ZYAssessView() } else { chat }
             }
@@ -53,7 +57,7 @@ struct ZYTutorPage: View {
             HStack {
                 Text(verbatim: ss.title).font(ZY.font(15, .semibold)).lineLimit(1)
                 Spacer()
-                ZYChip(text: "演示 · 示例回答", tone: .yellow)
+                ZYChip(text: s.isLive ? "真实模型 · 请核对" : "演示 · 示例回答", tone: .yellow)
             }
             .padding(.horizontal, 20).padding(.vertical, 16)
             .overlay(alignment: .bottom) { Rectangle().fill(ZY.line).frame(height: 1) }
@@ -219,9 +223,14 @@ struct ZYAssessView: View {
             ZYLabeled(title: "确认你的解题过程（由手写转录而来，可以修改）") {
                 TextEditor(text: Binding(get: { s.assess.text }, set: { s.assess.text = $0; s.resetAssessResult() })).zyEditor(minHeight: 90).frame(height: 104)
             }
-            Text(verbatim: "只评估你确认过的文字，不读取图片，也不自动带上参考答案。" + (ZYSeed.assessScripts[m.id] == nil ? "演示原型只为两道内置错题准备了评分脚本，其他题目会返回「证据不足」。" : ""))
+            Text(verbatim: "只评估你确认过的文字，不读取图片，也不自动带上参考答案。" + (!s.isLive && ZYSeed.assessScripts[m.id] == nil ? "演示原型只为两道内置错题准备了评分脚本，其他题目会返回「证据不足」。" : ""))
                 .font(ZY.font(12.5)).foregroundStyle(ZY.sub)
-            HStack { Spacer(); Button("下一步") { s.assessGo(2) }.buttonStyle(.zy(.primary)) }
+            if s.isLive {
+                Toggle("我已逐字核对原始证据和上面的文字", isOn: Binding(get: { s.assess.confirmed }, set: { s.assess.confirmed = $0 }))
+                Button("下一步") { s.assessGo(2) }.buttonStyle(.zy(.primary)).disabled(s.assess.busy || !s.assess.confirmed)
+            } else {
+                HStack { Spacer(); Button("下一步") { s.assessGo(2) }.buttonStyle(.zy(.primary)) }
+            }
         case 2:
             Text(verbatim: "量规由你来定：把解答拆成几步，每一步值多少分。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
             ForEach(Array(s.assess.rubric.enumerated()), id: \.element.id) { i, r in
@@ -271,13 +280,13 @@ struct ZYAssessView: View {
                     }
                     .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ZY.field))
                 }
-                Text(verbatim: "这是示例评分。每一步都必须引用你写下的原文作为证据，找不到就不评分；总分由应用相加，不采用模型给出的总分。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                Text(verbatim: s.isLive ? "这是模型暂定评分。每一步都必须引用你写下的原文作为证据，找不到就不评分；请继续人工复核。" : "这是示例评分。每一步都必须引用你写下的原文作为证据，找不到就不评分；总分由应用相加，不采用模型给出的总分。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
                 HStack { Spacer(); Button("上一步") { s.assessGo(2) }.buttonStyle(.zy); Button("下一步：我来复核") { s.assessGo(4) }.buttonStyle(.zy(.primary)) }
             } else {
                 HStack {
                     Spacer()
                     Button("上一步") { s.assessGo(2) }.buttonStyle(.zy)
-                    Button { s.assessRun() } label: { Label(s.assess.busy ? "正在评分…" : "开始评分（示例）", systemImage: "sparkles") }.buttonStyle(.zy(.primary)).disabled(s.assess.busy)
+                    Button { s.assessRun() } label: { Label(s.assess.busy ? "正在评分…" : (s.isLive ? "预览并评分" : "开始评分（示例）"), systemImage: "sparkles") }.buttonStyle(.zy(.primary)).disabled(s.assess.busy)
                 }
             }
         default:
@@ -292,6 +301,13 @@ struct ZYAssessView: View {
                 HStack { Spacer(); Button("回到这道错题") { s.openMistake(m.id) }.buttonStyle(.zy); Button("再评估一道") { s.startAssess(m.id) }.buttonStyle(.zy(.primary)) }
             } else if let res = s.assess.result {
                 Text(verbatim: "AI 的分数只是参考，以你的判断为准。两个分数分开保存。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                if s.isLive {
+                    Picker("本人复核决定", selection: $s.assess.decision) {
+                        Text("接受暂定结果").tag("accepted")
+                        Text("修改后保存").tag("revised")
+                        Text("拒绝暂定结果").tag("rejected")
+                    }
+                }
                 ForEach(Array(s.assess.rubric.enumerated()), id: \.element.id) { i, r in
                     HStack(spacing: 10) {
                         Text(verbatim: "\(i + 1)").font(ZY.font(12, .semibold)).foregroundStyle(ZY.blueDark).frame(width: 26, height: 26).background(Circle().fill(ZY.blueSoft))
@@ -304,6 +320,12 @@ struct ZYAssessView: View {
                             Text(verbatim: "\(s.assess.review.indices.contains(i) ? s.assess.review[i] : 0) / \(r.max)").font(ZY.font(13).monospacedDigit()).frame(width: 52, alignment: .trailing)
                         }
                         .fixedSize()
+                    }
+                    if s.isLive, res.indices.contains(i) {
+                        TextField("此步骤原始证据或不支持说明（必填）", text: Binding(
+                            get: { res[i].evidence },
+                            set: { s.assess.result?[i].evidence = $0 }
+                        )).zyField()
                     }
                 }
                 ZYLabeled(title: "复核备注（可选）") { TextField("例如：下次先判断对称轴的位置", text: $s.assess.note).zyField() }

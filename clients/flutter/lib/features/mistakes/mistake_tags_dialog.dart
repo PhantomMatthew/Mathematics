@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/data/repository/tag_rules.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/data/repository/tag_rules.dart';
 
 /// Multi-select tag picker for one mistake; pops the chosen tag ids.
 class MistakeTagsDialog extends StatefulWidget {

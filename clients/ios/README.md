@@ -1,7 +1,8 @@
-# clients/ios — 错题本 Apple 客户端（iOS + macOS）
+# Exercitare Apple 客户端（iOS + macOS）
 
 单仓库 SwiftPM 核心包 + XcodeGen 双 target App 骨架（ARCHITECTURE.md §4）。
 离线优先：**本地数据库是唯一事实来源（SSOT）**，同步引擎后台对账（SYNC_PROTOCOL.md §1）。
+应用英文名统一为 **Exercitare**（小写技术标识为 `exercitare`）；首次启动会从旧应用身份迁移 Keychain 令牌、GRDB 数据库、学习工作区与设备 ID，并将旧后台刷新任务切换为 `com.phantommatthew.exercitare.sync`。
 
 ## 目录结构
 
@@ -9,7 +10,7 @@
 clients/ios/
 ├── Package.swift                  # SwiftPM 包定义（iOS 16 / macOS 13；依赖 GRDB.swift）
 ├── project.yml                    # XcodeGen 工程描述（双 target，含 BGTaskScheduler 标识符）
-├── Sources/MistakeClientCore/     # 核心层（两端 100% 复用）
+├── Sources/ExercitareClientCore/     # 核心层（两端 100% 复用）
 │   ├── Models/                    # 值类型模型（Codable，显式 snake_case CodingKeys 对齐 openapi.yaml）
 │   │   ├── Mistake.swift          #   Mistake / MistakeContent / OCRStatus
 │   │   ├── Tag.swift              #   Tag（自由标签，user_data 域一等实体，§7）
@@ -38,7 +39,7 @@ clients/ios/
 │   │   ├── APIClient.swift        #   URLSession 客户端 + §12 重试退避执行 + 401 刷新重试
 │   │   └── RetryPolicy.swift      #   退避策略（429 Retry-After / 5xx 指数 ≤3 次 / 网络错误 1 次）
 │   └── Support/                   # JSONValue（弱类型 payload）/ 统一 JSON 编解码约定 / ISO 日期
-├── Tests/MistakeClientCoreTests/
+├── Tests/ExercitareClientCoreTests/
 │   ├── Resources/review_algorithm_test_cases.json  # 跨端一致性用例（spec v1.0，拷贝自仓库根）
 │   ├── ReviewEngineTests.swift    # 算法 8 用例全量验证（7 单步 + S1 长序列）
 │   ├── SyncEngineTests.swift      # 内存 LocalStore：游标推进 / 冲突 / CURSOR_EXPIRED / catalog 仅下行
@@ -52,10 +53,10 @@ clients/ios/
 └── App/                           # SwiftUI App 骨架（XcodeGen 双 target，不参与 swift build）
     ├── SharedApp/                 #   跨平台视图 + ViewModel + DI 容器 + mock 服务 + 生产接线（LiveServices）
     │   └── Zhiyue/                #   学而时习共享设计系统、页面、状态与真实后端映射
-    ├── iOS/                       #   MistakeApp.swift（@main）+ BackgroundSync.swift（BGTaskScheduler）
+    ├── iOS/                       #   Exercitare.swift（@main）+ BackgroundSync.swift（BGTaskScheduler）
     │   ├── Zhiyue/                #   iPhone 底部导航、iPad 侧栏、相机/相册/文件导入
     │   └── DocumentScannerView.swift
-    └── macOS/                     #   MistakeAppMac.swift（@main：WindowGroup×2 + MenuBarExtra）
+    └── macOS/                     #   ExercitareMac.swift（@main：WindowGroup×2 + MenuBarExtra）
                                    #   + MacDesktopInteraction.swift（菜单命令/菜单栏/全局快捷键/关窗不退出）
 ```
 
@@ -63,7 +64,7 @@ clients/ios/
 
 ```bash
 cd clients/ios
-swift build    # 构建 MistakeClientCore（含 GRDB 依赖）
+swift build    # 构建 ExercitareClientCore（含 GRDB 依赖）
 swift test     # 算法 8 用例 + 同步状态机 + GRDB 真实 sqlite + 重试/刷新/调度/录入上传用例
 ```
 
@@ -125,12 +126,12 @@ payload 对齐 services/mistake 的 mistakePayload）→ SyncEngine 上行 → �
 ```bash
 brew install xcodegen   # 如未安装
 cd clients/ios
-xcodegen generate       # 生成 MistakeApp.xcodeproj（不入库）
-open MistakeApp.xcodeproj
+xcodegen generate       # 生成 Exercitare.xcodeproj（不入库）
+open Exercitare.xcodeproj
 ```
 
-两个 App target：`MistakeApp`（iOS 16+）/ `MistakeAppMac`（macOS 13+），都依赖本地包
-`MistakeClientCore`。
+两个 App target：`Exercitare`（iOS 16+）/ `ExercitareMac`（macOS 13+），都依赖本地包
+`ExercitareClientCore`。
 
 - **iPhone / iPad**：使用原生 SwiftUI「学而时习」界面。`App/iOS/Zhiyue/` 负责平台外壳，
   iPhone 使用底部主导航、单栏内容和详情弹层，iPad 使用侧栏并按内容区宽度切换单栏/多栏。
@@ -138,10 +139,13 @@ open MistakeApp.xcodeproj
   支持手机号登录、错题与原图、LaTeX、今日复习、标签、知识图谱、相机/相册录入和同步；
   AI 导师、资料库、学习计划、竞赛、班级与家庭、模型设置仍是演示数据。启动参数 `-ZYDemo`
   使用全部演示数据并跳过推送注册，`-ZYPage review` 等参数可直接打开指定页面用于调试。
+  资料库的“导入教材”和“导入资料”支持 PDF、Markdown、TXT 及 JPG、PNG、HEIC、WebP、GIF、BMP、TIFF；
+  文档在本机提取文字并切分段落，图片直接显示并用系统 Vision OCR 建立纯文字索引。教材会进入阅读目录，
+  教材与资料均可检索和供 AI 导师引用；提取结果与原图保存在本机并在重启后恢复。扫描版 PDF 需先 OCR。
 - **macOS**：主窗口使用同一套「学而时习」共享模块（视觉参考 Dribbble 教育仪表盘：
   悬浮侧栏、亮蓝主色、AI 导师与教材/错题并排）。默认连本机后端（`AppEnvironment.live`），
   演示页面页头显示「演示数据」。启动参数 `-ZYDemo` 则完全用 `ZYSeed.swift` 的演示数据。
-  菜单、菜单栏、全局快捷键、错题独立窗口在 `MacDesktopInteraction.swift` / `MistakeAppMac.swift`。
+  菜单、菜单栏、全局快捷键、错题独立窗口在 `MacDesktopInteraction.swift` / `ExercitareMac.swift`。
 
 连本机后端调试（后端用 `make devstack-up` 启动）：
 
@@ -153,23 +157,31 @@ python3 scripts/import_samples.py --due-now   # 把 samples/ 的 75 题 + 59 张
 `scripts/dev-sms-code.sh <手机号>` 读 `sms_codes` 表）。导入时 outbox relay 逐条同步投递，
 75 个复习计划约需 1–2 分钟才全部生成。
 
-iPhone / iPad 的逻辑与双尺寸渲染测试（`Tests/iOSAppTests/`，宿主为 `MistakeApp`）：
+iPhone / iPad 的逻辑与双尺寸渲染测试（`Tests/iOSAppTests/`，宿主为 `Exercitare`）：
 
 ```bash
 cd clients/ios
-xcodebuild test -project MistakeApp.xcodeproj -scheme MistakeApp -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
+xcodebuild test -project Exercitare.xcodeproj -scheme Exercitare -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
 # 设置 ZY_LIVE_PHONE / ZY_LIVE_CODE（经 TEST_RUNNER_ 前缀注入）可额外验证真实后端登录、样例数据与原图。
 ```
 
-macOS 界面的测试（`Tests/MacAppTests/`，宿主为 `MistakeAppMac`）：
+`ExercitareMac` 的 Debug 与 Release 均配置为 `arm64 + x86_64` 通用二进制（`ONLY_ACTIVE_ARCH=NO`）。
+构建 Release 后可用 `lipo -info` 检查产物架构：
+
+```bash
+xcodebuild build -project Exercitare.xcodeproj -scheme ExercitareMac -configuration Release \
+  -destination 'platform=macOS' ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO
+```
+
+macOS 界面的测试（`Tests/MacAppTests/`，宿主为 `ExercitareMac`）：
 
 ```bash
 cd clients/ios
-xcodebuild test -project MistakeApp.xcodeproj -scheme MistakeAppMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
+xcodebuild test -project Exercitare.xcodeproj -scheme ExercitareMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
 # 同时把各页面渲染成 PNG 以便目视检查（注意 TEST_RUNNER_ 前缀才会传给测试进程）：
 TEST_RUNNER_ZY_SNAPSHOT_DIR=/tmp/zy-snap xcodebuild test ...同上
 # 再加 TEST_RUNNER_ZY_LIVE_PHONE=13800001212，会额外跑 ZYLiveTests：连本机后端，用内存令牌和内存库登录、
-# 拉取样例数据、读受保护原图、拍照录入并保存（跑完会删掉测试题）。
+# 拉取样例数据、读受保护原图、拍照录入、真实 AI 对话与分步评估（测试数据会清理）。
 ```
 
 App 源码不经 `swift build`，用 typecheck 验证（macOS 13 + iOS 16 SDK 各一遍）。
@@ -217,7 +229,7 @@ xcrun swiftc -typecheck -swift-version 5 -strict-concurrency=complete \
 ## 连接本地后端
 
 后端经 APISIX 网关暴露 REST（openapi.yaml）。`AppEnvironment.live()` 默认经
-`defaultBaseURL()` 取地址：Info.plist `MistakeAPIBaseURL` 优先（xcconfig 按环境注入），
+`defaultBaseURL()` 取地址：Info.plist `ExercitareAPIBaseURL` 优先（xcconfig 按环境注入），
 缺省 `http://localhost:9080`（iOS 模拟器可直接访问宿主机；真机改局域网 IP + ATS 例外）。
 
 鉴权链路：`POST /auth/sms-code` → `POST /auth/login` 拿 TokenPair →
@@ -229,7 +241,7 @@ APIClient 每请求经 `tokenProvider` 取 token；401 时 `tokenRefresher` 走
 
 同步调度（§9.1）：App 启动 / 前台切回（通知监听）/ 数据变更 30s 防抖由
 `SyncScheduler` 统一收口；iOS 后台刷新经 `BackgroundSync` 注册
-BGAppRefreshTask（identifier `com.phantommatthew.mistake.sync`，Info.plist
+BGAppRefreshTask（identifier `com.phantommatthew.exercitare.sync`，Info.plist
 需 BGTaskSchedulerPermittedIdentifiers + UIBackgroundModes fetch，project.yml 已配）。
 同步失败在主界面显示横幅，本地修改与待同步队列保留，可点“重试”；成功同步自动清除提示。
 手动登出与会话失效先取消并等待旧同步，再清令牌和本地库；重新登录后恢复调度，避免迟到响应跨账号回写。
@@ -258,6 +270,10 @@ APNs：App 启动申请通知权限并注册远程通知，device token 经 `PUT
   缺省/空白不显示，反馈不依赖 attempt 同步下发。
 
 - 拍照扫描多页逐页独立录入（多页拼接不做）；端侧识别只出纯文字（公式以服务端 OCR 为准）
+- 「学而时习」原生拍照录入最长等待 5 分钟，每次 OCR 状态推进都会通过 `ZYStore` 发布到错题列表、当前详情和录入表单；完成后显示题干、图片中明确展示的答案和解析。
+- 题干展示优先使用 OCR 的 `stem_latex` 并由 SwiftMath 排版分式、根式和上下标，`stem_text` 继续用于检索；编辑题干时同步更新两个字段，避免旧 LaTeX 覆盖修改。题干数学渲染入口统一兼容 `$...$`、`$$...$$`、`\(...\)` 与 `\[...\]`；AI 导师消息还兼容模型未写定界符的变量、分数、等式和不等式，服务端提示词要求新回复全部使用 LaTeX。
+- 「文件夹批量导入」支持 macOS 文件夹和 iPhone/iPad 文件选择器，递归扫描 JPG、PNG、HEIC、WebP、BMP、GIF。开始前选择画圈、打叉、红笔批改条件，OCR 用 `question_count` 区分单题与多题：单题图片无需标记直接进入可导入列表，多题图片由 `mistake_marks` 命中任一条件才进入；其他多题候选和识别失败候选会删除。扫描结果逐张展示，用户勾选确认后才批量调用 OCR 确认并生成复习计划。识别过程中可暂停/继续，暂停时不上传下一张；切换页面任务和进度保留，取消会清理未导入候选。
+- 「错题组卷」支持全部错题、未掌握和知识点范围，可自定义 1–500 题并保持或打乱顺序，范围内不足时按实际题数生成，通过 `RETEST_PAPER` 异步生成 A4 PDF。整卷含姓名、班级、日期栏，每题独立留白，不附答案解析；完成后可在应用内预览、打印、分享或保存。
 - macOS 不使用 APNs，异步任务完成靠应用内轮询与下次同步
 # 在线笔记工作区
 

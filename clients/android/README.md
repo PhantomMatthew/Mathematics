@@ -1,8 +1,13 @@
-# 知阅 · 学而时习原生界面
+# Exercitare · 知阅 · 学而时习原生界面
 
 Android 使用 Kotlin Multiplatform + Compose，与 Desktop 共用最新界面和真实 `AppState` / `AppRepository` 数据链路。手机底部为首页、复习、错题、录入、AI 导师、更多；宽屏显示 14 个完整侧栏入口，PDF 导出位于更多菜单。首页读取个人资料、统计、今日到期队列、错题与薄弱知识点，不使用独立演示数据。
+应用英文名统一为 **Exercitare**，Kotlin package 为 `com.exercitare`；Desktop 首次启动会将旧 `~/.mathmistakes` 数据目录复制到 `~/.exercitare`。
 
 新增 `ZhiyueTheme.kt`、`ZhiyueShell.kt`、`ZhiyueHome.kt`、`ZhiyueTutor.kt`。现有错题、复习、练习、知识图谱、笔记、学习计划、统计、竞赛、班级、家庭、设置与导出页面继续复用。AI 首页提问只预填，仍需选择来源、预览完整外发载荷并明确确认；模型与隐私页展示实际边界，不提供虚构模型配置。
+
+资料库新增教材页，Android / Desktop 共用导入、检索、删除和持久化实现，支持 PDF、Markdown、TXT 与常见图片。
+Android 使用 PDFBox 与 ML Kit，Desktop 使用 PDFBox 及系统 `tesseract`（含 `chi_sim` 语言包）；
+PDF 可直接翻页阅读，图片显示原图并以 OCR 文本建立索引，原文件与清单保存在应用私有目录或 `~/.exercitare/textbooks`。
 
 录入支持系统相机和 Photo Picker：相机图片经应用私有 `cacheDir/captures` 与 FileProvider 交给外部相机应用，待处理 URI 可随 Activity 状态恢复；两种方式都沿用原有图片压缩、STS 上传、ML Kit 预览和服务端 OCR 确认链路，无需 CAMERA 权限。
 
@@ -25,7 +30,7 @@ Android 使用 Kotlin Multiplatform + Compose，与 Desktop 共用最新界面�
 个人材料为 personal_note，练习答案明确打开后才显示，完成不等于掌握。
 
 `LearningStore` 是独立 REST 待发送队列，不接入旧 sync 协议。Android 使用应用私有 SharedPreferences
-同步提交，Desktop 使用用户目录 `.mathmistakes/learning` 原子文件；账号 + API 环境隔离，不存令牌。
+同步提交，Desktop 使用用户目录 `.exercitare/learning` 原子文件；账号 + API 环境隔离，不存令牌。
 输入立即落盘；明确保存/重试/丢弃和 queued/sending/failed/conflict 可见。页面打开及可见期间
 每 30 秒可按序自动发送最多 3 条，失败单条最多自动尝试 3 次；手动重试可重新开始。
 前序失败阻止依赖，409 必须丢弃旧请求、读取版本后手动合并，不盲目覆盖。

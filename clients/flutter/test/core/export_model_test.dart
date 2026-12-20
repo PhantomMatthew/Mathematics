@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/export.dart';
+import 'package:exercitare/core/models/export.dart';
 
 import '../features/test_doubles.dart';
 

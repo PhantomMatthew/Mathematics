@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/review.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/core/sync/sync_engine.dart';
+import 'package:exercitare/core/models/review.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/core/sync/sync_engine.dart';
 
 import 'test_doubles.dart';
 

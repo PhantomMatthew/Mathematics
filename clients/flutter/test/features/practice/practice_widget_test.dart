@@ -2,13 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/practice.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/features/practice/practice_result_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/practice.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/features/practice/practice_result_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
 
 import '../test_doubles.dart';
 
@@ -409,7 +409,7 @@ Future<void> _seedOfflineCache(AppWidgetHarness harness) async {
 }
 
 Future<void> _pumpApp(WidgetTester tester, AppWidgetHarness harness) async {
-  await tester.pumpWidget(MathApp(repository: harness.repository));
+  await tester.pumpWidget(ExercitareApp(repository: harness.repository));
   await tester.pumpAndSettle();
 }
 

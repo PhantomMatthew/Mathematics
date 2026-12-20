@@ -1,6 +1,6 @@
-import MistakeClientCore
+import ExercitareClientCore
 import XCTest
-@testable import MistakeAppMac
+@testable import ExercitareMac
 
 /// 逻辑测试：不渲染界面，直接驱动 ZYStore 验证各功能的状态变化。
 @MainActor
@@ -263,6 +263,48 @@ final class ZYStoreTests: XCTestCase {
         XCTAssertEqual(ZYLatex.normalize(#"若 \(a=\frac{1}{2}\) 求值"#), "若 $a=\\frac{1}{2}$ 求值")
         XCTAssertEqual(ZYLatex.normalize("先算\n\\[\nx+1\n\\]\n再算"), "先算\n$x+1$\n再算")
         XCTAssertEqual(ZYLatex.normalize(nil), "")
+    }
+
+    func testOCRCompletionPublishesStemAnswerAndAnalysis() {
+        let s = ZYStore()
+        let id = UUID()
+        let key = id.uuidString.lowercased()
+        s.mistakes = []
+        s.selectedMistake = nil
+        s.cap.remoteID = key
+
+        s.applyLiveRecognition(Mistake(
+            id: id,
+            subjectID: 1,
+            content: MistakeContent(images: ["question.jpg"]),
+            ocrStatus: .recognizing,
+            difficulty: 3
+        ))
+        XCTAssertEqual(s.mistake(key)?.stem, "正在识别题干、答案和解析…")
+        XCTAssertTrue(s.cap.form.stem.isEmpty)
+
+        s.applyLiveRecognition(Mistake(
+            id: id,
+            subjectID: 1,
+            content: MistakeContent(
+                stemText: "识别题干",
+                images: ["question.jpg"],
+                answer: "识别答案",
+                analysis: "识别解析"
+            ),
+            ocrStatus: .done,
+            difficulty: 3,
+            kpIDs: [108]
+        ))
+
+        XCTAssertEqual(s.mistake(key)?.stem, "识别题干")
+        XCTAssertEqual(s.mistake(key)?.answer, "识别答案")
+        XCTAssertEqual(s.mistake(key)?.solution, "识别解析")
+        XCTAssertEqual(s.cap.form.stem, "识别题干")
+        XCTAssertEqual(s.cap.form.answer, "识别答案")
+        XCTAssertEqual(s.cap.form.solution, "识别解析")
+        XCTAssertEqual(s.liveOriginals[key]?.ocrStatus, .done)
+        XCTAssertEqual(s.selectedMistake, key)
     }
 
     func testKnowledgeGraphKeepsAncestorsAndAggregatesMastery() {

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/review.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/review.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 import 'test_doubles.dart';
 
@@ -107,7 +107,7 @@ void main() {
       _mistake('a', '题目甲', createdAt: mid),
       _mistake('b', '题目乙', createdAt: DateTime(2021, 1, 5)),
     ]);
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
     await tester.tap(find.text('错题').last);
     await tester.pumpAndSettle();
@@ -139,7 +139,7 @@ void main() {
       _mistake('a', '题目甲'),
       _mistake('b', '题目乙', archivedAt: DateTime.utc(2025, 3, 1)),
     ]);
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
     await openZhiyueSection(tester, 'practice');
     await tester.tap(find.byKey(const ValueKey('createPracticeButton')));
@@ -357,7 +357,7 @@ void main() {
       _mistake('b', '题目乙'),
       _mistake('c', '题目丙', archivedAt: DateTime.utc(2025, 3, 1)),
     ]);
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
     await tester.tap(find.text('错题').last);
     await tester.pumpAndSettle();
@@ -410,7 +410,7 @@ void main() {
     final harness = await _seed([
       _mistake('a', '题目甲', tagIds: ['tag-1']),
     ]);
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
     await tester.tap(find.text('错题').last);
     await tester.pumpAndSettle();
@@ -463,7 +463,7 @@ void main() {
       code: 'TAG_NAME_DUPLICATE',
       message: 'dup',
     );
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
     await openZhiyueSection(tester, 'settings');
     await tester.tap(find.byKey(const ValueKey('manageDeadMutationsButton')));

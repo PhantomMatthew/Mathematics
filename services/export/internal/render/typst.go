@@ -191,6 +191,7 @@ type typstProblem struct {
 
 type typstDoc struct {
 	title    string
+	retest   bool
 	problems []typstProblem
 	formulas []*typstFormula // probe 清单（按出现顺序，与 probeSource 行号对应）
 }
@@ -201,6 +202,7 @@ func buildTypstDoc(jobType exportv1.ExportType, mistakes []*mistakev1.Mistake) *
 	d := &typstDoc{title: "错题本"}
 	if jobType == exportv1.ExportType_RETEST_PAPER {
 		d.title = "错题再测试卷"
+		d.retest = true
 	}
 	for i, m := range mistakes {
 		prob := typstProblem{}
@@ -326,6 +328,9 @@ func (d *typstDoc) source() string {
 	b.WriteString(`#set text(font: ("` + typstFontFamily + `", "New Computer Modern"), size: 11pt, lang: "zh")` + "\n")
 	b.WriteString("#set par(leading: 0.7em, justify: true)\n")
 	b.WriteString("#align(center, text(size: 18pt, weight: \"bold\")[" + escapeTypstText(d.title) + "])\n")
+	if d.retest {
+		b.WriteString("#align(center, text(size: 10pt)[姓名：____________　班级：________　日期：____________])\n")
+	}
 	fmt.Fprintf(&b, "#align(center, text(size: 10pt, fill: gray)[共 %d 题])\n", len(d.problems))
 	b.WriteString("#v(0.8em)\n")
 

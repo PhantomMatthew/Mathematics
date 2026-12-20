@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 struct ReportFacts: View {
   let value: JSONValue

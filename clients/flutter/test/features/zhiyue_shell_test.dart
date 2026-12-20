@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/features/notebook/assisted_learning_page.dart';
-import 'package:math_mistakes/features/zhiyue/zhiyue_home_page.dart';
-import 'package:math_mistakes/features/zhiyue/zhiyue_section.dart';
-import 'package:math_mistakes/features/zhiyue/zhiyue_shell_widgets.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/features/notebook/assisted_learning_page.dart';
+import 'package:exercitare/features/zhiyue/zhiyue_home_page.dart';
+import 'package:exercitare/features/zhiyue/zhiyue_section.dart';
+import 'package:exercitare/features/zhiyue/zhiyue_shell_widgets.dart';
 
 import 'test_doubles.dart';
 
@@ -12,7 +12,7 @@ void main() {
   testWidgets('知阅首页展示真实学习摘要并保留五项主导航', (tester) async {
     _useSurface(tester, const Size(390, 844));
     final harness = AppWidgetHarness();
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
 
     expect(find.byType(ZhiyueHomePage), findsOneWidget);
@@ -28,7 +28,7 @@ void main() {
   testWidgets('首页问题进入 AI 导师并保留待确认文本', (tester) async {
     _useSurface(tester, const Size(390, 844));
     final harness = AppWidgetHarness();
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
 
     await tester.enterText(
@@ -53,7 +53,7 @@ void main() {
   testWidgets('更多菜单可打开模型隐私页', (tester) async {
     _useSurface(tester, const Size(390, 844));
     final harness = AppWidgetHarness();
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('更多页面'));
@@ -75,7 +75,7 @@ void main() {
   testWidgets('iPad 宽度使用侧栏且首页双栏无溢出', (tester) async {
     _useSurface(tester, const Size(1180, 900));
     final harness = AppWidgetHarness();
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
 
     expect(find.byType(ZhiyueSidebar), findsOneWidget);
@@ -88,7 +88,7 @@ void main() {
   testWidgets('宽屏与设计稿一致：淡紫外框、12 项侧栏、首页个人栏贯通', (tester) async {
     _useSurface(tester, const Size(1440, 900));
     final harness = AppWidgetHarness();
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
 
     expect(find.byType(ZhiyueWindowFrame), findsOneWidget);
@@ -111,7 +111,7 @@ void main() {
   testWidgets('侧栏专注卡片按所选分钟打开学习会话，退出登录先确认', (tester) async {
     _useSurface(tester, const Size(1440, 900));
     final harness = AppWidgetHarness();
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('sidebar_logout')));

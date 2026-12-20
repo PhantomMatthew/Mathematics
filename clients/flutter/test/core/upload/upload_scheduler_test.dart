@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/upload/connectivity_monitor.dart';
-import 'package:math_mistakes/core/upload/upload_scheduler.dart';
+import 'package:exercitare/core/upload/connectivity_monitor.dart';
+import 'package:exercitare/core/upload/upload_scheduler.dart';
 
 class _FakeConnectivity implements ConnectivityMonitor {
   _FakeConnectivity(this.online);

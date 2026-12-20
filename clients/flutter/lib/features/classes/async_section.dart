@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 typedef AsyncSectionBuilder<T> =
     Widget Function(

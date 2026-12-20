@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/auth.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/core/sync/sync_api.dart';
-import 'package:math_mistakes/data/api/api_client.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/api/catalog_etag_store.dart';
-import 'package:math_mistakes/data/auth/token_store.dart';
+import 'package:exercitare/core/models/auth.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/core/sync/sync_api.dart';
+import 'package:exercitare/data/api/api_client.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/api/catalog_etag_store.dart';
+import 'package:exercitare/data/auth/token_store.dart';
 
 import 'stub_http_client_adapter.dart';
 

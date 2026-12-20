@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:math_mistakes/core/models/stats.dart';
+import 'package:exercitare/core/models/stats.dart';
 
 abstract interface class StatsApi {
   Future<StatsOverview> getStatsOverview({CancelToken? cancelToken});

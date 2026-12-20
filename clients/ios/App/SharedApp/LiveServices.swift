@@ -1,5 +1,5 @@
 import Foundation
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 生产环境接线（AppEnvironment.live）：
 ///   APIClient（APISIX 网关）+ GRDBLocalStore（SQLite SSOT）+ AuthSession（Keychain token）
@@ -434,12 +434,12 @@ final class LiveExportService: ExportService, @unchecked Sendable {
         self.client = client
     }
 
-    func create(type: ExportType, filters: ExportFilters?, includeAnswers: Bool, shuffle: Bool) async throws -> CreateExportResult {
+    func create(type: ExportType, filters: ExportFilters?, includeAnswers: Bool, shuffle: Bool, questionLimit: Int?) async throws -> CreateExportResult {
         // 全空筛选等价于不带 filters，请求体保持最小（与 openapi filters 全可选一致）
         let effective = filters.flatMap { $0.isEmpty ? nil : $0 }
         return try await client.createExport(
             type: type, filters: effective,
-            options: ExportOptions(includeAnswers: includeAnswers, shuffle: shuffle)
+            options: ExportOptions(includeAnswers: includeAnswers, shuffle: shuffle, questionLimit: questionLimit)
         )
     }
 
@@ -454,12 +454,17 @@ final class LiveExportService: ExportService, @unchecked Sendable {
 
 // MARK: - 设备 ID（X-Device-Id，§11：冲突诊断/设备数限制）
 enum DeviceID {
-    private static let key = "com.mathmistake.device-id"
+    private static let key = "com.exercitare.device-id"
 
     /// 首次启动生成并持久化（UserDefaults）
     static var current: UUID {
         if let text = UserDefaults.standard.string(forKey: key),
            let id = UUID(uuidString: text) {
+            return id
+        }
+        if let text = UserDefaults.standard.string(forKey: LegacyAppIdentity.deviceIDKey),
+           let id = UUID(uuidString: text) {
+            UserDefaults.standard.set(id.uuidString, forKey: key)
             return id
         }
         let id = UUID()
@@ -471,15 +476,15 @@ enum DeviceID {
 // MARK: - 生产环境工厂
 
 extension AppEnvironment {
-    /// 网关地址：Info.plist `MistakeAPIBaseURL` 优先（xcconfig 按环境注入，
+    /// 网关地址：Info.plist `ExercitareAPIBaseURL` 优先（xcconfig 按环境注入，
     /// 真机调试填局域网 IP）；缺省 http://localhost:9080 是**开发缺省值**——
     /// 本机 APISIX 网关，仅 iOS 模拟器/本机 macOS 可达，真机与生产必须显式配置。
     static func defaultBaseURL(bundle: Bundle = .main) -> URL {
-        if let value = bundle.object(forInfoDictionaryKey: "MistakeAPIBaseURL") as? String,
+        if let value = bundle.object(forInfoDictionaryKey: "ExercitareAPIBaseURL") as? String,
            let url = URL(string: value), url.scheme != nil {
             return url
         }
-        // 开发缺省：本机 APISIX 网关（见 deploy/compose；真机请配 MistakeAPIBaseURL）
+        // 开发缺省：本机 APISIX 网关（见 deploy/compose；真机请配 ExercitareAPIBaseURL）
         return URL(string: "http://localhost:9080")!
     }
 
@@ -487,7 +492,11 @@ extension AppEnvironment {
     ///
     /// 启动流程：access 有效直接进首页；refresh 有效则先静默恢复，其余情况回登录页。
     /// 恢复期间不启动同步，避免与 401 刷新竞争。
-    static func live(baseURL: URL = defaultBaseURL(), tokenStore: TokenStore = KeychainTokenStore(), localStore: GRDBLocalStore? = nil) -> AppEnvironment {
+    static func live(
+        baseURL: URL = defaultBaseURL(),
+        tokenStore: TokenStore = KeychainTokenStore(legacyServices: LegacyAppIdentity.keychainServices),
+        localStore: GRDBLocalStore? = nil
+    ) -> AppEnvironment {
 
         // APIClient 与 AuthSession 互相依赖（client 需要 token 回调，session 需要 client.refresh），
         // 用 box 先建 client 再回填 session。

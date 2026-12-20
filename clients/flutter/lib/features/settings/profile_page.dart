@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/auth.dart';
-import 'package:math_mistakes/features/capture/image_capture_service.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
-import 'package:math_mistakes/shared/user_avatar.dart';
+import 'package:exercitare/core/models/auth.dart';
+import 'package:exercitare/features/capture/image_capture_service.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
+import 'package:exercitare/shared/user_avatar.dart';
 
 String? validateNickname(String? value) {
   final text = value?.trim() ?? '';

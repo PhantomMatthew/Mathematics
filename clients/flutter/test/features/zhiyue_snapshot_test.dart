@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
+import 'package:exercitare/app.dart';
 
 import 'test_doubles.dart';
 
@@ -52,7 +52,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
 
     final harness = AppWidgetHarness();
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
     for (final section in const [
       'home',

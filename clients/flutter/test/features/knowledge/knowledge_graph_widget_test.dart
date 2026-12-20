@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/graph/knowledge_graph.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/features/knowledge/knowledge_graph_page.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/graph/knowledge_graph.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/features/knowledge/knowledge_graph_page.dart';
 
 import '../test_doubles.dart';
 
@@ -79,7 +79,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     final harness = await _seed();
     knowledgeGraphLayoutRunner = _inlineLayout;
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
     await openZhiyueSection(tester, 'graph');
     await tester.tap(find.byKey(const ValueKey('knowledgeGraphButton')));

@@ -13,17 +13,17 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>学而时习</string>
+	<string>Exercitare</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>ExercitareAPIBaseURL</key>
+	<string>$(EXERCITARE_API_BASE_URL)</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
-	<key>MistakeAPIBaseURL</key>
-	<string>$(MISTAKE_API_BASE_URL)</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

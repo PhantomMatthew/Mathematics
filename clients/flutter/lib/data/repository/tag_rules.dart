@@ -1,4 +1,4 @@
-import 'package:math_mistakes/core/models/json_utils.dart';
+import 'package:exercitare/core/models/json_utils.dart';
 
 const int maxTagsPerUser = 50;
 const int maxTagsPerMistake = 10;

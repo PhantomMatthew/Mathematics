@@ -2,10 +2,10 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/data/db/app_database.dart';
-import 'package:math_mistakes/data/db/drift_local_store.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/data/db/app_database.dart';
+import 'package:exercitare/data/db/drift_local_store.dart';
 
 void main() {
   test('Drift practice_data 四类实体 typed 只读读取', () async {

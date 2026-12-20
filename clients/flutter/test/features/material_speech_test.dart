@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/features/notebook/material_speech.dart';
+import 'package:exercitare/features/notebook/material_speech.dart';
 
 void main() {
   const channel = MethodChannel('flutter_tts');

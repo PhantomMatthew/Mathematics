@@ -44,10 +44,12 @@ struct ZYModalHost: View {
         case .addTask: ZYAddTaskSheet()
         case .aiPlan: ZYAIPlanSheet()
         case .newPaper: ZYNewPaperSheet()
+        case .retestPaper: ZYRetestPaperSheet()
         case .assign: ZYAssignSheet()
         case .editMistake(let id): ZYEditSheet(id: id)
         case .redo(let id): ZYRedoSheet(id: id)
         case .preview(let q, let sid): ZYPreviewSheet(question: q, sessionID: sid)
+        case .assessmentPreview: ZYAssessmentPreviewSheet()
         case .confirm(let c): ZYConfirmSheet(c: c)
         case .adjust(let id): ZYAdjustSheet(id: id)
         case .restore(let b): ZYRestoreSheet(backup: b)
@@ -336,23 +338,55 @@ struct ZYPreviewSheet: View {
     var body: some View {
         let ss = s.session(sessionID)
         ZYSheet(title: "发送前预览") {
-            Text(verbatim: "以下是本次发送给「\(s.route(.tutor).label)」的全部内容，不含图片和没有关联的资料。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+            Text(verbatim: s.isLive ? "以下是服务器生成的本次实际外发内容，确认后仅发送这一次。" : "以下是本次发送给「\(s.route(.tutor).label)」的全部内容，不含图片和没有关联的资料。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
             ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
-                    label("你的问题"); ZYMathText(question)
-                    ForEach(Array((ss?.sources ?? []).enumerated()), id: \.offset) { _, l in
-                        if let i = s.sourceInfo(l) { label(i.name); ZYMathText(i.excerpt) }
+                if s.isLive {
+                    Text(s.tutorPreview?.pretty ?? "正在生成预览…")
+                        .font(ZY.font(12)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        label("你的问题"); ZYMathText(question)
+                        ForEach(Array((ss?.sources ?? []).enumerated()), id: \.offset) { _, l in
+                            if let i = s.sourceInfo(l) { label(i.name); ZYMathText(i.excerpt) }
+                        }
+                        label("回答方式"); Text(verbatim: (ss?.reveal ?? false) ? "允许给出完整答案" : "只给提示，不直接给答案")
                     }
-                    label("回答方式"); Text(verbatim: (ss?.reveal ?? false) ? "允许给出完整答案" : "只给提示，不直接给答案")
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(14)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading).padding(14)
             }
             .frame(maxHeight: 300).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ZY.field))
-            HStack { Spacer(); Button("取消") { s.closeModal() }.buttonStyle(.zy); Button("确认发送") { s.closeModal(); s.sendTutor(question, to: sessionID, confirmed: true) }.buttonStyle(.zy(.primary)).keyboardShortcut(.defaultAction) }
+            HStack { Spacer(); Button("取消") { s.closeModal() }.buttonStyle(.zy); Button("确认发送") { s.closeModal(); s.sendTutor(question, to: sessionID, confirmed: true) }.buttonStyle(.zy(.primary)).keyboardShortcut(.defaultAction).disabled(s.isLive && s.tutorPreview == nil) }
         }
     }
 
     private func label(_ t: String) -> some View { Text(verbatim: t).font(ZY.font(11.5, .semibold)).foregroundStyle(ZY.sub).padding(.top, 6) }
+}
+
+struct ZYAssessmentPreviewSheet: View {
+    @EnvironmentObject private var s: ZYStore
+
+    var body: some View {
+        ZYSheet(title: "评分发送前预览") {
+            Text(verbatim: "以下是服务器生成的实际评分载荷，包含本人确认文字和声明量规。确认后仅调用一次模型。")
+                .font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+            ScrollView {
+                Text(s.assessmentPreview?.pretty ?? "正在生成预览…")
+                    .font(ZY.font(12)).textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+            }
+            .frame(maxHeight: 340).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ZY.field))
+            HStack {
+                Spacer()
+                Button("取消") { s.closeModal() }.buttonStyle(.zy)
+                Button("确认并评分") {
+                    s.closeModal()
+                    s.confirmAssessmentPreview()
+                }
+                .buttonStyle(.zy(.primary)).keyboardShortcut(.defaultAction)
+                .disabled(s.assessmentPreview == nil)
+            }
+        }
+    }
 }
 
 // MARK: 计划、整卷、作业
@@ -518,6 +552,7 @@ struct ZYExportSheet: View {
 struct ZYSheetPreview: View {
     @EnvironmentObject private var s: ZYStore
     var width: CGFloat?
+    var mistakeOverride: [ZYMistake]?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -551,7 +586,7 @@ struct ZYSheetPreview: View {
     }
 
     private var questions: some View {
-        let list = s.exportMistakes
+        let list = mistakeOverride ?? s.exportMistakes
         return VStack(alignment: .leading, spacing: 12) {
             if list.isEmpty { Text(verbatim: "所选范围内没有错题。") }
             ForEach(Array(list.enumerated()), id: \.element.id) { i, m in
@@ -577,9 +612,9 @@ struct ZYSheetPreview: View {
 
 @MainActor
 enum ZYPrinter {
-    static func print(_ s: ZYStore) {
+    static func print(_ s: ZYStore, mistakes: [ZYMistake]? = nil) {
         #if os(macOS)
-        let view = ZYSheetPreview(width: 540).environmentObject(s)
+        let view = ZYSheetPreview(width: 540, mistakeOverride: mistakes).environmentObject(s)
         let host = NSHostingView(rootView: view)
         host.frame = NSRect(x: 0, y: 0, width: 540, height: 800)
         host.layoutSubtreeIfNeeded()
@@ -592,7 +627,7 @@ enum ZYPrinter {
         op.showsPrintPanel = true
         op.run()
         #else
-        let host = UIHostingController(rootView: ZYSheetPreview(width: 540).environmentObject(s))
+        let host = UIHostingController(rootView: ZYSheetPreview(width: 540, mistakeOverride: mistakes).environmentObject(s))
         host.view.frame = CGRect(x: 0, y: 0, width: 540, height: 800)
         host.view.layoutIfNeeded()
         let printer = UIPrintInteractionController.shared

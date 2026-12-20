@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/stats.dart';
+import 'package:exercitare/core/models/stats.dart';
 
 class TrendChartData {
   const TrendChartData({

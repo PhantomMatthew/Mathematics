@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/shared/math_formula.dart';
+import 'package:exercitare/shared/math_formula.dart';
 
 void main() {
   testWidgets('有效 LaTeX 使用公式组件渲染', (tester) async {

@@ -4,12 +4,12 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:math_mistakes/core/models/captured_image.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/data/db/local_store.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
+import 'package:exercitare/core/models/captured_image.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/data/db/local_store.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
 
 import 'test_doubles.dart';
 
@@ -87,6 +87,11 @@ void main() {
     final harness = AppWidgetHarness(
       sleeper: (delay) async => sleeps.add(delay),
     );
+    final recognitionEvents = <Mistake>[];
+    final subscription = harness.repository.recognitionChanges.listen(
+      recognitionEvents.add,
+    );
+    addTearDown(subscription.cancel);
     await _seedCatalog(harness);
 
     final uploaded = await harness.repository.createImageMistake(
@@ -127,7 +132,12 @@ void main() {
 
     expect(recognized.content.stemText, '识别题干');
     expect(harness.api.getMistakeCalls, 2);
-    expect(sleeps, [const Duration(seconds: 1)]);
+    expect(sleeps, [const Duration(seconds: 2)]);
+    await Future<void>.delayed(Duration.zero);
+    expect(recognitionEvents.single.id, uploaded.id);
+    expect(recognitionEvents.single.content.stemText, '识别题干');
+    expect(recognitionEvents.single.content.answer, '识别答案');
+    expect(recognitionEvents.single.content.analysis, '识别解析');
     expect(harness.api.pushedMutations.single.op, SyncOps.create);
     expect(await harness.store.pendingMutations(SyncScopes.userData), isEmpty);
     entity = await harness.store.getEntity(

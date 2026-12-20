@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/db/memory_local_store.dart';
-import 'package:math_mistakes/features/capture/image_capture_service.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/db/memory_local_store.dart';
+import 'package:exercitare/features/capture/image_capture_service.dart';
 
 import '../test_doubles.dart';
 
@@ -156,7 +156,7 @@ void main() {
       await tester.pump();
     }
     expect(getStarted, isTrue);
-    expect(find.text('正在识别，请稍候…'), findsOneWidget);
+    expect(find.textContaining('正在识别题干、答案和解析'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('cancelCaptureProcessButton')));
     await tester.pump();
     expect(find.text('已取消当前操作'), findsOneWidget);
@@ -171,7 +171,7 @@ Future<void> _pumpApp(
   FakeImageCaptureService service,
 ) async {
   await tester.pumpWidget(
-    MathApp(repository: harness.repository, imageCaptureService: service),
+    ExercitareApp(repository: harness.repository, imageCaptureService: service),
   );
   await tester.pumpAndSettle();
 }

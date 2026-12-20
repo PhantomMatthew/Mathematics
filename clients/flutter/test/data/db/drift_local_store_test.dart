@@ -3,14 +3,14 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/json_utils.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/core/upload/pending_upload.dart';
-import 'package:math_mistakes/data/db/app_database.dart';
-import 'package:math_mistakes/data/db/database_factory.dart';
-import 'package:math_mistakes/data/db/drift_local_store.dart';
-import 'package:math_mistakes/data/db/local_store.dart';
-import 'package:math_mistakes/data/db/memory_local_store.dart';
+import 'package:exercitare/core/models/json_utils.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/core/upload/pending_upload.dart';
+import 'package:exercitare/data/db/app_database.dart';
+import 'package:exercitare/data/db/database_factory.dart';
+import 'package:exercitare/data/db/drift_local_store.dart';
+import 'package:exercitare/data/db/local_store.dart';
+import 'package:exercitare/data/db/memory_local_store.dart';
 
 void main() {
   group('DriftLocalStore', () {

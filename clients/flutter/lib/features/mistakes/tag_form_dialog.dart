@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/data/repository/tag_rules.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/data/repository/tag_rules.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class TagFormDialog extends StatefulWidget {
   const TagFormDialog({super.key, this.original, this.initialSortOrder = 0});

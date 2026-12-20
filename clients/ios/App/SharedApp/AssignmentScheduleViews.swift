@@ -1,4 +1,4 @@
-import MistakeClientCore
+import ExercitareClientCore
 import SwiftUI
 
 /// 提醒偏移编辑：最多 3 个，每项 1..168 小时。

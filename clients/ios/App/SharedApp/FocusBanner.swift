@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 struct FocusBanner: View {
   @EnvironmentObject private var env: AppEnvironment

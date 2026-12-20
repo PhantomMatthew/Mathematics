@@ -1,18 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/curriculum.dart';
-import 'package:math_mistakes/core/models/knowledge.dart';
-import 'package:math_mistakes/core/models/practice.dart';
-import 'package:math_mistakes/data/repository/knowledge_repository.dart';
-import 'package:math_mistakes/features/knowledge/knowledge_diagnosis_page.dart';
-import 'package:math_mistakes/features/knowledge/knowledge_lineage_page.dart';
-import 'package:math_mistakes/features/mistakes/mistakes_page.dart';
-import 'package:math_mistakes/features/practice/practice_create_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
-import 'package:math_mistakes/shared/math_formula.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/curriculum.dart';
+import 'package:exercitare/core/models/knowledge.dart';
+import 'package:exercitare/core/models/practice.dart';
+import 'package:exercitare/data/repository/knowledge_repository.dart';
+import 'package:exercitare/features/knowledge/knowledge_diagnosis_page.dart';
+import 'package:exercitare/features/knowledge/knowledge_lineage_page.dart';
+import 'package:exercitare/features/mistakes/mistakes_page.dart';
+import 'package:exercitare/features/practice/practice_create_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
+import 'package:exercitare/shared/math_formula.dart';
 
 class KnowledgePointDetailPage extends StatefulWidget {
   const KnowledgePointDetailPage({super.key, required this.pointId});

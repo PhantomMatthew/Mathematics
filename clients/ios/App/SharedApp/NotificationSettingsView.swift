@@ -1,4 +1,4 @@
-import MistakeClientCore
+import ExercitareClientCore
 import SwiftUI
 
 /// 通知偏好与免打扰（GET/PUT /notifications/preferences，仅在线）。

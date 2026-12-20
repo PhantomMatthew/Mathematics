@@ -4,11 +4,11 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
-import 'package:math_mistakes/features/review/review_page.dart';
-import 'package:math_mistakes/features/practice/practice_home_page.dart';
-import 'package:math_mistakes/features/export/export_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
+import 'package:exercitare/features/review/review_page.dart';
+import 'package:exercitare/features/practice/practice_home_page.dart';
+import 'package:exercitare/features/export/export_page.dart';
 import 'learning_store.dart';
 import 'learning_page.dart';
 

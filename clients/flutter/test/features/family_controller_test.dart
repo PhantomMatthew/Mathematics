@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/features/family/family_controller.dart';
-import 'package:math_mistakes/features/family/family_workspace.dart';
-import 'package:math_mistakes/features/family/family_coordination.dart';
-import 'package:math_mistakes/features/family/family_safety_page.dart';
-import 'package:math_mistakes/features/notebook/learning_store.dart';
+import 'package:exercitare/features/family/family_controller.dart';
+import 'package:exercitare/features/family/family_workspace.dart';
+import 'package:exercitare/features/family/family_coordination.dart';
+import 'package:exercitare/features/family/family_safety_page.dart';
+import 'package:exercitare/features/notebook/learning_store.dart';
 
 Map<String, dynamic> child(String id, List<String> scopes) => {
   'child_id': id,

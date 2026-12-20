@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/data/db/memory_local_store.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/capture/image_capture_controller.dart';
-import 'package:math_mistakes/features/capture/image_capture_service.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/data/db/memory_local_store.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/capture/image_capture_controller.dart';
+import 'package:exercitare/features/capture/image_capture_service.dart';
 
 import '../test_doubles.dart';
 
@@ -220,8 +220,8 @@ class _DelayedRecognitionRepository extends AppRepository {
   @override
   Future<Mistake> recognizeImageMistake(
     String mistakeId, {
-    Duration timeout = const Duration(seconds: 60),
-    Duration pollInterval = const Duration(seconds: 1),
+    Duration timeout = const Duration(minutes: 5),
+    Duration pollInterval = const Duration(seconds: 2),
     CancelToken? cancelToken,
   }) {
     final completer = Completer<Mistake>();

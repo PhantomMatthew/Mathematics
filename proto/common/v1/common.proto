@@ -37,6 +37,11 @@ message ProblemContent {
   string part_prompt_text = 11;
   string part_prompt_latex = 12;
   repeated RubricItem rubric = 13;
+  repeated string mistake_marks = 14;  // OCR 可见错题标记：circle / cross / red_pen
+  int32 question_count = 15;           // 图片中的独立题目数；0 表示旧结果未记录
+  repeated ProblemContent questions = 16; // 多题图片逐题识别结果；子项 question_count=1，不再嵌套 questions
+  optional bool llm_incorrect = 17;      // LLM 对学生作答的判断；缺省/false 均不能作为判错依据
+  string incorrect_reason = 18;          // 判错依据；无法判断时为空
 }
 
 message CodeBlock {

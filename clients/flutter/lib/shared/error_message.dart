@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart'
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/repository/app_repository.dart'
     show AvatarException;
-import 'package:math_mistakes/data/repository/practice_repository.dart';
-import 'package:math_mistakes/data/repository/tag_rules.dart';
+import 'package:exercitare/data/repository/practice_repository.dart';
+import 'package:exercitare/data/repository/tag_rules.dart';
 
 const Map<String, String> _backendErrorMessages = {
   'CONSENT_REQUIRED': '加入班级需要勾选同意，向老师共享学习统计',

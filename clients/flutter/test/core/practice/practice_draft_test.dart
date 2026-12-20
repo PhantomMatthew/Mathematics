@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/practice/practice_draft.dart';
+import 'package:exercitare/core/practice/practice_draft.dart';
 
 void main() {
   test('切题累计耗时，未作答空串，attempt_id 首次非空生成且重试稳定', () {

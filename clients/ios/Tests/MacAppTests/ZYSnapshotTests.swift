@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import XCTest
-@testable import MistakeAppMac
+@testable import ExercitareMac
 
 /// 渲染测试：把界面渲染成 PNG，用于目视检查版式。
 /// 设置环境变量 TEST_RUNNER_ZY_SNAPSHOT_DIR=/某目录 后才会写文件；否则只验证能正常渲染。
@@ -54,6 +54,18 @@ final class ZYSnapshotTests: XCTestCase {
     }
 
     func testLogin() throws { try assertDrawn("login") { $0.loggedIn = false } }
+
+    func testEmptyLiveLearningData() throws {
+        try assertDrawn("empty-home") { s in
+            s.clearDemoLearningData()
+            s.loggedIn = true
+        }
+        try assertDrawn("empty-review") { s in
+            s.clearDemoLearningData()
+            s.loggedIn = true
+            s.go(.review)
+        }
+    }
 
     func testStates() throws {
         try assertDrawn("review-answer") { s in s.go(.review); s.showAnswer() }

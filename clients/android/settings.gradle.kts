@@ -27,7 +27,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mathematics-clients"
+rootProject.name = "exercitare-clients"
 
 // Kotlin 平台客户端（Android + Windows/Compose Desktop），结构对齐 ARCHITECTURE.md §4.3：
 // :shared 共享 domain/data/network/sync；:androidApp 与 :desktopApp 仅入口与平台适配。

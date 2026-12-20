@@ -207,6 +207,7 @@ type ExportOptions struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	IncludeAnswers bool                   `protobuf:"varint,1,opt,name=include_answers,json=includeAnswers,proto3" json:"include_answers,omitempty"`
 	Shuffle        bool                   `protobuf:"varint,2,opt,name=shuffle,proto3" json:"shuffle,omitempty"`
+	QuestionLimit  *int32                 `protobuf:"varint,3,opt,name=question_limit,json=questionLimit,proto3,oneof" json:"question_limit,omitempty"` // 1~500；缺省 = 所选范围内全部题目
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -253,6 +254,13 @@ func (x *ExportOptions) GetShuffle() bool {
 		return x.Shuffle
 	}
 	return false
+}
+
+func (x *ExportOptions) GetQuestionLimit() int32 {
+	if x != nil && x.QuestionLimit != nil {
+		return *x.QuestionLimit
+	}
+	return 0
 }
 
 type CreateExportRequest struct {
@@ -610,10 +618,12 @@ const file_export_v1_export_proto_rawDesc = "" +
 	"\x06kp_ids\x18\x02 \x03(\x03R\x05kpIds\x12\x18\n" +
 	"\amastery\x18\x03 \x03(\tR\amastery\x12\x1b\n" +
 	"\tdate_from\x18\x04 \x01(\tR\bdateFrom\x12\x17\n" +
-	"\adate_to\x18\x05 \x01(\tR\x06dateTo\"R\n" +
+	"\adate_to\x18\x05 \x01(\tR\x06dateTo\"\x91\x01\n" +
 	"\rExportOptions\x12'\n" +
 	"\x0finclude_answers\x18\x01 \x01(\bR\x0eincludeAnswers\x12\x18\n" +
-	"\ashuffle\x18\x02 \x01(\bR\ashuffle\"\xa8\x01\n" +
+	"\ashuffle\x18\x02 \x01(\bR\ashuffle\x12*\n" +
+	"\x0equestion_limit\x18\x03 \x01(\x05H\x00R\rquestionLimit\x88\x01\x01B\x11\n" +
+	"\x0f_question_limit\"\xa8\x01\n" +
 	"\x13CreateExportRequest\x12)\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x15.export.v1.ExportTypeR\x04type\x122\n" +
 	"\afilters\x18\x02 \x01(\v2\x18.export.v1.ExportFiltersR\afilters\x122\n" +
@@ -713,6 +723,7 @@ func file_export_v1_export_proto_init() {
 	if File_export_v1_export_proto != nil {
 		return
 	}
+	file_export_v1_export_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

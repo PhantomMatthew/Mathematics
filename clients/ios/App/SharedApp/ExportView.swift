@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 /// 导出页（openapi.yaml /exports）：错题本/再测试卷 PDF。
 ///
 /// 链路：创建（202 受理，PENDING）→ 2.5s 轮询 /exports/{id} 至 DONE/FAILED
@@ -112,7 +112,7 @@ final class ExportViewModel: ObservableObject {
             do {
                 let result = try await service.create(
                     type: type, filters: buildFilters(),
-                    includeAnswers: includeAnswers, shuffle: shuffle
+                    includeAnswers: includeAnswers, shuffle: shuffle, questionLimit: nil
                 )
                 noticeMessage = "已创建导出任务，渲染完成后可下载"
                 startPolling(jobID: result.exportID)

@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 enum ZYMistakesTab: Hashable { case list, papers }
 enum ZYLibraryTab: Hashable { case book, note, file, find }
@@ -84,7 +84,7 @@ struct ZYPractice {
 }
 
 enum ZYFileRequest: String, Identifiable {
-    case avatar, library, backup, capture
+    case avatar, library, textbook, backup, capture, captureFolder
     var id: String { rawValue }
 }
 
@@ -101,18 +101,119 @@ struct ZYCaptureForm {
     var source = "手动录入"
 }
 
+enum ZYMistakeMark: String, CaseIterable, Hashable, Identifiable {
+    case circle, cross, redPen = "red_pen"
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .circle: "画圈"
+        case .cross: "打叉"
+        case .redPen: "红笔批改"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .circle: "circle"
+        case .cross: "xmark"
+        case .redPen: "pencil.and.scribble"
+        }
+    }
+}
+
+struct ZYBatchCaptureItem: Identifiable {
+    enum Status { case waiting, recognizing, ready, excluded, failed, saving, saved }
+    let id: UUID
+    let groupID: UUID
+    var name: String
+    var url: URL
+    var image: ZYImage?
+    var remoteID: UUID?
+    var content: MistakeContent?
+    var kpIDs: [Int64] = []
+    var marks: Set<ZYMistakeMark> = []
+    var status: Status = .waiting
+    var selected = false
+    var failure: String?
+    var questionNumber: Int?
+    var splitCandidate = false
+
+    init(id: UUID = UUID(), groupID: UUID? = nil, name: String, url: URL) {
+        self.id = id
+        self.groupID = groupID ?? id
+        self.name = name
+        self.url = url
+    }
+}
+
 struct ZYCapture {
-    enum Mode { case photo, page, manual }
+    enum Mode { case photo, page, folder, manual }
     var step = 1
     var mode: Mode = .photo
     var progress = 0.0
     var form = ZYCaptureForm()
     var regions = [true, true, true]
     var saved: [String] = []
+    var markFilter: Set<ZYMistakeMark> = Set(ZYMistakeMark.allCases)
+    var aiJudgeEnabled = false
+    var hasBatchFilter: Bool { !markFilter.isEmpty || aiJudgeEnabled }
+    var folderName: String?
+    var batchItems: [ZYBatchCaptureItem] = []
+    var batchRunning = false
+    var batchPaused = false
+    var batchImporting = false
     /// 连真实后端时：选中的照片、服务端上的错题 id、出错提示
     var image: ZYImage?
     var remoteID: String?
     var failure: String?
+    var historyID: UUID?
+}
+
+struct ZYCaptureHistoryEntry: Identifiable {
+    enum Status { case processing, awaitingImport, completed, partial, failed, cancelled }
+
+    let id: UUID
+    var mode: ZYCapture.Mode
+    var title: String
+    var createdAt: Date
+    var status: Status
+    var total: Int
+    var savedIDs: [String] = []
+    var failure: String?
+    var items: [ZYBatchCaptureItem] = []
+    var markFilter: Set<ZYMistakeMark> = Set(ZYMistakeMark.allCases)
+    var aiJudgeEnabled = false
+    var photoData: Data?
+    var image: ZYImage?
+    var form = ZYCaptureForm()
+    var remoteID: String?
+
+    init(id: UUID = UUID(), mode: ZYCapture.Mode, title: String, total: Int) {
+        self.id = id
+        self.mode = mode
+        self.title = title
+        self.createdAt = Date()
+        self.status = .processing
+        self.total = total
+    }
+
+    var failedCount: Int {
+        if mode == .folder {
+            return items.filter { $0.status == .failed || $0.failure != nil }.count
+        }
+        return status == .failed ? 1 : 0
+    }
+
+    var canRetry: Bool {
+        if mode == .folder {
+            return items.contains { item in
+                switch item.status {
+                case .waiting, .recognizing, .ready, .failed, .saving: return true
+                case .excluded, .saved: return false
+                }
+            }
+        }
+        return status == .awaitingImport || status == .failed || status == .cancelled
+    }
 }
 
 struct ZYChunk: Identifiable {
@@ -134,10 +235,11 @@ struct ZYConfirm {
 }
 
 enum ZYModal: Identifiable {
-    case palette, export, tags, books, trash, sources, addTask, aiPlan, newPaper, assign
+    case palette, export, tags, books, trash, sources, addTask, aiPlan, newPaper, retestPaper, assign
     case editMistake(String)
     case redo(String)
     case preview(question: String, session: String)
+    case assessmentPreview
     case confirm(ZYConfirm)
     case adjust(String)
     case restore(ZYBackup)
@@ -153,10 +255,12 @@ enum ZYModal: Identifiable {
         case .addTask: "addTask"
         case .aiPlan: "aiPlan"
         case .newPaper: "newPaper"
+        case .retestPaper: "retestPaper"
         case .assign: "assign"
         case .editMistake(let id): "edit-\(id)"
         case .redo(let id): "redo-\(id)"
         case .preview(let q, let s): "preview-\(s)-\(q)"
+        case .assessmentPreview: "assessment-preview"
         case .confirm(let c): "confirm-\(c.title)"
         case .adjust(let id): "adjust-\(id)"
         case .restore: "restore"
@@ -244,6 +348,7 @@ final class ZYStore: ObservableObject {
     @Published var aiPanelMistake = true
     @Published var aiPanelReader = true
     @Published var cap = ZYCapture()
+    @Published var captureHistory: [ZYCaptureHistoryEntry] = []
     @Published var tutorSession = "t1"
     @Published var tutorMode = ZYTutorMode.chat
     @Published var tutorDraft = ""
@@ -276,6 +381,14 @@ final class ZYStore: ObservableObject {
     @Published var exportKP = "kp3"
     @Published var exportAnswers = true
     @Published var exportBlank = true
+    @Published var retestScope = ZYExportScope.unmastered
+    @Published var retestKP = "kp3"
+    @Published var retestShuffle = false
+    @Published var retestCount = 10
+    @Published var retestBusy = false
+    @Published var retestJob: ExportJob?
+    @Published var retestPreview: ExportJob?
+    @Published var retestError: String?
 
     var seq = 100
     var syncTask: Task<Void, Never>?
@@ -287,20 +400,35 @@ final class ZYStore: ObservableObject {
 
     /// 连接真实后端时不为 nil（见 ZYLive.swift）；nil 就是纯演示数据，测试和预览用这个
     let env: AppEnvironment?
+    let libraryStorageURL: URL?
+    let libraryTextRecognizer: (any OnDeviceTextRecognizing)?
     @Published var liveReady = false
     @Published var liveBusy = false
     @Published var liveError: String?
     @Published var photos: [String: ZYImage] = [:]
     var photoTasks: [String: Task<Void, Never>] = [:]
+    var libraryImportTasks: [String: Task<Void, Never>] = [:]
     var planIDs: [String: UUID] = [:]
     var liveOriginals: [String: Mistake] = [:]
     var liveSnapshots: [String: String] = [:]
     var reviewSubmitted: Set<String> = []
+    var liveTutorLoaded = false
+    var liveSessionIDs: Set<String> = []
+    var tutorPreview: JSONValue?
+    var tutorPreviewSessionID: String?
+    var tutorPreviewQuestion = ""
+    var assessmentPreview: JSONValue?
+    var learningRequestIDs: [String: String] = [:]
+    var learningRequestOverride: ((String, String, [String: JSONValue]?) async throws -> JSONValue)?
 
-    init(env: AppEnvironment? = nil) {
+    init(env: AppEnvironment? = nil, libraryStorageURL: URL? = nil,
+         libraryTextRecognizer: (any OnDeviceTextRecognizing)? = VisionTextRecognizer()) {
         self.env = env
+        self.libraryStorageURL = libraryStorageURL
+        self.libraryTextRecognizer = libraryTextRecognizer
         review = ZYReviewState(queue: mistakes.filter(\.due).map(\.id))
         if env != nil { clearDemoLearningData() }
+        loadImportedLibrary()
     }
 
     // MARK: 查找
@@ -347,6 +475,9 @@ final class ZYStore: ObservableObject {
         if p != .library { stopSpeaking() }
         page = p
         showNotices = false
+        if p == .tutor, isLive {
+            Task { await liveLoadTutorSessions() }
+        }
     }
 
     func toast(_ text: String) {

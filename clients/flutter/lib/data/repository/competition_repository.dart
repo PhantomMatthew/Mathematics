@@ -1,7 +1,7 @@
-import 'package:math_mistakes/core/models/competition.dart';
-import 'package:math_mistakes/core/models/json_utils.dart';
-import 'package:math_mistakes/core/models/org.dart';
-import 'package:math_mistakes/core/models/practice.dart';
+import 'package:exercitare/core/models/competition.dart';
+import 'package:exercitare/core/models/json_utils.dart';
+import 'package:exercitare/core/models/org.dart';
+import 'package:exercitare/core/models/practice.dart';
 
 typedef CompetitionRequest =
     Future<JsonObject> Function(

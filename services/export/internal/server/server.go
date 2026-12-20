@@ -67,6 +67,11 @@ func (s *ExportServer) CreateExport(ctx context.Context, req *exportv1.CreateExp
 	if req.Type != exportv1.ExportType_WORKBOOK && req.Type != exportv1.ExportType_RETEST_PAPER {
 		return nil, status.Error(codes.InvalidArgument, "type must be WORKBOOK or RETEST_PAPER")
 	}
+	if options := req.GetOptions(); options != nil && options.QuestionLimit != nil {
+		if limit := options.GetQuestionLimit(); limit < 1 || limit > 500 {
+			return nil, status.Error(codes.InvalidArgument, "question_limit must be between 1 and 500")
+		}
+	}
 	// date_from/date_to 服务端校验（YYYY-MM-DD）：非法格式在此 400，
 	// 不放行给 worker（worker 内 time.Parse 吞错会静默退化为不过滤）
 	if f := req.GetFilters(); f != nil {

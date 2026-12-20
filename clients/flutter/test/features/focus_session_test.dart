@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/features/notebook/focus_page.dart';
-import 'package:math_mistakes/features/notebook/focus_session.dart';
+import 'package:exercitare/features/notebook/focus_page.dart';
+import 'package:exercitare/features/notebook/focus_session.dart';
 
 const device = '11111111-1111-4111-8111-111111111111';
 const sessionId = '22222222-2222-4222-8222-222222222222';

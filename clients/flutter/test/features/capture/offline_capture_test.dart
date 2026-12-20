@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/features/capture/image_capture_controller.dart';
-import 'package:math_mistakes/features/capture/image_capture_service.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/features/capture/image_capture_controller.dart';
+import 'package:exercitare/features/capture/image_capture_service.dart';
 
 import '../test_doubles.dart';
 

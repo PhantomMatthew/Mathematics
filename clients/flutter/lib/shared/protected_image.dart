@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
+import 'package:exercitare/shared/app_controller.dart';
 
 class ProtectedImage extends StatelessWidget {
   const ProtectedImage(this.reference, {super.key});

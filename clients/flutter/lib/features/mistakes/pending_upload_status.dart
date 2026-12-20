@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/upload/pending_upload.dart';
+import 'package:exercitare/core/upload/pending_upload.dart';
 
 /// Status label plus retry/cancel actions for a queued image upload.
 class PendingUploadStatus extends StatelessWidget {

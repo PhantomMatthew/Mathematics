@@ -48,8 +48,8 @@ func main() {
 	// OCR_PROVIDER 选择供应商：mathpix（需 MATHPIX_APP_ID/APP_KEY，image_url 实为 object_key，
 	// 经 pkg/storage 预签名 GET URL 传给 Mathpix，故还需 OBJECT_STORAGE=s3 + S3_*，启动期校验，
 	// 见 provider/mathpix.go）；paddleocr（自托管 PaddleOCR sidecar，PADDLEOCR_ENDPOINT 默认
-	// http://localhost:8900/ocr，object_key 取图同样需 OBJECT_STORAGE=s3 + S3_*，
-	// 见 provider/paddleocr.go）；默认 mock
+	// http://localhost:8900/ocr）；kimi/kimi-coding/glm（OpenAI 兼容视觉模型，图片转 Base64 上传）。
+	// 后三者的 object_key 取图均需 OBJECT_STORAGE=s3 + S3_*；默认 mock
 	var p provider.OcrProvider
 	switch os.Getenv("OCR_PROVIDER") {
 	case "mathpix":
@@ -62,6 +62,12 @@ func main() {
 		p = provider.NewBreaker(mp)
 	case "paddleocr":
 		p = provider.NewBreaker(provider.NewPaddleOCRProvider())
+	case "kimi":
+		p = provider.NewBreaker(provider.NewKimiVisionProvider())
+	case "kimi-coding", "kimi_coding":
+		p = provider.NewBreaker(provider.NewKimiCodingVisionProvider())
+	case "glm":
+		p = provider.NewBreaker(provider.NewGLMVisionProvider())
 	default:
 		p = provider.NewMockProvider()
 	}

@@ -123,7 +123,7 @@ struct ZYPaper: Identifiable, Codable, Hashable {
 
 // MARK: - 教材、笔记、资料
 
-struct ZYSection: Identifiable, Hashable {
+struct ZYSection: Identifiable, Hashable, Codable {
     let id: String
     let no: String
     let title: String
@@ -134,6 +134,8 @@ struct ZYSection: Identifiable, Hashable {
     let figure: Bool
     let asks: [String]
     let coach: String
+    var fileID: String? = nil
+    var isImported: Bool { fileID != nil }
     var keySentence: String { ZYText.keySentence(in: paras) }
 }
 
@@ -152,12 +154,16 @@ struct ZYNote: Identifiable, Codable, Hashable {
     var link: ZYLink?
 }
 
-struct ZYFile: Identifiable, Hashable {
+struct ZYFile: Identifiable, Hashable, Codable {
     let id: String
     var name: String
     var isImage: Bool
     var size: String
     var progress: Int
+    var paragraphs: [String] = []
+    var isTextbook = false
+    var failure: String? = nil
+    var imageData: Data? = nil
 }
 
 // MARK: - AI 导师
@@ -169,6 +175,9 @@ struct ZYMessage: Identifiable, Hashable {
     var text: String
     var cites: [ZYLink] = []
     var savedNote: String?
+    var uncertainty: String?
+    var provider: String?
+    var model: String?
 }
 
 struct ZYSession: Identifiable, Hashable {
@@ -189,9 +198,15 @@ struct ZYDiag: Hashable {
 }
 
 struct ZYRubricItem: Identifiable, Hashable {
-    let id = UUID()
+    let id: UUID
     var criterion: String
     var max: Int
+
+    init(id: UUID = UUID(), criterion: String, max: Int) {
+        self.id = id
+        self.criterion = criterion
+        self.max = max
+    }
 }
 
 struct ZYAssessStep: Hashable {
@@ -216,11 +231,14 @@ struct ZYAssessScript: Hashable {
 struct ZYAssessState {
     var step = 1
     var mistakeID = ""
+    var remoteID: String?
     var text = ""
+    var confirmed = false
     var rubric: [ZYRubricItem] = []
     var result: [ZYAssessStep]?
     var review: [Int] = []
     var note = ""
+    var decision = "revised"
     var busy = false
     var saved = false
 }

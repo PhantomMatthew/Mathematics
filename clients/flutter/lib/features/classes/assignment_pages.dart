@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/org.dart';
-import 'package:math_mistakes/data/repository/competition_repository.dart';
-import 'package:math_mistakes/features/competition/assignment_answer_review_page.dart';
-import 'package:math_mistakes/features/classes/async_section.dart';
-import 'package:math_mistakes/features/classes/due_picker.dart';
-import 'package:math_mistakes/features/classes/edit_assignment_reminders_dialog.dart';
-import 'package:math_mistakes/features/classes/reminder_offsets_editor.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/org.dart';
+import 'package:exercitare/data/repository/competition_repository.dart';
+import 'package:exercitare/features/competition/assignment_answer_review_page.dart';
+import 'package:exercitare/features/classes/async_section.dart';
+import 'package:exercitare/features/classes/due_picker.dart';
+import 'package:exercitare/features/classes/edit_assignment_reminders_dialog.dart';
+import 'package:exercitare/features/classes/reminder_offsets_editor.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 /// Teacher dialog: assign a KP practice set to the class. Pops the Assignment.
 class CreateAssignmentDialog extends StatefulWidget {

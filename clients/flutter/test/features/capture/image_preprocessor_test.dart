@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:math_mistakes/features/capture/image_capture_service.dart';
+import 'package:exercitare/features/capture/image_capture_service.dart';
 
 void main() {
   test('按图片内容推断 PNG 的 MIME 和扩展名并保留可用原图', () {

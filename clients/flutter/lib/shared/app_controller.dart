@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:math_mistakes/core/sync/sync_scheduler.dart';
-import 'package:math_mistakes/core/upload/upload_scheduler.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/capture/image_capture_service.dart';
-import 'package:math_mistakes/features/export/export_link_opener.dart';
-import 'package:math_mistakes/features/export/pdf_preview_services.dart';
-import 'package:math_mistakes/features/notebook/focus_session.dart';
-import 'package:math_mistakes/data/auth/device_id_store.dart';
+import 'package:exercitare/core/sync/sync_scheduler.dart';
+import 'package:exercitare/core/upload/upload_scheduler.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/capture/image_capture_service.dart';
+import 'package:exercitare/features/export/export_link_opener.dart';
+import 'package:exercitare/features/export/pdf_preview_services.dart';
+import 'package:exercitare/features/notebook/focus_session.dart';
+import 'package:exercitare/data/auth/device_id_store.dart';
 
 class AppController extends ChangeNotifier with WidgetsBindingObserver {
   AppController(

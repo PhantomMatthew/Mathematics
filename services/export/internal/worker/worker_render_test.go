@@ -55,6 +55,23 @@ func TestFilterBeforeExportLimit(t *testing.T) {
 	}
 }
 
+func TestApplyQuestionLimit(t *testing.T) {
+	items := make([]*mistakev1.Mistake, 5)
+	for i := range items {
+		items[i] = &mistakev1.Mistake{Id: uuid.New().String()}
+	}
+	limited := applyQuestionLimit(items, 2)
+	if len(limited) != 2 || limited[0].Id != items[0].Id || limited[1].Id != items[1].Id {
+		t.Fatalf("question limit should preserve the first two ordered items: %+v", limited)
+	}
+	if got := applyQuestionLimit(items, 0); len(got) != len(items) {
+		t.Fatalf("zero limit should preserve all items: %d", len(got))
+	}
+	if got := applyQuestionLimit(items, 10); len(got) != len(items) {
+		t.Fatalf("limit above candidate count should preserve all items: %d", len(got))
+	}
+}
+
 func TestExportClaimRecoveryAndFencingSmoke(t *testing.T) {
 	dsn := os.Getenv("SMOKE_DATABASE_URL")
 	if dsn == "" {

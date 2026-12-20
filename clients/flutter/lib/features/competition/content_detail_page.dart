@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/competition.dart';
-import 'package:math_mistakes/core/models/json_utils.dart';
-import 'package:math_mistakes/data/repository/competition_repository.dart';
-import 'package:math_mistakes/features/classes/async_section.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/competition.dart';
+import 'package:exercitare/core/models/json_utils.dart';
+import 'package:exercitare/data/repository/competition_repository.dart';
+import 'package:exercitare/features/classes/async_section.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class ContentDetailPage extends StatefulWidget {
   const ContentDetailPage({

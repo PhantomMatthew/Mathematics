@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 标签管理弹层：列表（系统预置标注「系统」，只读）+ 新建（名称 ≤30 字符）+
 /// 重命名 + 删除。变更离线优先：本地库落库 PENDING + mutation 入队

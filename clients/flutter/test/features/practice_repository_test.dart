@@ -3,11 +3,11 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/practice.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/core/practice/practice_draft.dart';
-import 'package:math_mistakes/data/repository/practice_repository.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/practice.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/core/practice/practice_draft.dart';
+import 'package:exercitare/data/repository/practice_repository.dart';
 
 import 'test_doubles.dart';
 

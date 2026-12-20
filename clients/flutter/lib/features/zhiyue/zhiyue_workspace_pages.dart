@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/classes/class_home_page.dart';
-import 'package:math_mistakes/features/family/family_workspace.dart';
-import 'package:math_mistakes/features/notebook/assisted_learning_page.dart';
-import 'package:math_mistakes/features/notebook/learning_page.dart';
-import 'package:math_mistakes/features/notebook/learning_store.dart';
-import 'package:math_mistakes/features/settings/notification_preferences_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/classes/class_home_page.dart';
+import 'package:exercitare/features/family/family_workspace.dart';
+import 'package:exercitare/features/notebook/assisted_learning_page.dart';
+import 'package:exercitare/features/notebook/learning_page.dart';
+import 'package:exercitare/features/notebook/learning_store.dart';
+import 'package:exercitare/features/settings/notification_preferences_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 import 'zhiyue_section.dart';
 import 'zhiyue_theme.dart';
 

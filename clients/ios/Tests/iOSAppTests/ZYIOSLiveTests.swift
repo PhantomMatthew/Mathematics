@@ -1,6 +1,6 @@
 import XCTest
-import MistakeClientCore
-@testable import MistakeApp
+import ExercitareClientCore
+@testable import Exercitare
 
 @MainActor
 final class ZYIOSLiveTests: XCTestCase {

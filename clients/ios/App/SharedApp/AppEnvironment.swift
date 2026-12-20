@@ -1,5 +1,5 @@
 import Foundation
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 依赖注入容器（ARCHITECTURE.md §4.1：UI → Domain → Data 单向依赖）。
 /// 视图只依赖这里的协议，预览/单测注入 mock，生产注入真实实现。
@@ -400,7 +400,7 @@ protocol PracticeService: Sendable {
 /// 此时 UI 显示路径文本提示而非打开。
 protocol ExportService: Sendable {
     /// 创建导出任务；filters nil（或全空）表示不限制（全部学科/知识点/掌握度/日期）
-    func create(type: ExportType, filters: ExportFilters?, includeAnswers: Bool, shuffle: Bool) async throws -> CreateExportResult
+    func create(type: ExportType, filters: ExportFilters?, includeAnswers: Bool, shuffle: Bool, questionLimit: Int?) async throws -> CreateExportResult
     /// 导出历史（CursorPage 分页）
     func list(cursor: String?) async throws -> ExportJobPage
     /// 任务状态轮询（PENDING/RENDERING → DONE/FAILED）

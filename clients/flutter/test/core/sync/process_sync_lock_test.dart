@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/sync/process_sync_lock.dart';
-import 'package:math_mistakes/data/db/app_database.dart';
+import 'package:exercitare/core/sync/process_sync_lock.dart';
+import 'package:exercitare/data/db/app_database.dart';
 
 void main() {
   test('SQLite 锁串行化两个连接的同步与清理', () async {

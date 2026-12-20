@@ -1,4 +1,4 @@
-import MistakeClientCore
+import ExercitareClientCore
 import SwiftUI
 
 /// 设置页（今日复习页工具栏进入）：账号操作。

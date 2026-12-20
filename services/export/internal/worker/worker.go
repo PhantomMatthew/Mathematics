@@ -135,6 +135,7 @@ func (w *Worker) process(ctx context.Context, q *sqlcdb.Queries, job sqlcdb.Expo
 	if options.Shuffle {
 		rand.Shuffle(len(mistakes), func(i, j int) { mistakes[i], mistakes[j] = mistakes[j], mistakes[i] })
 	}
+	mistakes = applyQuestionLimit(mistakes, options.GetQuestionLimit())
 
 	// 产物：PDF 优先（内嵌 CJK 字体子集）；字体缺失或渲染失败降级打印友好 HTML，不阻断导出
 	content, ext := w.renderArtifact(jobType, mistakes)
@@ -155,6 +156,13 @@ func (w *Worker) process(ctx context.Context, q *sqlcdb.Queries, job sqlcdb.Expo
 		PageCount:   pgtype.Int4{Int32: pageCount, Valid: true},
 		ClaimToken:  job.ClaimToken,
 	})
+}
+
+func applyQuestionLimit(mistakes []*mistakev1.Mistake, limit int32) []*mistakev1.Mistake {
+	if limit > 0 && len(mistakes) > int(limit) {
+		return mistakes[:limit]
+	}
+	return mistakes
 }
 
 func (w *Worker) filteredMistakes(ctx context.Context, uid uuid.UUID, filters *exportv1.ExportFilters) ([]*mistakev1.Mistake, error) {

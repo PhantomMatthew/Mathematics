@@ -1,16 +1,76 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 // MARK: - 真实数据 → 界面模型
 
-/// 后端存的题干用 `\( \)`、`\[ \]` 包公式；界面的数学排版认 `$ $`。
+/// 把后端与模型常用的 `\(...\)`、`\[...\]`、`$$...$$` 统一成界面数学排版使用的 `$...$`。
 enum ZYLatex {
     static func normalize(_ s: String?) -> String {
         guard var t = s, !t.isEmpty else { return "" }
+        t = t.replacingOccurrences(of: "$$", with: "$")
         t = t.replacingOccurrences(of: "**", with: "")
         t = replace(#"\\\[([\s\S]+?)\\\]"#, in: t)
         t = replace(#"\\\(([\s\S]+?)\\\)"#, in: t)
         return t.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    static func normalizeTutor(_ s: String?) -> String {
+        normalize(s).components(separatedBy: "$").enumerated().map { index, segment in
+            index.isMultiple(of: 2) ? normalizePlainMath(segment) : segment
+        }.joined(separator: "$")
+    }
+
+    private static func normalizePlainMath(_ text: String) -> String {
+        guard let re = try? NSRegularExpression(pattern: #"[A-Za-z0-9{}()+\-−×÷*/=<>≤≥_^]+"#) else { return text }
+        let ns = text as NSString
+        var out = ""
+        var last = 0
+        for match in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            let candidate = ns.substring(with: match.range)
+            guard isPlainMathCandidate(candidate) else { continue }
+            out += ns.substring(with: NSRange(location: last, length: match.range.location - last))
+            out += "$\(latexFromPlainMath(candidate))$"
+            last = match.range.location + match.range.length
+        }
+        return out + ns.substring(from: last)
+    }
+
+    private static func isPlainMathCandidate(_ s: String) -> Bool {
+        if s.range(of: #"^[A-Za-z]$"#, options: .regularExpression) != nil { return true }
+        if s.range(of: #"^[A-Za-z]\([^)]*\)$"#, options: .regularExpression) != nil { return true }
+        if s.range(of: #"^\d{1,4}[-/]\d{1,2}[-/]\d{1,2}$"#, options: .regularExpression) != nil { return false }
+        guard s.rangeOfCharacter(from: .decimalDigits) != nil,
+              s.rangeOfCharacter(from: CharacterSet(charactersIn: "+-−×÷*/=<>≤≥_^")) != nil else { return false }
+        return true
+    }
+
+    private static func latexFromPlainMath(_ s: String) -> String {
+        var body = s.replacingOccurrences(of: "−", with: "-")
+        if !body.contains("^"), !body.contains("_") {
+            body = body.replacingOccurrences(of: "{", with: #"\{"#)
+                .replacingOccurrences(of: "}", with: #"\}"#)
+        }
+        body = replaceFractions(in: body)
+        body = body.replacingOccurrences(of: "×", with: #"\times"#)
+            .replacingOccurrences(of: "÷", with: #"\div"#)
+            .replacingOccurrences(of: "≤", with: #"\leq"#)
+            .replacingOccurrences(of: "≥", with: #"\geq"#)
+        return body
+    }
+
+    private static func replaceFractions(in text: String) -> String {
+        guard let re = try? NSRegularExpression(pattern: #"[A-Za-z0-9]+(?:\([^)]+\))?/[A-Za-z0-9]+"#) else { return text }
+        let ns = text as NSString
+        var out = ""
+        var last = 0
+        for match in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            let fraction = ns.substring(with: match.range).split(separator: "/", maxSplits: 1)
+            guard fraction.count == 2 else { continue }
+            out += ns.substring(with: NSRange(location: last, length: match.range.location - last))
+            out += #"\frac{"# + fraction[0] + "}{" + fraction[1] + "}"
+            last = match.range.location + match.range.length
+        }
+        return out + ns.substring(from: last)
     }
 
     private static func replace(_ pattern: String, in text: String) -> String {
@@ -58,7 +118,7 @@ enum ZYMap {
         return ZYMistake(
             id: m.id.uuidString.lowercased(),
             kp: m.kpIDs?.first.map(kpID) ?? noKP,
-            stem: ZYLatex.normalize(c.stemText ?? c.stemLatex),
+            stem: ZYLatex.normalize(c.stemLatex ?? c.stemText),
             mine: ZYLatex.normalize(c.myAnswer),
             answer: ZYLatex.normalize(c.answer),
             solution: ZYLatex.normalize(c.analysis),
@@ -142,7 +202,7 @@ extension ZYStore {
     var pageIsDemo: Bool {
         guard isLive else { return false }
         switch page {
-        case .tutor, .practice, .library, .plan, .compete, .groups, .models: return true
+        case .practice, .library, .plan, .compete, .groups, .models: return true
         default: return false
         }
     }
@@ -150,6 +210,9 @@ extension ZYStore {
     /// 连上真实后端时，先清掉演示里的错题与引用，避免残留指向不存在的错题
     func clearDemoLearningData() {
         loggedIn = false
+        captureTask?.cancel()
+        cap = ZYCapture()
+        captureHistory = []
         mistakes = []
         kps = []
         edges = []
@@ -166,11 +229,8 @@ extension ZYStore {
             if n.link?.kind == .mistake { n.link = nil }
             return n
         }
-        sessions = sessions.map { s in
-            var s = s
-            s.sources.removeAll { $0.kind == .mistake }
-            return s
-        }
+        sessions = []
+        assess = ZYAssessState()
         user = ZYUser(name: "", grade: "", track: "", phone: "", book: "", avatar: 0, image: nil)
     }
 
@@ -188,12 +248,14 @@ extension ZYStore {
 
     func liveLogin(phone: String, code: String) async throws {
         guard let env else { return }
+        clearImportedLibrary()
         try await env.auth.login(phone: phone, code: code)
         env.didLogin()
         await enterLive()
     }
 
     func liveLogout() {
+        clearImportedLibrary()
         env?.logout()
         liveReady = false
         loggedIn = false
@@ -294,7 +356,10 @@ extension ZYStore {
         func keep(_ original: String?, _ shown: String) -> String? {
             ZYLatex.normalize(original) == shown ? original : shown
         }
-        base.content.stemText = keep(oldContent.stemText ?? oldContent.stemLatex, m.stem)
+        if ZYLatex.normalize(oldContent.stemLatex ?? oldContent.stemText) != m.stem {
+            base.content.stemText = m.stem
+            base.content.stemLatex = m.stem
+        }
         base.content.myAnswer = keep(oldContent.myAnswer, m.mine)
         base.content.answer = keep(oldContent.answer, m.answer)
         base.content.analysis = keep(oldContent.analysis, m.solution)
@@ -397,7 +462,7 @@ extension ZYStore {
         c.mode = mode
         c.form.kp = captureKPs.first?.id ?? ZYMap.noKP
         c.form.source = mode == .photo ? "拍照录入" : "手动录入"
-        if mode == .manual {
+        if mode == .manual || mode == .folder {
             c.step = 2
             c.progress = 100
             cap = c
@@ -414,19 +479,23 @@ extension ZYStore {
     /// 用一张照片开始录入（选择面板和测试都走这里）
     func liveCapture(photo data: Data, name: String) {
         guard let img = ZYImage(data: data) else { toast("这个文件不是可识别的图片"); return }
+        markCaptureHistoryCancelled()
         var c = ZYCapture()
         c.mode = .photo
         c.step = 2
         c.image = img
         c.form.kp = captureKPs.first?.id ?? ZYMap.noKP
         c.form.source = "拍照录入 · \(name)"
+        c.historyID = beginCaptureHistory(mode: .photo, title: name, total: 1)
         cap = c
+        updateCaptureHistory(c.historyID) { $0.photoData = data }
+        syncLiveCaptureHistory(.processing)
         captureTask?.cancel()
         captureTask = Task { await self.liveRecognize(data: Self.jpeg(img, maxEdge: 1800) ?? data) }
     }
 
-    /// 上传 → 本地建错题并同步 → 等识别完成 → 把识别结果填进表单供校对
-    private func liveRecognize(data: Data) async {
+    /// 上传 → 本地建错题并同步 → 发布识别状态 → 完成后更新表单和错题详情
+    func liveRecognize(data: Data) async {
         guard let env else { return }
         do {
             cap.progress = 10
@@ -435,33 +504,81 @@ extension ZYStore {
             let m = try await env.capture.createLocalMistake(subjectID: 1, difficulty: 3, objectKey: key)
             cap.remoteID = m.id.uuidString.lowercased()
             var latest = m
-            for round in 0..<40 {
+            let started = Date()
+            let timeout: TimeInterval = 300
+            while Date().timeIntervalSince(started) < timeout {
                 if Task.isCancelled { return }
                 await env.sync.syncNow()
-                if let fresh = try await env.capture.mistake(id: m.id) { latest = fresh }
-                cap.progress = min(90, 40 + Double(round) * 2)
+                if let fresh = try await env.capture.mistake(id: m.id) {
+                    latest = fresh
+                    applyLiveRecognition(fresh)
+                }
+                let elapsed = Date().timeIntervalSince(started)
+                cap.progress = min(95, 40 + elapsed / timeout * 55)
                 if latest.ocrStatus == .done || latest.ocrStatus == .failed { break }
-                try await Task.sleep(nanoseconds: 1_000_000_000)
+                try await Task.sleep(nanoseconds: 2_000_000_000)
             }
-            let c = latest.content
-            cap.form.stem = ZYLatex.normalize(c.stemText ?? c.stemLatex)
-            cap.form.mine = ZYLatex.normalize(c.myAnswer)
-            cap.form.answer = ZYLatex.normalize(c.answer)
-            cap.form.solution = ZYLatex.normalize(c.analysis)
-            if let kp = latest.kpIDs?.first, captureKPs.contains(where: { $0.id == ZYMap.kpID(kp) }) { cap.form.kp = ZYMap.kpID(kp) }
             cap.progress = 100
-            if latest.ocrStatus == .failed { toast("没有识别出文字，请对照左边的照片手动填写") }
+            guard latest.ocrStatus == .done || latest.ocrStatus == .failed else {
+                cap.failure = "识别尚未完成，可稍后同步或对照照片手动填写"
+                syncLiveCaptureHistory(.failed, failure: cap.failure)
+                toast(cap.failure!)
+                return
+            }
+            await reloadLive()
+            if latest.ocrStatus == .failed {
+                let failure = "没有识别出文字，请对照照片手动填写或重新识别"
+                syncLiveCaptureHistory(.failed, failure: failure)
+                toast("没有识别出文字，请对照左边的照片手动填写")
+            } else {
+                syncLiveCaptureHistory(.awaitingImport)
+                toast("识别完成，题干、答案和解析已更新，请校对")
+            }
         } catch {
             cap.failure = error.localizedDescription
+            syncLiveCaptureHistory(.failed, failure: cap.failure)
             toast("录入失败：\(error.localizedDescription)")
             cap.progress = 100
         }
     }
 
+    /// 将每次 OCR 状态推进发布到错题列表、当前详情和录入表单。
+    func applyLiveRecognition(_ latest: Mistake) {
+        let id = latest.id.uuidString.lowercased()
+        var mapped = ZYMap.mistake(latest, plan: nil, due: mistake(id)?.due ?? false)
+        if let existing = mistake(id) {
+            mapped.status = existing.status
+            mapped.interval = existing.interval
+            mapped.history = existing.history
+        }
+        if latest.ocrStatus != .done, mapped.stem.isEmpty {
+            mapped.stem = "正在识别题干、答案和解析…"
+        }
+        if let index = mistakes.firstIndex(where: { $0.id == id }) {
+            mistakes[index] = mapped
+        } else {
+            mistakes.insert(mapped, at: 0)
+        }
+        liveOriginals[id] = latest
+        liveSnapshots[id] = Self.persistedKey(mapped)
+        if selectedMistake == nil { selectedMistake = id }
+        guard cap.remoteID == id else { return }
+        let c = latest.content
+        cap.form.stem = ZYLatex.normalize(c.stemLatex ?? c.stemText)
+        cap.form.mine = ZYLatex.normalize(c.myAnswer)
+        cap.form.answer = ZYLatex.normalize(c.answer)
+        cap.form.solution = ZYLatex.normalize(c.analysis)
+        if let kp = latest.kpIDs?.first, captureKPs.contains(where: { $0.id == ZYMap.kpID(kp) }) {
+            cap.form.kp = ZYMap.kpID(kp)
+        }
+    }
+
     func liveSaveCapture() {
         guard let env else { return }
+        let historyID = ensureSingleCaptureHistory()
         let f = cap.form
         let remote = cap.remoteID
+        syncLiveCaptureHistory(.processing)
         Task {
             do {
                 var content = MistakeContent(stemText: f.stem, answer: f.answer, myAnswer: f.mine.isEmpty ? nil : f.mine,
@@ -478,11 +595,24 @@ extension ZYStore {
                                                           tagIDs: f.tags.compactMap { UUID(uuidString: $0) })
                     id = m.id.uuidString.lowercased()
                 }
+                updateCaptureHistory(historyID) { entry in
+                    entry.status = .completed
+                    entry.savedIDs = [id]
+                    entry.remoteID = id
+                    entry.failure = nil
+                    entry.form = f
+                }
                 cap = ZYCapture(step: 3, saved: [id])
                 await env.sync.syncNow()
                 await reloadLive()
                 toast("已保存，复习计划生成后会出现在今日复习")
             } catch {
+                updateCaptureHistory(historyID) { entry in
+                    entry.status = .failed
+                    entry.failure = "保存失败：\(error.localizedDescription)"
+                    entry.form = f
+                    entry.remoteID = remote
+                }
                 toast("保存失败：\(error.localizedDescription)")
             }
         }

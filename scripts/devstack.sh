@@ -5,6 +5,7 @@
 #   scripts/devstack.sh e2e     # 端到端联调脚本（登录→同步→录入→OCR→复习→练习→导出→知识→统计）
 #   scripts/devstack.sh e2e-extra  # 仅跑扩展步骤 9-28（含 K12、分析报告、会话、事件、辅导评估、恢复、案件与竞赛）
 #   scripts/devstack.sh status  # 端口/进程检查
+#   scripts/devstack.sh config  # 检查 .env 生效值（不显示 API Key）
 #   scripts/devstack.sh down    # 停全部服务
 #
 # 中间件复用既有 docker 容器（不起 compose 栈，避免端口冲突）：
@@ -16,6 +17,27 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ENV_FILE="${DEVSTACK_ENV_FILE:-$ROOT/.env}"
+if [ -f "$ENV_FILE" ]; then
+    env_override_names=()
+    env_override_values=()
+    while IFS= read -r env_line || [ -n "$env_line" ]; do
+        if [[ "$env_line" =~ ^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*= ]]; then
+            env_name="${BASH_REMATCH[2]}"
+            if printenv "$env_name" >/dev/null 2>&1; then
+                env_override_names+=("$env_name")
+                env_override_values+=("${!env_name}")
+            fi
+        fi
+    done < "$ENV_FILE"
+    set -a
+    # shellcheck disable=SC1090
+    . "$ENV_FILE"
+    set +a
+    for env_index in "${!env_override_names[@]}"; do
+        export "${env_override_names[$env_index]}=${env_override_values[$env_index]}"
+    done
+fi
 WORK="$ROOT/.devstack"
 BIN="$WORK/bin"
 LOGS="$WORK/logs"
@@ -30,6 +52,18 @@ export JWT_SECRET="devstack-local-secret"
 # 显式开发模式：允许 x-user-id 回退（非 dev 模式空/短/dev 值 JWT_SECRET 会被拒绝启动）
 export AUTH_DEV_MODE=true
 export LLM_GATEWAY_CONFIG="${LLM_GATEWAY_CONFIG:-$WORK/llm-mock.yaml}"
+case "$LLM_GATEWAY_CONFIG" in
+    /*) ;;
+    *) export LLM_GATEWAY_CONFIG="$ROOT/$LLM_GATEWAY_CONFIG" ;;
+esac
+if [ -z "${LLM_GATEWAY_ADDR:-}" ] && [ -f "$LLM_GATEWAY_CONFIG" ]; then
+    llm_listen="$(sed -n 's/^listen: *"\([^"]*\)".*/\1/p' "$LLM_GATEWAY_CONFIG")"
+    if [ -n "$llm_listen" ]; then
+        export LLM_GATEWAY_ADDR="$llm_listen"
+    fi
+fi
+export LLM_GATEWAY_ADDR="${LLM_GATEWAY_ADDR:-localhost:9100}"
+LLM_GATEWAY_PORT="${LLM_GATEWAY_ADDR##*:}"
 export GATEWAY_UPLOAD_DIR="$WORK/uploads"
 export EXPORT_OUTPUT_DIR="$WORK/exports"
 # 对象存储：devstack 默认 S3（MinIO 容器）；DEVSTACK_STORAGE=local 退回本地盘模式
@@ -56,6 +90,16 @@ export GATEWAY_RATE_LIMIT_AUTH_BURST=100
 SERVICES="llmgateway mistake review practice knowledge user stats export notification org gateway outboxrelay ocr"
 
 die() { echo "devstack: $*" >&2; exit 1; }
+
+cmd_config() {
+    echo "ENV_FILE=$ENV_FILE"
+    echo "LLM_GATEWAY_CONFIG=$LLM_GATEWAY_CONFIG"
+    echo "LLM_GATEWAY_ADDR=$LLM_GATEWAY_ADDR"
+    echo "OCR_PROVIDER=${OCR_PROVIDER:-mock}"
+    echo "KIMI_OCR_MODEL=${KIMI_OCR_MODEL:-k3.1-pro-highspeed}"
+    echo "KIMI_CODING_OCR_MODEL=${KIMI_CODING_OCR_MODEL:-k3.1-pro-highspeed}"
+    echo "GLM_OCR_MODEL=${GLM_OCR_MODEL:-glm-4.5v}"
+}
 
 # ---------- up ----------
 
@@ -191,7 +235,7 @@ routes:
   embed:               { primary: { provider: mock-a, model: mock-embed } }
 YAML
     else
-        echo "devstack: 使用外部 LLM 配置 $LLM_GATEWAY_CONFIG（跳过 mock 生成）"
+        echo "devstack: 使用外部 LLM 配置 ${LLM_GATEWAY_CONFIG}（跳过 mock 生成）"
     fi
 
     # 5. 编译全部服务（先探测目录存在性决定路径，不吞编译错误）
@@ -211,7 +255,7 @@ YAML
     done
 
     # 7. 等端口
-    for hp in 9100 9101 9102 9103 9104 9105 9106 9107 9108 9109 9080; do
+    for hp in "$LLM_GATEWAY_PORT" 9101 9102 9103 9104 9105 9106 9107 9108 9109 9080; do
         wait_port "$hp" || { tail -5 "$LOGS"/*.log; die "端口 $hp 未就绪，日志见 $LOGS"; }
     done
     echo "devstack: 全部服务已起（gateway http://localhost:9080，日志 ${LOGS}）"
@@ -237,7 +281,7 @@ cmd_down_quiet() {
 cmd_down() { cmd_down_quiet; echo "devstack: 已停止"; }
 
 cmd_status() {
-    for hp in 9080 9100 9101 9102 9103 9104 9105 9106 9107 9108 9109; do
+    for hp in 9080 "$LLM_GATEWAY_PORT" 9101 9102 9103 9104 9105 9106 9107 9108 9109; do
         if (exec 3<>"/dev/tcp/127.0.0.1/$hp") 2>/dev/null; then exec 3>&- 3<&-; echo "  $hp UP"; else echo "  $hp DOWN"; fi
     done
 }
@@ -1573,6 +1617,7 @@ case "${1:-}" in
         echo; echo "e2e-extra: ALL GREEN"
         ;;
     status) cmd_status ;;
+    config) cmd_config ;;
     down) cmd_down ;;
-    *) echo "usage: $0 {up|e2e|e2e-extra|status|down}" >&2; exit 1 ;;
+    *) echo "usage: $0 {up|e2e|e2e-extra|status|config|down}" >&2; exit 1 ;;
 esac

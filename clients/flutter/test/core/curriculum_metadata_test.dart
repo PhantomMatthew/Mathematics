@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/curriculum.dart';
+import 'package:exercitare/core/models/curriculum.dart';
 
 void main() {
   test('legacy curricula infer grade spans but never imply reviewed', () {

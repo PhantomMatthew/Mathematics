@@ -2,32 +2,32 @@ import 'dart:async';
 import 'dart:typed_data';
 import '../api/learner_auth_api.dart';
 import '../api/notebook_image_api.dart';
-import 'package:math_mistakes/data/api/notebook_api.dart';
+import 'package:exercitare/data/api/notebook_api.dart';
 
 import 'package:dio/dio.dart';
-import 'package:math_mistakes/core/models/auth.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/review.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/core/review/review_engine.dart';
-import 'package:math_mistakes/core/sync/sync_engine.dart';
-import 'package:math_mistakes/core/sync/sync_api.dart';
-import 'package:math_mistakes/core/upload/pending_upload.dart';
-import 'package:math_mistakes/core/upload/pending_upload_file_store.dart';
-import 'package:math_mistakes/core/upload/upload_queue.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/db/local_store.dart';
-import 'package:math_mistakes/data/repository/export_repository.dart';
-import 'package:math_mistakes/features/capture/image_capture_service.dart';
-import 'package:math_mistakes/data/repository/knowledge_repository.dart';
-import 'package:math_mistakes/data/repository/org_repository.dart';
-import 'package:math_mistakes/data/repository/practice_repository.dart';
-import 'package:math_mistakes/data/repository/stats_repository.dart';
-import 'package:math_mistakes/data/repository/tag_rules.dart';
+import 'package:exercitare/core/models/auth.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/review.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/core/review/review_engine.dart';
+import 'package:exercitare/core/sync/sync_engine.dart';
+import 'package:exercitare/core/sync/sync_api.dart';
+import 'package:exercitare/core/upload/pending_upload.dart';
+import 'package:exercitare/core/upload/pending_upload_file_store.dart';
+import 'package:exercitare/core/upload/upload_queue.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/db/local_store.dart';
+import 'package:exercitare/data/repository/export_repository.dart';
+import 'package:exercitare/features/capture/image_capture_service.dart';
+import 'package:exercitare/data/repository/knowledge_repository.dart';
+import 'package:exercitare/data/repository/org_repository.dart';
+import 'package:exercitare/data/repository/practice_repository.dart';
+import 'package:exercitare/data/repository/stats_repository.dart';
+import 'package:exercitare/data/repository/tag_rules.dart';
 import 'package:uuid/uuid.dart';
 
-export 'package:math_mistakes/data/repository/tag_rules.dart';
+export 'package:exercitare/data/repository/tag_rules.dart';
 
 abstract interface class AppApi
     implements SyncApi, PracticeApi, KnowledgeApi, StatsApi, ExportApi, OrgApi {
@@ -418,6 +418,8 @@ class AppRepository {
       StreamController<void>.broadcast();
   final StreamController<void> _uploadKickController =
       StreamController<void>.broadcast();
+  final StreamController<Mistake> _recognitionController =
+      StreamController<Mistake>.broadcast();
 
   AppSessionState _sessionState = AppSessionState.unknown;
   User? _currentUser;
@@ -428,6 +430,7 @@ class AppRepository {
 
   /// Fires when queued uploads should be attempted soon (enqueue, manual retry).
   Stream<void> get uploadKicks => _uploadKickController.stream;
+  Stream<Mistake> get recognitionChanges => _recognitionController.stream;
   AppSessionState get sessionState => _sessionState;
   User? get currentUser => _currentUser;
   Object? get lastSyncError => _lastSyncError;
@@ -911,8 +914,8 @@ class AppRepository {
 
   Future<Mistake> recognizeImageMistake(
     String mistakeId, {
-    Duration timeout = const Duration(seconds: 60),
-    Duration pollInterval = const Duration(seconds: 1),
+    Duration timeout = const Duration(minutes: 5),
+    Duration pollInterval = const Duration(seconds: 2),
     CancelToken? cancelToken,
   }) async {
     if (timeout < Duration.zero) {
@@ -949,13 +952,13 @@ class AppRepository {
       if (current.ocrStatus == 'DONE') {
         await _storeRemoteMistake(current);
         _throwIfOcrCancelled(cancelToken);
-        _emitDataChange();
+        _emitRecognitionResult(current);
         return current;
       }
       if (current.ocrStatus == 'FAILED') {
         await _storeRemoteMistake(current);
         _throwIfOcrCancelled(cancelToken);
-        _emitDataChange();
+        _emitRecognitionResult(current);
         throw const ImageOcrException('图片识别失败，请重新选择图片或稍后重试');
       }
       final remaining = timeout - stopwatch.elapsed;
@@ -1472,6 +1475,7 @@ class AppRepository {
     await _sessionController.close();
     await _dataController.close();
     await _uploadKickController.close();
+    await _recognitionController.close();
   }
 
   Future<void> _activateSession(TokenPair tokens) async {
@@ -1691,6 +1695,13 @@ class AppRepository {
 
   void _notifyLocalChange() {
     _onLocalChange?.call();
+    _emitDataChange();
+  }
+
+  void _emitRecognitionResult(Mistake mistake) {
+    if (!_recognitionController.isClosed) {
+      _recognitionController.add(mistake);
+    }
     _emitDataChange();
   }
 

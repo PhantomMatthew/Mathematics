@@ -157,7 +157,7 @@ extension ZYStore {
 
     @discardableResult
     func newSession(sources: [ZYLink], title: String = "新对话", context: String? = nil, select: Bool = true) -> String {
-        let s = ZYSession(id: newID("t"), title: title, sources: sources, context: context)
+        let s = ZYSession(id: isLive ? UUID().uuidString.lowercased() : newID("t"), title: title, sources: sources, context: context)
         sessions.insert(s, at: 0)
         if select { tutorSession = s.id; tutorDraft = "" }
         return s.id
@@ -182,6 +182,10 @@ extension ZYStore {
 
     func sendTutor(_ q: String, to sid: String, confirmed: Bool = false) {
         let text = q.trimmingCharacters(in: .whitespacesAndNewlines)
+        if isLive {
+            liveSendTutor(text, to: sid, confirmed: confirmed)
+            return
+        }
         guard !text.isEmpty, let i = sessions.firstIndex(where: { $0.id == sid }), !sessions[i].busy else { return }
         if needsPreview(.tutor), !confirmed { modal = .preview(question: text, session: sid); return }
         guard useAI(.tutor) else { return }
@@ -260,6 +264,10 @@ extension ZYStore {
     }
 
     func deleteSession(_ id: String) {
+        if isLive {
+            liveDeleteTutorSession(id)
+            return
+        }
         sessions.removeAll { $0.id == id }
         if sessions.isEmpty { newSession(sources: []) }
         if !sessions.contains(where: { $0.id == tutorSession }) { tutorSession = sessions[0].id }
@@ -303,6 +311,10 @@ extension ZYStore {
 
 extension ZYStore {
     func startAssess(_ mid: String) {
+        if isLive {
+            liveStartAssessment(mid)
+            return
+        }
         let script = ZYSeed.assessScripts[mid]
         assess = ZYAssessState(
             step: 1, mistakeID: mid, text: script?.text ?? "",
@@ -313,6 +325,10 @@ extension ZYStore {
     var assessTotal: Int { assess.rubric.reduce(0) { $0 + $1.max } }
 
     func assessGo(_ n: Int) {
+        if isLive {
+            liveAssessGo(n)
+            return
+        }
         if n >= 2, assess.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { toast("先写下或确认你的解题过程"); return }
         if n >= 3, assess.rubric.contains(where: { $0.criterion.trimmingCharacters(in: .whitespaces).isEmpty || $0.max < 1 }) {
             toast("每一步都需要评分标准和不小于 1 的分值")
@@ -322,9 +338,16 @@ extension ZYStore {
         assess.step = n
     }
 
-    func resetAssessResult() { assess.result = nil }
+    func resetAssessResult() {
+        assess.result = nil
+        assessmentPreview = nil
+    }
 
     func assessRun() {
+        if isLive {
+            liveAssessRun()
+            return
+        }
         guard !assess.busy, useAI(.grade) else { return }
         assess.busy = true
         Task {
@@ -346,6 +369,10 @@ extension ZYStore {
     }
 
     func assessSave() {
+        if isLive {
+            liveAssessSave()
+            return
+        }
         guard let result = assess.result else { return }
         let ai = result.reduce(0) { $0 + ($1.points ?? 0) }
         let mine = assess.review.reduce(0, +)
@@ -378,8 +405,9 @@ extension ZYStore {
         for m in mistakes {
             out.append(ZYChunk(kind: .mistake, refID: m.id, paragraph: nil, symbol: "book.closed", name: "错题 · \(kp(m.kp).name)", text: ZYText.plain(m.stem + " " + m.solution)))
         }
-        for f in files {
-            for t in ZYSeed.chunks[f.id] ?? [] {
+        for f in files where !f.isTextbook {
+            let paragraphs = f.paragraphs.isEmpty ? ZYSeed.chunks[f.id] ?? [] : f.paragraphs
+            for t in paragraphs {
                 out.append(ZYChunk(kind: .file, refID: f.id, paragraph: nil, symbol: "doc", name: "资料 · \(f.name)", text: t))
             }
         }

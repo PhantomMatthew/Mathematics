@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/org.dart';
-import 'package:math_mistakes/data/repository/competition_repository.dart';
-import 'package:math_mistakes/features/classes/async_section.dart';
-import 'package:math_mistakes/features/practice/practice_answer_page.dart';
-import 'package:math_mistakes/features/practice/practice_result_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/org.dart';
+import 'package:exercitare/data/repository/competition_repository.dart';
+import 'package:exercitare/features/classes/async_section.dart';
+import 'package:exercitare/features/practice/practice_answer_page.dart';
+import 'package:exercitare/features/practice/practice_result_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class MyAssignmentsPage extends StatelessWidget {
   const MyAssignmentsPage({super.key});

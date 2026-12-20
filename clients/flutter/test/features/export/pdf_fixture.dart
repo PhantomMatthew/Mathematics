@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
-import 'package:math_mistakes/features/export/pdf_preview_services.dart';
+import 'package:exercitare/features/export/pdf_preview_services.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 /// Builds a real multi-page PDF so header/size validation runs on genuine

@@ -11,7 +11,7 @@ import (
 )
 
 // OpenAICompatibleProvider 承载所有 OpenAI 兼容端点：
-// DeepSeek（api.deepseek.com）、Qwen（dashscope 兼容模式）、Ollama/vLLM（私有化）。
+// DeepSeek、Qwen、Kimi、GLM、Ollama/vLLM 等文本或兼容端点。
 type OpenAICompatibleProvider struct {
 	name    string
 	baseURL string
@@ -24,6 +24,7 @@ type OpenAICompatibleProvider struct {
 	// supportsEmbedding provider 级开关：false 时该 provider 不参与 EMBED 路由
 	// （DeepSeek 无 embeddings API）。默认 true。
 	supportsEmbedding bool
+	omitTemperature   bool
 }
 
 // Option 可选配置（函数选项模式，保持 NewOpenAICompatible 向后兼容）。
@@ -37,6 +38,11 @@ func WithJSONSchemaSupport(supported bool) Option {
 // WithEmbeddingSupport 关闭/开启 provider 级 embedding 能力（EMBED 路由候选资格）。
 func WithEmbeddingSupport(supported bool) Option {
 	return func(p *OpenAICompatibleProvider) { p.supportsEmbedding = supported }
+}
+
+// WithTemperatureOmitted 用于固定 temperature 的模型，请求中不下发该字段。
+func WithTemperatureOmitted(omit bool) Option {
+	return func(p *OpenAICompatibleProvider) { p.omitTemperature = omit }
 }
 
 func NewOpenAICompatible(name, baseURL, apiKey string, models []ModelInfo, opts ...Option) *OpenAICompatibleProvider {
@@ -158,6 +164,9 @@ func (p *OpenAICompatibleProvider) Chat(ctx context.Context, model string, req C
 		Messages:    req.Messages,
 		Temperature: req.Temperature,
 		MaxTokens:   req.MaxTokens,
+	}
+	if p.omitTemperature {
+		body.Temperature = 0
 	}
 	// 结构化输出：provider 级 supports_json_schema 与模型级 supports_structured_output
 	// 同时为真才下发 response_format；否则走降级路径（§9.2）。

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/core/upload/pending_upload.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/core/upload/pending_upload.dart';
 
 import '../test_doubles.dart';
 
@@ -37,7 +37,7 @@ void main() {
       failed.copyWith(state: PendingUploadState.failed, lastError: '网络异常'),
     );
 
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
     await openZhiyueSection(tester, 'mistakes');
 

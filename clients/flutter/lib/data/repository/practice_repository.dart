@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/practice.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/core/sync/sync_api.dart';
-import 'package:math_mistakes/core/sync/sync_engine.dart';
-import 'package:math_mistakes/data/db/local_store.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/practice.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/core/sync/sync_api.dart';
+import 'package:exercitare/core/sync/sync_engine.dart';
+import 'package:exercitare/data/db/local_store.dart';
 
 abstract interface class PracticeApi implements SyncApi {
   Future<CreatePracticeSetResponse> createPracticeSet(

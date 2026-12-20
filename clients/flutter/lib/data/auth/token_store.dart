@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:math_mistakes/core/models/auth.dart';
-import 'package:math_mistakes/core/models/json_utils.dart';
+import 'package:exercitare/core/models/auth.dart';
+import 'package:exercitare/core/models/json_utils.dart';
 
 import 'token_store_base.dart';
 

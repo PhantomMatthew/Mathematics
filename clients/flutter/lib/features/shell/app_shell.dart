@@ -1,26 +1,26 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/features/capture/image_capture_page.dart';
-import 'package:math_mistakes/features/competition/competition_page.dart';
-import 'package:math_mistakes/features/export/export_page.dart';
-import 'package:math_mistakes/features/knowledge/knowledge_page.dart';
-import 'package:math_mistakes/features/mistakes/mistakes_page.dart';
-import 'package:math_mistakes/features/notebook/focus_page.dart';
-import 'package:math_mistakes/features/notebook/notebook_workspace.dart';
-import 'package:math_mistakes/features/practice/practice_home_page.dart';
-import 'package:math_mistakes/features/review/review_page.dart';
-import 'package:math_mistakes/features/settings/settings_page.dart';
-import 'package:math_mistakes/features/stats/stats_page.dart';
-import 'package:math_mistakes/features/zhiyue/zhiyue_home_page.dart';
-import 'package:math_mistakes/features/zhiyue/zhiyue_section.dart';
-import 'package:math_mistakes/features/zhiyue/zhiyue_shell_widgets.dart';
-import 'package:math_mistakes/features/zhiyue/zhiyue_theme.dart';
-import 'package:math_mistakes/features/zhiyue/zhiyue_workspace_pages.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/features/capture/image_capture_page.dart';
+import 'package:exercitare/features/competition/competition_page.dart';
+import 'package:exercitare/features/export/export_page.dart';
+import 'package:exercitare/features/knowledge/knowledge_page.dart';
+import 'package:exercitare/features/mistakes/mistakes_page.dart';
+import 'package:exercitare/features/notebook/focus_page.dart';
+import 'package:exercitare/features/library/textbook_library_page.dart';
+import 'package:exercitare/features/practice/practice_home_page.dart';
+import 'package:exercitare/features/review/review_page.dart';
+import 'package:exercitare/features/settings/settings_page.dart';
+import 'package:exercitare/features/stats/stats_page.dart';
+import 'package:exercitare/features/zhiyue/zhiyue_home_page.dart';
+import 'package:exercitare/features/zhiyue/zhiyue_section.dart';
+import 'package:exercitare/features/zhiyue/zhiyue_shell_widgets.dart';
+import 'package:exercitare/features/zhiyue/zhiyue_theme.dart';
+import 'package:exercitare/features/zhiyue/zhiyue_workspace_pages.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
-export 'package:math_mistakes/features/zhiyue/zhiyue_section.dart';
+export 'package:exercitare/features/zhiyue/zhiyue_section.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -195,7 +195,7 @@ class _AppShellState extends State<AppShell> {
         ZhiyueSection.tutor => ZhiyueTutorPage(initialPrompt: _tutorPrompt),
         ZhiyueSection.practice => const PracticeHomePage(embedded: true),
         ZhiyueSection.graph => const KnowledgePage(embedded: true),
-        ZhiyueSection.library => const NotebookWorkspace(embedded: true),
+        ZhiyueSection.library => ZhiyueLibraryPage(onAskTutor: _askTutor),
         ZhiyueSection.plan => const ZhiyuePlanPage(),
         ZhiyueSection.stats => const StatsPage(embedded: true),
         ZhiyueSection.compete => const CompetitionPage(embedded: true),

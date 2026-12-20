@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/practice.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/classes/assignment_pages.dart';
-import 'package:math_mistakes/features/classes/class_home_page.dart';
-import 'package:math_mistakes/features/practice/practice_answer_page.dart';
-import 'package:math_mistakes/features/practice/practice_result_page.dart';
+import 'package:exercitare/core/models/practice.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/classes/assignment_pages.dart';
+import 'package:exercitare/features/classes/class_home_page.dart';
+import 'package:exercitare/features/practice/practice_answer_page.dart';
+import 'package:exercitare/features/practice/practice_result_page.dart';
 
 sealed class PushTarget {
   const PushTarget();

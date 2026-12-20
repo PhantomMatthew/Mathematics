@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/competition.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/practice.dart';
-import 'package:math_mistakes/data/repository/competition_repository.dart';
+import 'package:exercitare/core/models/competition.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/practice.dart';
+import 'package:exercitare/data/repository/competition_repository.dart';
 
 void main() {
   test('parses redacted bank problem and competition metadata', () {

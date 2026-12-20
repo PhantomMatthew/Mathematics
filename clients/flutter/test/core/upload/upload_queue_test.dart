@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/core/upload/pending_upload.dart';
-import 'package:math_mistakes/core/upload/upload_queue.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/core/upload/pending_upload.dart';
+import 'package:exercitare/core/upload/upload_queue.dart';
+import 'package:exercitare/data/api/api_models.dart';
 
 import '../../features/test_doubles.dart';
 

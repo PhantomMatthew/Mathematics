@@ -307,6 +307,11 @@ type ProblemContent struct {
 	PartPromptText  string                 `protobuf:"bytes,11,opt,name=part_prompt_text,json=partPromptText,proto3" json:"part_prompt_text,omitempty"`
 	PartPromptLatex string                 `protobuf:"bytes,12,opt,name=part_prompt_latex,json=partPromptLatex,proto3" json:"part_prompt_latex,omitempty"`
 	Rubric          []*RubricItem          `protobuf:"bytes,13,rep,name=rubric,proto3" json:"rubric,omitempty"`
+	MistakeMarks    []string               `protobuf:"bytes,14,rep,name=mistake_marks,json=mistakeMarks,proto3" json:"mistake_marks,omitempty"`          // OCR 可见错题标记：circle / cross / red_pen
+	QuestionCount   int32                  `protobuf:"varint,15,opt,name=question_count,json=questionCount,proto3" json:"question_count,omitempty"`      // 图片中的独立题目数；0 表示旧结果未记录
+	Questions       []*ProblemContent      `protobuf:"bytes,16,rep,name=questions,proto3" json:"questions,omitempty"`                                    // 多题图片逐题识别结果；子项 question_count=1，不再嵌套 questions
+	LlmIncorrect    *bool                  `protobuf:"varint,17,opt,name=llm_incorrect,json=llmIncorrect,proto3,oneof" json:"llm_incorrect,omitempty"`   // LLM 对学生作答的判断；缺省/false 均不能作为判错依据
+	IncorrectReason string                 `protobuf:"bytes,18,opt,name=incorrect_reason,json=incorrectReason,proto3" json:"incorrect_reason,omitempty"` // 判错依据；无法判断时为空
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -430,6 +435,41 @@ func (x *ProblemContent) GetRubric() []*RubricItem {
 		return x.Rubric
 	}
 	return nil
+}
+
+func (x *ProblemContent) GetMistakeMarks() []string {
+	if x != nil {
+		return x.MistakeMarks
+	}
+	return nil
+}
+
+func (x *ProblemContent) GetQuestionCount() int32 {
+	if x != nil {
+		return x.QuestionCount
+	}
+	return 0
+}
+
+func (x *ProblemContent) GetQuestions() []*ProblemContent {
+	if x != nil {
+		return x.Questions
+	}
+	return nil
+}
+
+func (x *ProblemContent) GetLlmIncorrect() bool {
+	if x != nil && x.LlmIncorrect != nil {
+		return *x.LlmIncorrect
+	}
+	return false
+}
+
+func (x *ProblemContent) GetIncorrectReason() string {
+	if x != nil {
+		return x.IncorrectReason
+	}
+	return ""
 }
 
 type CodeBlock struct {
@@ -612,7 +652,7 @@ const file_common_v1_common_proto_rawDesc = "" +
 	"\fPageResponse\x12\x1f\n" +
 	"\vnext_cursor\x18\x01 \x01(\tR\n" +
 	"nextCursor\x12\x19\n" +
-	"\bhas_more\x18\x02 \x01(\bR\ahasMore\"\xe0\x03\n" +
+	"\bhas_more\x18\x02 \x01(\bR\ahasMore\"\xcc\x05\n" +
 	"\x0eProblemContent\x12\x1b\n" +
 	"\tstem_text\x18\x01 \x01(\tR\bstemText\x12\x1d\n" +
 	"\n" +
@@ -631,7 +671,13 @@ const file_common_v1_common_proto_rawDesc = "" +
 	"answerType\x12(\n" +
 	"\x10part_prompt_text\x18\v \x01(\tR\x0epartPromptText\x12*\n" +
 	"\x11part_prompt_latex\x18\f \x01(\tR\x0fpartPromptLatex\x12-\n" +
-	"\x06rubric\x18\r \x03(\v2\x15.common.v1.RubricItemR\x06rubric\"Y\n" +
+	"\x06rubric\x18\r \x03(\v2\x15.common.v1.RubricItemR\x06rubric\x12#\n" +
+	"\rmistake_marks\x18\x0e \x03(\tR\fmistakeMarks\x12%\n" +
+	"\x0equestion_count\x18\x0f \x01(\x05R\rquestionCount\x127\n" +
+	"\tquestions\x18\x10 \x03(\v2\x19.common.v1.ProblemContentR\tquestions\x12(\n" +
+	"\rllm_incorrect\x18\x11 \x01(\bH\x00R\fllmIncorrect\x88\x01\x01\x12)\n" +
+	"\x10incorrect_reason\x18\x12 \x01(\tR\x0fincorrectReasonB\x10\n" +
+	"\x0e_llm_incorrect\"Y\n" +
 	"\tCodeBlock\x12\x1a\n" +
 	"\blanguage\x18\x01 \x01(\tR\blanguage\x12\x16\n" +
 	"\x06source\x18\x02 \x01(\tR\x06source\x12\x18\n" +
@@ -686,11 +732,12 @@ var file_common_v1_common_proto_depIdxs = []int32{
 	8, // 0: common.v1.ProblemContent.options:type_name -> common.v1.Option
 	6, // 1: common.v1.ProblemContent.code_blocks:type_name -> common.v1.CodeBlock
 	7, // 2: common.v1.ProblemContent.rubric:type_name -> common.v1.RubricItem
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	5, // 3: common.v1.ProblemContent.questions:type_name -> common.v1.ProblemContent
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_common_v1_common_proto_init() }
@@ -698,6 +745,7 @@ func file_common_v1_common_proto_init() {
 	if File_common_v1_common_proto != nil {
 		return
 	}
+	file_common_v1_common_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

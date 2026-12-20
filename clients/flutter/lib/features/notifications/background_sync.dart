@@ -3,7 +3,7 @@ import 'dart:ui' show DartPluginRegistrant;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:math_mistakes/data/repository/production_dependencies.dart';
+import 'package:exercitare/data/repository/production_dependencies.dart';
 import 'package:workmanager/workmanager.dart';
 
 @pragma('vm:entry-point')
@@ -29,7 +29,7 @@ Future<void> initializeBackgroundSync() async {
   if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
   await Workmanager().initialize(syncCallbackDispatcher);
   await Workmanager().registerPeriodicTask(
-    'com.phantommatthew.math_mistakes.sync',
+    'com.phantommatthew.exercitare.sync',
     'learning-sync',
     frequency: const Duration(minutes: 15),
     initialDelay: const Duration(minutes: 15),

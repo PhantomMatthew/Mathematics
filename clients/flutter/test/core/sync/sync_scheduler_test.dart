@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/sync/sync_scheduler.dart';
+import 'package:exercitare/core/sync/sync_scheduler.dart';
 
 void main() {
   test(

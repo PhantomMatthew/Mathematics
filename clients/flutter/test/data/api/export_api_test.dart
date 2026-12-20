@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/export.dart';
-import 'package:math_mistakes/data/api/api_client.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
+import 'package:exercitare/core/models/export.dart';
+import 'package:exercitare/data/api/api_client.dart';
+import 'package:exercitare/data/api/api_models.dart';
 
 import 'stub_http_client_adapter.dart';
 

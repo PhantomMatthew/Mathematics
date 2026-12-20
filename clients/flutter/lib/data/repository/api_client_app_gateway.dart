@@ -3,20 +3,20 @@ import '../api/learner_auth_api.dart';
 import '../api/notebook_image_api.dart';
 
 import 'package:dio/dio.dart';
-import 'package:math_mistakes/data/api/notebook_api.dart';
-import 'package:math_mistakes/core/models/auth.dart';
-import 'package:math_mistakes/core/models/curriculum.dart';
-import 'package:math_mistakes/core/models/export.dart';
-import 'package:math_mistakes/core/models/knowledge.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/notification_preferences.dart';
-import 'package:math_mistakes/core/models/org.dart';
-import 'package:math_mistakes/core/models/practice.dart';
-import 'package:math_mistakes/core/models/stats.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/data/api/api_client.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
+import 'package:exercitare/data/api/notebook_api.dart';
+import 'package:exercitare/core/models/auth.dart';
+import 'package:exercitare/core/models/curriculum.dart';
+import 'package:exercitare/core/models/export.dart';
+import 'package:exercitare/core/models/knowledge.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/notification_preferences.dart';
+import 'package:exercitare/core/models/org.dart';
+import 'package:exercitare/core/models/practice.dart';
+import 'package:exercitare/core/models/stats.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/data/api/api_client.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
 
 class ApiClientAppGateway
     implements AppApi, NotebookApi, LearnerAuthApi, NotebookImageApi {

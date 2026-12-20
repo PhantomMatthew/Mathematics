@@ -1,5 +1,5 @@
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/knowledge.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/knowledge.dart';
 
 List<KnowledgeNode> buildKnowledgeSubjectTree(
   int subjectId,

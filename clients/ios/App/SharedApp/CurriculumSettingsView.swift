@@ -1,4 +1,4 @@
-import MistakeClientCore
+import ExercitareClientCore
 import SwiftUI
 
 /// 设置 → 教材版本：按学科列出教材版本与当前选择（GET/PUT /knowledge/curricula[/selection]）。

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'learner_login_page.dart';
 import 'package:flutter/services.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
-import 'package:math_mistakes/features/zhiyue/zhiyue_theme.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
+import 'package:exercitare/features/zhiyue/zhiyue_theme.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});

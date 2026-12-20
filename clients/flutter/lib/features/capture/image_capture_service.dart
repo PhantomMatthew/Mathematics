@@ -2,9 +2,9 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
-import 'package:math_mistakes/core/models/captured_image.dart';
+import 'package:exercitare/core/models/captured_image.dart';
 
-export 'package:math_mistakes/core/models/captured_image.dart';
+export 'package:exercitare/core/models/captured_image.dart';
 
 enum ImageCaptureSource { camera, gallery, file }
 

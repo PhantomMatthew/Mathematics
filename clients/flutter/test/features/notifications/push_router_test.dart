@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/org.dart';
-import 'package:math_mistakes/features/classes/assignment_pages.dart';
-import 'package:math_mistakes/features/classes/class_home_page.dart';
-import 'package:math_mistakes/features/notifications/push_router.dart';
-import 'package:math_mistakes/features/practice/practice_answer_page.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/org.dart';
+import 'package:exercitare/features/classes/assignment_pages.dart';
+import 'package:exercitare/features/classes/class_home_page.dart';
+import 'package:exercitare/features/notifications/push_router.dart';
+import 'package:exercitare/features/practice/practice_answer_page.dart';
 
 import '../test_doubles.dart';
 
@@ -60,7 +60,7 @@ void main() {
     final router = PushRouter(harness.repository);
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MathApp(
+      ExercitareApp(
         repository: harness.repository,
         navigatorKey: router.navigatorKey,
       ),

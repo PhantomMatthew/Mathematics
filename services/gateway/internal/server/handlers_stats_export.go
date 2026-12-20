@@ -88,8 +88,9 @@ func (s *Server) handleCreateExport(w http.ResponseWriter, r *http.Request) {
 			DateTo    string   `json:"date_to"`
 		} `json:"filters"`
 		Options *struct {
-			IncludeAnswers bool `json:"include_answers"`
-			Shuffle        bool `json:"shuffle"`
+			IncludeAnswers bool   `json:"include_answers"`
+			Shuffle        bool   `json:"shuffle"`
+			QuestionLimit  *int32 `json:"question_limit"`
 		} `json:"options"`
 	}
 	if !decodeJSON(w, r, &body) {
@@ -111,7 +112,11 @@ func (s *Server) handleCreateExport(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if body.Options != nil {
-		req.Options = &exportv1.ExportOptions{IncludeAnswers: body.Options.IncludeAnswers, Shuffle: body.Options.Shuffle}
+		req.Options = &exportv1.ExportOptions{
+			IncludeAnswers: body.Options.IncludeAnswers,
+			Shuffle:        body.Options.Shuffle,
+			QuestionLimit:  body.Options.QuestionLimit,
+		}
 	}
 	resp, err := s.up.Export.CreateExport(upstream.Context(r), req)
 	if err != nil {

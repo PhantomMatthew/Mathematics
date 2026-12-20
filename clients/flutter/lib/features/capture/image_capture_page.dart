@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/features/capture/sheet_import_page.dart';
-import 'package:math_mistakes/features/capture/image_capture_controller.dart';
-import 'package:math_mistakes/features/capture/image_capture_service.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/features/capture/sheet_import_page.dart';
+import 'package:exercitare/features/capture/image_capture_controller.dart';
+import 'package:exercitare/features/capture/image_capture_service.dart';
+import 'package:exercitare/shared/app_controller.dart';
 
 class ImageCapturePage extends StatefulWidget {
   const ImageCapturePage({
@@ -234,7 +234,7 @@ class _ImageCapturePageState extends State<ImageCapturePage> {
           Text(
             controller.stage == ImageCaptureStage.uploading
                 ? '正在上传图片并同步错题…'
-                : '正在识别，请稍候…',
+                : '正在识别题干、答案和解析，可能需要几分钟；完成后会自动显示，请勿重复上传。',
             key: const ValueKey('captureStatus'),
             textAlign: TextAlign.center,
           ),

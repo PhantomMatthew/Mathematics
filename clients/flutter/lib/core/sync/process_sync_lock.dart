@@ -4,7 +4,7 @@ import 'package:drift/native.dart' show SqliteException;
 // Background Drift isolates wrap native SQLite errors in this public type.
 // ignore: experimental_member_use
 import 'package:drift/remote.dart' show DriftRemoteException;
-import 'package:math_mistakes/data/db/app_database.dart';
+import 'package:exercitare/data/db/app_database.dart';
 import 'package:uuid/uuid.dart';
 
 class ProcessSyncLock {

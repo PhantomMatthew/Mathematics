@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 登录页：手机号 + 短信验证码（POST /auth/sms-code → POST /auth/login）。
 /// 未注册自动注册；device_id 由 APIClient 配置注入（冲突诊断/设备数限制用）。

@@ -1,20 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/sync/sync_scheduler.dart';
-import 'package:math_mistakes/core/upload/upload_scheduler.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/auth/login_page.dart';
-import 'package:math_mistakes/features/capture/image_capture_service.dart';
-import 'package:math_mistakes/features/export/export_link_opener.dart';
-import 'package:math_mistakes/features/export/pdf_preview_services.dart';
-import 'package:math_mistakes/features/shell/app_shell.dart';
-import 'package:math_mistakes/features/zhiyue/zhiyue_theme.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/features/notebook/focus_page.dart';
+import 'package:exercitare/core/sync/sync_scheduler.dart';
+import 'package:exercitare/core/upload/upload_scheduler.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/auth/login_page.dart';
+import 'package:exercitare/features/capture/image_capture_service.dart';
+import 'package:exercitare/features/export/export_link_opener.dart';
+import 'package:exercitare/features/export/pdf_preview_services.dart';
+import 'package:exercitare/features/shell/app_shell.dart';
+import 'package:exercitare/features/zhiyue/zhiyue_theme.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/features/notebook/focus_page.dart';
 
-class MathApp extends StatefulWidget {
-  const MathApp({
+class ExercitareApp extends StatefulWidget {
+  const ExercitareApp({
     super.key,
     required this.repository,
     this.syncScheduler,
@@ -34,10 +34,10 @@ class MathApp extends StatefulWidget {
   final PdfPreviewServices? pdfPreviewServices;
 
   @override
-  State<MathApp> createState() => _MathAppState();
+  State<ExercitareApp> createState() => _ExercitareAppState();
 }
 
-class _MathAppState extends State<MathApp> {
+class _ExercitareAppState extends State<ExercitareApp> {
   late final AppController _controller;
   late final ImageCaptureService _imageCaptureService;
   late final GlobalKey<NavigatorState> _navigatorKey =

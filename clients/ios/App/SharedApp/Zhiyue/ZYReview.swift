@@ -129,7 +129,11 @@ struct ZYReviewPage: View {
                  : "共评分 \(log.count) 次：很熟练 \(c(.easy)) · 想起来了 \(c(.good)) · 有点模糊 \(c(.hard)) · 忘记了 \(c(.again))")
                 .font(ZY.font(14)).foregroundStyle(ZY.sub).multilineTextAlignment(.center)
             ZYFlow(spacing: 10, lineSpacing: 10) {
-                Button("做一组专项练习") { s.startPractice(kp: s.weakKPs[0].id) }.buttonStyle(.zy(.primary))
+                if let weakest = s.weakKPs.first {
+                    Button("做一组专项练习") { s.startPractice(kp: weakest.id) }.buttonStyle(.zy(.primary))
+                } else {
+                    Button("录入错题") { s.go(.capture) }.buttonStyle(.zy(.primary))
+                }
                 Button("查看错题本") { s.go(.mistakes) }.buttonStyle(.zy)
                 Button("回到首页") { s.go(.home) }.buttonStyle(.zy)
             }

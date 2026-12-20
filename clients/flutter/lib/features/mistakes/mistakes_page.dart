@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/data/db/local_store.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/capture/image_capture_page.dart';
-import 'package:math_mistakes/features/mistakes/mistake_detail_page.dart';
-import 'package:math_mistakes/features/mistakes/mistake_form_dialog.dart';
-import 'package:math_mistakes/features/mistakes/pending_upload_status.dart';
-import 'package:math_mistakes/features/mistakes/tag_management_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/data/db/local_store.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/capture/image_capture_page.dart';
+import 'package:exercitare/features/mistakes/mistake_detail_page.dart';
+import 'package:exercitare/features/mistakes/mistake_form_dialog.dart';
+import 'package:exercitare/features/mistakes/pending_upload_status.dart';
+import 'package:exercitare/features/mistakes/tag_management_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class MistakesPage extends StatefulWidget {
   const MistakesPage({

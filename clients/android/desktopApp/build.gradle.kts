@@ -10,7 +10,7 @@ kotlin {
 
 compose.desktop {
     application {
-        mainClass = "com.mathmistake.desktop.MainKt"
+        mainClass = "com.exercitare.desktop.MainKt"
 
         nativeDistributions {
             // Windows 目标产物（在 Windows 上打包）；macOS 上 package 产出本机 dmg

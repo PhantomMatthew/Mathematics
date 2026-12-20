@@ -33,6 +33,8 @@ type fileConfig struct {
 		// SupportsEmbedding provider 级 embedding 能力标记，缺省 true；
 		// false 时该 provider 不参与 EMBED 路由（DeepSeek 无 embeddings API）
 		SupportsEmbedding *bool `yaml:"supports_embeddings"`
+		// OmitTemperature 用于 Kimi K3 等固定 temperature 的模型。
+		OmitTemperature bool `yaml:"omit_temperature"`
 		// Responses 仅 type: mock 有效：按模型 ID 覆盖罐头响应（缺省内置）
 		Responses map[string]string `yaml:"responses"`
 		Models    []struct {
@@ -87,6 +89,9 @@ func main() {
 		}
 		if p.SupportsEmbedding != nil {
 			opts = append(opts, provider.WithEmbeddingSupport(*p.SupportsEmbedding))
+		}
+		if p.OmitTemperature {
+			opts = append(opts, provider.WithTemperatureOmitted(true))
 		}
 		providers[name] = provider.NewOpenAICompatible(name, p.BaseURL, p.APIKey, models, opts...)
 	}

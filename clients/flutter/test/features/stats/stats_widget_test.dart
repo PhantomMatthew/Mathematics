@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/stats.dart';
-import 'package:math_mistakes/core/models/sync.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/stats.dart';
+import 'package:exercitare/core/models/sync.dart';
 
 import '../test_doubles.dart';
 
@@ -44,7 +44,7 @@ void main() {
         payload: const Subject(id: 1, name: '数学').toJson(),
       ),
     ], 1);
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
 
     await openZhiyueSection(tester, 'stats');
@@ -67,7 +67,7 @@ void main() {
   testWidgets('统计请求失败后可重试', (tester) async {
     final harness = AppWidgetHarness();
     harness.api.statsOverviewError = StateError('offline');
-    await tester.pumpWidget(MathApp(repository: harness.repository));
+    await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
     await openZhiyueSection(tester, 'stats');
 

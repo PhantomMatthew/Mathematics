@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/graph/knowledge_graph.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
+import 'package:exercitare/core/graph/knowledge_graph.dart';
+import 'package:exercitare/core/models/catalog.dart';
 
 KnowledgePoint _kp(int id, {int? level = 3, int? parent, int? subject = 1}) =>
     KnowledgePoint(

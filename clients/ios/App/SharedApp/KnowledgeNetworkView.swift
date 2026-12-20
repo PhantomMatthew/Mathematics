@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 知识点网络图：level-3 知识点为节点，PREREQUISITE/RELATED/EXTENDS 为边。
 /// 布局在 Swift 包内后台线程计算（KnowledgeGraphLayout）；节点数超过上限时要求选章节或聚焦。

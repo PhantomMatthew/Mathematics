@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// macOS 桌面独有交互（ARCHITECTURE.md §4.4）：
-/// 菜单命令与快捷键 / 错题详情独立窗口（场景接线见 MistakeAppMac）/
+/// 菜单命令与快捷键 / 错题详情独立窗口（场景接线见 ExercitareMac）/
 /// 菜单栏常驻 / 全局快捷键 / 关闭窗口不退出。
 
 // MARK: - 窗口关闭行为

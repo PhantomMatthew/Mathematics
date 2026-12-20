@@ -1,16 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/features/notebook/notebook_workspace.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/upload/pending_upload.dart';
-import 'package:math_mistakes/data/db/local_store.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/mistakes/mistake_form_dialog.dart';
-import 'package:math_mistakes/features/mistakes/mistake_tags_dialog.dart';
-import 'package:math_mistakes/features/mistakes/pending_upload_status.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
-import 'package:math_mistakes/shared/math_formula.dart';
+import 'package:exercitare/features/notebook/notebook_workspace.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/upload/pending_upload.dart';
+import 'package:exercitare/data/db/local_store.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/mistakes/mistake_form_dialog.dart';
+import 'package:exercitare/features/mistakes/mistake_tags_dialog.dart';
+import 'package:exercitare/features/mistakes/pending_upload_status.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
+import 'package:exercitare/shared/math_formula.dart';
 
 class MistakeDetailPage extends StatefulWidget {
   const MistakeDetailPage({
@@ -38,8 +40,10 @@ class _MistakeDetailPageState extends State<MistakeDetailPage> {
   late Mistake _mistake;
   PendingUpload? _pending;
   AppRepository? _repository;
+  StreamSubscription<Mistake>? _recognitionSubscription;
   int _loadedRevision = -1;
   int _loadGeneration = 0;
+  int _mistakeLoadGeneration = 0;
   List<LocalSnapshot> _snapshots = const [];
   bool _loadingSnapshots = true;
   Object? _snapshotError;
@@ -56,14 +60,29 @@ class _MistakeDetailPageState extends State<MistakeDetailPage> {
     super.didChangeDependencies();
     final repository = AppScope.repositoryOf(context);
     final revision = AppScope.controllerOf(context).dataRevision;
+    if (_repository != repository) {
+      _recognitionSubscription?.cancel();
+      _recognitionSubscription = repository.recognitionChanges.listen(
+        _onRecognitionResult,
+      );
+    }
     if (_repository != repository || _loadedRevision != revision) {
       _repository = repository;
       _loadedRevision = revision;
       _loadSnapshots();
       if (_pending != null) {
         _refreshPending();
+      } else {
+        _refreshMistake();
       }
     }
+  }
+
+  @override
+  void dispose() {
+    _mistakeLoadGeneration += 1;
+    _recognitionSubscription?.cancel();
+    super.dispose();
   }
 
   @override
@@ -239,6 +258,35 @@ class _MistakeDetailPageState extends State<MistakeDetailPage> {
         ],
       ),
     );
+  }
+
+  void _onRecognitionResult(Mistake result) {
+    if (!mounted || result.id != _mistake.id) {
+      return;
+    }
+    _mistakeLoadGeneration += 1;
+    setState(() {
+      _pending = null;
+      _mistake = result;
+    });
+  }
+
+  Future<void> _refreshMistake() async {
+    final repository = _repository;
+    if (repository == null) {
+      return;
+    }
+    final generation = ++_mistakeLoadGeneration;
+    final items = await repository.fetchMistakes();
+    if (!mounted || generation != _mistakeLoadGeneration) {
+      return;
+    }
+    for (final item in items) {
+      if (item.mistake.id == _mistake.id) {
+        setState(() => _mistake = item.mistake);
+        return;
+      }
+    }
   }
 
   Future<void> _refreshPending() async {

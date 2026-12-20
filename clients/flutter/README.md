@@ -1,6 +1,7 @@
-# 数学错题 Flutter 客户端
+# Exercitare Flutter 客户端
 
 `clients/flutter/` 是独立于现有 Swift、Kotlin 实现的并行跨平台客户端，目标平台为 iOS、Android、macOS、Windows 和 Linux。它直接复用仓库的 REST 契约、同步协议和复习算法测试规格，不与原生客户端共享端内代码。
+应用英文名统一为 **Exercitare**，Dart package 为 `exercitare`；首次启动会把旧 `math_mistakes.db` 及 WAL/SHM 文件复制到 `exercitare.db`，保留旧文件作为回退。
 
 ## 当前功能
 
@@ -9,7 +10,7 @@
 - 错题离线新建、编辑和删除，Drift/SQLite 本地库作为界面数据源；完整详情、题干 LaTeX/我的答案、知识点与标签关联编辑。
 - 自定义标签增删改与系统预置只读、本地题干/解析搜索及学科/知识点/标签/掌握度组合筛选。
 - 冲突前历史版本只读展示；死信 mutation 失败原因持久化、显式重试与丢弃（v1→v2 数据库迁移保留旧数据）。
-- 移动端拍照/相册与桌面文件选择，图片解码校验、缩放和压缩；STS 上传、OCR 轮询、确认编辑与放弃。图片上传和识别需要联网，不宣称支持离线图片上传。
+- 移动端拍照/相册与桌面文件选择，图片解码校验、缩放和压缩；STS 上传、最长 5 分钟 OCR 等待、完成事件自动刷新题干/答案/解析、确认编辑与放弃。图片上传和识别需要联网，不宣称支持离线图片上传。
 - MANUAL/KP/SMART 在线组卷、逐题计时与倒计时交卷、LLM 判分中状态、成绩单、转错题与题目举报；practice_data 四类实体本地只读缓存。
 - `user_data`、`review_data`、`practice_data`、`catalog` 增量 push/pull，本地变更防抖同步及应用恢复前台时补同步；跨 isolate 同步通过 SQLite 租约锁互斥，登出取消并等待旧同步收尾。
 - 今日复习队列、本地 SM-2 简化版评分、复习记录离线保存并上行。
@@ -29,7 +30,11 @@ Firebase 配置属于部署输入：Android 将 `google-services.json` 放到 `a
 
 首页通过现有 `AppRepository` 读取个人资料、统计、到期复习、错题和薄弱知识点，不使用独立演示数据。首页提问会预填到本人 AI 引导页；仍需选择授权来源、预览完整外发内容并明确确认。各业务页复用既有离线库、同步、OCR、练习、家庭授权与导出实现。图片录入在嵌入外壳保存、放弃或离线排队完成后返回错题列表。
 
-本批验证：`flutter analyze --no-pub` 无问题，353 项单元/Widget 测试通过、1 项跳过。Flutter 3.47.8 Linux x86_64 Release 构建通过，并在 Xvfb + GNOME Keyring 环境运行 15 秒且无 Flutter 框架错误。iOS 模拟器与 macOS debug 构建此前通过。Android debug 构建目前被 `flutter_tts 4.2.5` 的上游 AGP 9 兼容问题阻断：插件仍应用旧 `kotlin-android` 插件；详见 `https://github.com/dlutton/flutter_tts/issues/645`。未通过关闭 AGP built-in Kotlin 或移除朗读功能绕过。
+资料库新增教材页，支持 PDF、Markdown、TXT 及常见图片导入、阅读、检索、删除与重启恢复；
+原文件和提取文字保存在应用支持目录。Apple 使用 PDFKit / Vision，Android 使用 PDFBox / ML Kit；
+Windows / Linux 使用系统 `pdftotext` 与 `tesseract`（含 `chi_sim` 语言包），OCR 不可用时仍保留原图阅读。
+
+本批验证：`flutter analyze --no-pub` 无问题，354 项单元/Widget 测试通过、1 项跳过。Flutter 3.47.8 Linux x86_64 Release 构建通过，并在 Xvfb + GNOME Keyring 环境运行 15 秒且无 Flutter 框架错误。iOS 模拟器与 macOS debug 构建此前通过。Android debug 构建目前被 `flutter_tts 4.2.5` 的上游 AGP 9 兼容问题阻断：插件仍应用旧 `kotlin-android` 插件；详见 `https://github.com/dlutton/flutter_tts/issues/645`。未通过关闭 AGP built-in Kotlin 或移除朗读功能绕过。
 
 ## 环境要求
 
@@ -138,7 +143,7 @@ flutter config --jdk-dir="<jdk-17-home>"
 练习成绩通过 REST 可选字段 `grading_comment` 展示纯文本「判分反馈」，仅在套卷 FINISHED 且该题已判分时显示；
 旧响应缺省兼容，反馈不依赖同步下发。
 
-当前实测基线：格式和静态分析无问题，353 项单元/Widget 测试通过、1 项跳过；devstack 八步冒烟此前全绿，iOS 模拟器与 macOS 构建此前通过，Flutter 3.47.8 Linux x86_64 Release 构建及启动检查通过。Android 当前构建阻断见「知阅 · 学而时习界面」一节。
+当前实测基线：格式和静态分析无问题，354 项单元/Widget 测试通过、1 项跳过；devstack 八步冒烟此前全绿，iOS 模拟器与 macOS 构建此前通过，Flutter 3.47.8 Linux x86_64 Release 构建及启动检查通过。Android 当前构建阻断见「知阅 · 学而时习界面」一节。
 
 Android 构建仍会显示 Firebase Core、Workmanager 的旧 KGP 迁移警告，以及 NDK 27 与插件建议 NDK 28.2 的版本提示；本次未因此扩大依赖或 NDK 升级。后续 Flutter/AGP 大版本升级前需处理相关兼容警告。
 

@@ -12,11 +12,11 @@
 }
 
 # 本项目模型/请求响应类的生成序列化器
--keep,includedescriptorclasses class com.mathmistake.shared.**$$serializer { *; }
--keepclassmembers class com.mathmistake.shared.** {
+-keep,includedescriptorclasses class com.exercitare.shared.**$$serializer { *; }
+-keepclassmembers class com.exercitare.shared.** {
     *** Companion;
 }
--keepclasseswithmembers class com.mathmistake.shared.** {
+-keepclasseswithmembers class com.exercitare.shared.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
@@ -31,7 +31,7 @@
 
 # ---------- SQLDelight ----------
 # 驱动无反射入口；保守保留生成的数据库类与查询模型
--keep class com.mathmistake.shared.db.** { *; }
+-keep class com.exercitare.shared.db.** { *; }
 -dontwarn app.cash.sqldelight.**
 
 # ---------- androidx.security / tink（EncryptedSharedPreferences 依赖） ----------

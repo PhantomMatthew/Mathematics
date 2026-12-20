@@ -1,5 +1,5 @@
 import Foundation
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 预览与开发用的 mock 服务（Xcode Preview 注入，不触网）。
 enum MockServices {
@@ -168,7 +168,7 @@ enum MockServices {
         func unregister(deviceID: UUID, platform: PushPlatform) async throws {}
     }
 
-    /// 标签 mock：内存维护列表（两条系统预置 + 一条自定义），增/改/删即时反映；
+    /// 标签 mock：内存维护列表（三条系统预置 + 一条自定义），增/改/删即时反映；
     /// 系统预置拒绝改/删（对齐 store 层约束）
     final class Tags: TagService, @unchecked Sendable {
         static let sampleTags: [Tag] = [
@@ -176,8 +176,10 @@ enum MockServices {
                 name: "粗心大意", type: "CAUSE", sortOrder: 0, isSystem: true),
             Tag(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000a2")!,
                 name: "概念不清", type: "CAUSE", sortOrder: 1, isSystem: true),
+            Tag(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000a3")!,
+                name: "竞赛", type: "CUSTOM", sortOrder: 2, isSystem: true),
             Tag(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000b1")!,
-                name: "期中复习", type: "CUSTOM", sortOrder: 2, isSystem: false),
+                name: "期中复习", type: "CUSTOM", sortOrder: 3, isSystem: false),
         ]
 
         private var items: [Tag] = Tags.sampleTags
@@ -535,10 +537,16 @@ enum MockServices {
         ]
         private var pollCounts: [UUID: Int] = [:]
         private(set) var lastFilters: ExportFilters?
+        private(set) var lastIncludeAnswers: Bool?
+        private(set) var lastShuffle: Bool?
+        private(set) var lastQuestionLimit: Int?
 
-        func create(type: ExportType, filters: ExportFilters?, includeAnswers: Bool, shuffle: Bool) async throws -> CreateExportResult {
+        func create(type: ExportType, filters: ExportFilters?, includeAnswers: Bool, shuffle: Bool, questionLimit: Int?) async throws -> CreateExportResult {
             try await Task.sleep(nanoseconds: 200_000_000)
             lastFilters = filters
+            lastIncludeAnswers = includeAnswers
+            lastShuffle = shuffle
+            lastQuestionLimit = questionLimit
             let job = ExportJob(id: UUID(), type: type, status: .pending, createdAt: Date())
             jobs.insert(job, at: 0)
             pollCounts[job.id] = 0

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/features/family/family_workspace.dart';
-import 'package:math_mistakes/features/notebook/notebook_workspace.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/classes/class_home_page.dart';
-import 'package:math_mistakes/features/settings/curriculum_page.dart';
-import 'package:math_mistakes/features/settings/notification_preferences_page.dart';
-import 'package:math_mistakes/features/settings/profile_page.dart';
-import 'package:math_mistakes/shared/user_avatar.dart';
-import 'package:math_mistakes/features/settings/dead_mutations_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/features/family/family_workspace.dart';
+import 'package:exercitare/features/notebook/notebook_workspace.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/classes/class_home_page.dart';
+import 'package:exercitare/features/settings/curriculum_page.dart';
+import 'package:exercitare/features/settings/notification_preferences_page.dart';
+import 'package:exercitare/features/settings/profile_page.dart';
+import 'package:exercitare/shared/user_avatar.dart';
+import 'package:exercitare/features/settings/dead_mutations_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key, this.embedded = false});

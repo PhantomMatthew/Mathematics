@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/knowledge.dart';
-import 'package:math_mistakes/data/repository/knowledge_repository.dart';
-import 'package:math_mistakes/features/knowledge/knowledge_point_detail_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/knowledge.dart';
+import 'package:exercitare/data/repository/knowledge_repository.dart';
+import 'package:exercitare/features/knowledge/knowledge_point_detail_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class KnowledgeDiagnosisPage extends StatefulWidget {
   const KnowledgeDiagnosisPage({super.key, required this.pointId});

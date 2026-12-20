@@ -3,11 +3,11 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/capture/image_capture_service.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/capture/image_capture_service.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 import '../test_doubles.dart';
 
@@ -138,7 +138,7 @@ void main() {
     final capture = FakeImageCaptureService()
       ..results.addAll([testCapturedImage(), testCapturedImage()]);
     await tester.pumpWidget(
-      MathApp(repository: harness.repository, imageCaptureService: capture),
+      ExercitareApp(repository: harness.repository, imageCaptureService: capture),
     );
     await tester.pumpAndSettle();
     await openZhiyueSection(tester, 'settings');

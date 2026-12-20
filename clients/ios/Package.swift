@@ -3,7 +3,7 @@ import PackageDescription
 
 // 错题整理 App —— iOS / macOS 客户端核心库
 //
-// MistakeClientCore 是跨平台（iOS + macOS）的核心层：
+// ExercitareClientCore 是跨平台（iOS + macOS）的核心层：
 //   Models / ReviewEngine（复习算法）/ APIClient（REST）/ SyncEngine（同步状态机）
 //   / GRDBLocalStore（SQLite 持久化）/ AuthSession（Keychain token + 刷新）
 // 唯一第三方依赖：GRDB.swift（SQLite 封装）。
@@ -11,13 +11,13 @@ import PackageDescription
 // 本地存储选型说明：正式实现采用 GRDB（SQLite，schema 与四端一致，见 ARCHITECTURE.md §4.4），
 // CoreData 不利于跨端 schema 对齐，不推荐。LocalStore 协议仍可注入内存实现用于测试。
 let package = Package(
-    name: "MistakeClient",
+    name: "ExercitareClient",
     platforms: [
         .iOS(.v16),
         .macOS(.v13),
     ],
     products: [
-        .library(name: "MistakeClientCore", targets: ["MistakeClientCore"]),
+        .library(name: "ExercitareClientCore", targets: ["ExercitareClientCore"]),
     ],
     dependencies: [
         // GRDB：SQLite 本地库（SSOT，SYNC_PROTOCOL.md §1）。最新稳定版 7.9.0。
@@ -25,20 +25,20 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "MistakeClientCore",
+            name: "ExercitareClientCore",
             dependencies: [
                 .product(name: "GRDB", package: "GRDB.swift"),
             ],
-            path: "Sources/MistakeClientCore"
+            path: "Sources/ExercitareClientCore"
         ),
         .testTarget(
-            name: "MistakeClientCoreTests",
+            name: "ExercitareClientCoreTests",
             dependencies: [
-                "MistakeClientCore",
+                "ExercitareClientCore",
                 // GRDBLocalStore 用例直接查 sqlite 验证落库结果
                 .product(name: "GRDB", package: "GRDB.swift"),
             ],
-            path: "Tests/MistakeClientCoreTests",
+            path: "Tests/ExercitareClientCoreTests",
             // 跨端一致性测试用例（spec v1.0），与仓库根 review_algorithm_test_cases.json 保持一致。
             // 规则变更必须先改仓库根的 JSON 并 bump spec_version，再同步此副本。
             resources: [.copy("Resources/review_algorithm_test_cases.json")]

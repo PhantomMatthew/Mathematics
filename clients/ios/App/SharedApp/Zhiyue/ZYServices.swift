@@ -50,6 +50,15 @@ enum ZYFiles {
         p.allowedContentTypes = types
         return p.runModal() == .OK ? p.urls : []
     }
+
+    static func pickFolder() -> URL? {
+        let p = NSOpenPanel()
+        p.canChooseDirectories = true
+        p.canChooseFiles = false
+        p.allowsMultipleSelection = false
+        p.prompt = "扫描文件夹"
+        return p.runModal() == .OK ? p.url : nil
+    }
     #endif
 
     static func save(suggestedName: String, type: UTType, data: Data) -> Bool {
@@ -105,9 +114,17 @@ extension ZYStore {
 
     func pickLibraryFiles() {
         #if os(macOS)
-        importFiles(ZYFiles.pickFiles(multiple: true, types: [.pdf, .image, .plainText, .data]))
+        importFiles(ZYFiles.pickFiles(multiple: true, types: ZYLibraryTextExtractor.supportedContentTypes))
         #else
         fileRequest = .library
+        #endif
+    }
+
+    func pickTextbooks() {
+        #if os(macOS)
+        importFiles(ZYFiles.pickFiles(multiple: true, types: ZYLibraryTextExtractor.supportedContentTypes), asTextbook: true)
+        #else
+        fileRequest = .textbook
         #endif
     }
 
@@ -119,6 +136,10 @@ extension ZYStore {
         case .failure:
             toast("没有读到所选文件")
         case .success(let urls):
+            if request == .library || request == .textbook {
+                importFiles(urls, asTextbook: request == .textbook)
+                return
+            }
             for url in urls {
                 let scoped = url.startAccessingSecurityScopedResource()
                 defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -128,8 +149,8 @@ extension ZYStore {
                     user.image = image
                     touch()
                     toast("头像已更新")
-                case .library:
-                    importFiles([url])
+                case .library, .textbook:
+                    break
                 case .backup:
                     guard let data = try? Data(contentsOf: url) else { continue }
                     let (backup, error) = decodeBackup(data)
@@ -138,6 +159,8 @@ extension ZYStore {
                 case .capture:
                     guard let data = try? Data(contentsOf: url) else { continue }
                     liveCapture(photo: data, name: url.deletingPathExtension().lastPathComponent)
+                case .captureFolder:
+                    liveCaptureFolder(url)
                 }
             }
         }

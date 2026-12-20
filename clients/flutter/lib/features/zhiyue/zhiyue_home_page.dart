@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/stats.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/knowledge/knowledge_point_detail_page.dart';
+import 'package:exercitare/core/models/stats.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/knowledge/knowledge_point_detail_page.dart';
 import 'zhiyue_section.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 import 'zhiyue_shell_widgets.dart';
 import 'zhiyue_theme.dart';
 

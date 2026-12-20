@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/export.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/export.dart';
 
 import '../test_doubles.dart';
 import 'pdf_fixture.dart';
@@ -63,7 +63,7 @@ void main() {
     };
     final opened = <Uri>[];
     await tester.pumpWidget(
-      MathApp(
+      ExercitareApp(
         repository: harness.repository,
         pdfPreviewServices: FakePdfPreviewServices(),
         exportLinkOpener: (uri) async {
@@ -114,7 +114,7 @@ void main() {
     );
     var openCalls = 0;
     await tester.pumpWidget(
-      MathApp(
+      ExercitareApp(
         repository: harness.repository,
         exportLinkOpener: (_) async {
           openCalls += 1;
@@ -132,7 +132,7 @@ void main() {
 }
 
 Future<void> _pumpApp(WidgetTester tester, AppWidgetHarness harness) async {
-  await tester.pumpWidget(MathApp(repository: harness.repository));
+  await tester.pumpWidget(ExercitareApp(repository: harness.repository));
   await tester.pumpAndSettle();
 }
 

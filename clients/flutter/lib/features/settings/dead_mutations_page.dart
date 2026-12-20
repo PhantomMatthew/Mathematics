@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/data/db/local_store.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/data/db/local_store.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class DeadMutationsPage extends StatefulWidget {
   const DeadMutationsPage({super.key});

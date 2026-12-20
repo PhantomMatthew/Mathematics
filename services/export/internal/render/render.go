@@ -57,6 +57,9 @@ func HTML(jobType exportv1.ExportType, mistakes []*mistakev1.Mistake) string {
 	b.WriteString("\n</head>\n<body>\n<h1>")
 	b.WriteString(html.EscapeString(title))
 	b.WriteString("</h1>\n")
+	if jobType == exportv1.ExportType_RETEST_PAPER {
+		b.WriteString("<p class=\"meta\">姓名：____________　班级：________　日期：____________</p>\n")
+	}
 	fmt.Fprintf(&b, "<p class=\"meta\">共 %d 题</p>\n", len(mistakes))
 
 	for i, m := range mistakes {
@@ -111,6 +114,9 @@ func PDF(jobType exportv1.ExportType, mistakes []*mistakev1.Mistake, fontPath st
 	pdf.SetFont("cjk", "", 18)
 	pdf.MultiCell(0, 12, title, "", "C", false)
 	pdf.SetFont("cjk", "", 10)
+	if jobType == exportv1.ExportType_RETEST_PAPER {
+		pdf.MultiCell(0, 7, "姓名：____________　班级：________　日期：____________", "", "C", false)
+	}
 	pdf.MultiCell(0, 8, fmt.Sprintf("共 %d 题", len(mistakes)), "", "C", false)
 	pdf.Ln(2)
 

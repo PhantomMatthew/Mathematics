@@ -4,6 +4,7 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
+		<string>com.phantommatthew.exercitare.sync</string>
 		<string>com.phantommatthew.mistake.sync</string>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
@@ -17,15 +18,15 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>MistakeApp</string>
+	<string>Exercitare</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
-	<key>MistakeAPIBaseURL</key>
-	<string>$(MISTAKE_API_BASE_URL)</string>
+	<key>ExercitareAPIBaseURL</key>
+	<string>$(EXERCITARE_API_BASE_URL)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>拍摄错题照片用于识别与整理</string>
 	<key>UIBackgroundModes</key>

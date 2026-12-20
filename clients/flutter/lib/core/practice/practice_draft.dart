@@ -1,4 +1,4 @@
-import 'package:math_mistakes/core/models/practice.dart';
+import 'package:exercitare/core/models/practice.dart';
 
 class PracticeDraft {
   PracticeDraft({

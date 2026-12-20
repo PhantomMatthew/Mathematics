@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/curriculum.dart';
-import 'package:math_mistakes/data/repository/knowledge_repository.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/curriculum.dart';
+import 'package:exercitare/data/repository/knowledge_repository.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class CurriculumPage extends StatefulWidget {
   const CurriculumPage({super.key});

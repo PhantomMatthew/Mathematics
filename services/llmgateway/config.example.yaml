@@ -43,6 +43,41 @@ providers:
         input_price_micro_per_1k: 50       # 以官网最新价为准
         output_price_micro_per_1k: 0       # embedding 无 output tokens
 
+  # Kimi / GLM 文本模型：按需取消注释，并把下方 routes 的 provider/model 改为对应值。
+  # 两家均不参与 embed 路由；价格请在启用时按官网补充，避免计量误报为零。
+  # kimi:
+  #   type: openai_compatible
+  #   base_url: https://api.moonshot.cn/v1
+  #   api_key: ${MOONSHOT_API_KEY}        # 也支持在 OCR 中使用 KIMI_API_KEY 别名
+  #   supports_json_schema: false          # 使用 prompt + JSON 校验，兼容更多模型
+  #   supports_embeddings: false
+  #   omit_temperature: true               # K3/K3.1 Pro 固定 temperature，不能显式下发
+  #   models:
+  #     - id: k3.1-pro-highspeed
+  #       context_window: 1000000
+  #       supports_structured_output: false
+  # kimi_coding:                            # Kimi Coding Plan，Key 与开放平台 API 独立
+  #   type: openai_compatible
+  #   base_url: https://api.kimi.com/coding/v1
+  #   api_key: ${KIMI_CODING_API_KEY}
+  #   supports_json_schema: false
+  #   supports_embeddings: false
+  #   omit_temperature: true
+  #   models:
+  #     - id: k3.1-pro-highspeed                     # Coding Plan 模型 ID；也可改用 kimi-for-coding
+  #       context_window: 1048576           # 实际上限取决于会员档位
+  #       supports_structured_output: false
+  # glm:
+  #   type: openai_compatible
+  #   base_url: https://open.bigmodel.cn/api/paas/v4
+  #   api_key: ${GLM_API_KEY}              # 也支持在 OCR 中使用 ZAI_API_KEY 别名
+  #   supports_json_schema: false
+  #   supports_embeddings: false
+  #   models:
+  #     - id: glm-5.4
+  #       context_window: 1000000
+  #       supports_structured_output: false
+
 # 交叉验证硬约束：verify_answer 的 provider 必须与生成方错开，
 # 由调用方传 exclude_provider + 此处路由错配双重保证（ARCHITECTURE.md §9.2）
 routes:

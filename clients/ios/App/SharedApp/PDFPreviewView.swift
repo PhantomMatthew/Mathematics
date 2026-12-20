@@ -1,7 +1,7 @@
 import SwiftUI
 import PDFKit
 import UniformTypeIdentifiers
-import MistakeClientCore
+import ExercitareClientCore
 #if os(iOS)
 import UIKit
 #else

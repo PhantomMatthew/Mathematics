@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:math_mistakes/core/upload/connectivity_monitor.dart';
+import 'package:exercitare/core/upload/connectivity_monitor.dart';
 
 /// Drives the upload queue: reacts to enqueue/retry kicks, connectivity
 /// returning, app foreground, and wakes up when a backoff delay elapses.

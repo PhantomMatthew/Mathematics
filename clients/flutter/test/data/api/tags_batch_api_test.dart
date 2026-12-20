@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/data/api/api_client.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/repository/tag_rules.dart';
+import 'package:exercitare/data/api/api_client.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/repository/tag_rules.dart';
 
 import 'stub_http_client_adapter.dart';
 

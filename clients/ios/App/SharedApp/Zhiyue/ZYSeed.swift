@@ -24,7 +24,7 @@ enum ZYSeed {
 
     static let tags: [ZYTag] = [
         ZYTag(id: "tg1", name: "易错"), ZYTag(id: "tg2", name: "期中"), ZYTag(id: "tg3", name: "单元测验"),
-        ZYTag(id: "tg4", name: "作业"), ZYTag(id: "tg5", name: "压轴")
+        ZYTag(id: "tg4", name: "作业"), ZYTag(id: "tg5", name: "压轴"), ZYTag(id: "tg6", name: "竞赛")
     ]
 
     static let causes = ["概念不清", "计算错误", "审题失误", "方法不当", "粗心"]

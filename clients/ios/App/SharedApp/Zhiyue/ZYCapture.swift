@@ -4,11 +4,22 @@ import SwiftUI
 
 struct ZYCapturePage: View {
     @EnvironmentObject private var s: ZYStore
+    @State private var showHistory = false
 
     var body: some View {
         ZYScroll {
             VStack(alignment: .leading, spacing: 18) {
-                steps
+                ZYAdaptiveStack {
+                    steps
+                    Button {
+                        showHistory = true
+                    } label: {
+                        Label("录入历史\(s.captureHistory.isEmpty ? "" : " \(s.captureHistory.count)")", systemImage: "clock.arrow.circlepath")
+                            .font(ZY.font(13, .semibold))
+                    }
+                    .buttonStyle(.zy)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                }
                 switch s.cap.step {
                 case 1: sources
                 case 3: finished
@@ -16,7 +27,16 @@ struct ZYCapturePage: View {
                 }
             }
         }
-        .onDisappear { if s.cap.step == 2 { s.resetCapture() } }
+        .onDisappear { if Self.shouldResetCapture(s.cap) { s.resetCapture() } }
+        .sheet(isPresented: $showHistory) {
+            ZYCaptureHistoryView()
+                .environmentObject(s)
+                .frame(minWidth: 320, idealWidth: 680, minHeight: 420)
+        }
+    }
+
+    static func shouldResetCapture(_ capture: ZYCapture) -> Bool {
+        capture.step == 2 && capture.mode != .folder
     }
 
     private var steps: some View {
@@ -42,10 +62,13 @@ struct ZYCapturePage: View {
         VStack(alignment: .leading, spacing: 14) {
             ZYAdaptiveStack {
                 card("camera", "拍照或导入图片", "识别单道题目，自动提取题干和公式", s.isLive ? "选择照片" : "使用示例照片", .photo)
+                if s.isLive {
+                    card("folder", "文件夹批量导入", "扫描全部图片，按画圈、打叉或红笔批改筛选", "设置筛选条件", .folder)
+                }
                 card("viewfinder", "整页试卷", "检测题目区域，一次导入多道题", "使用示例试卷", .page)
                 card("keyboard", "手动录入", "直接输入题干、答案和解析", "开始输入", .manual)
             }
-            Text(verbatim: s.isLive ? "照片会上传到后端识别；开发环境的识别模型是模拟的，请对照照片校对题干和答案。整页试卷导入暂未接入。"
+            Text(verbatim: s.isLive ? "照片会上传到后端识别；请对照照片校对题干、答案和解析。文件夹批量导入保留单题照片，多题照片按所选批改标记筛选。"
                  : "演示原型使用内置的示例图片，识别结果为示例数据；正式版本通过相机、相册或拖入图片录入。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
         }
     }
@@ -72,6 +95,8 @@ struct ZYCapturePage: View {
         switch s.cap.mode {
         case .manual:
             ZYCaptureFormView().frame(maxWidth: 720, alignment: .leading).zyCard(padding: 24)
+        case .folder:
+            ZYBatchCaptureView()
         case .photo:
             ZYAdaptiveStack {
                 VStack(spacing: 8) {
@@ -85,7 +110,7 @@ struct ZYCapturePage: View {
                 }
                 .frame(maxWidth: .infinity).zyCard()
                 Group {
-                    if s.cap.progress < 100 { waiting("正在识别题干与公式…") } else { ZYCaptureFormView() }
+                    if s.cap.progress < 100 { waiting("正在识别题干、答案和解析…") } else { ZYCaptureFormView() }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).zyCard()
             }
@@ -108,7 +133,7 @@ struct ZYCapturePage: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(verbatim: text).font(ZY.font(15, .semibold))
             ZYBar(value: s.cap.progress / 100, height: 6)
-            Text(verbatim: s.isLive ? "照片会上传到后端识别，需要几秒" : "演示：识别结果为示例数据").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+            Text(verbatim: s.isLive ? "识别可能需要几分钟，完成后会自动显示题干、答案和解析，请勿重复上传" : "演示：识别结果为示例数据").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
         }
         .frame(maxWidth: .infinity, minHeight: 200, alignment: .center)
     }
@@ -164,6 +189,123 @@ struct ZYCapturePage: View {
         }
         .padding(.vertical, 38).padding(.horizontal, 30)
         .frame(maxWidth: 620).zyCard(padding: 0).frame(maxWidth: .infinity).padding(.top, 20)
+    }
+}
+
+struct ZYCaptureHistoryView: View {
+    @EnvironmentObject private var s: ZYStore
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if s.captureHistory.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "clock.arrow.circlepath").font(.system(size: 34)).foregroundStyle(ZY.sub)
+                        Text(verbatim: "还没有录入记录").font(ZY.font(17, .semibold))
+                        Text(verbatim: "拍照、手动录入和文件夹批量导入的结果会显示在这里。")
+                            .font(ZY.font(13)).foregroundStyle(ZY.sub).multilineTextAlignment(.center)
+                    }
+                    .padding(30)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List(s.captureHistory) { entry in
+                        row(entry)
+                            .listRowInsets(EdgeInsets(top: 7, leading: 16, bottom: 7, trailing: 16))
+                            .listRowSeparator(.hidden)
+                    }
+                    .listStyle(.plain)
+                }
+            }
+            .navigationTitle("录入历史")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func row(_ entry: ZYCaptureHistoryEntry) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: entry.mode == .folder ? "folder" : (entry.mode == .manual ? "keyboard" : "photo"))
+                    .font(.system(size: 20)).foregroundStyle(ZY.blueDark)
+                    .frame(width: 42, height: 42)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ZY.blueSoft))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: entry.title).font(ZY.font(15, .semibold)).lineLimit(2)
+                    Text(verbatim: entry.createdAt.formatted(date: .abbreviated, time: .shortened))
+                        .font(ZY.font(11.5)).foregroundStyle(ZY.sub)
+                }
+                Spacer(minLength: 4)
+                Text(verbatim: statusLabel(entry.status))
+                    .font(ZY.font(11.5, .medium)).foregroundStyle(statusColor(entry.status))
+            }
+            Text(verbatim: summary(entry)).font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+            if let failure = entry.failure, !failure.isEmpty {
+                Text(verbatim: failure).font(ZY.font(12)).foregroundStyle(ZY.pinkInk)
+            }
+            HStack(spacing: 10) {
+                if entry.canRetry {
+                    Button(retryLabel(entry)) {
+                        dismiss()
+                        s.go(.capture)
+                        s.retryCaptureHistory(entry.id)
+                    }
+                    .buttonStyle(.zy(.primary))
+                }
+                if let saved = entry.savedIDs.first {
+                    Button("查看错题") {
+                        dismiss()
+                        s.openMistake(saved)
+                    }
+                    .buttonStyle(.zy)
+                }
+            }
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ZY.field))
+    }
+
+    private func summary(_ entry: ZYCaptureHistoryEntry) -> String {
+        if entry.mode == .folder {
+            return "共 \(entry.total) 题 · 已保存 \(entry.savedIDs.count) · 未成功 \(entry.failedCount)"
+        }
+        if !entry.savedIDs.isEmpty { return "已保存 1 道错题" }
+        switch entry.status {
+        case .processing: return "正在识别或保存"
+        case .awaitingImport: return "识别完成，等待校对保存"
+        case .completed: return "已完成"
+        case .partial, .failed: return "没有导入成功，可以重新导入"
+        case .cancelled: return "本次录入已取消，可以重新开始"
+        }
+    }
+
+    private func retryLabel(_ entry: ZYCaptureHistoryEntry) -> String {
+        if entry.status == .awaitingImport { return "继续校对" }
+        if entry.mode == .folder && !entry.savedIDs.isEmpty { return "重试未成功项" }
+        return entry.mode == .folder ? "继续导入" : "重新导入"
+    }
+
+    private func statusLabel(_ status: ZYCaptureHistoryEntry.Status) -> String {
+        switch status {
+        case .processing: "处理中"
+        case .awaitingImport: "待导入"
+        case .completed: "已完成"
+        case .partial: "部分成功"
+        case .failed: "未成功"
+        case .cancelled: "已取消"
+        }
+    }
+
+    private func statusColor(_ status: ZYCaptureHistoryEntry.Status) -> Color {
+        switch status {
+        case .completed: ZY.greenInk
+        case .failed: ZY.pinkInk
+        case .processing, .awaitingImport, .partial: ZY.blueDark
+        case .cancelled: ZY.sub
+        }
     }
 }
 

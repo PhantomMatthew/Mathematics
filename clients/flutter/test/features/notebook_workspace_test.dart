@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/features/notebook/notebook_workspace.dart';
+import 'package:exercitare/features/notebook/notebook_workspace.dart';
 
 void main() {
   testWidgets(

@@ -27,7 +27,7 @@ const DB = {
   edges: [['kp1', 'kp2'], ['kp1', 'kp11'], ['kp2', 'kp3'], ['kp2', 'kp4'], ['kp2', 'kp5'], ['kp2', 'kp7'],
     ['kp3', 'kp12'], ['kp3', 'kp6'], ['kp4', 'kp6'], ['kp5', 'kp8'], ['kp8', 'kp9'], ['kp8', 'kp10']],
 
-  tags: [{ id: 'tg1', name: '易错' }, { id: 'tg2', name: '期中' }, { id: 'tg3', name: '单元测验' }, { id: 'tg4', name: '作业' }, { id: 'tg5', name: '压轴' }],
+  tags: [{ id: 'tg1', name: '易错' }, { id: 'tg2', name: '期中' }, { id: 'tg3', name: '单元测验' }, { id: 'tg4', name: '作业' }, { id: 'tg5', name: '压轴' }, { id: 'tg6', name: '竞赛' }],
   causes: ['概念不清', '计算错误', '审题失误', '方法不当', '粗心'],
 
   mistakes: [

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
+import 'package:exercitare/shared/app_controller.dart';
 import 'family_controller.dart';
 import '../capture/image_capture_page.dart';
 import 'family_coordination.dart';

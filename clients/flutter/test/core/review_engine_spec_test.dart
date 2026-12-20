@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/json_utils.dart';
-import 'package:math_mistakes/core/models/review.dart';
-import 'package:math_mistakes/core/review/review_engine.dart';
+import 'package:exercitare/core/models/json_utils.dart';
+import 'package:exercitare/core/models/review.dart';
+import 'package:exercitare/core/review/review_engine.dart';
 
 void main() {
   final spec = asJsonObject(

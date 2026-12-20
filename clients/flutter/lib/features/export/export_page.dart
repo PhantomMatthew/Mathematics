@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/export.dart';
-import 'package:math_mistakes/data/repository/export_repository.dart';
-import 'package:math_mistakes/features/export/export_create_page.dart';
-import 'package:math_mistakes/features/export/export_link_opener.dart';
-import 'package:math_mistakes/features/export/pdf_preview_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/export.dart';
+import 'package:exercitare/data/repository/export_repository.dart';
+import 'package:exercitare/features/export/export_create_page.dart';
+import 'package:exercitare/features/export/export_link_opener.dart';
+import 'package:exercitare/features/export/pdf_preview_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class ExportPage extends StatefulWidget {
   const ExportPage({super.key, this.embedded = false});

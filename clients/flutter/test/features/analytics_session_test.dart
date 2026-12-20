@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/features/notebook/analytics_page.dart';
-import 'package:math_mistakes/features/notebook/analytics_session.dart';
-import 'package:math_mistakes/features/notebook/material_events.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
+import 'package:exercitare/features/notebook/analytics_page.dart';
+import 'package:exercitare/features/notebook/analytics_session.dart';
+import 'package:exercitare/features/notebook/material_events.dart';
+import 'package:exercitare/data/api/api_models.dart';
 
 void main() {
   group('material event consent and queue', () {

@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 今日复习页：到期队列 + 遮挡答案自评（ARCHITECTURE.md §4.2 Review 模块）。
 ///

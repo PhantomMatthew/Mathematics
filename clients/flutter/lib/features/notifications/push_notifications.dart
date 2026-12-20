@@ -6,9 +6,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/data/repository/production_dependencies.dart';
-import 'package:math_mistakes/features/notifications/push_router.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/data/repository/production_dependencies.dart';
+import 'package:exercitare/features/notifications/push_router.dart';
 
 final FlutterLocalNotificationsPlugin _localNotifications =
     FlutterLocalNotificationsPlugin();

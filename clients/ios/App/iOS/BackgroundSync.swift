@@ -1,7 +1,7 @@
 #if os(iOS)
 import BackgroundTasks
 import Foundation
-import MistakeClientCore
+import ExercitareClientCore
 
 private struct ZYBackgroundRefreshBox: @unchecked Sendable {
     let task: BGAppRefreshTask
@@ -10,10 +10,11 @@ private struct ZYBackgroundRefreshBox: @unchecked Sendable {
 /// iOS 后台同步（SYNC_PROTOCOL.md §9.1：系统后台任务触发时机）。
 enum BackgroundSync {
     /// 与 Info.plist BGTaskSchedulerPermittedIdentifiers 一致
-    static let refreshTaskIdentifier = "com.phantommatthew.mistake.sync"
+    static let refreshTaskIdentifier = "com.phantommatthew.exercitare.sync"
 
     /// 启动时调用一次
     static func register(scheduler: SyncScheduler) {
+        BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: LegacyAppIdentity.refreshTaskIdentifier)
         BGTaskScheduler.shared.register(
             forTaskWithIdentifier: refreshTaskIdentifier,
             using: .main

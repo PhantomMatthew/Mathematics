@@ -39,6 +39,7 @@ message ExportFilters {
 message ExportOptions {
   bool include_answers = 1;
   bool shuffle = 2;
+  optional int32 question_limit = 3;     // 1~500；缺省 = 所选范围内全部题目
 }
 
 message CreateExportRequest {

@@ -1,5 +1,5 @@
 import Foundation
-import MistakeClientCore
+import ExercitareClientCore
 import SwiftUI
 import UniformTypeIdentifiers
 

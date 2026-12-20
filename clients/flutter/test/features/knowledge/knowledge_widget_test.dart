@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/knowledge.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/sync.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/knowledge.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/sync.dart';
 
 import '../test_doubles.dart';
 
@@ -200,7 +200,7 @@ Future<void> _seedKnowledge(AppWidgetHarness harness) async {
 }
 
 Future<void> _pumpApp(WidgetTester tester, AppWidgetHarness harness) async {
-  await tester.pumpWidget(MathApp(repository: harness.repository));
+  await tester.pumpWidget(ExercitareApp(repository: harness.repository));
   await tester.pumpAndSettle();
 }
 

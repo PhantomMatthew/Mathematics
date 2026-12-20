@@ -13,7 +13,7 @@ enum ZYText {
     /// 去掉标记，得到可读的纯文字（用于搜索、提示、朗读）
     static func plain(_ s: String) -> String {
         var out = ""
-        for (i, seg) in s.replacingOccurrences(of: "[[", with: "").replacingOccurrences(of: "]]", with: "")
+        for (i, seg) in ZYLatex.normalize(s).replacingOccurrences(of: "[[", with: "").replacingOccurrences(of: "]]", with: "")
             .components(separatedBy: "$").enumerated() {
             out += i % 2 == 1 ? latexToPlain(seg) : seg
         }
@@ -98,7 +98,7 @@ enum ZYMathRenderer {
 /// 文字与公式拼成一个 Text，自动换行，公式基线与文字对齐。
 @MainActor
 func zyRichText(_ source: String, size: CGFloat = 15, weight: Font.Weight = .regular, color: Color = ZY.ink) -> Text {
-    let cleaned = source.replacingOccurrences(of: "[[", with: "").replacingOccurrences(of: "]]", with: "")
+    let cleaned = ZYLatex.normalize(source).replacingOccurrences(of: "[[", with: "").replacingOccurrences(of: "]]", with: "")
     var parts: [Text] = []
     for (i, seg) in cleaned.components(separatedBy: "$").enumerated() where !seg.isEmpty {
         if i % 2 == 1, let p = ZYMathRenderer.piece(seg, size: size, color: color) {
@@ -169,7 +169,7 @@ func zyAttributed(_ source: String, size: CGFloat, color: Color, highlight: ZYNa
     style.lineSpacing = lineSpacing
     let font = ZYNativeFont.systemFont(ofSize: size)
     var inHighlight = false
-    for chunk in source.replacingOccurrences(of: "]]", with: "[[").components(separatedBy: "[[") {
+    for chunk in ZYLatex.normalize(source).replacingOccurrences(of: "]]", with: "[[").components(separatedBy: "[[") {
         // 每遇到一次 [[ 或 ]] 就翻转高亮状态（`]]` 已统一替换成 `[[`）
         defer { inHighlight.toggle() }
         let hl = inHighlight

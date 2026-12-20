@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 个人资料：加载当前资料，编辑昵称（≤50）与年级（1-12），PATCH /users/me。
 /// 头像依赖 STS 直传 + avatar_url 回填，本期不提供。

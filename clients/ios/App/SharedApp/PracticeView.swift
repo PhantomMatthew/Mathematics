@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 练习页（ARCHITECTURE.md §4.2 Practice 模块：举一反三套卷）。
 ///

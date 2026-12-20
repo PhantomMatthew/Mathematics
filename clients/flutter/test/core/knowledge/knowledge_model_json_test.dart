@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/knowledge/knowledge_tree.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/knowledge.dart';
+import 'package:exercitare/core/knowledge/knowledge_tree.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/knowledge.dart';
 
 void main() {
   test('tree、详情、lineage、diagnosis 按真实 my_stats 契约解码', () {

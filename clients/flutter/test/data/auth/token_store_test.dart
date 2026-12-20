@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/auth.dart';
-import 'package:math_mistakes/data/auth/device_id_store.dart';
-import 'package:math_mistakes/data/auth/token_store.dart';
+import 'package:exercitare/core/models/auth.dart';
+import 'package:exercitare/data/auth/device_id_store.dart';
+import 'package:exercitare/data/auth/token_store.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();

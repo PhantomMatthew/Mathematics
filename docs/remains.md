@@ -1,0 +1,4 @@
+- [x] 在默认标签中加入竞赛（原型、Mock 与真实后端系统标签）
+- [x] 加入导入教材的功能，支持 PDF、Markdown（.md / .markdown）、纯文本（.txt / .text）及 JPG、PNG、HEIC、WebP、GIF、BMP、TIFF 图片；图片教材显示原图并通过系统 OCR 建立索引，教材可阅读、检索并供 AI 导师引用，提取结果与原图本机持久化，扫描版 PDF 需先 OCR
+- [x] 将教材导入、阅读、OCR 索引与本机持久化同步到 Flutter（Windows / Linux / Android / macOS / iOS）和 Kotlin（Android / Desktop），保留各端原有笔记工作区
+- [x] 完成教材库架构修复：账号隔离与登出清理、资源上限、PDF 单页懒加载、并发与备份持久化、错误回滚、OCR 超时取消和显式 AI 段落引用

@@ -13,11 +13,11 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-    namespace = "com.mathmistake.android"
+    namespace = "com.exercitare.android"
     compileSdk = 37 // CMP 1.12 的 androidx.compose 依赖要求 ≥37
 
     defaultConfig {
-        applicationId = "com.mathmistake.android"
+        applicationId = "com.exercitare.android"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

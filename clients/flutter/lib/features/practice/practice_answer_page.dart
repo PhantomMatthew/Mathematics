@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/practice.dart';
-import 'package:math_mistakes/core/practice/practice_draft.dart';
-import 'package:math_mistakes/data/repository/practice_repository.dart';
-import 'package:math_mistakes/features/practice/practice_result_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
-import 'package:math_mistakes/shared/math_formula.dart';
-import 'package:math_mistakes/shared/protected_image.dart';
+import 'package:exercitare/core/models/practice.dart';
+import 'package:exercitare/core/practice/practice_draft.dart';
+import 'package:exercitare/data/repository/practice_repository.dart';
+import 'package:exercitare/features/practice/practice_result_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
+import 'package:exercitare/shared/math_formula.dart';
+import 'package:exercitare/shared/protected_image.dart';
 import 'package:uuid/uuid.dart';
 
 class PracticeAnswerPage extends StatefulWidget {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/features/notifications/background_sync.dart';
+import 'package:exercitare/features/notifications/background_sync.dart';
 
 void main() {
   test('后台同步成功后向系统返回成功', () async {

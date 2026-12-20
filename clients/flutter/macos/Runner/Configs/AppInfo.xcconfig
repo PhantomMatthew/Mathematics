@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = math_mistakes
+PRODUCT_NAME = Exercitare
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.phantommatthew.mathMistakes
+PRODUCT_BUNDLE_IDENTIFIER = com.phantommatthew.exercitare
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.phantommatthew. All rights reserved.

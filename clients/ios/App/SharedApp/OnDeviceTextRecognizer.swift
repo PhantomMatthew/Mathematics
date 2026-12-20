@@ -1,13 +1,13 @@
 import Foundation
 import ImageIO
 import Vision
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 端侧文字识别的 Vision 实现（iOS 16 / macOS 13+ 双端可用，无需平台隔离）。
 ///
 /// VNRecognizeTextRequest：zh-Hans 优先 + en-US，.accurate + 语言校正。
-/// 只识别纯文字（公式以服务端 Mathpix/PaddleOCR 结果为准）；识别结果仅作
-/// 录入页的即时预览，不写本地库、不进同步 payload（服务端权威）。
+/// 只识别纯文字（公式以服务端 Mathpix/PaddleOCR 结果为准）。识别结果用于
+/// 录入页即时预览，以及本地图片教材的阅读辅助与关键词索引，不进同步 payload。
 final class VisionTextRecognizer: OnDeviceTextRecognizing, @unchecked Sendable {
     enum RecognizerError: Error {
         /// 图片数据无法解码为 CGImage

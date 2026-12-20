@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:math_mistakes/core/knowledge/knowledge_tree.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/curriculum.dart';
-import 'package:math_mistakes/core/models/knowledge.dart';
-import 'package:math_mistakes/data/db/local_store.dart';
+import 'package:exercitare/core/knowledge/knowledge_tree.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/curriculum.dart';
+import 'package:exercitare/core/models/knowledge.dart';
+import 'package:exercitare/data/db/local_store.dart';
 
 abstract interface class KnowledgeApi {
   Future<KnowledgeTree> getKnowledgeTree(

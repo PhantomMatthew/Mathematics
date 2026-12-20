@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/features/notebook/learning_store.dart';
+import 'package:exercitare/features/notebook/learning_store.dart';
 
 void main() {
   late Directory root;

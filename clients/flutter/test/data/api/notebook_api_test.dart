@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/data/api/api_client.dart';
-import 'package:math_mistakes/core/models/auth.dart';
-import 'package:math_mistakes/data/auth/token_store_base.dart';
-import 'package:math_mistakes/features/notebook/notebook_workspace.dart';
+import 'package:exercitare/data/api/api_client.dart';
+import 'package:exercitare/core/models/auth.dart';
+import 'package:exercitare/data/auth/token_store_base.dart';
+import 'package:exercitare/features/notebook/notebook_workspace.dart';
 import 'stub_http_client_adapter.dart';
 
 void main() {

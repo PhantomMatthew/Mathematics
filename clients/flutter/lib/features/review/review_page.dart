@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/review.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
-import 'package:math_mistakes/shared/math_formula.dart';
+import 'package:exercitare/core/models/review.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
+import 'package:exercitare/shared/math_formula.dart';
 
 class ReviewPage extends StatefulWidget {
   const ReviewPage({super.key, this.embedded = false});

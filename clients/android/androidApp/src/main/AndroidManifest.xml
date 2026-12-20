@@ -15,7 +15,7 @@
       关闭备份是为防 token 与学生数据经 adb backup / 云端备份外泄（targetSdk 35 默认开启）。
     -->
     <application
-        android:name=".MistakeApplication"
+        android:name=".ExercitareApplication"
         android:label="学而时习"
         android:icon="@drawable/ic_launcher"
         android:roundIcon="@drawable/ic_launcher"

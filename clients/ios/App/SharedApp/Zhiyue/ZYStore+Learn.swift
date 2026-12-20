@@ -287,26 +287,141 @@ extension ZYStore {
         toast("已摘到笔记《\(notes[i].title.isEmpty ? "未命名" : notes[i].title)》")
     }
 
-    func importFiles(_ urls: [URL]) {
-        for url in urls {
+    func importFiles(_ urls: [URL], asTextbook: Bool = false) {
+        let supported = urls.filter(ZYLibraryTextExtractor.supports)
+        guard !supported.isEmpty else {
+            if !urls.isEmpty { toast(ZYLibraryImportError.unsupported.localizedDescription) }
+            return
+        }
+        for url in supported {
             let bytes = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
             let size = bytes >= 1_048_576 ? String(format: "%.1f MB", Double(bytes) / 1_048_576) : "\(max(1, bytes / 1024)) KB"
-            let ext = url.pathExtension.lowercased()
-            let f = ZYFile(id: newID("f"), name: url.lastPathComponent, isImage: ["png", "jpg", "jpeg", "heic", "gif", "webp"].contains(ext), size: size, progress: 0)
-            files.insert(f, at: 0)
-            Task {
-                while let i = files.firstIndex(where: { $0.id == f.id }), files[i].progress < 100 {
-                    try? await Task.sleep(nanoseconds: 220_000_000)
-                    if let k = files.firstIndex(where: { $0.id == f.id }) { files[k].progress = min(100, files[k].progress + 10) }
+            let isImage = ZYLibraryTextExtractor.isImage(url)
+            let limit = isImage ? 25 : 200
+            guard bytes <= limit * 1024 * 1024 else {
+                toast(ZYLibraryImportError.oversized(limit).localizedDescription)
+                continue
+            }
+            let file = ZYFile(id: "f-\(UUID().uuidString)", name: url.lastPathComponent, isImage: isImage, size: size, progress: 0, isTextbook: asTextbook)
+            files.insert(file, at: 0)
+            let scoped = url.startAccessingSecurityScopedResource()
+            let task = Task { [weak self] in
+                defer {
+                    if scoped { url.stopAccessingSecurityScopedResource() }
+                    if let self { libraryImportTasks.removeValue(forKey: file.id) }
+                }
+                do {
+                    guard let self else { return }
+                    let paragraphs: [String]
+                    let imageData: Data?
+                    if isImage {
+                        let data = try await Task.detached(priority: .userInitiated) { try Data(contentsOf: url) }.value
+                        guard ZYImage(data: data) != nil else { throw ZYLibraryImportError.unreadable }
+                        var recognized = ""
+                        if let libraryTextRecognizer {
+                            recognized = (try? await libraryTextRecognizer.recognizeText(in: data)) ?? ""
+                        }
+                        paragraphs = ZYLibraryTextExtractor.paragraphs(from: recognized)
+                        imageData = data
+                    } else {
+                        paragraphs = try await Task.detached(priority: .userInitiated) {
+                            try ZYLibraryTextExtractor.extract(from: url)
+                        }.value
+                        imageData = nil
+                    }
+                    try Task.checkCancellation()
+                    guard let i = files.firstIndex(where: { $0.id == file.id }) else { return }
+                    files[i].paragraphs = paragraphs
+                    files[i].imageData = imageData
+                    files[i].progress = 100
+                    if asTextbook {
+                        let section = ZYSection(
+                            id: "textbook-\(file.id)", no: "导入", title: url.deletingPathExtension().lastPathComponent,
+                            page: 1, read: false, lead: paragraphs.first ?? "", paras: Array(paragraphs.dropFirst()),
+                            figure: false, asks: [], coach: "", fileID: file.id)
+                        sections.append(section)
+                        libSection = section.id
+                        libTab = .book
+                    }
+                    try persistImportedLibrary()
+                    touch()
+                    toast(paragraphs.isEmpty ? "已导入图片《\(files[i].name)》" : "已导入《\(files[i].name)》 · \(paragraphs.count) 个段落可检索")
+                } catch {
+                    if error is CancellationError { return }
+                    guard let self, let i = files.firstIndex(where: { $0.id == file.id }) else { return }
+                    sections.removeAll { $0.fileID == file.id }
+                    files[i].failure = error.localizedDescription
+                    files[i].progress = 100
+                    touch()
+                    toast("《\(files[i].name)》导入失败：\(error.localizedDescription)")
                 }
             }
+            libraryImportTasks[file.id] = task
         }
+        if supported.count < urls.count { toast("已跳过不支持的文件") }
         touch()
     }
 
     func removeFile(_ id: String) {
+        let oldFiles = files
+        let oldSections = sections
+        let oldSection = libSection
         files.removeAll { $0.id == id }
-        touch()
+        let imported = sections.filter { $0.fileID == id }.map(\.id)
+        sections.removeAll { $0.fileID == id }
+        if imported.contains(libSection) { libSection = sections.first?.id ?? "" }
+        do {
+            try persistImportedLibrary()
+            touch()
+        } catch {
+            files = oldFiles
+            sections = oldSections
+            libSection = oldSection
+            toast("删除失败：\(error.localizedDescription)")
+        }
+    }
+
+    func loadImportedLibrary() {
+        guard let libraryStorageURL else { return }
+        do {
+            guard let archive = try ZYLibraryPersistence.load(from: libraryStorageURL) else { return }
+            let restoredFiles = archive.files.filter { ZYSeed.chunks[$0.id] == nil && $0.failure == nil }
+            let restoredIDs = Set(restoredFiles.map(\.id))
+            files = restoredFiles + files
+            let existingSections = Set(sections.map(\.id))
+            sections.append(contentsOf: archive.sections.filter {
+                $0.fileID.map(restoredIDs.contains) == true && !existingSections.contains($0.id)
+            })
+        } catch {
+            liveError = "教材库读取失败：\(error.localizedDescription)"
+        }
+    }
+
+    func persistImportedLibrary() throws {
+        guard let libraryStorageURL else { return }
+        let importedFiles = files.filter { ZYSeed.chunks[$0.id] == nil && $0.failure == nil && $0.progress == 100 }
+        let importedIDs = Set(importedFiles.map(\.id))
+        let archive = ZYLibraryArchive(
+            files: importedFiles,
+            sections: sections.filter { $0.fileID.map(importedIDs.contains) == true })
+        try ZYLibraryPersistence.save(archive, to: libraryStorageURL)
+    }
+
+    func cancelLibraryImports() {
+        libraryImportTasks.values.forEach { $0.cancel() }
+        libraryImportTasks.removeAll()
+    }
+
+    func clearImportedLibrary() {
+        cancelLibraryImports()
+        files.removeAll { ZYSeed.chunks[$0.id] == nil }
+        sections.removeAll { $0.fileID != nil }
+        libSection = sections.first?.id ?? ""
+        guard let libraryStorageURL else { return }
+        let manager = FileManager.default
+        try? manager.removeItem(at: libraryStorageURL)
+        let backup = libraryStorageURL.deletingPathExtension().appendingPathExtension("backup.json")
+        try? manager.removeItem(at: backup)
     }
 
     // 朗读

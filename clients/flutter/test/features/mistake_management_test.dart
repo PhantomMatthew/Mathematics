@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/json_utils.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/data/db/memory_local_store.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/json_utils.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/data/db/memory_local_store.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
 
 import 'test_doubles.dart';
 

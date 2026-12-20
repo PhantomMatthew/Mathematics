@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 
 /// 错题列表页：浏览、全文搜索和组合筛选全部直读本地库（离线可用，§9.3）。
 @MainActor

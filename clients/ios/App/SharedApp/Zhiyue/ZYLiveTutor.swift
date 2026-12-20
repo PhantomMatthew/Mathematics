@@ -1,0 +1,213 @@
+import ExercitareClientCore
+import SwiftUI
+
+enum ZYLearningFailure: LocalizedError {
+    case message(String)
+    var errorDescription: String? {
+        if case .message(let text) = self { return text }
+        return nil
+    }
+}
+
+extension ZYStore {
+    func learningRequest(_ path: String, _ method: String = "GET", _ body: [String: JSONValue]? = nil) async throws -> JSONValue {
+        if let learningRequestOverride {
+            return try await learningRequestOverride(path, method, body)
+        }
+        guard let notebook = env?.notebook, let scope = await notebook.notebookScope() else {
+            throw ZYLearningFailure.message("在线服务尚未连接，请联网重试")
+        }
+        return try await notebook.scopedNotebookRequest(path: path, method: method, body: body.map(JSONValue.object), scope: scope)
+    }
+
+    func stableLearningRequestID(_ key: String) -> String {
+        if let id = learningRequestIDs[key] { return id }
+        if learningRequestIDs.count >= 100, let first = learningRequestIDs.keys.first {
+            learningRequestIDs.removeValue(forKey: first)
+        }
+        let id = UUID().uuidString.lowercased()
+        learningRequestIDs[key] = id
+        return id
+    }
+
+    func assistedSource(_ link: ZYLink) throws -> JSONValue {
+        guard link.kind == .mistake, UUID(uuidString: link.id) != nil,
+              let info = sourceInfo(link), !info.excerpt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw ZYLearningFailure.message("真实辅导当前仅支持已同步的本人错题来源")
+        }
+        let original = liveOriginals[link.id]?.content
+        let authorizedText = original?.stemText ?? original?.stemLatex ?? info.excerpt
+        return .object([
+            "kind": .string("mistake"),
+            "id": .string(link.id),
+            "text": .string(String(authorizedText.prefix(4000))),
+        ])
+    }
+
+    private func learningLink(_ value: JSONValue) -> ZYLink? {
+        guard let id = value["id"]?.stringValue else { return nil }
+        switch value.familyText("kind") {
+        case "mistake": return ZYLink(kind: .mistake, id: id)
+        case "lesson": return ZYLink(kind: .section, id: id)
+        case "work": return ZYLink(kind: .note, id: id)
+        case "paper": return ZYLink(kind: .file, id: id)
+        default: return nil
+        }
+    }
+
+    private func mappedTutorSession(_ value: JSONValue) -> ZYSession {
+        let sources = value["sources"]?.familyRows.compactMap(learningLink) ?? []
+        let rows = value["messages"]?.familyRows ?? []
+        let messages = rows.compactMap { row -> ZYMessage? in
+            guard let text = row["text"]?.stringValue else { return nil }
+            let role: ZYMessage.Role = row.familyText("role") == "user" ? .user : .assistant
+            let provenance = row["provenance"]
+            return ZYMessage(
+                role: role,
+                text: text,
+                cites: row["citations"]?.familyRows.compactMap(learningLink) ?? sources,
+                uncertainty: row["uncertainty"]?.stringValue,
+                provider: provenance?["provider"]?.stringValue,
+                model: provenance?["model"]?.stringValue
+            )
+        }
+        let firstQuestion = messages.first(where: { $0.role == .user })?.text
+        var session = ZYSession(
+            id: value.familyText("id"),
+            title: firstQuestion.map { String($0.prefix(18)) } ?? "新对话",
+            sources: sources,
+            messages: messages
+        )
+        if let lastUser = rows.last(where: { $0.familyText("role") == "user" }) {
+            session.reveal = lastUser["reveal_answer"] == .bool(true)
+        }
+        return session
+    }
+
+    func applyTutorSession(_ value: JSONValue) {
+        let mapped = mappedTutorSession(value)
+        liveSessionIDs.insert(mapped.id)
+        if let index = sessions.firstIndex(where: { $0.id == mapped.id }) {
+            var updated = mapped
+            updated.busy = sessions[index].busy
+            updated.context = sessions[index].context
+            updated.stage = sessions[index].stage
+            if sessions[index].title != "新对话", mapped.title == "新对话" {
+                updated.title = sessions[index].title
+            }
+            sessions[index] = updated
+        } else {
+            sessions.insert(mapped, at: 0)
+        }
+        if !sessions.contains(where: { $0.id == tutorSession }), let first = sessions.first {
+            tutorSession = first.id
+        }
+    }
+
+    func ensureLiveTutorSession(_ sid: String) async throws {
+        if liveSessionIDs.contains(sid) { return }
+        guard let session = session(sid) else { throw ZYLearningFailure.message("对话不存在") }
+        let sources = try session.sources.map(assistedSource)
+        guard !sources.isEmpty else { throw ZYLearningFailure.message("请先关联至少一道本人错题") }
+        let value = try await learningRequest("/learning/tutor/sessions", "POST", [
+            "id": .string(sid),
+            "sources": .array(sources),
+            "opt_in": .bool(true),
+        ])
+        applyTutorSession(value)
+    }
+
+    func liveLoadTutorSessions() async {
+        guard !liveTutorLoaded else { return }
+        do {
+            let value = try await learningRequest("/learning/tutor/sessions")
+            let rows = value["items"]?.familyRows ?? []
+            for row in rows.prefix(20) {
+                let id = row.familyText("id")
+                guard !id.isEmpty else { continue }
+                applyTutorSession(try await learningRequest("/learning/tutor/sessions/\(id)"))
+            }
+            liveTutorLoaded = true
+        } catch {
+            toast("对话历史加载失败：\(error.localizedDescription)")
+        }
+    }
+
+    func liveSendTutor(_ question: String, to sid: String, confirmed: Bool) {
+        let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, let index = sessions.firstIndex(where: { $0.id == sid }), !sessions[index].busy else { return }
+        if confirmed {
+            guard tutorPreviewSessionID == sid, tutorPreviewQuestion == text,
+                  let token = tutorPreview?["preview_token"] else {
+                toast("预览已变化，请重新预览后再发送")
+                return
+            }
+            sessions[index].busy = true
+            Task {
+                defer {
+                    if let current = sessions.firstIndex(where: { $0.id == sid }) {
+                        sessions[current].busy = false
+                    }
+                }
+                do {
+                    let value = try await learningRequest("/learning/tutor/sessions/\(sid)/messages", "POST", [
+                        "request_id": .string(stableLearningRequestID("tutor:\(token.pretty)")),
+                        "message": .string(text),
+                        "reveal_answer": .bool(sessions[index].reveal),
+                        "preview_token": token,
+                        "external_consent": .bool(true),
+                    ])
+                    applyTutorSession(value)
+                    tutorPreview = nil
+                    tutorPreviewSessionID = nil
+                    tutorPreviewQuestion = ""
+                    tutorDraft = ""
+                    panelDraft = ""
+                } catch {
+                    toast("发送失败：\(error.localizedDescription)")
+                }
+            }
+            return
+        }
+
+        sessions[index].busy = true
+        Task {
+            defer {
+                if let current = sessions.firstIndex(where: { $0.id == sid }) {
+                    sessions[current].busy = false
+                }
+            }
+            do {
+                try await ensureLiveTutorSession(sid)
+                let preview = try await learningRequest("/learning/tutor/sessions/\(sid)/preview", "POST", [
+                    "message": .string(text),
+                    "reveal_answer": .bool(sessions[index].reveal),
+                ])
+                tutorPreview = preview
+                tutorPreviewSessionID = sid
+                tutorPreviewQuestion = text
+                modal = .preview(question: text, session: sid)
+            } catch {
+                toast("无法生成发送预览：\(error.localizedDescription)")
+            }
+        }
+    }
+
+    func liveDeleteTutorSession(_ id: String) {
+        Task {
+            do {
+                if liveSessionIDs.contains(id) {
+                    _ = try await learningRequest("/learning/tutor/sessions/\(id)", "DELETE")
+                }
+                liveSessionIDs.remove(id)
+                sessions.removeAll { $0.id == id }
+                if sessions.isEmpty { _ = newSession(sources: []) }
+                if !sessions.contains(where: { $0.id == tutorSession }), let first = sessions.first {
+                    tutorSession = first.id
+                }
+            } catch {
+                toast("删除对话失败：\(error.localizedDescription)")
+            }
+        }
+    }
+}

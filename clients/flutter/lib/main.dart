@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/data/repository/production_dependencies.dart';
-import 'package:math_mistakes/features/notifications/background_sync.dart';
-import 'package:math_mistakes/features/notifications/push_notifications.dart';
-import 'package:math_mistakes/features/notifications/push_router.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/data/repository/production_dependencies.dart';
+import 'package:exercitare/features/notifications/background_sync.dart';
+import 'package:exercitare/features/notifications/push_notifications.dart';
+import 'package:exercitare/features/notifications/push_router.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,7 +44,7 @@ Future<void> main() async {
   }
 
   runApp(
-    MathApp(
+    ExercitareApp(
       repository: dependencies.repository,
       syncScheduler: dependencies.syncScheduler,
       uploadScheduler: dependencies.uploadScheduler,

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/mistake.dart';
-import 'package:math_mistakes/core/models/sync.dart';
-import 'package:math_mistakes/data/db/local_store.dart';
-import 'package:math_mistakes/data/db/memory_local_store.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/mistake.dart';
+import 'package:exercitare/core/models/sync.dart';
+import 'package:exercitare/data/db/local_store.dart';
+import 'package:exercitare/data/db/memory_local_store.dart';
 
 import 'test_doubles.dart';
 
@@ -260,7 +260,7 @@ void main() {
 }
 
 Future<void> _pumpApp(WidgetTester tester, AppWidgetHarness harness) async {
-  await tester.pumpWidget(MathApp(repository: harness.repository));
+  await tester.pumpWidget(ExercitareApp(repository: harness.repository));
   await tester.pumpAndSettle();
   await openZhiyueSection(tester, 'mistakes');
 }

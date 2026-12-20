@@ -237,6 +237,7 @@ extension ZYStore {
     }
 
     func startCapture(_ mode: ZYCapture.Mode) {
+        markCaptureHistoryCancelled()
         captureTask?.cancel()
         if isLive {
             if mode == .page { toast("整页试卷导入还没有接入真实后端，请先用拍照或手动录入"); return }
@@ -251,7 +252,7 @@ extension ZYStore {
         case .photo:
             let s = ZYSeed.photoSample
             c.form = ZYCaptureForm(stem: s.stem, mine: s.mine, answer: s.answer, solution: s.solution, kp: s.kp, hints: s.hints, source: "拍照录入")
-        case .page: break
+        case .page, .folder: break
         }
         cap = c
         guard mode != .manual else { return }
@@ -264,8 +265,11 @@ extension ZYStore {
     }
 
     func resetCapture() {
+        let abandoned = batchRemoteIDsForCleanup()
+        markCaptureHistoryCancelled()
         captureTask?.cancel()
         cap = ZYCapture()
+        cleanupBatchRemoteIDs(abandoned)
     }
 
     @discardableResult

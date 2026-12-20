@@ -8,12 +8,27 @@ import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
 import 'app_database.dart';
 
 abstract final class LocalDatabaseFactory {
-  static const String databaseFileName = 'math_mistakes.db';
+  static const String databaseFileName = 'exercitare.db';
+  static const String legacyDatabaseFileName = 'math_mistakes.db';
 
   static Future<AppDatabase> openProduction() async {
     await applyWorkaroundToOpenSqlite3OnOldAndroidVersions();
     final directory = await getApplicationSupportDirectory();
+    await migrateLegacyDatabase(directory);
     return openFile(File(p.join(directory.path, databaseFileName)));
+  }
+
+  static Future<void> migrateLegacyDatabase(Directory directory) async {
+    final destination = File(p.join(directory.path, databaseFileName));
+    if (destination.existsSync()) return;
+    final legacy = File(p.join(directory.path, legacyDatabaseFileName));
+    if (!legacy.existsSync()) return;
+    for (final suffix in ['', '-wal', '-shm']) {
+      final source = File('${legacy.path}$suffix');
+      if (source.existsSync()) {
+        await source.copy('${destination.path}$suffix');
+      }
+    }
   }
 
   static AppDatabase openMemory() {

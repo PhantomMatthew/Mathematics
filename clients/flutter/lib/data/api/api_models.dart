@@ -1,4 +1,4 @@
-import 'package:math_mistakes/core/models/json_utils.dart';
+import 'package:exercitare/core/models/json_utils.dart';
 
 class ApiHttpException implements Exception {
   const ApiHttpException(

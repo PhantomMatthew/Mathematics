@@ -1,4 +1,4 @@
-import 'package:math_mistakes/core/models/catalog.dart';
+import 'package:exercitare/core/models/catalog.dart';
 
 /// Pure-Dart knowledge graph model, scoping and layered layout.
 ///

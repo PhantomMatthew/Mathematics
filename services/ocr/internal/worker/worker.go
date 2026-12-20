@@ -132,7 +132,7 @@ func (w *Worker) Tick(ctx context.Context) {
 	// 无法到达 mistake-svc 时，由该直连调用保证结果同步回写；事件正常投递时消费侧按
 	// event_id 幂等去重，双通道不会重复生效。
 	req := &mistakev1.ApplyOcrResultRequest{
-		Recognized:     clients.RecognizedContent(task.ImageUrl, res.Text, res.Latex),
+		Recognized:     clients.RecognizedContent(task.ImageUrl, *res),
 		SuggestedKpIds: res.SuggestedKpIDs,
 		ResultId:       uuid.NewSHA1(uuid.NameSpaceOID, []byte(fmt.Sprintf("ocr:%d", task.ID))).String(),
 	}

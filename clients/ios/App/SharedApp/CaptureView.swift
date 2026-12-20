@@ -1,5 +1,5 @@
 import SwiftUI
-import MistakeClientCore
+import ExercitareClientCore
 #if os(iOS)
 import PhotosUI
 import UniformTypeIdentifiers

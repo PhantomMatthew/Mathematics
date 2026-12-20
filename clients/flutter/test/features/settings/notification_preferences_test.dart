@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/core/models/notification_preferences.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/features/settings/notification_preferences_page.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
+import 'package:exercitare/core/models/notification_preferences.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/features/settings/notification_preferences_page.dart';
+import 'package:exercitare/shared/app_controller.dart';
 
 import '../test_doubles.dart';
 

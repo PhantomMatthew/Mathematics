@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/practice.dart';
-import 'package:math_mistakes/data/repository/competition_repository.dart';
-import 'package:math_mistakes/features/classes/async_section.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/practice.dart';
+import 'package:exercitare/data/repository/competition_repository.dart';
+import 'package:exercitare/features/classes/async_section.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class AssignmentAnswerReviewPage extends StatefulWidget {
   const AssignmentAnswerReviewPage({

@@ -69,6 +69,9 @@ No tools, URLs, external lookup, access-control changes, plan acceptance or busi
 Do not claim independent mastery, certification or expert verification.
 Clearly state uncertainty/insufficient evidence; do not invent facts or citations.
 Return ONLY the JSON object matching the supplied schema; uncertainty must be nonempty.
+Write every mathematical variable, expression, equation and inequality in LaTeX: inline
+$...$ and display $$...$$. Use \frac{a}{b}, \sqrt, ^{} and _{} instead of plain-text
+slash fractions or computer-style notation; keep all prose outside math delimiters.
 Use kind question or hint when reveal_answer=false. Do not include an answer inside a hint.`
 
 const AssessmentSystem = `[learning_assessment_v1]

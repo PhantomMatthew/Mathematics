@@ -173,6 +173,23 @@ func TestChatNoSchemaPassthrough(t *testing.T) {
 	}
 }
 
+func TestChatOmitsTemperatureWhenProviderRequiresFixedValue(t *testing.T) {
+	srv := newFakeServer(t, func(reqBody map[string]any) string {
+		if _, ok := reqBody["temperature"]; ok {
+			t.Errorf("固定 temperature 的 provider 不应收到该字段: %v", reqBody["temperature"])
+		}
+		return "ok"
+	})
+	p := provider.NewOpenAICompatible("kimi", srv.URL, "k",
+		[]provider.ModelInfo{{ID: "kimi-k3"}}, provider.WithTemperatureOmitted(true))
+	req := chatReq()
+	req.ResponseJSONSchema = ""
+	req.Temperature = 0.2
+	if _, err := p.Chat(t.Context(), "kimi-k3", req); err != nil {
+		t.Fatalf("Chat: %v", err)
+	}
+}
+
 func containsAll(s string, subs ...string) bool {
 	for _, sub := range subs {
 		if !strings.Contains(s, sub) {

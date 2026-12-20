@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:math_mistakes/core/models/notification_preferences.dart';
-import 'package:math_mistakes/core/models/org.dart';
+import 'package:exercitare/core/models/notification_preferences.dart';
+import 'package:exercitare/core/models/org.dart';
 
 /// Online-only class/org endpoints; never part of the sync SSOT.
 abstract interface class OrgApi {

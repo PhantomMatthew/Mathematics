@@ -43,7 +43,7 @@ struct ZYiOSRootView: View {
                     ZYCameraPicker { data in s.liveCapture(photo: data, name: "相机拍摄") }
                         .ignoresSafeArea()
                 }
-                .fileImporter(isPresented: fileImporterPresented, allowedContentTypes: fileTypes, allowsMultipleSelection: s.fileRequest == .library) { result in
+                .fileImporter(isPresented: fileImporterPresented, allowedContentTypes: fileTypes, allowsMultipleSelection: s.fileRequest == .library || s.fileRequest == .textbook) { result in
                     s.handleImportedFiles(result)
                 }
                 .onChange(of: photoSelection) { item in
@@ -221,7 +221,8 @@ struct ZYiOSRootView: View {
     private var fileTypes: [UTType] {
         switch s.fileRequest {
         case .avatar, .capture: [.image]
-        case .library: [.pdf, .image, .plainText, .data]
+        case .captureFolder: [.folder]
+        case .library, .textbook: ZYLibraryTextExtractor.supportedContentTypes
         case .backup: [.json]
         case nil: [.data]
         }

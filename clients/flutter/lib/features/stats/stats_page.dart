@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/catalog.dart';
-import 'package:math_mistakes/core/models/stats.dart';
-import 'package:math_mistakes/data/repository/app_repository.dart';
-import 'package:math_mistakes/features/knowledge/knowledge_point_detail_page.dart';
-import 'package:math_mistakes/features/stats/trend_chart.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/catalog.dart';
+import 'package:exercitare/core/models/stats.dart';
+import 'package:exercitare/data/repository/app_repository.dart';
+import 'package:exercitare/features/knowledge/knowledge_point_detail_page.dart';
+import 'package:exercitare/features/stats/trend_chart.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 class StatsPage extends StatefulWidget {
   const StatsPage({super.key, this.embedded = false});

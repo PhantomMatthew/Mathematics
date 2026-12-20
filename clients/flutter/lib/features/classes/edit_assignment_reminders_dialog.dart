@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:math_mistakes/core/models/org.dart';
-import 'package:math_mistakes/features/classes/async_section.dart';
-import 'package:math_mistakes/features/classes/due_picker.dart';
-import 'package:math_mistakes/features/classes/reminder_offsets_editor.dart';
-import 'package:math_mistakes/shared/app_controller.dart';
-import 'package:math_mistakes/shared/error_message.dart';
+import 'package:exercitare/core/models/org.dart';
+import 'package:exercitare/features/classes/async_section.dart';
+import 'package:exercitare/features/classes/due_picker.dart';
+import 'package:exercitare/features/classes/reminder_offsets_editor.dart';
+import 'package:exercitare/shared/app_controller.dart';
+import 'package:exercitare/shared/error_message.dart';
 
 /// Teacher dialog: PATCH due_at / reminder_offsets_hours. Pops true on success.
 class EditAssignmentRemindersDialog extends StatefulWidget {

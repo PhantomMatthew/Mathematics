@@ -180,7 +180,7 @@ paths:
     post:
       tags: [mistakes]
       summary: 确认预览后发送一次引导消息
-      description: 预览令牌绑定当前上下文，外部处理须明确同意。最多20轮、每人每日40次AI预留，超时25秒；未知结果的请求不自动重发，不代执行权限或计划。
+      description: 预览令牌绑定当前上下文，外部处理须明确同意。最多20轮、每人每日40次AI预留，模型调用超时90秒；未知结果的请求不自动重发，不代执行权限或计划。
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TutorSend' } } } }
       responses:
         '200': { description: 更新后的会话；显式 reveal_answer 才进入答案揭示模式，模型结果不是认证结论 }
@@ -2357,6 +2357,7 @@ paths:
                   properties:
                     include_answers: { type: boolean, default: false }
                     shuffle:         { type: boolean, default: true }
+                    question_limit:  { type: integer, minimum: 1, maximum: 500, description: 题目数量上限；缺省为所选范围内全部题目 }
       responses:
         '202':
           description: 任务已创建
@@ -3640,6 +3641,25 @@ components:
         my_answer:   { type: string, description: 我的错误答案 }
         analysis:    { type: string }
         note_images: { type: array, items: { type: string, format: uri } }
+        mistake_marks:
+          type: array
+          description: 图片中清晰可见的错题标记，供多题图片按任一选中条件筛选；单题图片无需标记
+          items: { type: string, enum: [circle, cross, red_pen] }
+        question_count:
+          type: integer
+          minimum: 0
+          description: 图片中的独立题目数；0 表示旧结果未记录，批量筛选按单题处理
+        questions:
+          type: array
+          description: 多题图片的逐题识别结果；每项包含独立题干、答案、解析和批改标记，旧结果可缺省
+          items: { $ref: '#/components/schemas/MistakeContent' }
+        llm_incorrect:
+          type: boolean
+          nullable: true
+          description: LLM 对学生作答的正误判断；仅 true 表示明确错误，false/null 均不作为判错依据
+        incorrect_reason:
+          type: string
+          description: LLM 判错依据；无法可靠判断时为空
 
     Mistake:
       type: object

@@ -1,5 +1,5 @@
 // Package provider 定义 LLM 供应商抽象（ARCHITECTURE.md §9.2）。
-// DeepSeek / Qwen / 本地模型（Ollama/vLLM）均为 OpenAI 兼容 API，
+// DeepSeek / Qwen / Kimi / GLM / 本地模型（Ollama/vLLM）均可使用 OpenAI 兼容 API，
 // 由 OpenAICompatibleProvider 一个实现承载，配置即实例。
 package provider
 

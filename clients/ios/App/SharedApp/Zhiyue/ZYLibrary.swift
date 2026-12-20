@@ -33,7 +33,8 @@ struct ZYLibraryPage: View {
             switch s.libTab {
             case .book:
                 let rd = s.sections.filter(\.read).count
-                Text(verbatim: "高中数学 · 必修第一册 · 已读 \(rd) / \(s.sections.count) 节").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                Text(verbatim: "教材 · 已读 \(rd) / \(s.sections.count) 节").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                Button { s.pickTextbooks() } label: { Label("导入教材", systemImage: "square.and.arrow.up") }.buttonStyle(.zy(.primary, small: true))
                 ZYIconButton(symbol: "sparkles", label: "AI 导师面板", size: 34, active: s.aiPanelReader, bordered: true) { s.aiPanelReader.toggle() }
             case .note:
                 Button { s.newNote() } label: { Label("新建笔记", systemImage: "plus") }.buttonStyle(.zy(.primary, small: true))
@@ -106,7 +107,7 @@ struct ZYReaderView: View {
         let rd = s.sections.filter(\.read).count
         return ZYPane(padding: 14) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(verbatim: "第三章　函数与图像").font(ZY.font(13.5, .bold))
+                Text(verbatim: sec.isImported ? "导入教材" : "第三章　函数与图像").font(ZY.font(13.5, .bold))
                 ZYBar(value: Double(rd) / Double(s.sections.count), height: 6).padding(.vertical, 8)
                 ForEach(s.sections) { x in
                     Button { s.openSection(x.id) } label: {
@@ -128,23 +129,38 @@ struct ZYReaderView: View {
 
     private func article(_ sec: ZYSection, _ i: Int) -> some View {
         let speaking = s.speaking == sec.id
+        let importedImage = sec.fileID.flatMap { id in s.files.first { $0.id == id }?.imageData }.flatMap { ZYImage(data: $0) }
         let paras: [ZYReaderText.Paragraph] =
             [ZYReaderText.Paragraph(text: sec.lead, size: 16, color: Color(hex: 0x4A4E59), hit: s.libHit == -1, spacingAfter: 16)]
             + sec.paras.enumerated().map { ZYReaderText.Paragraph(text: $1, size: 16, hit: s.libHit == $0, spacingAfter: 12) }
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text(verbatim: "第三章　函数与图像").font(ZY.font(12, .semibold)).tracking(1).foregroundStyle(ZY.blueDark)
+                Text(verbatim: sec.isImported ? "本地导入教材" : "第三章　函数与图像").font(ZY.font(12, .semibold)).tracking(1).foregroundStyle(ZY.blueDark)
                 Spacer()
                 ZYIconButton(symbol: speaking ? "stop.fill" : "speaker.wave.2", label: speaking ? "停止朗读" : "朗读本节", size: 34, active: speaking, bordered: true) { s.toggleSpeaking(sec.id) }
                 ZYIconButton(symbol: "flag", label: "收藏本节", size: 34, active: s.marked.contains(sec.id), bordered: true) { s.toggleMark(sec.id) }
             }
             Text(verbatim: "\(sec.no)　\(sec.title)").font(.system(size: 28, weight: .semibold)).padding(.bottom, 4)
-            ZStack(alignment: .topLeading) {
-                ZYReaderText(paragraphs: [paras[0]], onSelect: { selection = $0.map { ($0.0, $0.1) } }, clearToken: clearToken)
+            if let importedImage {
+                Image(zyImage: importedImage).resizable().scaledToFit().frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ZY.field))
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(ZY.line))
+                    .accessibilityLabel("导入教材图片：\(sec.title)")
+            }
+            if !sec.lead.isEmpty {
+                ZStack(alignment: .topLeading) {
+                    ZYReaderText(paragraphs: [paras[0]], onSelect: { selection = $0.map { ($0.0, $0.1) } }, clearToken: clearToken)
+                }
             }
             if sec.figure { ZYParabolaFigure().padding(.vertical, 8) }
-            ZYReaderText(paragraphs: Array(paras.dropFirst()), onSelect: { selection = $0.map { ($0.0, $0.1) } }, clearToken: clearToken)
-                .id("keysentence")
+            if !sec.paras.isEmpty {
+                ZYReaderText(paragraphs: Array(paras.dropFirst()), onSelect: { selection = $0.map { ($0.0, $0.1) } }, clearToken: clearToken)
+                    .id("keysentence")
+            }
+            if importedImage != nil && sec.lead.isEmpty && sec.paras.isEmpty {
+                Text(verbatim: "图片已导入，未识别到可检索的文字。").font(ZY.font(13)).foregroundStyle(ZY.sub)
+            }
             if let sel = selection {
                 HStack(spacing: 4) {
                     Text(verbatim: "已选中：\(sel.text.prefix(30))\(sel.text.count > 30 ? "…" : "")").font(ZY.font(12)).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
@@ -170,7 +186,7 @@ struct ZYReaderView: View {
                 Button { s.openSection(s.sections[i + 1].id) } label: { Label("下一节", systemImage: "chevron.right") }.buttonStyle(.zy).disabled(i >= s.sections.count - 1)
             }
             .padding(.top, 12)
-            HStack { Text(verbatim: "高中数学 · 必修第一册 · 示例内容 · 选中文字可以提问或摘到笔记"); Spacer(); Text(verbatim: "第 \(sec.page) 页") }
+            HStack { Text(verbatim: sec.isImported ? (importedImage != nil ? "本地图片教材 · OCR 文字可以提问或摘到笔记" : "本地导入 · 选中文字可以提问或摘到笔记") : "高中数学 · 必修第一册 · 示例内容 · 选中文字可以提问或摘到笔记"); Spacer(); if !sec.isImported { Text(verbatim: "第 \(sec.page) 页") } }
                 .font(ZY.font(12)).foregroundStyle(ZY.sub).padding(.top, 12)
                 .overlay(alignment: .top) { Rectangle().fill(ZY.line).frame(height: 1) }
         }
@@ -303,21 +319,22 @@ struct ZYFilesView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if s.files.isEmpty { Text(verbatim: "还没有导入资料。").foregroundStyle(ZY.sub) }
                 ForEach(s.files) { f in
-                    let n = ZYSeed.chunks[f.id]?.count ?? 0
+                    let n = f.paragraphs.isEmpty ? ZYSeed.chunks[f.id]?.count ?? 0 : f.paragraphs.count
                     HStack(spacing: 14) {
                         Image(systemName: f.isImage ? "photo" : "doc").foregroundStyle(ZY.blueDark).frame(width: 40, height: 40).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ZY.blueSoft))
                         VStack(alignment: .leading, spacing: 0) {
                             Text(verbatim: f.name).font(ZY.font(14, .semibold)).lineLimit(1)
-                            Text(verbatim: "\(f.size) · " + (n > 0 ? "\(n) 个段落可检索" : "没有提取内容（演示）")).font(ZY.font(12)).foregroundStyle(ZY.sub)
+                            Text(verbatim: "\(f.size) · " + (n > 0 ? "\(n) 个段落可检索" : (f.failure ?? (f.isImage ? "图片已导入，未识别到文字" : "没有提取内容")))).font(ZY.font(12)).foregroundStyle(ZY.sub)
                         }
                         Spacer()
-                        if f.progress < 100 { ZYBar(value: Double(f.progress) / 100, height: 6).frame(width: 90); Text(verbatim: "建立索引中").font(ZY.font(12.5)).foregroundStyle(ZY.sub) }
+                        if f.failure != nil { Label("导入失败", systemImage: "exclamationmark.triangle").font(ZY.font(12.5)).foregroundStyle(ZY.pinkInk) }
+                        else if f.progress < 100 { ProgressView().controlSize(.small); Text(verbatim: "正在提取文字").font(ZY.font(12.5)).foregroundStyle(ZY.sub) }
                         else { Label("已建立索引", systemImage: "checkmark").font(ZY.font(12.5)).foregroundStyle(ZY.greenInk) }
                         Button { s.removeFile(f.id) } label: { Image(systemName: "trash") }.buttonStyle(ZYIconButtonStyle(size: 34, bordered: true)).accessibilityLabel("移除「\(f.name)」")
                     }
                     .padding(.horizontal, 16).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(ZY.field))
                 }
-                Text(verbatim: "导入后会切分段落并建立索引，供 AI 导师检索和引用。演示原型只记录文件名和大小，不读取文件内容；内置的三份示例资料带有可检索的段落。").font(ZY.font(12.5)).foregroundStyle(ZY.sub).padding(.top, 6)
+                Text(verbatim: "支持 PDF、Markdown、纯文本和 JPG、PNG、HEIC、WebP、GIF、BMP、TIFF 图片。文字在本机分段并建立关键词索引，图片使用系统 OCR；内容保存在本机，供检索和 AI 导师引用。").font(ZY.font(12.5)).foregroundStyle(ZY.sub).padding(.top, 6)
             }
         }
     }

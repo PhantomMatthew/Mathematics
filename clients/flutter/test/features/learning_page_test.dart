@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/features/notebook/learning_page.dart';
-import 'package:math_mistakes/features/notebook/learning_store.dart';
+import 'package:exercitare/features/notebook/learning_page.dart';
+import 'package:exercitare/features/notebook/learning_store.dart';
 
 void main() {
   late Directory directory;

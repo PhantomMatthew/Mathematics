@@ -142,10 +142,13 @@ struct ZYHomePage: View {
     // 继续学习
     @ViewBuilder private var continueRows: some View {
         let sec = s.section(s.libSection)
-        let weakest = s.weakKPs[0]
         row("今日复习" + (s.dueCount > 0 ? " · \(s.dueCount) 道" : ""), s.dueCount > 0 ? "到期的错题，先回忆再看答案" : "今天的队列已清空", highlighted: false) { s.go(.review) }
         row("教材研读 · \(sec.no) \(sec.title)", "第 \(sec.page) 页 · \(sec.read ? "已读，可以回看" : "还没读完")", highlighted: true) { s.openSection(sec.id) }
-        row("专项练习 · \(weakest.name)", "当前掌握度 \(weakest.mastery)%，是最薄弱的知识点", highlighted: false) { s.startPractice(kp: weakest.id) }
+        if let weakest = s.weakKPs.first {
+            row("专项练习 · \(weakest.name)", "当前掌握度 \(weakest.mastery)%，是最薄弱的知识点", highlighted: false) { s.startPractice(kp: weakest.id) }
+        } else {
+            row("专项练习", "录入错题后，将按知识点掌握度推荐练习", highlighted: false) { s.go(.capture) }
+        }
     }
 
     private func row(_ title: String, _ sub: String, highlighted: Bool, action: @escaping () -> Void) -> some View {

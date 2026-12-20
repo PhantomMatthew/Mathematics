@@ -11,7 +11,7 @@
       （postgres/postgres 等）。dev 环境对象存储是 devstack 拉的 SeaweedFS 容器
       （身份文件固定 minioadmin/minioadmin，仅本地回环可用；compose 栈内并无 MinIO），
       生产换正式 S3/兼容服务凭证。
-- [ ] LLM 供应商 key（DeepSeek / Qwen）经 `LLM_GATEWAY_CONFIG` 指向的 yaml 配置，
+- [ ] LLM 供应商 key（DeepSeek / Qwen / Kimi / GLM）经 `LLM_GATEWAY_CONFIG` 指向的 yaml 配置，
       key 用 `${ENV_VAR}` 间接引用，不写入仓库。
 - [ ] `AUTH_DEV_MODE` **不得设置**（缺省即关闭；设了 `true` 会放行 x-user-id 伪造身份）。
 - [ ] 短信供应商（阿里云/腾讯云）正式签名与模板；dev 的 LogSender 仅本地用。
@@ -60,7 +60,7 @@
       broker 时设置（如 devstack 用 `dev.`），设了就要全服务一致。
 - [ ] 导出服务：预装 typst 与 Noto Sans SC 字体（或设 `TYPST_BIN`/`EXPORT_FONT_PATH`）；
       沙箱已内置（--root 锁目录、禁 @preview/#import/#include/#eval 注入）。
-- [ ] OCR：`OCR_PROVIDER=mathpix`（付费）或 `paddleocr`（自建 sidecar，建议 GPU）。
+- [ ] OCR：`OCR_PROVIDER=mathpix`（付费）、`paddleocr`（自建 sidecar，建议 GPU）、`kimi` 或 `glm`（视觉模型）。Kimi 配置 `MOONSHOT_API_KEY`/`KIMI_API_KEY`，GLM 配置 `GLM_API_KEY`/`ZAI_API_KEY`；模型和完整接口地址分别可用 `KIMI_OCR_MODEL`/`KIMI_OCR_ENDPOINT`、`GLM_OCR_MODEL`/`GLM_OCR_ENDPOINT` 覆盖。
 - [ ] OTEL tracing 端点、Nacos 生产集群（开鉴权）。LLM 路由热更新需发布包含
       `routes:` 的 YAML，并设置 `LLM_GATEWAY_CONFIG_DATA_ID`；命名空间、鉴权沿用
       `NACOS_NAMESPACE` / `NACOS_USERNAME` / `NACOS_PASSWORD`，分组可用

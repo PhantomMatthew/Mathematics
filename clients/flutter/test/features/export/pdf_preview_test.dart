@@ -2,10 +2,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:math_mistakes/app.dart';
-import 'package:math_mistakes/core/models/export.dart';
-import 'package:math_mistakes/data/api/api_models.dart';
-import 'package:math_mistakes/data/repository/export_repository.dart';
+import 'package:exercitare/app.dart';
+import 'package:exercitare/core/models/export.dart';
+import 'package:exercitare/data/api/api_models.dart';
+import 'package:exercitare/data/repository/export_repository.dart';
 
 import '../test_doubles.dart';
 import 'pdf_fixture.dart';
@@ -96,7 +96,7 @@ void main() {
       final fake = services ?? FakePdfPreviewServices();
       final opened = <Uri>[];
       await tester.pumpWidget(
-        MathApp(
+        ExercitareApp(
           repository: harness.repository,
           pdfPreviewServices: fake,
           exportLinkOpener: (uri) async {

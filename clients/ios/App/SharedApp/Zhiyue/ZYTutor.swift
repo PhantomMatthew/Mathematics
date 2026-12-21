@@ -40,7 +40,7 @@ struct ZYTutorPage: View {
                     }
                     conversation(ss)
                 }
-                .sheet(isPresented: $showSessions) { sessions(ss).padding(12).presentationDetents([.medium, .large]) }
+                .sheet(isPresented: $showSessions) { ZYTutorSessionsView(current: ss, onSelect: { showSessions = false }).padding(12).presentationDetents([.medium, .large]) }
                 .sheet(isPresented: $showSources) { sources(ss, r).padding(12).presentationDetents([.medium, .large]) }
             } else {
                 HStack(alignment: .top, spacing: 16) {
@@ -61,33 +61,8 @@ struct ZYTutorPage: View {
             }
             .padding(.horizontal, 20).padding(.vertical, 16)
             .overlay(alignment: .bottom) { Rectangle().fill(ZY.line).frame(height: 1) }
-            ZYMessagesView(sessionID: ss.id, empty: ss.sources.isEmpty ? "先关联一道错题、一节教材或一条笔记。" : "从下面选一个问题开始，或直接输入你的疑问。")
-            let sug = ss.busy ? [] : s.suggestions(for: ss)
-            if !sug.isEmpty {
-                ZYFlow(spacing: 6, lineSpacing: 6) {
-                    ForEach(Array(sug.enumerated()), id: \.offset) { _, q in
-                        Button { s.sendTutor(q, to: ss.id) } label: {
-                            Text(verbatim: q).font(ZY.font(12.5, .medium)).foregroundStyle(ZY.blueDark)
-                                .padding(.horizontal, 12).frame(height: 30).background(Capsule().fill(.white)).overlay(Capsule().stroke(Color(hex: 0xD3E4FD)))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 20).padding(.bottom, 10).frame(maxWidth: .infinity, alignment: .leading)
-            }
-            VStack(spacing: 8) {
-                TextField("输入问题", text: $s.tutorDraft, axis: .vertical)
-                    .textFieldStyle(.plain).font(ZY.font(14)).lineLimit(1...5)
-                    .onSubmit { s.sendTutor(s.tutorDraft, to: ss.id) }
-                    .accessibilityLabel("输入问题")
-                HStack {
-                    Toggle("", isOn: Binding(get: { ss.reveal }, set: { _ in s.toggleReveal(ss.id) })).toggleStyle(ZYSwitchStyle()).labelsHidden().accessibilityLabel("允许给出答案")
-                    Text(verbatim: ss.reveal ? "允许答案" : "只给提示").font(ZY.font(12.5))
-                    Spacer()
-                    Button { s.sendTutor(s.tutorDraft, to: ss.id) } label: { Label("发送", systemImage: "arrow.up") }.buttonStyle(.zy(.primary)).disabled(ss.busy)
-                }
-            }
-            .padding(14).background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(hex: 0xF5F6F9))).padding(14)
+            ZYTutorConversation(sessionID: ss.id,
+                                empty: ss.sources.isEmpty ? "先关联一道错题、一节教材或一条笔记。" : "从下面选一个问题开始，或直接输入你的疑问。")
         }
         .background(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous).fill(.white))
         .clipShape(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous))
@@ -95,6 +70,114 @@ struct ZYTutorPage: View {
     }
 
     private func sessions(_ current: ZYSession) -> some View {
+        ZYTutorSessionsView(current: current)
+    }
+
+    private func sources(_ ss: ZYSession, _ r: ZYResolvedRoute) -> some View {
+        ZYTutorSourcesView(session: ss, route: r)
+    }
+}
+
+struct ZYTutorModelPicker: View {
+    @EnvironmentObject private var s: ZYStore
+    let sessionID: String
+
+    var body: some View {
+        if let session = s.session(sessionID) {
+            HStack(spacing: 8) {
+                Image(systemName: s.isLive ? "cloud" : "cpu").foregroundStyle(ZY.blueDark)
+                Text(verbatim: "模型").font(ZY.font(12.5, .medium))
+                Spacer(minLength: 8)
+                if s.isLive {
+                    Picker(selection: Binding(get: { session.routeID }, set: { s.selectTutorModel($0, sessionID: session.id) })) {
+                        if s.tutorModelOptions.isEmpty {
+                            Text(verbatim: "正在加载…").tag("")
+                        }
+                        ForEach(s.tutorModelOptions) { option in
+                            Text(verbatim: option.label).tag(option.id)
+                        }
+                    } label: {
+                        Text(verbatim: s.tutorModelLabel(for: session)).lineLimit(1)
+                    }
+                    .pickerStyle(.menu).labelsHidden()
+                    .disabled(session.busy || s.tutorModelOptions.isEmpty)
+                    .accessibilityLabel("导师模型")
+                    .task { await s.liveLoadTutorModels() }
+                } else {
+                    Button { s.go(.models) } label: {
+                        Text(verbatim: s.route(.tutor).label).lineLimit(1)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("导师模型设置")
+                }
+            }
+            .font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(Color(hex: 0xF5F6F9))
+            .overlay(alignment: .bottom) { Rectangle().fill(ZY.line).frame(height: 1) }
+        }
+    }
+}
+
+struct ZYTutorConversation: View {
+    @EnvironmentObject private var s: ZYStore
+    let sessionID: String
+    var compact = false
+    var empty = "从下面选一个问题开始，或直接输入你的疑问。"
+
+    var body: some View {
+        if let ss = s.session(sessionID) {
+            VStack(spacing: 0) {
+                ZYTutorModelPicker(sessionID: ss.id)
+                ZYMessagesView(sessionID: ss.id, compact: compact, empty: empty)
+                let suggestions = ss.busy ? [] : s.suggestions(for: ss)
+                if !suggestions.isEmpty {
+                    ZYFlow(spacing: 6, lineSpacing: 6) {
+                        ForEach(Array(suggestions.enumerated()), id: \.offset) { _, question in
+                            Button { s.sendTutor(question, to: ss.id) } label: {
+                                Text(verbatim: question).font(ZY.font(12.5, .medium)).foregroundStyle(ZY.blueDark)
+                                    .padding(.horizontal, 12).frame(height: 30).background(Capsule().fill(.white)).overlay(Capsule().stroke(Color(hex: 0xD3E4FD)))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, compact ? 14 : 20).padding(.bottom, 10).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                composer(ss)
+            }
+        } else {
+            ZYEmpty(symbol: "bubble.left.and.bubble.right", text: "对话不存在，请重新选择。")
+        }
+    }
+
+    private func composer(_ ss: ZYSession) -> some View {
+        let draft = Binding(get: { s.tutorDraft(for: ss.id) }, set: { s.setTutorDraft($0, for: ss.id) })
+        return VStack(spacing: 8) {
+            TextField("输入问题，回车发送", text: draft, axis: .vertical)
+                .textFieldStyle(.plain).font(ZY.font(compact ? 13.5 : 14)).lineLimit(1...5)
+                .onSubmit { s.sendTutor(draft.wrappedValue, to: ss.id) }
+                .accessibilityLabel("向 AI 导师提问")
+            HStack {
+                Toggle("", isOn: Binding(get: { ss.reveal }, set: { _ in s.toggleReveal(ss.id) })).toggleStyle(ZYSwitchStyle()).labelsHidden().accessibilityLabel("允许给出答案")
+                Text(verbatim: ss.reveal ? "允许答案" : "只给提示").font(ZY.font(12.5))
+                Spacer()
+                Button { s.sendTutor(draft.wrappedValue, to: ss.id) } label: { Label("发送", systemImage: "arrow.up") }
+                    .buttonStyle(.zy(.primary, small: compact))
+                    .disabled(ss.busy || draft.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
+        .padding(compact ? 12 : 14)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(hex: 0xF5F6F9)))
+        .padding(compact ? 10 : 14)
+    }
+}
+
+struct ZYTutorSessionsView: View {
+    @EnvironmentObject private var s: ZYStore
+    let current: ZYSession
+    var onSelect: (() -> Void)?
+
+    var body: some View {
         ZYPane(padding: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
@@ -103,60 +186,68 @@ struct ZYTutorPage: View {
                     ZYIconButton(symbol: "plus", label: "新对话", size: 34, bordered: true) { s.newSession(sources: []) }
                 }
                 .padding(.horizontal, 6).padding(.bottom, 6)
-                ForEach(s.sessions.filter { $0.context == nil }) { x in
+                ForEach(s.sessions) { session in
                     HStack(spacing: 0) {
-                        Button { s.tutorSession = x.id; s.tutorDraft = "" } label: {
+                        Button { s.tutorSession = session.id; onSelect?() } label: {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(verbatim: x.title).font(ZY.font(13.5, .semibold)).lineLimit(1)
-                                Text(verbatim: "\(x.messages.count) 条消息").font(ZY.font(11.5)).foregroundStyle(ZY.sub)
+                                Text(verbatim: session.title).font(ZY.font(13.5, .semibold)).lineLimit(1)
+                                Text(verbatim: (session.context == nil ? "" : "关联学习 · ") + "\(session.messages.count) 条消息")
+                                    .font(ZY.font(11.5)).foregroundStyle(ZY.sub)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 10).padding(.vertical, 8).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        Button { s.deleteSession(x.id) } label: {
+                        Button { s.deleteSession(session.id) } label: {
                             Image(systemName: "xmark").font(.system(size: 10, weight: .semibold)).foregroundStyle(ZY.faint).frame(width: 24, height: 24)
                         }
-                        .buttonStyle(.plain).accessibilityLabel("删除对话「\(x.title)」")
+                        .buttonStyle(.plain).accessibilityLabel("删除对话「\(session.title)」")
                     }
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(x.id == current.id ? ZY.blueSoft : .clear))
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(session.id == current.id ? ZY.blueSoft : .clear))
                 }
             }
         }
     }
+}
 
-    private func sources(_ ss: ZYSession, _ r: ZYResolvedRoute) -> some View {
+struct ZYTutorSourcesView: View {
+    @EnvironmentObject private var s: ZYStore
+    let session: ZYSession
+    var route: ZYResolvedRoute?
+
+    var body: some View {
+        let resolvedRoute = route ?? s.route(.tutor)
         ZYPane {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text(verbatim: "依据的来源").font(ZY.font(15.5, .semibold))
                     Spacer()
-                    Text(verbatim: "\(ss.sources.filter { s.sourceInfo($0) != nil }.count) / 4").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
+                    Text(verbatim: "\(session.sources.filter { s.sourceInfo($0) != nil }.count) / 4").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
                 }
-                if ss.sources.filter({ s.sourceInfo($0) != nil }).isEmpty {
+                if session.sources.filter({ s.sourceInfo($0) != nil }).isEmpty {
                     Text(verbatim: "还没有关联来源。导师不会凭空回答。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
                 }
-                ForEach(Array(ss.sources.enumerated()), id: \.offset) { i, l in
-                    if let info = s.sourceInfo(l) {
+                ForEach(Array(session.sources.enumerated()), id: \.offset) { index, link in
+                    if let info = s.sourceInfo(link) {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: info.symbol).font(.system(size: 13)).foregroundStyle(ZY.blueDark)
                                 .frame(width: 30, height: 30).background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(ZY.blueSoft))
                             VStack(alignment: .leading, spacing: 2) {
-                                Button { s.open(l) } label: { Text(verbatim: info.name).font(ZY.font(13.5, .semibold)).foregroundStyle(ZY.blueDark).multilineTextAlignment(.leading) }.buttonStyle(.plain)
+                                Button { s.open(link) } label: { Text(verbatim: info.name).font(ZY.font(13.5, .semibold)).foregroundStyle(ZY.blueDark).multilineTextAlignment(.leading) }.buttonStyle(.plain)
                                 Text(verbatim: info.sub).font(ZY.font(12)).foregroundStyle(ZY.sub)
                                 ZYMathText(info.excerpt, size: 12.5, lineSpacing: 3).lineLimit(3)
                             }
                             Spacer(minLength: 0)
-                            Button { s.removeSource(session: ss.id, at: i) } label: { Image(systemName: "xmark").font(.system(size: 10, weight: .semibold)).foregroundStyle(ZY.faint) }
+                            Button { s.removeSource(session: session.id, at: index) } label: { Image(systemName: "xmark").font(.system(size: 10, weight: .semibold)).foregroundStyle(ZY.faint) }
                                 .buttonStyle(.plain).accessibilityLabel("移除来源")
                         }
                         .padding(12).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ZY.field))
                     }
                 }
-                Button { s.modal = .sources } label: { Label("添加来源", systemImage: "plus").frame(maxWidth: .infinity) }
-                    .buttonStyle(.zy(.normal, wide: true)).disabled(ss.sources.count >= 4)
+                Button { s.tutorSession = session.id; s.modal = .sources } label: { Label("添加来源", systemImage: "plus").frame(maxWidth: .infinity) }
+                    .buttonStyle(.zy(.normal, wide: true)).disabled(session.sources.count >= 4)
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "checkmark.shield").font(.system(size: 14)).foregroundStyle(ZY.blue)
-                    Text(verbatim: "只发送你关联的原文和问题，不包含图片。" + (r.cloud ? "当前使用云端模型，每次发送前都会预览。" : "当前使用本地模型，内容不离开这台设备。"))
+                    Text(verbatim: "只发送你关联的原文和问题，不包含图片。" + (s.isLive || resolvedRoute.cloud ? "当前使用云端模型，每次发送前都会预览。" : "当前使用本地模型，内容不离开这台设备。"))
                         .font(ZY.font(12)).foregroundStyle(ZY.sub)
                 }
                 .padding(10).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(hex: 0xF1F6FE)))

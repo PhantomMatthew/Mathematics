@@ -26,6 +26,16 @@ class LearningStoreTest {
         reopened.replay(sameAccount = { false }, send = { _, _, _ -> error("Cross-account replay") })
         assertEquals(1, reopened.pending.size)
     }
+    @Test fun tutorRouteSurvivesReopenAndIsolatesAccountAndEnvironment() = withStore { _, open ->
+        val first = open("api-a|alice")
+        assertEquals("", first.tutorRouteID)
+        first.saveTutorRouteID("glm")
+        assertEquals("glm", open("api-a|alice").tutorRouteID)
+        assertEquals("", open("api-a|bob").tutorRouteID)
+        assertEquals("", open("api-b|alice").tutorRouteID)
+        open("api-a|alice").saveTutorRouteID("")
+        assertEquals("", open("api-a|alice").tutorRouteID)
+    }
     @Test fun failuresBlockDependenciesAndNewerDraftSurvivesAcknowledgement() = withStore { _, open ->
         val store = open("api|alice")
         store.saveDraft("work", buildJsonObject { put("answer", "old") })

@@ -134,6 +134,18 @@ extension ZYStore {
 // MARK: - AI 导师
 
 extension ZYStore {
+    func loadTutorModelPreference(for scope: String) {
+        tutorPreferenceScope = scope
+        let key = "tutorRoute." + Data(scope.utf8).base64EncodedString()
+        lastTutorRouteID = tutorModelDefaults.string(forKey: key) ?? ""
+    }
+
+    func persistTutorModelPreference() {
+        guard let tutorPreferenceScope else { return }
+        let key = "tutorRoute." + Data(tutorPreferenceScope.utf8).base64EncodedString()
+        tutorModelDefaults.set(lastTutorRouteID, forKey: key)
+    }
+
     func session(_ id: String) -> ZYSession? { sessions.first { $0.id == id } }
     var currentSession: ZYSession { session(tutorSession) ?? sessions.first ?? ZYSession(id: "tmp", title: "新对话", sources: []) }
 
@@ -157,10 +169,51 @@ extension ZYStore {
 
     @discardableResult
     func newSession(sources: [ZYLink], title: String = "新对话", context: String? = nil, select: Bool = true) -> String {
-        let s = ZYSession(id: isLive ? UUID().uuidString.lowercased() : newID("t"), title: title, sources: sources, context: context)
+        let s = ZYSession(id: isLive ? UUID().uuidString.lowercased() : newID("t"), title: title, sources: sources, routeID: lastTutorRouteID, context: context)
         sessions.insert(s, at: 0)
-        if select { tutorSession = s.id; tutorDraft = "" }
+        if select { tutorSession = s.id }
         return s.id
+    }
+
+    func tutorDraft(for sid: String) -> String { tutorDrafts[sid] ?? "" }
+
+    func setTutorDraft(_ draft: String, for sid: String) {
+        if draft.isEmpty { tutorDrafts.removeValue(forKey: sid) } else { tutorDrafts[sid] = draft }
+    }
+
+    func clearTutorDraft(for sid: String) { tutorDrafts.removeValue(forKey: sid) }
+
+    func tutorModelLabel(for session: ZYSession) -> String {
+        if session.routeID.isEmpty { return "跟随系统设置" }
+        return tutorModelOptions.first { $0.id == session.routeID }?.label ?? "当前模型不可用"
+    }
+
+    func selectTutorModel(_ routeID: String, sessionID sid: String) {
+        guard let index = sessions.firstIndex(where: { $0.id == sid }), !sessions[index].busy else { return }
+        let previous = sessions[index].routeID
+        let previousLast = lastTutorRouteID
+        lastTutorRouteID = routeID
+        persistTutorModelPreference()
+        guard previous != routeID else { return }
+        sessions[index].routeID = routeID
+        if tutorPreviewSessionID == sid {
+            tutorPreview = nil
+            tutorPreviewSessionID = nil
+            tutorPreviewQuestion = ""
+            tutorPreviewRouteID = ""
+        }
+        if isLive, liveSessionIDs.contains(sid) {
+            sessions[index].busy = true
+            liveSelectTutorModel(routeID, sessionID: sid, previous: previous, previousLast: previousLast)
+        }
+    }
+
+    func openTutorSession(_ sid: String) {
+        guard session(sid) != nil else { return }
+        tutorSession = sid
+        tutorMode = .chat
+        aiPanelPresented = false
+        go(.tutor)
     }
 
     /// 错题或教材旁边面板用的对话：没有就建一个，但不切走导师页当前对话
@@ -189,8 +242,7 @@ extension ZYStore {
         guard !text.isEmpty, let i = sessions.firstIndex(where: { $0.id == sid }), !sessions[i].busy else { return }
         if needsPreview(.tutor), !confirmed { modal = .preview(question: text, session: sid); return }
         guard useAI(.tutor) else { return }
-        tutorDraft = ""
-        panelDraft = ""
+        clearTutorDraft(for: sid)
         sessions[i].messages.append(ZYMessage(role: .user, text: text))
         if sessions[i].title == "新对话" { sessions[i].title = String(text.prefix(14)) }
         sessions[i].busy = true
@@ -264,6 +316,7 @@ extension ZYStore {
     }
 
     func deleteSession(_ id: String) {
+        clearTutorDraft(for: id)
         if isLive {
             liveDeleteTutorSession(id)
             return

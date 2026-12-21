@@ -49,11 +49,13 @@ func onlineBody(w http.ResponseWriter, r *http.Request) (map[string]json.RawMess
 
 func (s *Server) registerLearningCoordinationRoutes() {
 	for pattern, operation := range map[string]string{
+		"GET /learning/tutor/models":                        "learning.tutor.models",
 		"GET /learning/tutor/sessions":                      "learning.tutor.list",
 		"POST /learning/tutor/sessions":                     "learning.tutor.create",
 		"DELETE /learning/tutor/sessions":                   "learning.tutor.delete-all",
 		"GET /learning/tutor/sessions/{id}":                 "learning.tutor.get",
 		"DELETE /learning/tutor/sessions/{id}":              "learning.tutor.delete",
+		"PUT /learning/tutor/sessions/{id}/model":           "learning.tutor.select-model",
 		"POST /learning/tutor/sessions/{id}/preview":        "learning.tutor.preview",
 		"POST /learning/tutor/sessions/{id}/messages":       "learning.tutor.send",
 		"POST /learning/tutor/sessions/{id}/feedback":       "learning.tutor.feedback",

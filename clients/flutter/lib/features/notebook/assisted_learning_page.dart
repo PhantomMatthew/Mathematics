@@ -12,6 +12,7 @@ class AssistedLearningPage extends StatefulWidget {
     super.key,
     required this.send,
     required this.sameAccount,
+    this.store,
     this.mistakeId,
     this.loadImage,
     this.onAssisted,
@@ -20,6 +21,7 @@ class AssistedLearningPage extends StatefulWidget {
   });
   final LearningSend send;
   final Future<bool> Function() sameAccount;
+  final LearningStore? store;
   final String? mistakeId;
   final Future<Uint8List> Function(String)? loadImage;
   final void Function(String, String)? onAssisted;
@@ -44,6 +46,7 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
   final rubric = <Map<String, dynamic>>[];
   final images = <String, Uint8List>{};
   List<Map<String, dynamic>> sourceChoices = [];
+  List<Map<String, dynamic>> modelOptions = [];
   Map<String, dynamic> data = {},
       preview = {},
       tutor = {},
@@ -80,7 +83,10 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
   }
 
   String kind = 'mistake', mode = 'handwritten', decision = 'accepted';
-  String previewKind = '';
+  String previewKind = '', routeID = '';
+  late String lastRouteID = widget.store?.tutorRouteID ?? '';
+  String? previewRouteID;
+  bool previewReveal = false;
   bool optIn = false,
       transcriptConfirmed = false,
       reveal = false,
@@ -115,6 +121,10 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
     optIn = external = reveal = transcriptConfirmed = false;
     images.clear();
     sourceChoices = [];
+    modelOptions = [];
+    routeID = '';
+    lastRouteID = widget.store?.tutorRouteID ?? '';
+    previewRouteID = null;
     requestIds.clear();
     for (final value in fields.values) {
       value.clear();
@@ -205,6 +215,21 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
   };
   String tutorPath([String suffix = '']) =>
       '/learning/tutor/sessions/${Uri.encodeComponent('${tutor['id']}')}$suffix';
+  Future<void> selectTutorModel(String value) async {
+    if (tutor.isNotEmpty) {
+      tutor = await request(
+        tutorPath('/model'),
+        method: 'PUT',
+        body: {'route_id': value},
+      );
+    }
+    await widget.store?.saveTutorRouteID(value);
+    routeID = lastRouteID = value;
+    preview = {};
+    previewRouteID = null;
+    external = false;
+  }
+
   String assessmentPath([String suffix = '']) =>
       '/learning/assessments/${Uri.encodeComponent('${assessment['id']}')}$suffix';
   Future<bool> confirm(String text) async =>
@@ -344,14 +369,53 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
             external = false;
           }),
         ],
+        button('加载 / 刷新导师模型', () async {
+          final response = await request('/learning/tutor/models');
+          modelOptions = (response['items'] as List? ?? [])
+              .whereType<Map>()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+          if (tutor.isEmpty) routeID = lastRouteID;
+        }),
+        if (modelOptions.isNotEmpty)
+          DropdownButton<String>(
+            key: const ValueKey('tutorModelSelector'),
+            value: modelOptions.any((item) => item['route_id'] == routeID)
+                ? routeID
+                : null,
+            hint: const Text('当前模型路由不可用，请重新选择'),
+            isExpanded: true,
+            items: modelOptions
+                .map(
+                  (item) => DropdownMenuItem<String>(
+                    value: '${item['route_id'] ?? ''}',
+                    child: Text(
+                      '${item['label']} · ${item['provider']}/${item['model']}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: busy
+                ? null
+                : (value) {
+                    if (value != null) run(() => selectTutorModel(value));
+                  },
+          ),
         button('创建本人引导对话', () async {
           if (!optIn || sources.isEmpty) throw StateError('须本人明确选择与添加来源');
           final key = 'tutor:${jsonEncode(sources)}';
           tutor = await request(
             '/learning/tutor/sessions',
             method: 'POST',
-            body: {'id': stableId(key), 'sources': sources, 'opt_in': true},
+            body: {
+              'id': stableId(key),
+              'sources': sources,
+              'opt_in': true,
+              'route_id': lastRouteID,
+            },
           );
+          routeID = '${tutor['route_id'] ?? ''}';
           requestIds.remove(key);
           preview = {};
           external = false;
@@ -365,11 +429,15 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
               tutor = await request(
                 '/learning/tutor/sessions/${Uri.encodeComponent('${item['id']}')}',
               );
+              routeID = '${tutor['route_id'] ?? ''}';
               preview = {};
               external = false;
             }),
         if (tutor.isNotEmpty) ...[
           Text('本人对话 ${tutor['id']} · AI 辅助，不计认证掌握'),
+          Text(
+            '当前路由：${modelOptions.where((item) => item['route_id'] == routeID).map((item) => item['label']).firstOrNull ?? '跟随系统设置'}；消息 provenance 展示实际模型',
+          ),
           for (final message
               in (tutor['messages'] as List? ?? [])
                   .take(40)
@@ -409,6 +477,8 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
               body: {'message': f('message'), 'reveal_answer': reveal},
             );
             previewKind = 'tutor';
+            previewRouteID = routeID;
+            previewReveal = reveal;
             external = false;
           }),
           input('message_id', '需纠正 / 标记的消息 request UUID'),
@@ -584,6 +654,7 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
                 body: {},
               );
               previewKind = 'assessment';
+              previewRouteID = null;
               external = false;
             }),
           input('assessment_feedback', '对暂定评估的纠正 / 问题', lines: 2),
@@ -653,6 +724,10 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
         ],
         if (preview.isNotEmpty) ...[
           const Text('以下是服务器生成的本次实际外发预览（包含上下文、选定来源与模型披露）'),
+          if (previewKind == 'tutor')
+            Text(
+              '本次模型：${preview['model_label']} · ${preview['provider']}/${preview['model']}',
+            ),
           json(preview),
           CheckboxListTile(
             value: external,
@@ -666,6 +741,12 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
               throw StateError('需预览并确认');
             }
             final isTutor = previewKind == 'tutor';
+            if (isTutor &&
+                (previewRouteID != routeID ||
+                    previewReveal != reveal ||
+                    '${preview['route_id'] ?? ''}' != routeID)) {
+              throw StateError('模型或回答模式已变化，请重新预览');
+            }
             if (isTutor) {
               tutor = await request(
                 tutorPath('/messages'),
@@ -695,6 +776,7 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
               }
             }
             preview = {};
+            previewRouteID = null;
             external = false;
           }),
         ],

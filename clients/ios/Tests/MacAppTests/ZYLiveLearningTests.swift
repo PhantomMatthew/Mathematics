@@ -83,6 +83,65 @@ final class ZYLiveLearningTests: XCTestCase {
         XCTAssertEqual(s.currentSession.messages.last?.uncertainty, "请核对原题")
     }
 
+    func testTutorModelSelectionPersistsAndInvalidatesPreview() async throws {
+        let (s, mistakeID) = try makeStore()
+        var calls: [(String, String, [String: JSONValue]?)] = []
+        var sources = JSONValue.array([])
+        var savedRoute = "alternate"
+        s.learningRequestOverride = { path, method, body in
+            calls.append((path, method, body))
+            let sid = body?["id"]?.stringValue ?? s.tutorSession
+            if path == "/learning/tutor/models", method == "GET" {
+                return .object(["items": .array([
+                    .object(["route_id": .string(""), "label": .string("跟随系统设置"), "provider": .string("kimi"), "model": .string("k3.1-pro-highspeed")]),
+                    .object(["route_id": .string("alternate"), "label": .string("GLM"), "provider": .string("glm"), "model": .string("glm-5.4")]),
+                ])])
+            }
+            if path == "/learning/tutor/sessions", method == "POST" {
+                sources = body?["sources"] ?? .array([])
+                savedRoute = body?["route_id"]?.stringValue ?? ""
+                return .object(["id": .string(sid), "sources": sources, "messages": .array([]), "route_id": .string(savedRoute)])
+            }
+            if path == "/learning/tutor/sessions/\(sid)/model", method == "PUT" {
+                savedRoute = body?["route_id"]?.stringValue ?? ""
+                return .object(["id": .string(sid), "sources": sources, "messages": .array([]), "route_id": .string(savedRoute)])
+            }
+            if path == "/learning/tutor/sessions/\(sid)/preview", method == "POST" {
+                return .object([
+                    "preview_token": .string("route-preview"),
+                    "messages": .array([]),
+                    "route_id": .string(savedRoute),
+                    "model_label": .string(savedRoute.isEmpty ? "跟随系统设置" : "GLM"),
+                    "provider": .string(savedRoute.isEmpty ? "kimi" : "glm"),
+                    "model": .string(savedRoute.isEmpty ? "k3.1-pro-highspeed" : "glm-5.4"),
+                ])
+            }
+            throw ZYLearningFailure.message("unexpected \(method) \(path)")
+        }
+
+        await s.liveLoadTutorModels()
+        XCTAssertEqual(s.tutorModelOptions.map(\.id), ["", "alternate"])
+        let sid = s.newSession(sources: [ZYLink(kind: .mistake, id: mistakeID)])
+        s.selectTutorModel("alternate", sessionID: sid)
+        let inherited = s.newSession(sources: [])
+        XCTAssertEqual(s.session(inherited)?.routeID, "alternate")
+        s.tutorSession = sid
+
+        s.sendTutor("给我提示", to: sid)
+        try await wait { s.tutorPreview != nil && s.session(sid)?.busy == false }
+        let create = try XCTUnwrap(calls.first { $0.0 == "/learning/tutor/sessions" }?.2)
+        XCTAssertEqual(create["route_id"], .string("alternate"))
+        XCTAssertEqual(s.tutorPreview?["model_label"], .string("GLM"))
+
+        s.selectTutorModel("", sessionID: sid)
+        try await wait { savedRoute.isEmpty && s.session(sid)?.busy == false }
+        XCTAssertNil(s.tutorPreview)
+        s.sendTutor("给我提示", to: sid, confirmed: true)
+        XCTAssertFalse(calls.contains { $0.0.hasSuffix("/messages") })
+        let update = try XCTUnwrap(calls.first { $0.1 == "PUT" }?.2)
+        XCTAssertEqual(update["route_id"], .string(""))
+    }
+
     func testAssessmentPreviewGradeAndManualFinalize() async throws {
         let (s, mistakeID) = try makeStore()
         var calls: [(String, String, [String: JSONValue]?)] = []

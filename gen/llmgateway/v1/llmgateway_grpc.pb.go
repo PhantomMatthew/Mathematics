@@ -30,7 +30,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
 // llm-gateway：LLM 统一接入（仅内部 gRPC，不暴露到 API 网关，ARCHITECTURE.md §3）
-// 路由/熔断/计量/配额全部在本服务内完成，调用方只声明 task_type，不指定 provider
+// 路由/熔断/计量/配额全部在本服务内完成，调用方声明 task_type；
+// 需要候选模型时只能传该任务下已配置的命名 route_id，不直接指定 provider/model。
 type LLMGatewayServiceClient interface {
 	Chat(ctx context.Context, in *ChatRequest, opts ...grpc.CallOption) (*ChatResponse, error)
 	Embed(ctx context.Context, in *EmbedRequest, opts ...grpc.CallOption) (*EmbedResponse, error)
@@ -91,7 +92,8 @@ func (c *lLMGatewayServiceClient) GetUsageStats(ctx context.Context, in *GetUsag
 // for forward compatibility.
 //
 // llm-gateway：LLM 统一接入（仅内部 gRPC，不暴露到 API 网关，ARCHITECTURE.md §3）
-// 路由/熔断/计量/配额全部在本服务内完成，调用方只声明 task_type，不指定 provider
+// 路由/熔断/计量/配额全部在本服务内完成，调用方声明 task_type；
+// 需要候选模型时只能传该任务下已配置的命名 route_id，不直接指定 provider/model。
 type LLMGatewayServiceServer interface {
 	Chat(context.Context, *ChatRequest) (*ChatResponse, error)
 	Embed(context.Context, *EmbedRequest) (*EmbedResponse, error)

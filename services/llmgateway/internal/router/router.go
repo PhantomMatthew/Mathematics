@@ -21,9 +21,17 @@ type ModelRef struct {
 	Model    string `yaml:"model"`
 }
 
-type Route struct {
+type NamedRoute struct {
+	Label    string   `yaml:"label"`
 	Primary  ModelRef `yaml:"primary"`
 	Fallback ModelRef `yaml:"fallback"`
+}
+
+type Route struct {
+	Label        string                `yaml:"label"`
+	Primary      ModelRef              `yaml:"primary"`
+	Fallback     ModelRef              `yaml:"fallback"`
+	Alternatives map[string]NamedRoute `yaml:"alternatives"`
 }
 
 type Config struct {
@@ -54,10 +62,29 @@ func (r *Router) UpdateRoutes(routes map[string]Route) {
 }
 
 func (r *Router) Route(taskType string) (Route, bool) {
+	return r.SelectedRoute(taskType, "")
+}
+
+// SelectedRoute 只接受路由表中已命名的候选。旧配置没有 learning_tutor 时，
+// 系统默认路由兼容 generate_variant，但显式候选不做跨任务回退。
+func (r *Router) SelectedRoute(taskType, routeID string) (Route, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	rt, ok := r.routes[taskType]
-	return rt, ok
+	if !ok && taskType == "learning_tutor" && routeID == "" {
+		rt, ok = r.routes["generate_variant"]
+	}
+	if !ok {
+		return Route{}, false
+	}
+	if routeID == "" {
+		return rt, true
+	}
+	alternative, ok := rt.Alternatives[routeID]
+	if !ok {
+		return Route{}, false
+	}
+	return Route{Label: alternative.Label, Primary: alternative.Primary, Fallback: alternative.Fallback}, true
 }
 
 // ModelPrice 按 provider + model 查单价（计量/成本估算用）。
@@ -77,10 +104,19 @@ func (r *Router) ModelPrice(providerName, model string) (provider.ModelInfo, boo
 }
 
 // RouteStatus 单条路由的运维视图（ListRoutes RPC 用）。
+type RouteOptionStatus struct {
+	RouteID  string
+	Label    string
+	Primary  ModelRef
+	Fallback ModelRef
+}
+
 type RouteStatus struct {
 	TaskType        string
+	Label           string
 	Primary         ModelRef
 	Fallback        ModelRef
+	Alternatives    []RouteOptionStatus
 	PrimaryCircuit  string // closed / open / half-open
 	FallbackCircuit string
 }
@@ -90,9 +126,30 @@ type RouteStatus struct {
 func (r *Router) Snapshot() []RouteStatus {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	out := make([]RouteStatus, 0, len(r.routes))
-	for tt, rt := range r.routes {
-		rs := RouteStatus{TaskType: tt, Primary: rt.Primary, Fallback: rt.Fallback}
+	routes := r.routes
+	if _, ok := routes["learning_tutor"]; !ok {
+		if fallback, exists := routes["generate_variant"]; exists {
+			routes = make(map[string]Route, len(r.routes)+1)
+			for taskType, route := range r.routes {
+				routes[taskType] = route
+			}
+			routes["learning_tutor"] = Route{Label: fallback.Label, Primary: fallback.Primary, Fallback: fallback.Fallback}
+		}
+	}
+	out := make([]RouteStatus, 0, len(routes))
+	for tt, rt := range routes {
+		rs := RouteStatus{TaskType: tt, Label: rt.Label, Primary: rt.Primary, Fallback: rt.Fallback}
+		ids := make([]string, 0, len(rt.Alternatives))
+		for id := range rt.Alternatives {
+			ids = append(ids, id)
+		}
+		sort.Strings(ids)
+		for _, id := range ids {
+			alternative := rt.Alternatives[id]
+			rs.Alternatives = append(rs.Alternatives, RouteOptionStatus{
+				RouteID: id, Label: alternative.Label, Primary: alternative.Primary, Fallback: alternative.Fallback,
+			})
+		}
 		if cb, ok := r.breakers[rt.Primary.Provider]; ok {
 			rs.PrimaryCircuit = cb.State().String()
 		} else {
@@ -133,9 +190,14 @@ func (r *Router) breakerFor(name string) *gobreaker.CircuitBreaker {
 // Chat 执行一次带路由/熔断/降级的调用。
 // excludeProvider 实现交叉验证硬约束：验证任务的 provider 必须 ≠ 生成方。
 func (r *Router) Chat(ctx context.Context, taskType, excludeProvider string, req provider.ChatRequest) (*provider.ChatResponse, string, bool, error) {
-	rt, ok := r.Route(taskType)
+	return r.ChatRoute(ctx, taskType, "", excludeProvider, req)
+}
+
+// ChatRoute 执行一次带命名路由、熔断和降级的调用。
+func (r *Router) ChatRoute(ctx context.Context, taskType, routeID, excludeProvider string, req provider.ChatRequest) (*provider.ChatResponse, string, bool, error) {
+	rt, ok := r.SelectedRoute(taskType, routeID)
 	if !ok {
-		return nil, "", false, fmt.Errorf("no route for task type %q", taskType)
+		return nil, "", false, fmt.Errorf("no route %q for task type %q", routeID, taskType)
 	}
 
 	candidates := []ModelRef{rt.Primary, rt.Fallback}

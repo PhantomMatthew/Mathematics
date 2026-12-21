@@ -28,9 +28,27 @@ func applyRouteConfig(rt *router.Router, raw string) error {
 		if taskType == "" || route.Primary.Provider == "" || route.Primary.Model == "" {
 			return fmt.Errorf("route %q requires a primary provider and model", taskType)
 		}
+		for id, alternative := range route.Alternatives {
+			if !validRouteID(id) || alternative.Primary.Provider == "" || alternative.Primary.Model == "" {
+				return fmt.Errorf("route %q alternative %q requires a valid ID, primary provider and model", taskType, id)
+			}
+		}
 	}
 	rt.UpdateRoutes(cfg.Routes)
 	return nil
+}
+
+func validRouteID(id string) bool {
+	if len(id) == 0 || len(id) > 64 || id[0] < 'a' || id[0] > 'z' {
+		return false
+	}
+	for i := 1; i < len(id); i++ {
+		c := id[i]
+		if (c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '-' && c != '_' {
+			return false
+		}
+	}
+	return true
 }
 
 func startNacosRouteWatch(rt *router.Router) (func(), error) {

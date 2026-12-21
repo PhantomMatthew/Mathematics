@@ -259,6 +259,8 @@ extension ZYStore {
         env?.logout()
         liveReady = false
         loggedIn = false
+        tutorPreferenceScope = nil
+        lastTutorRouteID = ""
         clearDemoLearningData()
     }
 
@@ -270,6 +272,7 @@ extension ZYStore {
         // 启动时未登录的那一轮同步会 401；先登记补一轮，再等它跑完
         await env.syncScheduler?.triggerNow()
         await env.sync.syncNow()
+        if let scope = await env.notebook?.notebookScope() { loadTutorModelPreference(for: scope) }
         await reloadLive()
         if let err = env.syncErrorMessage { liveError = "同步失败：\(err)" }
         liveReady = true

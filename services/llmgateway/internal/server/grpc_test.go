@@ -199,8 +199,8 @@ func TestListRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(resp.Routes) != 2 {
-		t.Fatalf("got %d routes, want 2", len(resp.Routes))
+	if len(resp.Routes) != 3 {
+		t.Fatalf("got %d routes, want 3 including the compatible learning_tutor route", len(resp.Routes))
 	}
 	// 按 task_type 排序：generate_variant 在前
 	if resp.Routes[0].TaskType != "generate_variant" ||
@@ -213,6 +213,58 @@ func TestListRoutes(t *testing.T) {
 	}
 	if resp.Routes[1].Fallback != "" {
 		t.Fatalf("route without fallback should have empty fallback, got %q", resp.Routes[1].Fallback)
+	}
+}
+
+func TestChatLearningTutorNamedRouteAndCompatibility(t *testing.T) {
+	kimi := &fakeProvider{name: "kimi", models: []provider.ModelInfo{{ID: "k3.1-pro-highspeed"}}, resp: &provider.ChatResponse{Content: "kimi"}}
+	glm := &fakeProvider{name: "glm", models: []provider.ModelInfo{{ID: "glm-5.4"}}, resp: &provider.ChatResponse{Content: "glm"}}
+	routes := map[string]router.Route{
+		"generate_variant": {Primary: router.ModelRef{Provider: "kimi", Model: "k3.1-pro-highspeed"}},
+		"learning_tutor": {
+			Primary: router.ModelRef{Provider: "kimi", Model: "k3.1-pro-highspeed"},
+			Alternatives: map[string]router.NamedRoute{
+				"glm": {Label: "GLM", Primary: router.ModelRef{Provider: "glm", Model: "glm-5.4"}},
+			},
+		},
+	}
+	s := NewLLMGatewayServer(router.New(map[string]provider.Provider{"kimi": kimi, "glm": glm}, router.Config{Routes: routes}), nil, nil, 0)
+	req := chatReq("")
+	req.TaskType = llmv1.TaskType_LEARNING_TUTOR
+	req.RouteId = "glm"
+	resp, err := s.Chat(t.Context(), req)
+	if err != nil || resp.Provider != "glm" || resp.Model != "glm-5.4" || glm.calls != 1 || kimi.calls != 0 {
+		t.Fatalf("named tutor route was not selected: resp=%+v err=%v kimi=%d glm=%d", resp, err, kimi.calls, glm.calls)
+	}
+	req.RouteId = "not-configured"
+	if _, err := s.Chat(t.Context(), req); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("non-whitelisted route accepted: %v", err)
+	}
+
+	compatible := NewLLMGatewayServer(router.New(map[string]provider.Provider{"kimi": kimi}, router.Config{Routes: map[string]router.Route{
+		"generate_variant": {
+			Primary: router.ModelRef{Provider: "kimi", Model: "k3.1-pro-highspeed"},
+			Alternatives: map[string]router.NamedRoute{
+				"glm": {Primary: router.ModelRef{Provider: "glm", Model: "glm-5.4"}},
+			},
+		},
+	}}), nil, nil, 0)
+	req.RouteId = ""
+	if _, err := compatible.Chat(t.Context(), req); err != nil {
+		t.Fatalf("legacy default tutor route did not fall back to generate_variant: %v", err)
+	}
+	listed, err := compatible.ListRoutes(t.Context(), &llmv1.ListRoutesRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, route := range listed.Routes {
+		if route.TaskType == "learning_tutor" && len(route.Alternatives) != 0 {
+			t.Fatalf("legacy compatibility exposed unusable cross-task alternatives: %+v", route.Alternatives)
+		}
+	}
+	req.RouteId = "glm"
+	if _, err := compatible.Chat(t.Context(), req); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("legacy config allowed a cross-task named route: %v", err)
 	}
 }
 

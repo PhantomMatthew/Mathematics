@@ -12,8 +12,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.*
 
+internal fun tutorPreviewMatches(preview: JsonObject, routeID: String, previewRouteID: String?, reveal: Boolean, previewReveal: Boolean): Boolean =
+    previewRouteID == routeID && previewReveal == reveal && preview["route_id"].familyText() == routeID
+
 @Composable
-fun AssistedLearningWorkspace(state: AppState, identity: String, mistakeId: String?, onBack: () -> Unit,
+fun AssistedLearningWorkspace(state: AppState, identity: String, store: LearningStore, mistakeId: String?, onBack: () -> Unit,
     onAssisted:(String,String)->Unit={_,_->}, initialQuestion: String = "") {
     val fields = remember { mutableStateMapOf("source_id" to mistakeId.orEmpty()).apply {
         if (initialQuestion.isNotBlank()) put("message", initialQuestion)
@@ -36,6 +39,11 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, mistakeId: Stri
     var mode by remember { mutableStateOf("handwritten") }
     var decision by remember { mutableStateOf("accepted") }
     var previewKind by remember { mutableStateOf("") }
+    var modelOptions by remember { mutableStateOf(emptyList<JsonObject>()) }
+    var routeID by remember { mutableStateOf("") }
+    var lastRouteID by remember(identity) { mutableStateOf(store.tutorRouteID) }
+    var previewRouteID by remember { mutableStateOf<String?>(null) }
+    var previewReveal by remember { mutableStateOf(false) }
     var optIn by remember { mutableStateOf(false) }
     var external by remember { mutableStateOf(false) }
     var reveal by remember { mutableStateOf(false) }
@@ -47,10 +55,11 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, mistakeId: Stri
     val foreground by state.focusForeground.collectAsState()
     val scope = rememberCoroutineScope()
     fun text(key: String) = fields[key].orEmpty()
-    fun resetPreview() { preview = null; external = false }
+    fun resetPreview() { preview = null; external = false; previewRouteID = null }
     fun clear() {
         generation++; fields.clear(); sources.clear(); rubric.clear(); sourceData = null
         tutor = null; assessment = null; preview = null; items = emptyList()
+        modelOptions = emptyList(); routeID = ""; lastRouteID = store.tutorRouteID; previewRouteID = null
         optIn = false; external = false; reveal = false; confirmed = false
         images.clear()
         sourceChoices=emptyList()
@@ -143,21 +152,37 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, mistakeId: Stri
         }
         Json(JsonArray(sources))
         Action("清空所选来源") { sources.clear();resetPreview() }
+        Action("加载 / 刷新导师模型") {
+            modelOptions=request("/learning/tutor/models")["items"].familyRows()
+            if(tutor==null)routeID=lastRouteID
+        }
+        modelOptions.forEach { option ->
+            val id=option["route_id"].familyText()
+            FilterChip(routeID==id,{
+                if(tutor==null) {
+                    routeID=id;lastRouteID=id;store.saveTutorRouteID(id);resetPreview()
+                } else run {
+                    tutor=request(tutorPath("/model"),"PUT",buildJsonObject {put("route_id",id)})
+                    routeID=id;lastRouteID=id;store.saveTutorRouteID(id);resetPreview()
+                }
+            },label={Text("导师模型：${option["label"].familyText()} · ${option["provider"].familyText()}/${option["model"].familyText()}")},enabled=!busy)
+        }
         Action("创建本人引导对话") {
             check(optIn && sources.isNotEmpty())
             val key="create_tutor:${JsonArray(sources)}"
             tutor=request("/learning/tutor/sessions","POST",buildJsonObject {
-                put("id",stableId(key));put("sources",JsonArray(sources));put("opt_in",true)
-            });requestIds.remove(key);resetPreview()
+                put("id",stableId(key));put("sources",JsonArray(sources));put("opt_in",true);put("route_id",lastRouteID)
+            });routeID=tutor?.get("route_id").familyText();requestIds.remove(key);resetPreview()
         }
         Action("读取本人对话历史") { items=request("/learning/tutor/sessions")["items"].familyRows() }
         items.filter { it["mode"]==null }.forEach { item ->
             Action("打开对话 ${item["id"].familyText()}") {
-                tutor=request("/learning/tutor/sessions/${item["id"].familyText()}");resetPreview()
+                tutor=request("/learning/tutor/sessions/${item["id"].familyText()}");routeID=tutor?.get("route_id").familyText();resetPreview()
             }
         }
         tutor?.let { value ->
             Text("AI 辅助回答、引用与不确定性：请核对来源，不计认证掌握")
+            Text("当前路由：${modelOptions.firstOrNull{it["route_id"].familyText()==routeID}?.get("label").familyText().ifEmpty{"跟随系统设置"}}；回答中的 provenance 展示实际模型")
             Json(value)
             val speechSources=value["messages"].familyRows().filter { it["role"]==JsonPrimitive("assistant") }
                 .mapIndexedNotNull { index,message -> (message["text"] as? JsonPrimitive)?.contentOrNull?.let { "对话 $index" to it } }.toMap()
@@ -168,7 +193,7 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, mistakeId: Stri
                 check(optIn) {"先由本人明确选择使用 AI 引导"}
                 preview=request(tutorPath("/preview"),"POST",buildJsonObject {
                     put("message",text("message"));put("reveal_answer",reveal)
-                });previewKind="tutor";external=false
+                });previewKind="tutor";previewRouteID=routeID;previewReveal=reveal;external=false
             }
             Input("message_id","需纠正 / 标记消息的 request UUID")
             Input("correction","纠正说明（最多2000字）")
@@ -238,7 +263,7 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, mistakeId: Stri
             }
             if (value["mode"]==JsonPrimitive("handwritten")) Action("预览 AI 暂定评分完整载荷") {
                 check(confirmed && text("transcript")==value["transcript"].familyText()) {"先核对并提交当前文字"}
-                preview=request(assessmentPath("/preview"),"POST",buildJsonObject {});previewKind="assessment";external=false
+                preview=request(assessmentPath("/preview"),"POST",buildJsonObject {});previewKind="assessment";previewRouteID=null;external=false
             }
             Input("assessment_feedback","对暂定评估的纠正 / 问题")
             Action("提交评估反馈") { request(assessmentPath("/feedback"),"POST",buildJsonObject {put("text",text("assessment_feedback"))}) }
@@ -266,10 +291,12 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, mistakeId: Stri
         }
         preview?.let { value ->
             Text("本次实际完整外发载荷与模型披露")
+            if(previewKind=="tutor")Text("本次模型：${value["model_label"].familyText()} · ${value["provider"].familyText()}/${value["model"].familyText()}")
             Json(value)
             Row {Checkbox(external,{external=it});Text("已检查本次载荷，明确同意本次外发")}
             Action("仅发送本次已预览请求") {
                 check(external && value["preview_token"]!=null)
+                check(previewKind!="tutor" || tutorPreviewMatches(value,routeID,previewRouteID,reveal,previewReveal)) {"模型或回答模式已变化，请重新预览"}
                 val body=buildJsonObject {
                     put("request_id",stableId("$previewKind:${value["preview_token"]}"));put("preview_token",value["preview_token"]!!);put("external_consent",true)
                     if(previewKind=="tutor"){put("message",text("message"));put("reveal_answer",reveal)}

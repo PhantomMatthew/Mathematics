@@ -76,7 +76,8 @@ extension ZYStore {
             id: value.familyText("id"),
             title: firstQuestion.map { String($0.prefix(18)) } ?? "新对话",
             sources: sources,
-            messages: messages
+            messages: messages,
+            routeID: value.familyText("route_id")
         )
         if let lastUser = rows.last(where: { $0.familyText("role") == "user" }) {
             session.reveal = lastUser["reveal_answer"] == .bool(true)
@@ -113,8 +114,53 @@ extension ZYStore {
             "id": .string(sid),
             "sources": .array(sources),
             "opt_in": .bool(true),
+            "route_id": .string(session.routeID),
         ])
         applyTutorSession(value)
+    }
+
+    func liveLoadTutorModels() async {
+        guard !tutorModelOptionsLoaded, !tutorModelOptionsLoading else { return }
+        tutorModelOptionsLoading = true
+        defer { tutorModelOptionsLoading = false }
+        do {
+            let value = try await learningRequest("/learning/tutor/models")
+            tutorModelOptions = value["items"]?.familyRows.compactMap { row in
+                guard let id = row["route_id"]?.stringValue,
+                      let label = row["label"]?.stringValue else { return nil }
+                return ZYTutorModelOption(id: id, label: label,
+                                          provider: row["provider"]?.stringValue ?? "",
+                                          model: row["model"]?.stringValue ?? "")
+            } ?? []
+            tutorModelOptionsLoaded = true
+        } catch {
+            toast("模型列表加载失败：\(error.localizedDescription)")
+        }
+    }
+
+    func liveSelectTutorModel(_ routeID: String, sessionID sid: String, previous: String, previousLast: String) {
+        Task {
+            defer {
+                if let index = sessions.firstIndex(where: { $0.id == sid }) {
+                    sessions[index].busy = false
+                }
+            }
+            do {
+                let value = try await learningRequest("/learning/tutor/sessions/\(sid)/model", "PUT", [
+                    "route_id": .string(routeID),
+                ])
+                applyTutorSession(value)
+            } catch {
+                if let index = sessions.firstIndex(where: { $0.id == sid }), sessions[index].routeID == routeID {
+                    sessions[index].routeID = previous
+                    if lastTutorRouteID == routeID {
+                        lastTutorRouteID = previousLast
+                        persistTutorModelPreference()
+                    }
+                }
+                toast("模型切换失败：\(error.localizedDescription)")
+            }
+        }
     }
 
     func liveLoadTutorSessions() async {
@@ -138,6 +184,8 @@ extension ZYStore {
         guard !text.isEmpty, let index = sessions.firstIndex(where: { $0.id == sid }), !sessions[index].busy else { return }
         if confirmed {
             guard tutorPreviewSessionID == sid, tutorPreviewQuestion == text,
+                  tutorPreviewRouteID == sessions[index].routeID,
+                  tutorPreviewReveal == sessions[index].reveal,
                   let token = tutorPreview?["preview_token"] else {
                 toast("预览已变化，请重新预览后再发送")
                 return
@@ -161,8 +209,9 @@ extension ZYStore {
                     tutorPreview = nil
                     tutorPreviewSessionID = nil
                     tutorPreviewQuestion = ""
-                    tutorDraft = ""
-                    panelDraft = ""
+                    tutorPreviewRouteID = ""
+                    tutorPreviewReveal = false
+                    clearTutorDraft(for: sid)
                 } catch {
                     toast("发送失败：\(error.localizedDescription)")
                 }
@@ -186,6 +235,8 @@ extension ZYStore {
                 tutorPreview = preview
                 tutorPreviewSessionID = sid
                 tutorPreviewQuestion = text
+                tutorPreviewRouteID = sessions.first { $0.id == sid }?.routeID ?? ""
+                tutorPreviewReveal = sessions.first { $0.id == sid }?.reveal ?? false
                 modal = .preview(question: text, session: sid)
             } catch {
                 toast("无法生成发送预览：\(error.localizedDescription)")
@@ -200,6 +251,7 @@ extension ZYStore {
                     _ = try await learningRequest("/learning/tutor/sessions/\(id)", "DELETE")
                 }
                 liveSessionIDs.remove(id)
+                clearTutorDraft(for: id)
                 sessions.removeAll { $0.id == id }
                 if sessions.isEmpty { _ = newSession(sources: []) }
                 if !sessions.contains(where: { $0.id == tutorSession }), let first = sessions.first {

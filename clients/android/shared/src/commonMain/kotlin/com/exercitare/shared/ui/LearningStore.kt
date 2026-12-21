@@ -19,6 +19,7 @@ class LearningStore(val scope: String, private val storage: LearningStorage = pl
     )
     @Serializable private data class State(
         val drafts: Map<String, Draft> = emptyMap(), val pending: List<Pending> = emptyList(),
+        val tutorRouteID: String = "",
     )
     private var data = storage.read(scope)?.let { Json.decodeFromString<State>(it) } ?: State()
     private var sending = false
@@ -29,6 +30,11 @@ class LearningStore(val scope: String, private val storage: LearningStorage = pl
         persist()
     }
     private fun persist() { storage.write(scope, Json.encodeToString(State.serializer(), data)) }
+    val tutorRouteID get() = data.tutorRouteID
+    fun saveTutorRouteID(routeID: String) {
+        data = data.copy(tutorRouteID = routeID)
+        persist()
+    }
     fun saveDraft(key: String, fields: JsonObject) {
         data = data.copy(drafts = data.drafts + (key to Draft(randomUuidV4(), fields)))
         persist()

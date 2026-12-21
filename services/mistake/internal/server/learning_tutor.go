@@ -42,6 +42,7 @@ type learningTutorSession struct {
 	Assisted        bool                   `json:"assisted"`
 	MasteryEligible bool                   `json:"mastery_eligible"`
 	OptIn           bool                   `json:"opt_in"`
+	RouteID         string                 `json:"route_id,omitempty"`
 	CreatedAt       time.Time              `json:"created_at"`
 	ExpiresAt       time.Time              `json:"expires_at"`
 }
@@ -89,6 +90,17 @@ func learningAIForget(ctx context.Context, tx pgx.Tx, uid uuid.UUID, table, purp
 
 func (s *MistakeServer) learningTutor(ctx context.Context, tx pgx.Tx, uid uuid.UUID, op string, payload []byte, llm llmgatewayv1.LLMGatewayServiceClient) (json.RawMessage, error) {
 	now := time.Now().UTC()
+	if op == "models" {
+		var req struct{}
+		if err := notebookDecode(payload, &req); err != nil {
+			return nil, err
+		}
+		items, err := learningTutorModels(ctx, llm)
+		if err != nil {
+			return nil, err
+		}
+		return notebookValue(map[string]any{"items": items}), nil
+	}
 	if op == "list" {
 		var req struct{}
 		if err := notebookDecode(payload, &req); err != nil {
@@ -132,7 +144,7 @@ func (s *MistakeServer) learningTutor(ctx context.Context, tx pgx.Tx, uid uuid.U
 			}
 			items = append(items, map[string]any{"id": session.ID, "sources": citations,
 				"turns": len(session.Messages) / 2, "created_at": session.CreatedAt, "expires_at": session.ExpiresAt,
-				"assisted": true, "mastery_eligible": false})
+				"route_id": session.RouteID, "assisted": true, "mastery_eligible": false})
 		}
 		return notebookValue(map[string]any{"items": items}), nil
 	}
@@ -148,6 +160,7 @@ func (s *MistakeServer) learningTutor(ctx context.Context, tx pgx.Tx, uid uuid.U
 			ID      string              `json:"id"`
 			Sources []learningai.Source `json:"sources"`
 			OptIn   bool                `json:"opt_in"`
+			RouteID string              `json:"route_id"`
 		}
 		if err := notebookDecode(payload, &req); err != nil {
 			return nil, err
@@ -160,6 +173,15 @@ func (s *MistakeServer) learningTutor(ctx context.Context, tx pgx.Tx, uid uuid.U
 		}
 		if err := learningAISources(ctx, tx, uid, req.Sources); err != nil {
 			return nil, err
+		}
+		if req.RouteID != "" {
+			models, err := learningTutorModels(ctx, llm)
+			if err != nil {
+				return nil, err
+			}
+			if _, ok := findLearningTutorModel(models, req.RouteID); !ok {
+				return nil, notebookInvalid("unknown tutor route_id")
+			}
 		}
 		old, err := learningTutorRead(ctx, tx, uid, req.ID)
 		if err == nil {
@@ -174,7 +196,7 @@ func (s *MistakeServer) learningTutor(ctx context.Context, tx pgx.Tx, uid uuid.U
 		if err := learningAIEntityQuota(ctx, tx, uid, "learning_tutor_sessions"); err != nil {
 			return nil, err
 		}
-		session := learningTutorSession{ID: req.ID, Sources: req.Sources,
+		session := learningTutorSession{ID: req.ID, Sources: req.Sources, RouteID: req.RouteID,
 			Messages: []learningTutorMessage{}, Feedback: []learningAIFeedback{},
 			Assisted: true, MasteryEligible: false, OptIn: true, CreatedAt: now, ExpiresAt: now.AddDate(0, 0, 90)}
 		if _, err := tx.Exec(ctx, `INSERT INTO learning_tutor_sessions(id,user_id,payload,expires_at) VALUES($1,$2,$3,$4)`,
@@ -204,6 +226,34 @@ func (s *MistakeServer) learningTutor(ctx context.Context, tx pgx.Tx, uid uuid.U
 			return nil, err
 		}
 		return notebookValue(session), nil
+	}
+	if op == "select-model" {
+		var req struct {
+			ID      string `json:"id"`
+			RouteID string `json:"route_id"`
+		}
+		if err := notebookDecode(payload, &req); err != nil {
+			return nil, err
+		}
+		if _, err := priorityUUID(req.ID); err != nil {
+			return nil, err
+		}
+		session, err := learningTutorRead(ctx, tx, uid, req.ID)
+		if err != nil {
+			return nil, err
+		}
+		if err := learningAISources(ctx, tx, uid, session.Sources); err != nil {
+			return nil, err
+		}
+		models, err := learningTutorModels(ctx, llm)
+		if err != nil {
+			return nil, err
+		}
+		if _, ok := findLearningTutorModel(models, req.RouteID); !ok {
+			return nil, notebookInvalid("unknown tutor route_id")
+		}
+		session.RouteID = req.RouteID
+		return learningTutorSave(ctx, tx, uid, session)
 	}
 	if op == "feedback" {
 		var req struct {
@@ -286,15 +336,23 @@ func (s *MistakeServer) learningTutor(ctx context.Context, tx pgx.Tx, uid uuid.U
 	if len(session.Messages) >= 40 {
 		return nil, status.Error(codes.ResourceExhausted, "20-turn tutoring limit reached; start another explicitly selected session")
 	}
+	models, err := learningTutorModels(ctx, llm)
+	if err != nil {
+		return nil, err
+	}
+	selectedModel, ok := findLearningTutorModel(models, session.RouteID)
+	if !ok {
+		return nil, status.Error(codes.FailedPrecondition, "selected tutor route is no longer configured; choose another model")
+	}
 	messages := learningTutorPrompt(session, req.Message, req.RevealAnswer)
 	if err := learningAIContext(messages); err != nil {
 		return nil, err
 	}
 	if op == "preview" {
-		return learningAIPreview(messages), nil
+		return learningAIPreviewRoute(messages, session.RouteID, &selectedModel), nil
 	}
 	var output learningai.TutorOutput
-	completion, err := s.learningAIComplete(ctx, uid, req.ID, req.RequestID, learningai.TutorPurpose,
+	completion, err := s.learningAIComplete(ctx, uid, req.ID, req.RequestID, learningai.TutorPurpose, session.RouteID,
 		req.PreviewToken, req.ExternalConsent, messages, llm, func(raw []byte) error {
 			var err error
 			output, err = learningai.ParseTutor(raw, session.Sources, req.RevealAnswer)

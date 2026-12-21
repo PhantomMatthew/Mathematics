@@ -87,6 +87,69 @@ final class ZYStoreTests: XCTestCase {
         XCTAssertEqual(s.session(sid)!.messages.count, before, "用量用完后不再发送")
     }
 
+    func testContextTutorKeepsConversationAndDraftAcrossEntryPoints() {
+        let s = ZYStore()
+        let generalSession = s.tutorSession
+        let link = ZYLink(kind: .mistake, id: "m2")
+        let sid = s.contextSession(link)
+        s.setTutorDraft("保留我的问题", for: sid)
+        s.setTutorDraft("另一个对话的草稿", for: generalSession)
+        s.aiPanelPresented = true
+
+        s.openTutorSession(sid)
+
+        XCTAssertEqual(s.page, .tutor)
+        XCTAssertEqual(s.tutorMode, .chat)
+        XCTAssertEqual(s.tutorSession, sid)
+        XCTAssertEqual(s.currentSession.sources, [link])
+        XCTAssertEqual(s.tutorDraft(for: sid), "保留我的问题")
+        XCTAssertFalse(s.aiPanelPresented)
+
+        s.sendTutor(s.tutorDraft(for: sid), to: sid)
+        XCTAssertEqual(s.tutorDraft(for: sid), "")
+        XCTAssertEqual(s.tutorDraft(for: generalSession), "另一个对话的草稿")
+        XCTAssertEqual(s.session(sid)?.messages.last?.text, "保留我的问题")
+    }
+
+    func testTutorModelSelectionIsPerSessionAndInherited() {
+        let s = ZYStore()
+        let first = s.newSession(sources: [])
+        let other = s.newSession(sources: [])
+
+        s.selectTutorModel("glm", sessionID: first)
+        XCTAssertEqual(s.session(first)?.routeID, "glm")
+        XCTAssertEqual(s.session(other)?.routeID, "")
+
+        let inherited = s.newSession(sources: [])
+        XCTAssertEqual(s.session(inherited)?.routeID, "glm")
+        s.selectTutorModel("", sessionID: other)
+        XCTAssertEqual(s.session(first)?.routeID, "glm")
+        let inheritedDefault = s.newSession(sources: [])
+        XCTAssertEqual(s.session(inheritedDefault)?.routeID, "")
+    }
+
+    func testTutorModelPreferenceRestoresPerAccountAndEnvironment() throws {
+        let suite = "ZYStoreTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let first = ZYStore(tutorModelDefaults: defaults)
+        first.loadTutorModelPreference(for: "https://api-a.example|alice")
+        let session = first.newSession(sources: [])
+        first.selectTutorModel("glm", sessionID: session)
+
+        let reopened = ZYStore(tutorModelDefaults: defaults)
+        reopened.loadTutorModelPreference(for: "https://api-a.example|alice")
+        XCTAssertEqual(reopened.lastTutorRouteID, "glm")
+        XCTAssertEqual(reopened.session(reopened.newSession(sources: []))?.routeID, "glm")
+
+        reopened.loadTutorModelPreference(for: "https://api-a.example|bob")
+        XCTAssertEqual(reopened.lastTutorRouteID, "")
+        reopened.loadTutorModelPreference(for: "https://api-b.example|alice")
+        XCTAssertEqual(reopened.lastTutorRouteID, "")
+        reopened.loadTutorModelPreference(for: "https://api-a.example|alice")
+        XCTAssertEqual(reopened.lastTutorRouteID, "glm")
+    }
+
     func testCloudRouteRequiresPreview() {
         let s = ZYStore()
         XCTAssertFalse(s.needsPreview(.tutor))

@@ -84,6 +84,15 @@ routes:
   generate_variant:
     primary:  { provider: deepseek, model: deepseek-chat }
     fallback: { provider: qwen,     model: qwen-plus }
+  learning_tutor:
+    label: 系统默认导师模型
+    primary:  { provider: deepseek, model: deepseek-chat }
+    fallback: { provider: qwen,     model: qwen-plus }
+    alternatives:                       # 客户端只能选择这里的命名 route_id，不能传 provider/model
+      qwen:
+        label: 通义千问 · qwen-plus
+        primary: { provider: qwen, model: qwen-plus }
+        fallback: { provider: deepseek, model: deepseek-chat }
   verify_answer:
     primary:  { provider: qwen,     model: qwen-plus }
     fallback: { provider: deepseek, model: deepseek-chat }
@@ -126,6 +135,7 @@ routes:
 #
 # routes:
 #   generate_variant:    { primary: { provider: mock-a, model: mock-generate } }
+#   learning_tutor:      { primary: { provider: mock-a, model: mock-tutor } }
 #   verify_answer:       { primary: { provider: mock-b, model: mock-verify } }
 #   tag_knowledge_point: { primary: { provider: mock-a, model: mock-tag } }
 #   grade_answer:        { primary: { provider: mock-a, model: mock-grade } }

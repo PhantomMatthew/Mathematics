@@ -36,6 +36,7 @@ const (
 	TaskType_SUGGEST_EDGES         TaskType = 5
 	TaskType_ARBITRATION           TaskType = 6 // 交叉验证不一致时的第三方仲裁（§9.3，路由到 reasoner 级模型）
 	TaskType_EMBED                 TaskType = 7 // 文本向量化（§9.3 第④层语义去重；只路由到支持 embeddings API 的 provider）
+	TaskType_LEARNING_TUTOR        TaskType = 8 // 引导式辅导（§10.17；与变式出题独立配置）
 )
 
 // Enum value maps for TaskType.
@@ -49,6 +50,7 @@ var (
 		5: "SUGGEST_EDGES",
 		6: "ARBITRATION",
 		7: "EMBED",
+		8: "LEARNING_TUTOR",
 	}
 	TaskType_value = map[string]int32{
 		"TASK_TYPE_UNSPECIFIED": 0,
@@ -59,6 +61,7 @@ var (
 		"SUGGEST_EDGES":         5,
 		"ARBITRATION":           6,
 		"EMBED":                 7,
+		"LEARNING_TUTOR":        8,
 	}
 )
 
@@ -304,6 +307,7 @@ type ChatRequest struct {
 	ResponseJsonSchema string                 `protobuf:"bytes,5,opt,name=response_json_schema,json=responseJsonSchema,proto3" json:"response_json_schema,omitempty"`                           // 结构化输出约束（不支持 json mode 的 provider 由网关降级为 prompt 约定）
 	ExcludeProvider    string                 `protobuf:"bytes,6,opt,name=exclude_provider,json=excludeProvider,proto3" json:"exclude_provider,omitempty"`                                      // 交叉验证：排除生成方（§9.2 硬约束）
 	Metadata           map[string]string      `protobuf:"bytes,7,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // task_id / user_id 等追踪信息
+	RouteId            string                 `protobuf:"bytes,8,opt,name=route_id,json=routeId,proto3" json:"route_id,omitempty"`                                                              // 可选：该任务 alternatives 中的白名单 ID；空 = 系统默认路由
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -385,6 +389,13 @@ func (x *ChatRequest) GetMetadata() map[string]string {
 		return x.Metadata
 	}
 	return nil
+}
+
+func (x *ChatRequest) GetRouteId() string {
+	if x != nil {
+		return x.RouteId
+	}
+	return ""
 }
 
 type ChatResponse struct {
@@ -523,19 +534,89 @@ func (*ListRoutesRequest) Descriptor() ([]byte, []int) {
 	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{5}
 }
 
+type RouteOption struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RouteId       string                 `protobuf:"bytes,1,opt,name=route_id,json=routeId,proto3" json:"route_id,omitempty"`
+	Label         string                 `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	Primary       string                 `protobuf:"bytes,3,opt,name=primary,proto3" json:"primary,omitempty"`
+	Fallback      string                 `protobuf:"bytes,4,opt,name=fallback,proto3" json:"fallback,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RouteOption) Reset() {
+	*x = RouteOption{}
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RouteOption) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RouteOption) ProtoMessage() {}
+
+func (x *RouteOption) ProtoReflect() protoreflect.Message {
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RouteOption.ProtoReflect.Descriptor instead.
+func (*RouteOption) Descriptor() ([]byte, []int) {
+	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *RouteOption) GetRouteId() string {
+	if x != nil {
+		return x.RouteId
+	}
+	return ""
+}
+
+func (x *RouteOption) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *RouteOption) GetPrimary() string {
+	if x != nil {
+		return x.Primary
+	}
+	return ""
+}
+
+func (x *RouteOption) GetFallback() string {
+	if x != nil {
+		return x.Fallback
+	}
+	return ""
+}
+
 type RouteInfo struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TaskType      string                 `protobuf:"bytes,1,opt,name=task_type,json=taskType,proto3" json:"task_type,omitempty"`
 	Primary       string                 `protobuf:"bytes,2,opt,name=primary,proto3" json:"primary,omitempty"` // "deepseek/deepseek-chat"
 	Fallback      string                 `protobuf:"bytes,3,opt,name=fallback,proto3" json:"fallback,omitempty"`
 	CircuitOpen   bool                   `protobuf:"varint,4,opt,name=circuit_open,json=circuitOpen,proto3" json:"circuit_open,omitempty"` // 熔断状态
+	Label         string                 `protobuf:"bytes,5,opt,name=label,proto3" json:"label,omitempty"`
+	Alternatives  []*RouteOption         `protobuf:"bytes,6,rep,name=alternatives,proto3" json:"alternatives,omitempty"` // 客户端可发现的命名候选；ID 由服务端配置
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RouteInfo) Reset() {
 	*x = RouteInfo{}
-	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[6]
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -547,7 +628,7 @@ func (x *RouteInfo) String() string {
 func (*RouteInfo) ProtoMessage() {}
 
 func (x *RouteInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[6]
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -560,7 +641,7 @@ func (x *RouteInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RouteInfo.ProtoReflect.Descriptor instead.
 func (*RouteInfo) Descriptor() ([]byte, []int) {
-	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{6}
+	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *RouteInfo) GetTaskType() string {
@@ -591,6 +672,20 @@ func (x *RouteInfo) GetCircuitOpen() bool {
 	return false
 }
 
+func (x *RouteInfo) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *RouteInfo) GetAlternatives() []*RouteOption {
+	if x != nil {
+		return x.Alternatives
+	}
+	return nil
+}
+
 type ListRoutesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Routes        []*RouteInfo           `protobuf:"bytes,1,rep,name=routes,proto3" json:"routes,omitempty"`
@@ -600,7 +695,7 @@ type ListRoutesResponse struct {
 
 func (x *ListRoutesResponse) Reset() {
 	*x = ListRoutesResponse{}
-	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[7]
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -612,7 +707,7 @@ func (x *ListRoutesResponse) String() string {
 func (*ListRoutesResponse) ProtoMessage() {}
 
 func (x *ListRoutesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[7]
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -625,7 +720,7 @@ func (x *ListRoutesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRoutesResponse.ProtoReflect.Descriptor instead.
 func (*ListRoutesResponse) Descriptor() ([]byte, []int) {
-	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{7}
+	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListRoutesResponse) GetRoutes() []*RouteInfo {
@@ -646,7 +741,7 @@ type GetUsageStatsRequest struct {
 
 func (x *GetUsageStatsRequest) Reset() {
 	*x = GetUsageStatsRequest{}
-	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[8]
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -658,7 +753,7 @@ func (x *GetUsageStatsRequest) String() string {
 func (*GetUsageStatsRequest) ProtoMessage() {}
 
 func (x *GetUsageStatsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[8]
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -671,7 +766,7 @@ func (x *GetUsageStatsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsageStatsRequest.ProtoReflect.Descriptor instead.
 func (*GetUsageStatsRequest) Descriptor() ([]byte, []int) {
-	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{8}
+	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetUsageStatsRequest) GetFrom() *timestamppb.Timestamp {
@@ -709,7 +804,7 @@ type UsageBucket struct {
 
 func (x *UsageBucket) Reset() {
 	*x = UsageBucket{}
-	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[9]
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -721,7 +816,7 @@ func (x *UsageBucket) String() string {
 func (*UsageBucket) ProtoMessage() {}
 
 func (x *UsageBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[9]
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -734,7 +829,7 @@ func (x *UsageBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageBucket.ProtoReflect.Descriptor instead.
 func (*UsageBucket) Descriptor() ([]byte, []int) {
-	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{9}
+	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *UsageBucket) GetKey() string {
@@ -788,7 +883,7 @@ type GetUsageStatsResponse struct {
 
 func (x *GetUsageStatsResponse) Reset() {
 	*x = GetUsageStatsResponse{}
-	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[10]
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -800,7 +895,7 @@ func (x *GetUsageStatsResponse) String() string {
 func (*GetUsageStatsResponse) ProtoMessage() {}
 
 func (x *GetUsageStatsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[10]
+	mi := &file_llmgateway_v1_llmgateway_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -813,7 +908,7 @@ func (x *GetUsageStatsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsageStatsResponse.ProtoReflect.Descriptor instead.
 func (*GetUsageStatsResponse) Descriptor() ([]byte, []int) {
-	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{10}
+	return file_llmgateway_v1_llmgateway_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetUsageStatsResponse) GetBuckets() []*UsageBucket {
@@ -846,7 +941,7 @@ const file_llmgateway_v1_llmgateway_proto_rawDesc = "" +
 	"\bdegraded\x18\a \x01(\bR\bdegraded\";\n" +
 	"\vChatMessage\x12\x12\n" +
 	"\x04role\x18\x01 \x01(\tR\x04role\x12\x18\n" +
-	"\acontent\x18\x02 \x01(\tR\acontent\"\x9c\x03\n" +
+	"\acontent\x18\x02 \x01(\tR\acontent\"\xb7\x03\n" +
 	"\vChatRequest\x124\n" +
 	"\ttask_type\x18\x01 \x01(\x0e2\x17.llmgateway.v1.TaskTypeR\btaskType\x126\n" +
 	"\bmessages\x18\x02 \x03(\v2\x1a.llmgateway.v1.ChatMessageR\bmessages\x12 \n" +
@@ -855,7 +950,8 @@ const file_llmgateway_v1_llmgateway_proto_rawDesc = "" +
 	"max_tokens\x18\x04 \x01(\x05R\tmaxTokens\x120\n" +
 	"\x14response_json_schema\x18\x05 \x01(\tR\x12responseJsonSchema\x12)\n" +
 	"\x10exclude_provider\x18\x06 \x01(\tR\x0fexcludeProvider\x12D\n" +
-	"\bmetadata\x18\a \x03(\v2(.llmgateway.v1.ChatRequest.MetadataEntryR\bmetadata\x1a;\n" +
+	"\bmetadata\x18\a \x03(\v2(.llmgateway.v1.ChatRequest.MetadataEntryR\bmetadata\x12\x19\n" +
+	"\broute_id\x18\b \x01(\tR\arouteId\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x85\x02\n" +
@@ -869,12 +965,19 @@ const file_llmgateway_v1_llmgateway_proto_rawDesc = "" +
 	"\n" +
 	"latency_ms\x18\a \x01(\x03R\tlatencyMs\x12\x1a\n" +
 	"\bdegraded\x18\b \x01(\bR\bdegraded\"\x13\n" +
-	"\x11ListRoutesRequest\"\x81\x01\n" +
+	"\x11ListRoutesRequest\"t\n" +
+	"\vRouteOption\x12\x19\n" +
+	"\broute_id\x18\x01 \x01(\tR\arouteId\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12\x18\n" +
+	"\aprimary\x18\x03 \x01(\tR\aprimary\x12\x1a\n" +
+	"\bfallback\x18\x04 \x01(\tR\bfallback\"\xd7\x01\n" +
 	"\tRouteInfo\x12\x1b\n" +
 	"\ttask_type\x18\x01 \x01(\tR\btaskType\x12\x18\n" +
 	"\aprimary\x18\x02 \x01(\tR\aprimary\x12\x1a\n" +
 	"\bfallback\x18\x03 \x01(\tR\bfallback\x12!\n" +
-	"\fcircuit_open\x18\x04 \x01(\bR\vcircuitOpen\"F\n" +
+	"\fcircuit_open\x18\x04 \x01(\bR\vcircuitOpen\x12\x14\n" +
+	"\x05label\x18\x05 \x01(\tR\x05label\x12>\n" +
+	"\falternatives\x18\x06 \x03(\v2\x1a.llmgateway.v1.RouteOptionR\falternatives\"F\n" +
 	"\x12ListRoutesResponse\x120\n" +
 	"\x06routes\x18\x01 \x03(\v2\x18.llmgateway.v1.RouteInfoR\x06routes\"\x8d\x01\n" +
 	"\x14GetUsageStatsRequest\x12.\n" +
@@ -889,7 +992,7 @@ const file_llmgateway_v1_llmgateway_proto_rawDesc = "" +
 	"\x0ecost_micro_usd\x18\x05 \x01(\x03R\fcostMicroUsd\x12!\n" +
 	"\fsuccess_rate\x18\x06 \x01(\x01R\vsuccessRate\"M\n" +
 	"\x15GetUsageStatsResponse\x124\n" +
-	"\abuckets\x18\x01 \x03(\v2\x1a.llmgateway.v1.UsageBucketR\abuckets*\x9b\x01\n" +
+	"\abuckets\x18\x01 \x03(\v2\x1a.llmgateway.v1.UsageBucketR\abuckets*\xaf\x01\n" +
 	"\bTaskType\x12\x19\n" +
 	"\x15TASK_TYPE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10GENERATE_VARIANT\x10\x01\x12\x11\n" +
@@ -899,7 +1002,8 @@ const file_llmgateway_v1_llmgateway_proto_rawDesc = "" +
 	"\fGRADE_ANSWER\x10\x04\x12\x11\n" +
 	"\rSUGGEST_EDGES\x10\x05\x12\x0f\n" +
 	"\vARBITRATION\x10\x06\x12\t\n" +
-	"\x05EMBED\x10\a2\xc7\x02\n" +
+	"\x05EMBED\x10\a\x12\x12\n" +
+	"\x0eLEARNING_TUTOR\x10\b2\xc7\x02\n" +
 	"\x11LLMGatewayService\x12?\n" +
 	"\x04Chat\x12\x1a.llmgateway.v1.ChatRequest\x1a\x1b.llmgateway.v1.ChatResponse\x12B\n" +
 	"\x05Embed\x12\x1b.llmgateway.v1.EmbedRequest\x1a\x1c.llmgateway.v1.EmbedResponse\x12Q\n" +
@@ -920,7 +1024,7 @@ func file_llmgateway_v1_llmgateway_proto_rawDescGZIP() []byte {
 }
 
 var file_llmgateway_v1_llmgateway_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_llmgateway_v1_llmgateway_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_llmgateway_v1_llmgateway_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_llmgateway_v1_llmgateway_proto_goTypes = []any{
 	(TaskType)(0),                 // 0: llmgateway.v1.TaskType
 	(*EmbedRequest)(nil),          // 1: llmgateway.v1.EmbedRequest
@@ -929,38 +1033,40 @@ var file_llmgateway_v1_llmgateway_proto_goTypes = []any{
 	(*ChatRequest)(nil),           // 4: llmgateway.v1.ChatRequest
 	(*ChatResponse)(nil),          // 5: llmgateway.v1.ChatResponse
 	(*ListRoutesRequest)(nil),     // 6: llmgateway.v1.ListRoutesRequest
-	(*RouteInfo)(nil),             // 7: llmgateway.v1.RouteInfo
-	(*ListRoutesResponse)(nil),    // 8: llmgateway.v1.ListRoutesResponse
-	(*GetUsageStatsRequest)(nil),  // 9: llmgateway.v1.GetUsageStatsRequest
-	(*UsageBucket)(nil),           // 10: llmgateway.v1.UsageBucket
-	(*GetUsageStatsResponse)(nil), // 11: llmgateway.v1.GetUsageStatsResponse
-	nil,                           // 12: llmgateway.v1.EmbedRequest.MetadataEntry
-	nil,                           // 13: llmgateway.v1.ChatRequest.MetadataEntry
-	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
+	(*RouteOption)(nil),           // 7: llmgateway.v1.RouteOption
+	(*RouteInfo)(nil),             // 8: llmgateway.v1.RouteInfo
+	(*ListRoutesResponse)(nil),    // 9: llmgateway.v1.ListRoutesResponse
+	(*GetUsageStatsRequest)(nil),  // 10: llmgateway.v1.GetUsageStatsRequest
+	(*UsageBucket)(nil),           // 11: llmgateway.v1.UsageBucket
+	(*GetUsageStatsResponse)(nil), // 12: llmgateway.v1.GetUsageStatsResponse
+	nil,                           // 13: llmgateway.v1.EmbedRequest.MetadataEntry
+	nil,                           // 14: llmgateway.v1.ChatRequest.MetadataEntry
+	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
 }
 var file_llmgateway_v1_llmgateway_proto_depIdxs = []int32{
 	0,  // 0: llmgateway.v1.EmbedRequest.task_type:type_name -> llmgateway.v1.TaskType
-	12, // 1: llmgateway.v1.EmbedRequest.metadata:type_name -> llmgateway.v1.EmbedRequest.MetadataEntry
+	13, // 1: llmgateway.v1.EmbedRequest.metadata:type_name -> llmgateway.v1.EmbedRequest.MetadataEntry
 	0,  // 2: llmgateway.v1.ChatRequest.task_type:type_name -> llmgateway.v1.TaskType
 	3,  // 3: llmgateway.v1.ChatRequest.messages:type_name -> llmgateway.v1.ChatMessage
-	13, // 4: llmgateway.v1.ChatRequest.metadata:type_name -> llmgateway.v1.ChatRequest.MetadataEntry
-	7,  // 5: llmgateway.v1.ListRoutesResponse.routes:type_name -> llmgateway.v1.RouteInfo
-	14, // 6: llmgateway.v1.GetUsageStatsRequest.from:type_name -> google.protobuf.Timestamp
-	14, // 7: llmgateway.v1.GetUsageStatsRequest.to:type_name -> google.protobuf.Timestamp
-	10, // 8: llmgateway.v1.GetUsageStatsResponse.buckets:type_name -> llmgateway.v1.UsageBucket
-	4,  // 9: llmgateway.v1.LLMGatewayService.Chat:input_type -> llmgateway.v1.ChatRequest
-	1,  // 10: llmgateway.v1.LLMGatewayService.Embed:input_type -> llmgateway.v1.EmbedRequest
-	6,  // 11: llmgateway.v1.LLMGatewayService.ListRoutes:input_type -> llmgateway.v1.ListRoutesRequest
-	9,  // 12: llmgateway.v1.LLMGatewayService.GetUsageStats:input_type -> llmgateway.v1.GetUsageStatsRequest
-	5,  // 13: llmgateway.v1.LLMGatewayService.Chat:output_type -> llmgateway.v1.ChatResponse
-	2,  // 14: llmgateway.v1.LLMGatewayService.Embed:output_type -> llmgateway.v1.EmbedResponse
-	8,  // 15: llmgateway.v1.LLMGatewayService.ListRoutes:output_type -> llmgateway.v1.ListRoutesResponse
-	11, // 16: llmgateway.v1.LLMGatewayService.GetUsageStats:output_type -> llmgateway.v1.GetUsageStatsResponse
-	13, // [13:17] is the sub-list for method output_type
-	9,  // [9:13] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	14, // 4: llmgateway.v1.ChatRequest.metadata:type_name -> llmgateway.v1.ChatRequest.MetadataEntry
+	7,  // 5: llmgateway.v1.RouteInfo.alternatives:type_name -> llmgateway.v1.RouteOption
+	8,  // 6: llmgateway.v1.ListRoutesResponse.routes:type_name -> llmgateway.v1.RouteInfo
+	15, // 7: llmgateway.v1.GetUsageStatsRequest.from:type_name -> google.protobuf.Timestamp
+	15, // 8: llmgateway.v1.GetUsageStatsRequest.to:type_name -> google.protobuf.Timestamp
+	11, // 9: llmgateway.v1.GetUsageStatsResponse.buckets:type_name -> llmgateway.v1.UsageBucket
+	4,  // 10: llmgateway.v1.LLMGatewayService.Chat:input_type -> llmgateway.v1.ChatRequest
+	1,  // 11: llmgateway.v1.LLMGatewayService.Embed:input_type -> llmgateway.v1.EmbedRequest
+	6,  // 12: llmgateway.v1.LLMGatewayService.ListRoutes:input_type -> llmgateway.v1.ListRoutesRequest
+	10, // 13: llmgateway.v1.LLMGatewayService.GetUsageStats:input_type -> llmgateway.v1.GetUsageStatsRequest
+	5,  // 14: llmgateway.v1.LLMGatewayService.Chat:output_type -> llmgateway.v1.ChatResponse
+	2,  // 15: llmgateway.v1.LLMGatewayService.Embed:output_type -> llmgateway.v1.EmbedResponse
+	9,  // 16: llmgateway.v1.LLMGatewayService.ListRoutes:output_type -> llmgateway.v1.ListRoutesResponse
+	12, // 17: llmgateway.v1.LLMGatewayService.GetUsageStats:output_type -> llmgateway.v1.GetUsageStatsResponse
+	14, // [14:18] is the sub-list for method output_type
+	10, // [10:14] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_llmgateway_v1_llmgateway_proto_init() }
@@ -974,7 +1080,7 @@ func file_llmgateway_v1_llmgateway_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_llmgateway_v1_llmgateway_proto_rawDesc), len(file_llmgateway_v1_llmgateway_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   13,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

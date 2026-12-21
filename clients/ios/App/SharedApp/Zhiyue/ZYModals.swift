@@ -337,7 +337,15 @@ struct ZYPreviewSheet: View {
 
     var body: some View {
         let ss = s.session(sessionID)
+        let previewProvider = s.tutorPreview?.familyText("provider") ?? ""
+        let previewModel = s.tutorPreview?.familyText("model") ?? ""
+        let previewRoute = s.tutorPreview?.familyText("model_label") ?? ""
+        let modelSummary = previewRoute.isEmpty ? "" : previewRoute + " · " + previewProvider + "/" + previewModel
         ZYSheet(title: "发送前预览") {
+            if s.isLive, !modelSummary.isEmpty {
+                Label("本次模型：\(modelSummary)", systemImage: "cloud")
+                    .font(ZY.font(12.5, .medium)).foregroundStyle(ZY.blueDark)
+            }
             Text(verbatim: s.isLive ? "以下是服务器生成的本次实际外发内容，确认后仅发送这一次。" : "以下是本次发送给「\(s.route(.tutor).label)」的全部内容，不含图片和没有关联的资料。").font(ZY.font(12.5)).foregroundStyle(ZY.sub)
             ScrollView {
                 if s.isLive {

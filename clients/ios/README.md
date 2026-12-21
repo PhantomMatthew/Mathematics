@@ -147,6 +147,12 @@ open Exercitare.xcodeproj
   演示页面页头显示「演示数据」。启动参数 `-ZYDemo` 则完全用 `ZYSeed.swift` 的演示数据。
   菜单、菜单栏、全局快捷键、错题独立窗口在 `MacDesktopInteraction.swift` / `ExercitareMac.swift`。
 
+真实后端模式下，主导航和错题侧边面板的 AI 导师共用会话与模型选择。顶部选择器通过
+`GET /learning/tutor/models` 获取服务端白名单，默认「跟随系统设置」；选择按会话保存，新对话继承上次选择。
+预览显示本次首选路由，确认令牌绑定问题、回答模式和路由；回答继续显示实际 Provider／模型及降级来源。
+新对话的上次选择按账号和 API 环境保存在本机，重启后恢复；历史对话始终使用服务端保存的路由。
+演示模式仍使用「设置 → 模型」中的本地辅导路由。
+
 连本机后端调试（后端用 `make devstack-up` 启动）：
 
 ```bash

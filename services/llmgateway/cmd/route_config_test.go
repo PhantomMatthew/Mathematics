@@ -14,6 +14,10 @@ func TestApplyRouteConfig(t *testing.T) {
   generate_variant:
     primary: { provider: new, model: new-model }
     fallback: { provider: backup, model: backup-model }
+    alternatives:
+      glm:
+        label: GLM
+        primary: { provider: glm, model: glm-5.4 }
 `
 	if err := applyRouteConfig(rt, valid); err != nil {
 		t.Fatalf("apply valid routes: %v", err)
@@ -21,6 +25,10 @@ func TestApplyRouteConfig(t *testing.T) {
 	got, ok := rt.Route("generate_variant")
 	if !ok || got.Primary.Provider != "new" || got.Fallback.Model != "backup-model" {
 		t.Fatalf("unexpected routes: %+v, %v", got, ok)
+	}
+	alternative, ok := rt.SelectedRoute("generate_variant", "glm")
+	if !ok || alternative.Label != "GLM" || alternative.Primary.Model != "glm-5.4" {
+		t.Fatalf("unexpected named route: %+v, %v", alternative, ok)
 	}
 
 	invalid := `routes:
@@ -38,9 +46,11 @@ func TestApplyRouteConfig(t *testing.T) {
 
 func TestApplyRouteConfigRejectsEmptyAndMalformed(t *testing.T) {
 	for name, raw := range map[string]string{
-		"empty":     "routes: {}\n",
-		"malformed": "routes: [\n",
-		"missing":   "listen: 127.0.0.1:9100\n",
+		"empty":                        "routes: {}\n",
+		"malformed":                    "routes: [\n",
+		"missing":                      "listen: 127.0.0.1:9100\n",
+		"bad alternative ID":           "routes:\n  learning_tutor:\n    primary: {provider: kimi, model: k3}\n    alternatives:\n      '../glm': {primary: {provider: glm, model: glm-5.4}}\n",
+		"missing alternative provider": "routes:\n  learning_tutor:\n    primary: {provider: kimi, model: k3}\n    alternatives:\n      glm: {primary: {provider: '', model: glm-5.4}}\n",
 	} {
 		t.Run(name, func(t *testing.T) {
 			rt := router.New(nil, router.Config{})

@@ -68,6 +68,19 @@ void main() {
     },
   );
   test(
+    'tutor route survives reopen and isolates account and environment',
+    () async {
+      final first = await open('api-a|alice');
+      expect(first.tutorRouteID, isEmpty);
+      await first.saveTutorRouteID('glm');
+      expect((await open('api-a|alice')).tutorRouteID, 'glm');
+      expect((await open('api-a|bob')).tutorRouteID, isEmpty);
+      expect((await open('api-b|alice')).tutorRouteID, isEmpty);
+      await first.saveTutorRouteID('');
+      expect((await open('api-a|alice')).tutorRouteID, isEmpty);
+    },
+  );
+  test(
     'failure and conflict block dependencies; newer edit survives ack',
     () async {
       final store = await open();

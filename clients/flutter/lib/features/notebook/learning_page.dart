@@ -1344,6 +1344,7 @@ class _LearningPageState extends State<LearningPage>
               builder: (_) => AssistedLearningPage(
                 send: widget.send,
                 sameAccount: widget.sameAccount,
+                store: widget.store,
                 mistakeId: widget.mistakeId,
                 loadImage: (reference) => AppScope.repositoryOf(
                   context,

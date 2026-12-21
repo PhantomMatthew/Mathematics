@@ -523,7 +523,7 @@ struct ZYPapersView: View {
 struct ZYAIPanel: View {
     @EnvironmentObject private var s: ZYStore
     let link: ZYLink
-    @FocusState private var focused: Bool
+    @State private var showSources = false
 
     private var session: ZYSession? {
         let key = "\(link.kind.rawValue):\(link.id)"
@@ -539,70 +539,55 @@ struct ZYAIPanel: View {
                     .frame(width: 28, height: 28).background(Circle().fill(LinearGradient(colors: [ZY.cyan, ZY.blue], startPoint: .topLeading, endPoint: .bottomTrailing)))
                 Text(verbatim: "AI 导师").font(ZY.font(15, .semibold))
                 Spacer()
-                ZYChip(text: "示例回答", tone: .yellow)
-                Button { if link.kind == .mistake { s.aiPanelMistake = false } else { s.aiPanelReader = false } } label: {
+                ZYChip(text: s.isLive ? "真实模型" : "演示", tone: .yellow)
+                    .help(s.isLive ? "真实模型回答，请核对" : "演示数据，示例回答")
+                if let ss {
+                    ZYIconButton(symbol: "arrow.up.left.and.arrow.down.right", label: "在 AI 导师中展开", size: 28) {
+                        s.openTutorSession(ss.id)
+                    }
+                }
+                Button(action: close) {
                     Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(ZY.faint).frame(width: 24, height: 24)
                 }
                 .buttonStyle(.plain).accessibilityLabel("收起 AI 导师面板")
             }
             .padding(.leading, 16).padding(.trailing, 14).padding(.vertical, 14)
             if let info {
-                HStack(spacing: 8) {
-                    Image(systemName: info.symbol).font(.system(size: 12))
-                    Text(verbatim: "依据：\(info.name)").lineLimit(1)
-                }
-                .font(ZY.font(12, .semibold)).foregroundStyle(ZY.blueDark)
-                .padding(.horizontal, 12).padding(.vertical, 7)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(hex: 0xF1F6FE)))
-                .padding(.horizontal, 14)
-            }
-            ZYMessagesView(sessionID: ss?.id, compact: true,
-                           empty: link.kind == .section ? "读到不懂的地方，选中文字就能提问。" : "卡住了？先要一条提示，不急着看答案。")
-            let sug = ss.map { $0.busy ? [] : s.suggestions(for: $0) } ?? (s.sourceInfo(link) != nil ? contextSuggestions : [])
-            if !sug.isEmpty {
-                ZYFlow(spacing: 6, lineSpacing: 6) {
-                    ForEach(Array(sug.enumerated()), id: \.offset) { _, q in
-                        Button { s.sendTutor(q, to: s.contextSession(link)) } label: {
-                            Text(verbatim: q).font(ZY.font(12.5, .medium)).foregroundStyle(ZY.blueDark)
-                                .padding(.horizontal, 12).frame(height: 30)
-                                .background(Capsule().fill(.white)).overlay(Capsule().stroke(Color(hex: 0xD3E4FD)))
-                        }
-                        .buttonStyle(.plain)
+                Button { showSources = true } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: info.symbol).font(.system(size: 12))
+                        Text(verbatim: "依据：\(info.name)").lineLimit(1)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                     }
+                    .font(ZY.font(12, .semibold)).foregroundStyle(ZY.blueDark)
+                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(hex: 0xF1F6FE)))
                 }
-                .padding(.horizontal, 14).padding(.bottom, 8).frame(maxWidth: .infinity, alignment: .leading)
+                .buttonStyle(.plain).accessibilityLabel("查看和管理对话来源").padding(.horizontal, 14)
             }
-            composer(ss)
+            if let ss {
+                ZYTutorConversation(sessionID: ss.id, compact: true,
+                                    empty: link.kind == .section ? "读到不懂的地方，选中文字就能提问。" : "卡住了？先要一条提示，不急着看答案。")
+            } else {
+                ZYEmpty(symbol: "sparkles", text: "正在准备这道题的对话…").frame(minHeight: 180)
+            }
         }
         .background(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous).fill(.white))
         .clipShape(RoundedRectangle(cornerRadius: ZY.radius, style: .continuous))
-    }
-
-    private var contextSuggestions: [String] {
-        link.kind == .section ? s.section(link.id).asks : ["给我一个提示", "下一步该怎么想？"]
-    }
-
-    private func composer(_ ss: ZYSession?) -> some View {
-        VStack(spacing: 8) {
-            TextField("输入问题，回车发送", text: $s.panelDraft, axis: .vertical)
-                .textFieldStyle(.plain).font(ZY.font(13.5)).lineLimit(1...4).focused($focused)
-                .onSubmit { s.sendTutor(s.panelDraft, to: s.contextSession(link)) }
-                .accessibilityLabel("向 AI 导师提问")
-            HStack {
-                if link.kind == .mistake {
-                    let on = ss?.reveal ?? false
-                    Toggle("", isOn: Binding(get: { on }, set: { _ in s.toggleReveal(s.contextSession(link)) })).toggleStyle(ZYSwitchStyle()).labelsHidden().accessibilityLabel("允许给出答案")
-                    Text(verbatim: on ? "允许给出答案" : "只给提示").font(ZY.font(12.5))
-                }
-                Spacer()
-                Button { s.sendTutor(s.panelDraft, to: s.contextSession(link)) } label: { Label("发送", systemImage: "arrow.up") }
-                    .buttonStyle(.zy(.primary, small: true)).disabled(ss?.busy ?? false)
+        .onAppear { _ = s.contextSession(link) }
+        .sheet(isPresented: $showSources) {
+            if let ss {
+                ZYTutorSourcesView(session: ss)
+                    .padding(12).presentationDetents([.medium, .large])
             }
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(hex: 0xF5F6F9)))
-        .padding(10)
+    }
+
+    private func close() {
+        s.aiPanelPresented = false
+        if link.kind == .mistake { s.aiPanelMistake = false } else { s.aiPanelReader = false }
     }
 }
 

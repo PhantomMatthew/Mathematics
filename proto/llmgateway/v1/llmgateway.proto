@@ -7,7 +7,8 @@ option go_package = "github.com/phantommatthew/mathematics/gen/llmgateway/v1;llm
 import "google/protobuf/timestamp.proto";
 
 // llm-gateway：LLM 统一接入（仅内部 gRPC，不暴露到 API 网关，ARCHITECTURE.md §3）
-// 路由/熔断/计量/配额全部在本服务内完成，调用方只声明 task_type，不指定 provider
+// 路由/熔断/计量/配额全部在本服务内完成，调用方声明 task_type；
+// 需要候选模型时只能传该任务下已配置的命名 route_id，不直接指定 provider/model。
 service LLMGatewayService {
   rpc Chat(ChatRequest) returns (ChatResponse);
   rpc Embed(EmbedRequest) returns (EmbedResponse);                  // 文本向量化（语义去重等）
@@ -26,6 +27,7 @@ enum TaskType {
   SUGGEST_EDGES = 5;
   ARBITRATION = 6; // 交叉验证不一致时的第三方仲裁（§9.3，路由到 reasoner 级模型）
   EMBED = 7;       // 文本向量化（§9.3 第④层语义去重；只路由到支持 embeddings API 的 provider）
+  LEARNING_TUTOR = 8; // 引导式辅导（§10.17；与变式出题独立配置）
 }
 
 // Embed 单向量请求：向量维度大（1024），直接走 repeated float 内嵌数组，
@@ -59,6 +61,7 @@ message ChatRequest {
   string response_json_schema = 5;       // 结构化输出约束（不支持 json mode 的 provider 由网关降级为 prompt 约定）
   string exclude_provider = 6;           // 交叉验证：排除生成方（§9.2 硬约束）
   map<string, string> metadata = 7;      // task_id / user_id 等追踪信息
+  string route_id = 8;                   // 可选：该任务 alternatives 中的白名单 ID；空 = 系统默认路由
 }
 
 message ChatResponse {
@@ -74,11 +77,20 @@ message ChatResponse {
 
 message ListRoutesRequest {}
 
+message RouteOption {
+  string route_id = 1;
+  string label = 2;
+  string primary = 3;
+  string fallback = 4;
+}
+
 message RouteInfo {
   string task_type = 1;
   string primary = 2;                    // "deepseek/deepseek-chat"
   string fallback = 3;
   bool circuit_open = 4;                 // 熔断状态
+  string label = 5;
+  repeated RouteOption alternatives = 6; // 客户端可发现的命名候选；ID 由服务端配置
 }
 
 message ListRoutesResponse {

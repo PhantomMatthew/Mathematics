@@ -199,7 +199,7 @@ fun LearningWorkspace(state: AppState, store: LearningStore, mistakeId: String?,
         }
     }
     if (assisted) {
-        AssistedLearningWorkspace(state,store.scope,mistakeId,onBack={assisted=false},onAssisted={kind,source->
+        AssistedLearningWorkspace(state,store.scope,store,mistakeId,onBack={assisted=false},onAssisted={kind,source->
             if((kind=="mistake"&&source==v("mistake_id"))||(kind=="work"&&source==v("work_id"))||
                 (kind=="paper"&&source==v("work_paper"))){
                 fields["work_independent"]="false";fields["work_hints"]="true"

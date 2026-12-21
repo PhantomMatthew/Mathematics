@@ -37,14 +37,32 @@ func learningAIHash(v any) string {
 	return hex.EncodeToString(hash[:])
 }
 
+func learningAIPreviewToken(messages []learningai.Message, routeID string) string {
+	return learningAIHash(struct {
+		Messages []learningai.Message
+		RouteID  string
+	}{messages, routeID})
+}
+
 func learningAIPreview(messages []learningai.Message) json.RawMessage {
-	return notebookValue(map[string]any{
-		"preview_token": learningAIHash(messages), "messages": messages,
+	return learningAIPreviewRoute(messages, "", nil)
+}
+
+func learningAIPreviewRoute(messages []learningai.Message, routeID string, model *learningTutorModel) json.RawMessage {
+	preview := map[string]any{
+		"preview_token": learningAIPreviewToken(messages, routeID), "messages": messages,
 		"disclosure":  "Only the displayed text will be sent to the configured LLM gateway/provider. The gateway may use a configured external or fallback provider. Remove personal/sensitive information before consenting; no images or object URLs are sent. Provider identity and mock/degraded status are reported after generation.",
 		"images_sent": false, "requires_external_consent": true,
 		"software_ready": true, "expert_accuracy_validated": false,
 		"deletion_notice": "Deleting AI content removes transcripts and saved model text. Content-free request/quota and assistance markers remain for at most 90 days to prevent duplicate charges and independent-evidence mislabeling; account deletion removes them.",
-	})
+	}
+	if model != nil {
+		preview["route_id"] = routeID
+		preview["model_label"] = model.Label
+		preview["provider"] = model.Provider
+		preview["model"] = model.Model
+	}
+	return notebookValue(preview)
 }
 
 func learningAIContext(messages []learningai.Message) error {
@@ -82,7 +100,7 @@ func (s *MistakeServer) learningAIOperation(ctx context.Context, tx pgx.Tx, uid 
 // A reserved request is never automatically retried after an unknown provider
 // outcome. Successful provider output is durably cached before Notebook writes;
 // retrying the same ID after a Notebook rollback reuses it without a second call.
-func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, entityID, requestID, purpose, previewToken string, consent bool, messages []learningai.Message, llm llmgatewayv1.LLMGatewayServiceClient, validate func([]byte) error) (learningAICompletion, error) {
+func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, entityID, requestID, purpose, routeID, previewToken string, consent bool, messages []learningai.Message, llm llmgatewayv1.LLMGatewayServiceClient, validate func([]byte) error) (learningAICompletion, error) {
 	var out learningAICompletion
 	if _, err := priorityUUID(requestID); err != nil {
 		return out, err
@@ -90,7 +108,7 @@ func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, e
 	if err := learningAIContext(messages); err != nil {
 		return out, err
 	}
-	if !consent || previewToken == "" || previewToken != learningAIHash(messages) {
+	if !consent || previewToken == "" || previewToken != learningAIPreviewToken(messages, routeID) {
 		return out, status.Error(codes.FailedPrecondition, "preview the exact current text and explicitly consent before sending")
 	}
 	if llm == nil {
@@ -99,8 +117,9 @@ func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, e
 	inputHash := learningAIHash(struct {
 		Purpose  string
 		EntityID string
+		RouteID  string
 		Messages []learningai.Message
-	}{purpose, entityID, messages})
+	}{purpose, entityID, routeID, messages})
 	cached, err := learningAIReserve(ctx, s.pool, uid, entityID, requestID, purpose, inputHash)
 	if err != nil {
 		return out, err
@@ -114,7 +133,7 @@ func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, e
 		}
 		return out, nil
 	}
-	task, schema := llmgatewayv1.TaskType_GENERATE_VARIANT, learningai.TutorSchema
+	task, schema := llmgatewayv1.TaskType_LEARNING_TUTOR, learningai.TutorSchema
 	if purpose == learningai.AssessmentPurpose {
 		task, schema = llmgatewayv1.TaskType_GRADE_ANSWER, learningai.AssessmentSchema
 	}
@@ -126,7 +145,7 @@ func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, e
 	defer cancel()
 	resp, callErr := llm.Chat(callCtx, &llmgatewayv1.ChatRequest{
 		TaskType: task, Messages: protoMessages, Temperature: 0.2, MaxTokens: 4096,
-		ResponseJsonSchema: schema,
+		ResponseJsonSchema: schema, RouteId: routeID,
 		Metadata: map[string]string{
 			"user_id": uid.String(), "task_id": requestID, "request_id": requestID,
 			"purpose": purpose, "purpose_version": learningai.Version,

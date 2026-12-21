@@ -20,6 +20,7 @@ import (
 //	mock-tag            → tag_knowledge_point（ocr-svc 知识点打标）
 //	mock-suggest-edges  → suggest_edges（知识脉络边建议）
 //	mock-embed          → embed（语义去重向量化；非罐头响应，见 Embed）
+//	mock-tutor          → learning_tutor（引导辅导结构化响应，见 learning_mock.go）
 //
 // 罐头内容的字段名与消费方解析代码严格对齐：
 //   - generate/verify/arbitrate/grade：services/practice/internal/prompts/prompts.go
@@ -48,6 +49,7 @@ const (
 	mockModelTag          = "mock-tag"
 	mockModelSuggestEdges = "mock-suggest-edges"
 	mockModelEmbed        = "mock-embed"
+	mockModelTutor        = "mock-tutor"
 	mockGenerateResponse  = `{"variants":[` +
 		`{"stem":"方程 x - 2 = 0 的解是（ ）",` +
 		`"options":[{"key":"A","text":"x = -2"},{"key":"B","text":"x = 2"},{"key":"C","text":"x = 0"},{"key":"D","text":"x = 1/2"}],` +
@@ -78,7 +80,7 @@ var defaultMockResponses = map[string]string{
 func defaultMockModels() []ModelInfo {
 	ids := []string{
 		mockModelGenerate, mockModelVerify, mockModelArbitrate,
-		mockModelGrade, mockModelTag, mockModelSuggestEdges, mockModelEmbed,
+		mockModelGrade, mockModelTag, mockModelSuggestEdges, mockModelEmbed, mockModelTutor,
 	}
 	models := make([]ModelInfo, len(ids))
 	for i, id := range ids {

@@ -58,6 +58,8 @@ func taskTypeName(t llmv1.TaskType) string {
 		return "arbitration"
 	case llmv1.TaskType_EMBED:
 		return "embed"
+	case llmv1.TaskType_LEARNING_TUTOR:
+		return "learning_tutor"
 	default:
 		return ""
 	}
@@ -111,6 +113,9 @@ func (s *LLMGatewayServer) Chat(ctx context.Context, req *llmv1.ChatRequest) (*l
 	if len(req.Messages) == 0 {
 		return nil, status.Error(codes.InvalidArgument, "messages required")
 	}
+	if _, ok := s.router.SelectedRoute(tt, req.RouteId); !ok {
+		return nil, status.Error(codes.InvalidArgument, "route_id is not configured for this task")
+	}
 
 	uid, hasUser := requestUserID(req.Metadata)
 	if hasUser {
@@ -125,7 +130,7 @@ func (s *LLMGatewayServer) Chat(ctx context.Context, req *llmv1.ChatRequest) (*l
 	}
 
 	start := time.Now()
-	resp, usedProvider, degraded, err := s.router.Chat(ctx, tt, req.ExcludeProvider, provider.ChatRequest{
+	resp, usedProvider, degraded, err := s.router.ChatRoute(ctx, tt, req.RouteId, req.ExcludeProvider, provider.ChatRequest{
 		Messages:           msgs,
 		Temperature:        req.Temperature,
 		MaxTokens:          int(req.MaxTokens),
@@ -243,9 +248,16 @@ func (s *LLMGatewayServer) ListRoutes(_ context.Context, _ *llmv1.ListRoutesRequ
 	for _, rs := range snap {
 		info := &llmv1.RouteInfo{
 			TaskType: rs.TaskType,
+			Label:    rs.Label,
 			Primary:  modelRefName(rs.Primary),
 			// 熔断状态以 primary 为准（fallback 打开时路由已整体不可用）
 			CircuitOpen: rs.PrimaryCircuit == "open",
+		}
+		for _, option := range rs.Alternatives {
+			info.Alternatives = append(info.Alternatives, &llmv1.RouteOption{
+				RouteId: option.RouteID, Label: option.Label,
+				Primary: modelRefName(option.Primary), Fallback: modelRefName(option.Fallback),
+			})
 		}
 		if rs.Fallback.Provider != "" {
 			info.Fallback = modelRefName(rs.Fallback)

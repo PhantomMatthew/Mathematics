@@ -422,7 +422,7 @@ func (s *MistakeServer) learningAssessmentMutate(ctx context.Context, tx pgx.Tx,
 			return learningAIPreview(messages), nil
 		}
 		if assessment.Grade != nil && assessment.Grade.RequestID == req.RequestID {
-			if !req.ExternalConsent || assessment.Grade.InputHash != req.PreviewToken || req.PreviewToken != learningAIHash(messages) {
+			if !req.ExternalConsent || assessment.Grade.InputHash != req.PreviewToken || req.PreviewToken != learningAIPreviewToken(messages, "") {
 				return nil, priorityConflict()
 			}
 			return notebookValue(assessment), nil
@@ -431,7 +431,7 @@ func (s *MistakeServer) learningAssessmentMutate(ctx context.Context, tx pgx.Tx,
 			return nil, status.Error(codes.FailedPrecondition, "a manual decision is already recorded; model output cannot replace it")
 		}
 		var grades learningai.GradeOutput
-		completion, err := s.learningAIComplete(ctx, uid, assessment.ID, req.RequestID, learningai.AssessmentPurpose,
+		completion, err := s.learningAIComplete(ctx, uid, assessment.ID, req.RequestID, learningai.AssessmentPurpose, "",
 			req.PreviewToken, req.ExternalConsent, messages, llm, func(raw []byte) error {
 				var err error
 				grades, err = learningai.ParseGrades(raw, assessment.Rubric, assessment.Transcript)

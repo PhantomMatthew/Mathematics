@@ -180,6 +180,13 @@ struct ZYMessage: Identifiable, Hashable {
     var model: String?
 }
 
+struct ZYTutorModelOption: Identifiable, Hashable {
+    let id: String
+    let label: String
+    let provider: String
+    let model: String
+}
+
 struct ZYSession: Identifiable, Hashable {
     let id: String
     var title: String
@@ -188,6 +195,7 @@ struct ZYSession: Identifiable, Hashable {
     var stage = 0
     var reveal = false
     var busy = false
+    var routeID: String = ""
     /// 贴在错题或教材旁的面板对话：「mistake:m1」「section:s32」
     var context: String?
 }

@@ -35,6 +35,15 @@ func (c *learningAISmokeClient) Chat(ctx context.Context, req *llmgatewayv1.Chat
 	}, nil
 }
 
+func (c *learningAISmokeClient) ListRoutes(context.Context, *llmgatewayv1.ListRoutesRequest, ...grpc.CallOption) (*llmgatewayv1.ListRoutesResponse, error) {
+	return &llmgatewayv1.ListRoutesResponse{Routes: []*llmgatewayv1.RouteInfo{{
+		TaskType: "learning_tutor", Primary: "service-smoke-mock/mock-tutor",
+		Alternatives: []*llmgatewayv1.RouteOption{{
+			RouteId: "alternate", Label: "备用导师", Primary: "alternate-mock/mock-tutor",
+		}},
+	}}}, nil
+}
+
 func learningAISmokeSource(f *coordinationFixture) map[string]any {
 	return map[string]any{"kind": "mistake", "id": f.mistake.String(), "text": "private"}
 }
@@ -106,7 +115,7 @@ func TestLearningAITutorConsentPreviewAndStableRequestSmoke(t *testing.T) {
 		t.Fatal("stable request regenerated, duplicated a turn or changed the receipt")
 	}
 	call := client.requests[0]
-	if call.TaskType != llmgatewayv1.TaskType_GENERATE_VARIANT ||
+	if call.TaskType != llmgatewayv1.TaskType_LEARNING_TUTOR ||
 		call.Metadata["purpose"] != "learning_tutor_v1" || call.Metadata["purpose_version"] != "1" ||
 		call.Metadata["user_id"] != f.owner.String() || call.Metadata["request_id"] != req["request_id"] ||
 		call.ResponseJsonSchema == "" || client.timeout <= 0 || client.timeout > 25*time.Second {
@@ -142,6 +151,57 @@ func TestLearningAITutorConsentPreviewAndStableRequestSmoke(t *testing.T) {
 	saved := f.must(ctx, "learning.tutor.get", map[string]any{"id": id})
 	if len(saved["messages"].([]any)) != 2 || len(client.requests) != 2 {
 		t.Fatal("rejected structured generation was persisted as a tutoring success")
+	}
+}
+
+func TestLearningAITutorModelSelectionBindsPreviewAndSessionSmoke(t *testing.T) {
+	f := newCoordinationFixture(t)
+	ctx := sessionTestContext(f.owner, uuid.New())
+	client := learningAISmokeTutorClient(f)
+	models := f.must(ctx, "learning.tutor.models", map[string]any{})
+	if len(models["items"].([]any)) != 2 {
+		t.Fatalf("missing default and named tutor models: %+v", models)
+	}
+	id := uuid.NewString()
+	created := f.must(ctx, "learning.tutor.create", map[string]any{
+		"id": id, "sources": []any{learningAISmokeSource(f)}, "opt_in": true, "route_id": "alternate",
+	})
+	if created["route_id"] != "alternate" {
+		t.Fatalf("route was not saved on creation: %+v", created)
+	}
+	preview := f.must(ctx, "learning.tutor.preview", map[string]any{"id": id, "message": "First hint"})
+	if preview["route_id"] != "alternate" || preview["model_label"] != "备用导师" {
+		t.Fatalf("preview does not disclose selected route: %+v", preview)
+	}
+	f.must(ctx, "learning.tutor.send", map[string]any{
+		"id": id, "request_id": uuid.NewString(), "message": "First hint",
+		"preview_token": preview["preview_token"], "external_consent": true,
+	})
+	if len(client.requests) != 1 || client.requests[0].RouteId != "alternate" {
+		t.Fatalf("selected route was not sent to llm-gateway: %+v", client.requests)
+	}
+
+	stale := f.must(ctx, "learning.tutor.preview", map[string]any{"id": id, "message": "Second hint"})
+	updated := f.must(ctx, "learning.tutor.select-model", map[string]any{"id": id, "route_id": ""})
+	if updated["route_id"] != nil && updated["route_id"] != "" {
+		t.Fatalf("default route was not saved: %+v", updated)
+	}
+	if _, err := f.call(ctx, "learning.tutor.send", map[string]any{
+		"id": id, "request_id": uuid.NewString(), "message": "Second hint",
+		"preview_token": stale["preview_token"], "external_consent": true,
+	}); status.Code(err) != codes.FailedPrecondition || len(client.requests) != 1 {
+		t.Fatalf("preview survived a route change: err=%v calls=%d", err, len(client.requests))
+	}
+	if _, err := f.call(ctx, "learning.tutor.select-model", map[string]any{"id": id, "route_id": "provider/model"}); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("non-whitelisted route accepted: %v", err)
+	}
+	fresh := f.must(ctx, "learning.tutor.preview", map[string]any{"id": id, "message": "Second hint"})
+	f.must(ctx, "learning.tutor.send", map[string]any{
+		"id": id, "request_id": uuid.NewString(), "message": "Second hint",
+		"preview_token": fresh["preview_token"], "external_consent": true,
+	})
+	if len(client.requests) != 2 || client.requests[1].RouteId != "" || client.requests[1].TaskType != llmgatewayv1.TaskType_LEARNING_TUTOR {
+		t.Fatalf("default route did not use independent tutor task: %+v", client.requests[1])
 	}
 }
 

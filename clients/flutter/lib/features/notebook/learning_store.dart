@@ -19,6 +19,7 @@ class LearningStore {
   Map<String, dynamic> _state = {
     'drafts': <String, dynamic>{},
     'pending': <dynamic>[],
+    'tutor_route_id': '',
   };
   Future<void> _writes = Future.value();
   bool _sending = false;
@@ -27,6 +28,12 @@ class LearningStore {
   List<Map<String, dynamic>> get pending => (_state['pending'] as List)
       .map((e) => Map<String, dynamic>.from(e as Map))
       .toList();
+  String get tutorRouteID => _state['tutor_route_id'] as String? ?? '';
+
+  Future<void> saveTutorRouteID(String routeID) async {
+    _state['tutor_route_id'] = routeID;
+    await _persist();
+  }
 
   static Future<LearningStore> open(
     String scope, {

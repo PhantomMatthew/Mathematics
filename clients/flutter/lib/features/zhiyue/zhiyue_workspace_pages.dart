@@ -78,27 +78,69 @@ class _ZhiyuePlanPageState extends State<ZhiyuePlanPage> {
   }
 }
 
-class ZhiyueTutorPage extends StatelessWidget {
+class ZhiyueTutorPage extends StatefulWidget {
   const ZhiyueTutorPage({super.key, this.initialPrompt});
 
   final String? initialPrompt;
 
   @override
-  Widget build(BuildContext context) {
+  State<ZhiyueTutorPage> createState() => _ZhiyueTutorPageState();
+}
+
+class _ZhiyueTutorPageState extends State<ZhiyueTutorPage> {
+  String? _scope;
+  LearningStore? _store;
+  Object? _error;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     final repository = AppScope.repositoryOf(context);
     final scope = repository.notebookScope;
+    if (scope != _scope) {
+      _scope = scope;
+      _open(repository, scope);
+    }
+  }
+
+  Future<void> _open(AppRepository repository, String? scope) async {
+    setState(() {
+      _store = null;
+      _error = null;
+    });
+    if (scope == null) return;
+    try {
+      final store = await LearningStore.open(scope);
+      if (!mounted || repository.notebookScope != scope) return;
+      setState(() => _store = store);
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = _store;
+    final scope = _scope;
+    if (_error != null) {
+      return Center(child: Text(friendlyErrorMessage(_error!)));
+    }
+    if (scope != null && store == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final repository = AppScope.repositoryOf(context);
     return AssistedLearningPage(
-      key: ValueKey('zhiyueTutor_${scope ?? ''}_$initialPrompt'),
+      key: ValueKey('zhiyueTutor_${scope ?? ''}_${widget.initialPrompt}'),
       embedded: true,
-      initialPrompt: initialPrompt,
+      initialPrompt: widget.initialPrompt,
+      store: store,
       send: (path, {method = 'GET', body}) => repository.notebookRequest(
         path,
         method: method,
         body: body,
         expectedScope: scope,
       ),
-      sameAccount: () async =>
-          context.mounted && repository.notebookScope == scope,
+      sameAccount: () async => mounted && repository.notebookScope == scope,
       loadImage: scope == null
           ? null
           : (reference) => repository.notebookImage(reference, scope),

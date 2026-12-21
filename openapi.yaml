@@ -135,6 +135,13 @@ paths:
       description: 与分析清理独立，不删除错题、作答或报告，不重新开启任何权限。保留有界幂等墓碑，拒绝旧开始／命令重放；注销清理且恢复后不自动开始。
       responses:
         '200': { description: 清理后的 LearningSessionView，session 为 null }
+  /learning/tutor/models:
+    get:
+      tags: [mistakes]
+      summary: 本人发现服务端已配置的导师模型选项
+      description: 返回系统默认及 learning_tutor 路由 alternatives 的白名单。客户端只能保存并回传 route_id，不能指定 Provider、模型、API 地址或密钥。
+      responses:
+        '200': { description: '{items:[TutorModelOption]}；空 route_id 表示跟随系统设置' }
   /learning/tutor/sessions:
     get:
       tags: [mistakes]
@@ -165,6 +172,25 @@ paths:
       summary: 本人删除此会话
       responses:
         '200': { description: '{deleted:true}' }
+  /learning/tutor/sessions/{id}/model:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [mistakes]
+      summary: 保存本人此会话的白名单模型路由选择
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [route_id]
+              properties:
+                route_id: { type: string, maxLength: 64, description: 空字符串表示跟随系统；其他值必须来自 TutorModelOption }
+      responses:
+        '200': { description: 更新后的会话；已有消息不变，后续预览和发送使用新路由 }
+        '400': { description: route_id 不在当前服务端白名单中 }
   /learning/tutor/sessions/{id}/preview:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -173,7 +199,7 @@ paths:
       summary: 查看即将发送给模型的精确文字，不调用模型
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TutorMessage' } } } }
       responses:
-        '200': { description: '{preview_token,messages,disclosure}；仅明确选择的获准上下文，不自动附加图片或隐藏答案' }
+        '200': { description: '{preview_token,messages,disclosure,route_id,model_label,provider,model}；模型为本次首选路由，fallback 后来源以回答 provenance 为准' }
   /learning/tutor/sessions/{id}/messages:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -3343,6 +3369,14 @@ components:
         id: { type: string, format: uuid }
         question_id: { type: string, format: uuid }
         text: { type: string, description: 本人明确选择的当前来源片段，服务端重查权限及内容 }
+    TutorModelOption:
+      type: object
+      required: [route_id, label, provider, model]
+      properties:
+        route_id: { type: string, description: 空字符串表示跟随系统默认；其他值是服务端白名单候选 ID }
+        label: { type: string }
+        provider: { type: string, description: 当前首选 Provider，实际来源以回答 provenance 为准 }
+        model: { type: string, description: 当前首选模型，实际来源以回答 provenance 为准 }
     TutorCreate:
       type: object
       required: [id, sources, opt_in]
@@ -3350,6 +3384,7 @@ components:
         id: { type: string, format: uuid }
         sources: { type: array, items: { $ref: '#/components/schemas/AssistedLearningSource' } }
         opt_in: { type: boolean, enum: [true] }
+        route_id: { type: string, maxLength: 64, default: '', description: 新建会话的白名单模型路由；已有会话重试不会覆盖其后选择 }
     TutorMessage:
       type: object
       required: [message]

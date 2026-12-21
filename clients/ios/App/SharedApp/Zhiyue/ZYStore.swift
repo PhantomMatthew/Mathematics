@@ -351,8 +351,7 @@ final class ZYStore: ObservableObject {
     @Published var captureHistory: [ZYCaptureHistoryEntry] = []
     @Published var tutorSession = "t1"
     @Published var tutorMode = ZYTutorMode.chat
-    @Published var tutorDraft = ""
-    @Published var panelDraft = ""
+    @Published var tutorDrafts: [String: String] = [:]
     @Published var assess = ZYAssessState()
     @Published var practice = ZYPractice()
     @Published var selectedKP = "kp3"
@@ -402,6 +401,7 @@ final class ZYStore: ObservableObject {
     let env: AppEnvironment?
     let libraryStorageURL: URL?
     let libraryTextRecognizer: (any OnDeviceTextRecognizing)?
+    let tutorModelDefaults: UserDefaults
     @Published var liveReady = false
     @Published var liveBusy = false
     @Published var liveError: String?
@@ -414,18 +414,27 @@ final class ZYStore: ObservableObject {
     var reviewSubmitted: Set<String> = []
     var liveTutorLoaded = false
     var liveSessionIDs: Set<String> = []
+    @Published var tutorModelOptions: [ZYTutorModelOption] = []
+    var tutorModelOptionsLoaded = false
+    var tutorModelOptionsLoading = false
+    var lastTutorRouteID = ""
+    var tutorPreferenceScope: String?
     var tutorPreview: JSONValue?
     var tutorPreviewSessionID: String?
     var tutorPreviewQuestion = ""
+    var tutorPreviewRouteID = ""
+    var tutorPreviewReveal = false
     var assessmentPreview: JSONValue?
     var learningRequestIDs: [String: String] = [:]
     var learningRequestOverride: ((String, String, [String: JSONValue]?) async throws -> JSONValue)?
 
     init(env: AppEnvironment? = nil, libraryStorageURL: URL? = nil,
-         libraryTextRecognizer: (any OnDeviceTextRecognizing)? = VisionTextRecognizer()) {
+         libraryTextRecognizer: (any OnDeviceTextRecognizing)? = VisionTextRecognizer(),
+         tutorModelDefaults: UserDefaults = .standard) {
         self.env = env
         self.libraryStorageURL = libraryStorageURL
         self.libraryTextRecognizer = libraryTextRecognizer
+        self.tutorModelDefaults = tutorModelDefaults
         review = ZYReviewState(queue: mistakes.filter(\.due).map(\.id))
         if env != nil { clearDemoLearningData() }
         loadImportedLibrary()

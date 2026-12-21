@@ -30,6 +30,7 @@ fun ZhiyueTutorPage(state: AppState) {
     AssistedLearningWorkspace(
         state = state,
         identity = currentIdentity,
+        store = remember(currentIdentity) { LearningStore(currentIdentity) },
         mistakeId = null,
         onBack = { state.navigate(Screen.Home) },
         initialQuestion = question,

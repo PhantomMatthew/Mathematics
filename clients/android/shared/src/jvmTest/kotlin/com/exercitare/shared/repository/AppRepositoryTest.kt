@@ -381,6 +381,45 @@ class AppRepositoryTest {
         assertEquals(emptyList(), synchronized(errors) { errors.toList() }.map { it.toString() })
     }
 
+    @Test
+    fun confirmOcrDuplicateDiscardsCandidateAndRetainsExisting() = runBlocking {
+        val engine = MockEngine { req ->
+            when {
+                req.url.encodedPath.endsWith("/confirm-ocr") -> jsonResp(
+                    """{"id":"existing","subject_id":1,"ocr_status":"DONE","source":"MANUAL","difficulty":3,""" +
+                        """"content":{"stem_text":"既有题干","answer":"42"}}""",
+                )
+                req.url.encodedPath.endsWith("/sync/pull") -> {
+                    val scopeParam = req.url.parameters["scope"]!!
+                    val cursor = req.url.parameters["cursor"] ?: req.url.parameters["version"] ?: "0"
+                    jsonResp("""{"scope":"$scopeParam","changes":[],"next_cursor":$cursor,"has_more":false}""")
+                }
+                req.url.encodedPath.endsWith("/sync/push") -> jsonResp("""{"scope":"user_data","results":[]}""")
+                else -> respond("", HttpStatusCode.NoContent)
+            }
+        }
+        val api = ApiClient(baseUrl = "http://test", deviceId = "d1", tokenStore = tokenStore, engine = engine, sleeper = {})
+        val repo = AppRepository(
+            api, store,
+            SyncScheduler(SyncEngine(api, store), scope = scope, debounceMs = 60_000),
+            tokenStore, nowEpochSec = { NOW },
+        )
+        store.createLocalMistake(
+            subjectId = 1, difficulty = 3, objectKey = "", id = "existing",
+            content = MistakeContent(stemText = "既有题干"), source = "MANUAL",
+        )
+        store.createLocalMistake(
+            subjectId = 1, difficulty = 3, objectKey = "u1/candidate.jpg", id = "candidate",
+        )
+
+        val confirmed = repo.confirmOcr("candidate", MistakeContent(stemText = " 既有\n题干 "), emptyList(), accepted = true)
+
+        assertEquals("existing", confirmed.id)
+        assertEquals(listOf("existing"), store.fetchMistakes().map { it.id })
+        assertEquals("既有题干", store.fetchMistakes().single().content.stemText)
+        assertNull(store.pendingMutations(SyncScopes.USER_DATA, 10).firstOrNull { it.entityId == "candidate" })
+    }
+
     // ---------- 标签（离线优先：本地 PENDING + mutation 入队，§9.2） ----------
 
     @Test

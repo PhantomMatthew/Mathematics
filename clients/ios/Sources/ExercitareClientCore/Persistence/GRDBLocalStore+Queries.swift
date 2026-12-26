@@ -652,6 +652,34 @@ extension GRDBLocalStore {
         }
     }
 
+    /// OCR 命中既有错题：丢弃本次候选及其待上行创建，保留服务端返回的既有记录。
+    public func applyDuplicateOcrConfirmation(_ mistake: Mistake, candidateID: UUID, now: Date = Date()) async throws {
+        let data = try JSONCoding.makeEncoder().encode(mistake)
+        try await dbQueue.write { db in
+            let existingID = mistake.id.uuidString.lowercased()
+            let discardedID = candidateID.uuidString.lowercased()
+            try db.execute(sql: """
+                DELETE FROM mutations WHERE scope = 'user_data'
+                    AND entity_type IN ('mistake', 'mistakes') AND entity_id = ?
+                """, arguments: [discardedID])
+            try db.execute(sql: "DELETE FROM mistakes WHERE id = ?", arguments: [discardedID])
+            let syncSeq = try Int64.fetchOne(db, sql: "SELECT sync_seq FROM mistakes WHERE id = ?",
+                                             arguments: [existingID]) ?? 0
+            try db.execute(sql: """
+                INSERT INTO mistakes (id, subject_id, difficulty, payload, sync_status, sync_seq, deleted, local_updated_at)
+                VALUES (?, ?, ?, ?, 'SYNCED', ?, 0, ?)
+                ON CONFLICT(id) DO UPDATE SET
+                    subject_id = excluded.subject_id,
+                    difficulty = excluded.difficulty,
+                    payload = excluded.payload,
+                    sync_status = 'SYNCED',
+                    deleted = 0,
+                    local_updated_at = excluded.local_updated_at
+                """, arguments: [existingID, mistake.subjectID, mistake.difficulty.map { Int64($0) },
+                                 String(decoding: data, as: UTF8.self), syncSeq, ISODate.string(now)])
+        }
+    }
+
     // MARK: - 本地复习评分（离线优先）
 
     /// 一次本地评分的完整落库（单事务）：

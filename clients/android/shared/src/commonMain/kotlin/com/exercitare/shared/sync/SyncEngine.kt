@@ -39,6 +39,24 @@ class SyncEngine(
             currentCoroutineContext().ensureActive()
             for (r in resp.results) {
                 val mutation = batch.firstOrNull { it.mutationId == r.mutationId } ?: continue
+                if (r.status == MutationStatus.DUPLICATE && r.code == "DUPLICATE_MISTAKE") {
+                    val serverVersion = r.serverVersion
+                    if (scope != SyncScopes.USER_DATA || mutation.entityType != "mistake" ||
+                        r.entityId.isBlank() || serverVersion == null
+                    ) {
+                        store.markFailed(scope, r.mutationId, "DUPLICATE_WITHOUT_SERVER_VERSION")
+                    } else {
+                        store.applyDuplicate(
+                            scope = scope,
+                            entityType = mutation.entityType,
+                            discardedEntityId = mutation.entityId,
+                            existingEntityId = r.entityId,
+                            serverVersion = serverVersion,
+                            syncSeq = r.syncSeq,
+                        )
+                    }
+                    continue
+                }
                 when (r.status) {
                     MutationStatus.APPLIED, MutationStatus.DUPLICATE ->
                         store.markSynced(scope, r.mutationId, r.entityId, r.syncSeq)

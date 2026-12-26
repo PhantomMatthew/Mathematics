@@ -11,6 +11,7 @@ import (
 	"log"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/google/uuid"
 
@@ -255,6 +256,43 @@ func (s *MistakeServer) applyMistakeMutation(ctx context.Context, tx pgx.Tx, q *
 	var seq int64
 	switch m.Op {
 	case "create":
+		if notFound {
+			var content struct {
+				StemText string `json:"stem_text"`
+			}
+			_ = json.Unmarshal(p.Content, &content)
+			stem := normalizedDuplicateStemText(content.StemText)
+			if stem != "" && !generatedMistakeSource(p.Source) {
+				if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,35))`, uid.String()); err != nil {
+					return errResult(m, "INTERNAL", "lock duplicate import")
+				}
+				duplicate, duplicateErr := q.FindDuplicateMistake(ctx, sqlcdb.FindDuplicateMistakeParams{
+					UserID: uid, SubjectID: p.SubjectID, ID: entityID, Stem: stem,
+				})
+				if duplicateErr == nil {
+					kps, err := q.ListMistakeKps(ctx, duplicate.ID)
+					if err != nil {
+						return errResult(m, "INTERNAL", "load duplicate knowledge points")
+					}
+					tags, err := q.ListMistakeTags(ctx, duplicate.ID)
+					if err != nil {
+						return errResult(m, "INTERNAL", "load duplicate tags")
+					}
+					raw, err := syncPayloadJSON.Marshal(mistakeToProto(duplicate, kps, tags))
+					if err != nil {
+						return errResult(m, "INTERNAL", "marshal duplicate server version")
+					}
+					return &mistakev1.MutationResult{
+						MutationId: m.MutationId, Status: "duplicate", EntityId: duplicate.ID.String(),
+						SyncSeq: duplicate.SyncSeq, ServerVersion: raw, Code: "DUPLICATE_MISTAKE",
+						Message: "duplicate question; existing mistake returned",
+					}
+				}
+				if !errors.Is(duplicateErr, pgx.ErrNoRows) {
+					return errResult(m, "INTERNAL", "find duplicate import")
+				}
+			}
+		}
 		if !notFound && existing.DeletedAt.Valid {
 			// 撞既有 tombstone（PK 冲突）：裁决已判 Apply（客户端更新更新），
 			// 转 update 语义复活而非报 INTERNAL（UpdateMistakeByPush 顺带摘 deleted_at）。
@@ -805,6 +843,34 @@ func publishConfirmed(ctx context.Context, tx pgx.Tx, uid, id uuid.UUID) error {
 	return outbox.NewPublisher().PublishTx(ctx, tx, eventbus.TopicMistakeConfirmed, uid.String(), ev)
 }
 
+func normalizedDuplicateStemText(stem string) string {
+	return strings.ToLower(strings.Map(func(r rune) rune {
+		if unicode.IsSpace(r) {
+			return -1
+		}
+		return r
+	}, stem))
+}
+
+func normalizedDuplicateStem(content *commonv1.ProblemContent) string {
+	if content == nil {
+		return ""
+	}
+	return normalizedDuplicateStemText(content.GetStemText())
+}
+
+func generatedMistakeSource(source *string) bool {
+	if source == nil {
+		return false
+	}
+	switch strings.ToUpper(*source) {
+	case "VARIANT", "PRACTICE", "GENERATED", "PRACTICE_VARIANT":
+		return true
+	default:
+		return false
+	}
+}
+
 func (s *MistakeServer) ConfirmOcr(ctx context.Context, req *mistakev1.ConfirmOcrRequest) (*mistakev1.Mistake, error) {
 	uid, err := userID(ctx)
 	if err != nil {
@@ -838,6 +904,42 @@ func (s *MistakeServer) ConfirmOcr(ctx context.Context, req *mistakev1.ConfirmOc
 	}
 	defer tx.Rollback(ctx)
 	tq := sqlcdb.New(tx)
+
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,35))`, uid.String()); err != nil {
+		return nil, status.Errorf(codes.Internal, "lock duplicate confirmation: %v", err)
+	}
+	candidate, err := tq.GetMistakeForUpdate(ctx, sqlcdb.GetMistakeForUpdateParams{ID: id, UserID: uid})
+	if errors.Is(err, pgx.ErrNoRows) || err == nil && candidate.DeletedAt.Valid {
+		return nil, status.Error(codes.NotFound, "mistake not found")
+	}
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "lock mistake: %v", err)
+	}
+	if stem := normalizedDuplicateStem(req.Content); stem != "" {
+		duplicate, duplicateErr := tq.FindDuplicateMistake(ctx, sqlcdb.FindDuplicateMistakeParams{
+			UserID: uid, SubjectID: candidate.SubjectID, ID: id, Stem: stem,
+		})
+		if duplicateErr == nil {
+			kps, err := tq.ListMistakeKps(ctx, duplicate.ID)
+			if err != nil {
+				return nil, status.Errorf(codes.Internal, "load duplicate knowledge points: %v", err)
+			}
+			tags, err := tq.ListMistakeTags(ctx, duplicate.ID)
+			if err != nil {
+				return nil, status.Errorf(codes.Internal, "load duplicate tags: %v", err)
+			}
+			if _, err := tq.SoftDeleteMistake(ctx, sqlcdb.SoftDeleteMistakeParams{ID: id, UserID: uid}); err != nil {
+				return nil, status.Errorf(codes.Internal, "discard duplicate capture: %v", err)
+			}
+			if err := tx.Commit(ctx); err != nil {
+				return nil, status.Errorf(codes.Internal, "commit duplicate capture: %v", err)
+			}
+			return mistakeToProto(duplicate, kps, tags), nil
+		}
+		if !errors.Is(duplicateErr, pgx.ErrNoRows) {
+			return nil, status.Errorf(codes.Internal, "find duplicate capture: %v", duplicateErr)
+		}
+	}
 
 	row, err := tq.ConfirmMistakeOcr(ctx, sqlcdb.ConfirmMistakeOcrParams{
 		ID: id, UserID: uid, Content: content,

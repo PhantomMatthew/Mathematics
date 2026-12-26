@@ -1001,6 +1001,12 @@ class AppRepository {
       _notifyLocalChange();
       return null;
     }
+    if (response.id != recognized.id) {
+      await _applyRemoteMistakeDelete(recognized.id, entity?.syncSeq ?? 0);
+      await _storeRemoteMistake(response);
+      _notifyLocalChange();
+      return response;
+    }
 
     final needsMetadataUpdate =
         response.subjectId != subjectId || response.difficulty != difficulty;

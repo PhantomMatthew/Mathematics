@@ -263,6 +263,54 @@ void main() {
     },
   );
 
+  for (final sqlite in [false, true]) {
+    test(
+      '${sqlite ? 'SQLite' : 'memory'} duplicate create discards candidate and queue',
+      () async {
+        final database = sqlite ? AppDatabase(NativeDatabase.memory()) : null;
+        if (database != null) addTearDown(database.close);
+        final LocalStore target = database == null
+            ? store
+            : DriftLocalStore(database);
+        const scope = SyncScopes.userData;
+        final server = _mistakePayload('existing', source: 'server');
+        await target.applyChanges(scope, [_change(5, 'existing', server)], 5);
+        await target.applyLocalMutation(
+          scope,
+          _mutation('create', 'candidate'),
+        );
+        await target.applyLocalMutation(
+          scope,
+          _mutation('later-edit', 'candidate').copyWith(op: SyncOps.update),
+        );
+        api.onPush = (scope, mutations) async => PushResponse(
+          scope: scope,
+          results: [
+            MutationResult(
+              mutationId: 'create',
+              status: MutationStatus.duplicate,
+              entityType: 'mistake',
+              entityId: 'existing',
+              syncSeq: 8,
+              serverVersion: server,
+              code: 'DUPLICATE_MISTAKE',
+            ),
+          ],
+        );
+
+        await SyncEngine(api: api, store: target).pushPending(scope);
+
+        expect(api.pushCalls, hasLength(1));
+        expect(await target.getEntity(scope, 'mistake', 'candidate'), isNull);
+        expect(
+          (await target.getEntity(scope, 'mistake', 'existing'))?.payload,
+          server,
+        );
+        expect(await target.pendingMutations(scope), isEmpty);
+      },
+    );
+  }
+
   test('push drains the queue in batches of at most 200', () async {
     for (var index = 0; index < 201; index += 1) {
       await store.applyLocalMutation(

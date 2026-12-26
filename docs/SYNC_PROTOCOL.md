@@ -141,6 +141,8 @@ CREATE TABLE processed_mutations (
 
 重放首次为 `conflict` 的 mutation 必须仍返回原 `conflict` 与完整 `server_version`，不得改成 `duplicate`。错题冲突版本包含知识点和标签，标签冲突包含完整标签字段。
 
+文本错题 `create` 与 OCR 确认共用保守内容查重：本人、同学科、题干去空白并忽略大小写完全一致，排除变式、归档、软删和已合并来源。创建命中时返回 `status=duplicate`、`code=DUPLICATE_MISTAKE`，`entity_id` 为已有错题 ID，并携带其完整 `server_version` 和 `sync_seq`；候选不落库，也不产生确认事件。客户端确认当前 mutation，删除本地候选及其后续创建队列，保留已有实体的本地未上行覆盖层；普通幂等 `duplicate` 仍按原实体处理。OCR 命中时软删识别候选并直接返回已有错题。
+
 ## 5. 下行：Pull
 
 ### 5.1 请求

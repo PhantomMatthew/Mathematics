@@ -164,6 +164,59 @@ func (q *Queries) DetachTagFromMistakes(ctx context.Context, arg DetachTagFromMi
 	return items, nil
 }
 
+const findDuplicateMistake = `-- name: FindDuplicateMistake :one
+SELECT m.id, m.user_id, m.subject_id, m.content, m.mastery, m.ocr_status, m.source, m.difficulty, m.search_vector, m.created_at, m.updated_at, m.deleted_at, m.sync_seq, m.mastery_changed_at, m.ocr_result_applied, m.ocr_confirmed, m.archived_at, m.provenance FROM mistakes m
+WHERE m.user_id = $1 AND m.subject_id = $2 AND m.id <> $3
+  AND m.deleted_at IS NULL AND m.archived_at IS NULL
+  AND upper(coalesce(m.source,'')) NOT IN ('VARIANT','PRACTICE','GENERATED','PRACTICE_VARIANT')
+  AND NOT EXISTS(SELECT 1 FROM generated_problems gp WHERE gp.id=m.id OR gp.id::text=m.content->>'generated_problem_id')
+  AND NOT EXISTS(SELECT 1 FROM notebook_merges nm WHERE nm.source_id=m.id AND nm.user_id=$1)
+  AND regexp_replace(lower(coalesce(m.content->>'stem_text','')),'[[:space:]]','','g') = $4::text
+ORDER BY m.created_at, m.id
+LIMIT 1
+FOR UPDATE
+`
+
+type FindDuplicateMistakeParams struct {
+	UserID    uuid.UUID `json:"user_id"`
+	SubjectID int16     `json:"subject_id"`
+	ID        uuid.UUID `json:"id"`
+	Stem      string    `json:"stem"`
+}
+
+// 拍照/图片导入确认时复用 duplicates.find 的保守口径：同用户同科、题干去空白并忽略大小写。
+// 变式、已合并来源、归档和软删记录不阻止重新导入。
+func (q *Queries) FindDuplicateMistake(ctx context.Context, arg FindDuplicateMistakeParams) (Mistake, error) {
+	row := q.db.QueryRow(ctx, findDuplicateMistake,
+		arg.UserID,
+		arg.SubjectID,
+		arg.ID,
+		arg.Stem,
+	)
+	var i Mistake
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.SubjectID,
+		&i.Content,
+		&i.Mastery,
+		&i.OcrStatus,
+		&i.Source,
+		&i.Difficulty,
+		&i.SearchVector,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.DeletedAt,
+		&i.SyncSeq,
+		&i.MasteryChangedAt,
+		&i.OcrResultApplied,
+		&i.OcrConfirmed,
+		&i.ArchivedAt,
+		&i.Provenance,
+	)
+	return i, err
+}
+
 const getKpStats = `-- name: GetKpStats :many
 SELECT mk.kp_id,
        count(*)::int AS mistake_count,
@@ -257,7 +310,7 @@ func (q *Queries) GetMistake(ctx context.Context, arg GetMistakeParams) (Mistake
 }
 
 const getMistakeForUpdate = `-- name: GetMistakeForUpdate :one
-SELECT id, user_id, updated_at, sync_seq, deleted_at, archived_at FROM mistakes
+SELECT id, user_id, subject_id, updated_at, sync_seq, deleted_at, archived_at FROM mistakes
 WHERE id = $1 AND user_id = $2
 FOR UPDATE
 `
@@ -270,6 +323,7 @@ type GetMistakeForUpdateParams struct {
 type GetMistakeForUpdateRow struct {
 	ID         uuid.UUID          `json:"id"`
 	UserID     uuid.UUID          `json:"user_id"`
+	SubjectID  int16              `json:"subject_id"`
 	UpdatedAt  time.Time          `json:"updated_at"`
 	SyncSeq    int64              `json:"sync_seq"`
 	DeletedAt  pgtype.Timestamptz `json:"deleted_at"`
@@ -283,6 +337,7 @@ func (q *Queries) GetMistakeForUpdate(ctx context.Context, arg GetMistakeForUpda
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
+		&i.SubjectID,
 		&i.UpdatedAt,
 		&i.SyncSeq,
 		&i.DeletedAt,

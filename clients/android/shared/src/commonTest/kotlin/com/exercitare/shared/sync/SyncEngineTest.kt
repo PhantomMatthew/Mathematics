@@ -116,6 +116,29 @@ class SyncEngineTest {
     }
 
     @Test
+    fun duplicateCreateDiscardsCandidateAndQueue() = runTest {
+        val server = JsonObject(mapOf("id" to JsonPrimitive("existing"), "source" to JsonPrimitive("server")))
+        val api = FakeSyncApi()
+        api.pushResponse = PushResponse(scope, listOf(
+            MutationResult(
+                mutationId = "create", status = MutationStatus.DUPLICATE, entityId = "existing",
+                entityType = "mistake", syncSeq = 8, serverVersion = server, code = "DUPLICATE_MISTAKE",
+            ),
+        ))
+        val store = InMemoryLocalStore()
+        store.applyChanges(scope, listOf(pullChange(5, "existing").copy(payload = server)))
+        store.enqueueLocalChange(scope, pendingMutation("create", "candidate"))
+        store.enqueueLocalChange(scope, pendingMutation("later-edit", "candidate", SyncOps.UPDATE))
+
+        SyncEngine(api, store).pushPending(scope)
+
+        assertEquals(1, api.pushedBatches.size)
+        assertNull(store.entity(scope, "candidate"))
+        assertEquals(server, store.entity(scope, "existing")?.payload)
+        assertEquals(0, store.pendingMutations(scope, 10).size)
+    }
+
+    @Test
     fun pushConflictOverwritesWithServerVersionAndSnapshots() = runTest {
         val server = JsonObject(mapOf("id" to JsonPrimitive("e1"), "stem_text" to JsonPrimitive("server")))
         val api = FakeSyncApi()

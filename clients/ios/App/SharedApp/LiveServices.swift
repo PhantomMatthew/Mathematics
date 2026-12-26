@@ -361,7 +361,11 @@ final class LiveCaptureService: CaptureService, SheetCaptureService, @unchecked 
         let confirmed = try await client.confirmOCR(id: id, content: content, kpIDs: kpIDs, accepted: accepted)
         // 在线动作：服务端已改，本地即时回写标 SYNCED（可等下行，即时回写体验好；
         // 若 create 仍在 PENDING，其队列 payload 独立上行，分歧由后续下行按 §6 收敛）
-        try await store.applyConfirmedMistake(confirmed)
+        if confirmed.id != id {
+            try await store.applyDuplicateOcrConfirmation(confirmed, candidateID: id)
+        } else {
+            try await store.applyConfirmedMistake(confirmed)
+        }
         return confirmed
     }
 }

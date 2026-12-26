@@ -287,6 +287,74 @@ class DriftLocalStore implements LocalStore {
   }
 
   @override
+  Future<void> applyDuplicate({
+    required String scope,
+    required String entityType,
+    required String discardedEntityId,
+    required String existingEntityId,
+    required JsonObject serverVersion,
+    required int syncSeq,
+  }) async {
+    await database.transaction(() async {
+      final discarded = await _entityMutations(
+        scope,
+        entityType,
+        discardedEntityId,
+      );
+      for (final row in discarded) {
+        await (database.delete(
+          database.mutations,
+        )..where((table) => table.mutationId.equals(row.mutationId))).go();
+      }
+      await (database.delete(database.localEntities)..where(
+            (table) =>
+                table.scope.equals(scope) &
+                table.entityType.equals(entityType) &
+                table.entityId.equals(discardedEntityId),
+          ))
+          .go();
+
+      final local = await _entityRow(scope, entityType, existingEntityId);
+      final queue = await _entityMutations(scope, entityType, existingEntityId);
+      final seq = local != null && local.syncSeq > syncSeq
+          ? local.syncSeq
+          : syncSeq;
+      await _rebase(scope, entityType, existingEntityId, seq);
+      if (queue.isNotEmpty) {
+        if (local != null) {
+          await (database.update(database.localEntities)..where(
+                (table) =>
+                    table.scope.equals(scope) &
+                    table.entityType.equals(entityType) &
+                    table.entityId.equals(existingEntityId),
+              ))
+              .write(
+                LocalEntitiesCompanion(
+                  syncSeq: Value(seq),
+                  syncStatus: Value(_queueStatus(queue)),
+                ),
+              );
+        }
+        return;
+      }
+      final payload = _withEntityId(
+        serverVersion,
+        entityType,
+        existingEntityId,
+      );
+      await _upsertEntity(
+        scope: scope,
+        entityType: entityType,
+        entityId: existingEntityId,
+        payloadText: jsonEncode(payload),
+        syncSeq: seq,
+        syncStatus: LocalSyncStatus.synced,
+        dueAtEpoch: _dueAtEpoch(entityType, payload),
+      );
+    });
+  }
+
+  @override
   Future<void> applyChanges(
     String scope,
     List<PullChange> changes,

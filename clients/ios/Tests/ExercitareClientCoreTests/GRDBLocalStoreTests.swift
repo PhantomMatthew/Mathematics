@@ -576,6 +576,56 @@ struct GRDBLocalStoreTests {
         #expect(pending.first?.op == .create)
     }
 
+    @Test("OCR 重复确认：删除候选及创建队列，保留既有错题")
+    func applyDuplicateOcrConfirmationDiscardsCandidate() async throws {
+        let store = try GRDBLocalStore.makeInMemory()
+        let existing = try await store.createLocalMistake(
+            subjectID: 1, imageObjectKeys: ["user-1/2026-10/existing.jpg"])
+        let candidate = try await store.createLocalMistake(
+            subjectID: 1, imageObjectKeys: ["user-1/2026-10/candidate.jpg"])
+        var confirmed = existing
+        confirmed.ocrStatus = .done
+        confirmed.content.stemText = "既有题干"
+
+        try await store.applyDuplicateOcrConfirmation(confirmed, candidateID: candidate.id)
+
+        let discarded = try await store.fetchMistake(id: candidate.id)
+        let retained = try await store.fetchMistake(id: existing.id)
+        #expect(discarded == nil)
+        #expect(retained?.content.stemText == "既有题干")
+        let pending = try await store.pendingMutations(for: .userData, limit: 10)
+        #expect(pending.count == 1)
+        #expect(pending.first?.entityID == existing.id)
+    }
+
+    @Test("同步重复创建：候选及后续 mutation 清空，服务端既有实体落库")
+    func resolveDuplicateCreate() async throws {
+        let store = try GRDBLocalStore.makeInMemory()
+        let existing = try await store.createLocalMistake(
+            subjectID: 1, imageObjectKeys: ["user-1/2026-10/existing.jpg"])
+        let initialPending = try await store.pendingMutations(for: .userData, limit: 10)
+        let existingMutation = try #require(initialPending.first { $0.entityID == existing.id })
+        try await store.markSynced(mutationID: existingMutation.mutationID, syncSeq: 5)
+        let candidate = try await store.createLocalMistake(
+            subjectID: 1, imageObjectKeys: ["user-1/2026-10/candidate.jpg"])
+        let serverVersion: JSONValue = .object([
+            "id": .string(existing.id.uuidString.lowercased()),
+            "subject_id": .number(1),
+            "content": .object(["stem_text": .string("服务端既有题干")]),
+        ])
+
+        try await store.resolveDuplicate(
+            entityType: "mistake", discardedEntityID: candidate.id,
+            existingEntityID: existing.id, serverVersion: serverVersion, syncSeq: 8)
+
+        let discarded = try await store.fetchMistake(id: candidate.id)
+        let retained = try await store.fetchMistake(id: existing.id)
+        #expect(discarded == nil)
+        #expect(retained?.content.stemText == "服务端既有题干")
+        let pending = try await store.pendingMutations(for: .userData, limit: 10)
+        #expect(pending.isEmpty)
+    }
+
     // MARK: - 损坏行处理
 
     @Test("pendingMutations：非法 UUID 行抛错（不静默换随机幂等键，防错绑裁决）")

@@ -625,6 +625,36 @@ public final class GRDBLocalStore: LocalStore, Sendable {
         }
     }
 
+    public func resolveDuplicate(
+        entityType: String,
+        discardedEntityID: UUID,
+        existingEntityID: UUID,
+        serverVersion: JSONValue,
+        syncSeq: Int64
+    ) async throws {
+        let serverText = try Self.encodePayload(serverVersion)
+        try await dbQueue.write { db in
+            guard let table = EntityTable(entityType: entityType), table.scope == .userData else { return }
+            let discardedID = discardedEntityID.uuidString.lowercased()
+            let existingID = existingEntityID.uuidString.lowercased()
+            try db.execute(sql: """
+                DELETE FROM mutations WHERE scope = 'user_data'
+                    AND entity_type IN (?, ?) AND entity_id = ?
+                """, arguments: [table.entityTypes[0], table.entityTypes[1], discardedID])
+            try db.execute(sql: "DELETE FROM \(table.rawValue) WHERE id = ?", arguments: [discardedID])
+            let queue = try entityMutations(db, scope: .userData, type: entityType, id: existingID)
+            let currentSeq = try Int64.fetchOne(db, sql: "SELECT sync_seq FROM \(table.rawValue) WHERE id = ?",
+                                                arguments: [existingID]) ?? 0
+            if !queue.isEmpty {
+                try refreshOverlay(db, scope: .userData, entityType: entityType, id: existingID, syncSeq: syncSeq)
+            } else {
+                try upsertEntity(db, table: table, idText: existingID, payloadText: serverText,
+                                 payload: serverVersion, syncSeq: max(currentSeq, syncSeq), syncStatus: "SYNCED",
+                                 updatedAt: nil)
+            }
+        }
+    }
+
     // MARK: - 下行应用（§5.2，单事务：整批变更 + 游标提交）
 
     public func applyChanges(_ changes: [PullChange], nextCursor: Int64, scope: SyncScope) async throws {

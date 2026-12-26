@@ -277,6 +277,47 @@ void main() {
     );
   });
 
+  test('OCR 命中重复题时删除候选并保留服务端既有错题', () async {
+    final harness = AppWidgetHarness(sleeper: (_) async {});
+    await _seedCatalog(harness);
+    final existing = Mistake(
+      id: 'existing-mistake',
+      subjectId: 1,
+      content: const MistakeContent(stemText: '既有题干', answer: '既有答案'),
+      ocrStatus: 'DONE',
+      source: 'MANUAL',
+      difficulty: 3,
+      createdAt: testNow,
+      updatedAt: testNow,
+    );
+    await harness.store.applyChanges(SyncScopes.userData, [
+      PullChange(
+        syncSeq: 1,
+        entityType: 'mistake',
+        entityId: existing.id,
+        op: SyncOps.upsert,
+        updatedAt: testNow,
+        payload: existing.toJson(),
+      ),
+    ], 1);
+    final recognized = await _uploadAndRecognize(harness);
+    harness.api.confirmResponse = existing;
+
+    final result = await harness.repository.confirmImageMistake(
+      recognized,
+      content: recognized.content.copyWith(stemText: ' 既有\n题干 '),
+      subjectId: 1,
+      difficulty: 3,
+    );
+
+    expect(result?.id, existing.id);
+    expect(result?.content.stemText, '既有题干');
+    final stored = await harness.store.fetchMistakes();
+    expect(stored.map((item) => item.id), [existing.id]);
+    expect(stored.single.content.stemText, '既有题干');
+    expect(await harness.store.pendingMutations(SyncScopes.userData), isEmpty);
+  });
+
   test('图片上传失败不会留下本地错题或 mutation', () async {
     final harness = AppWidgetHarness();
     await _seedCatalog(harness);

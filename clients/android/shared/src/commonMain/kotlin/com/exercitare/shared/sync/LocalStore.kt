@@ -102,6 +102,16 @@ interface LocalStore {
         mutationId: String? = null,
     )
 
+    /** 重复创建：移除候选及其队列，保留服务端返回的既有实体。 */
+    suspend fun applyDuplicate(
+        scope: String,
+        entityType: String,
+        discardedEntityId: String,
+        existingEntityId: String,
+        serverVersion: JsonObject,
+        syncSeq: Long,
+    )
+
     /** 下行变更按 sync_seq 顺序应用（单事务语义），成功后由 SyncEngine 提交 cursor。 */
     suspend fun applyChanges(scope: String, changes: List<PullChange>)
 
@@ -188,6 +198,30 @@ class InMemoryLocalStore : LocalStore {
             table.remove(key)
         } else if (replace) {
             table[key] = LocalEntity(key.first, entityId, serverVersion, seq, LocalSyncStatus.SYNCED)
+        }
+    }
+
+    override suspend fun applyDuplicate(
+        scope: String,
+        entityType: String,
+        discardedEntityId: String,
+        existingEntityId: String,
+        serverVersion: JsonObject,
+        syncSeq: Long,
+    ) {
+        queues[scope]?.removeAll {
+            canonicalEntityType(it.entityType) == canonicalEntityType(entityType) && it.entityId == discardedEntityId
+        }
+        val table = entities.getOrPut(scope) { mutableMapOf() }
+        table.remove(canonicalEntityType(entityType) to discardedEntityId)
+        val key = canonicalEntityType(entityType) to existingEntityId
+        val local = table[key]
+        val queue = entityMutations(scope, entityType, existingEntityId)
+        val seq = maxOf(syncSeq, local?.syncSeq ?: 0)
+        if (queue.isNotEmpty()) {
+            refreshOverlay(scope, entityType, existingEntityId, seq)
+        } else {
+            table[key] = LocalEntity(key.first, existingEntityId, serverVersion, seq, LocalSyncStatus.SYNCED)
         }
     }
 

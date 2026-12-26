@@ -118,6 +118,31 @@ class SyncEngine {
         }
         adjudicated.add(result.mutationId);
         _check(generation);
+        if (result.status == MutationStatus.duplicate &&
+            result.code == 'DUPLICATE_MISTAKE') {
+          final serverVersion = result.serverVersion;
+          if (scope != SyncScopes.userData ||
+              mutation.entityType != 'mistake' ||
+              result.entityId.isEmpty ||
+              serverVersion == null) {
+            await _store.markFailed(
+              scope,
+              result.mutationId,
+              code: 'DUPLICATE_WITHOUT_SERVER_VERSION',
+              message: result.message,
+            );
+            continue;
+          }
+          await _store.applyDuplicate(
+            scope: scope,
+            entityType: mutation.entityType,
+            discardedEntityId: mutation.entityId,
+            existingEntityId: result.entityId,
+            serverVersion: serverVersion,
+            syncSeq: result.syncSeq,
+          );
+          continue;
+        }
         switch (result.status) {
           case MutationStatus.applied:
           case MutationStatus.duplicate:

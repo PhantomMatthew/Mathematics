@@ -237,6 +237,50 @@ class InMemoryLocalStore implements LocalStore {
   }
 
   @override
+  Future<void> applyDuplicate({
+    required String scope,
+    required String entityType,
+    required String discardedEntityId,
+    required String existingEntityId,
+    required JsonObject serverVersion,
+    required int syncSeq,
+  }) async {
+    _mutations[scope]?.removeWhere(
+      (entry) =>
+          entry.mutation.entityType == entityType &&
+          entry.mutation.entityId == discardedEntityId,
+    );
+    _entities.remove(_EntityKey(scope, entityType, discardedEntityId));
+    final key = _EntityKey(scope, entityType, existingEntityId);
+    final local = _entities[key];
+    final queue = _entityMutations(scope, entityType, existingEntityId);
+    final seq = local != null && local.syncSeq > syncSeq
+        ? local.syncSeq
+        : syncSeq;
+    _rebase(scope, entityType, existingEntityId, seq);
+    if (queue.isNotEmpty) {
+      if (local != null) {
+        _entities[key] = _replaceEntity(
+          local,
+          syncSeq: seq,
+          syncStatus: _queueStatus(queue),
+        );
+      }
+      return;
+    }
+    final payload = _withEntityId(serverVersion, entityType, existingEntityId);
+    _entities[key] = LocalEntity(
+      scope: scope,
+      entityType: entityType,
+      entityId: existingEntityId,
+      payload: payload,
+      syncSeq: seq,
+      syncStatus: LocalSyncStatus.synced,
+      dueAtEpoch: _dueAtEpoch(entityType, payload),
+    );
+  }
+
+  @override
   Future<void> applyChanges(
     String scope,
     List<PullChange> changes,

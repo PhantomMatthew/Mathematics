@@ -443,6 +443,9 @@ class AppRepository(
      */
     suspend fun confirmOcr(mistakeId: String, content: MistakeContent, kpIds: List<Long>, accepted: Boolean): Mistake {
         val mistake = api.confirmOcr(mistakeId, content, kpIds, accepted)
+        if (accepted && mistake.id != mistakeId) {
+            store.applyDuplicateOcrConfirmation(mistakeId, mistake)
+        }
         scheduler.syncNow()
         return mistake
     }

@@ -4,7 +4,7 @@ WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL;
 
 -- name: GetMistakeForUpdate :one
 -- push 裁决用：行锁防止并发 push 同一实体
-SELECT id, user_id, updated_at, sync_seq, deleted_at, archived_at FROM mistakes
+SELECT id, user_id, subject_id, updated_at, sync_seq, deleted_at, archived_at FROM mistakes
 WHERE id = $1 AND user_id = $2
 FOR UPDATE;
 
@@ -197,6 +197,20 @@ WHERE mt.mistake_id = $1 AND mt.deleted_at IS NULL;
 UPDATE mistakes SET content = $3, ocr_status = 'DONE', ocr_confirmed = true
 WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
 RETURNING *;
+
+-- name: FindDuplicateMistake :one
+-- 拍照/图片导入确认时复用 duplicates.find 的保守口径：同用户同科、题干去空白并忽略大小写。
+-- 变式、已合并来源、归档和软删记录不阻止重新导入。
+SELECT m.* FROM mistakes m
+WHERE m.user_id = $1 AND m.subject_id = $2 AND m.id <> $3
+  AND m.deleted_at IS NULL AND m.archived_at IS NULL
+  AND upper(coalesce(m.source,'')) NOT IN ('VARIANT','PRACTICE','GENERATED','PRACTICE_VARIANT')
+  AND NOT EXISTS(SELECT 1 FROM generated_problems gp WHERE gp.id=m.id OR gp.id::text=m.content->>'generated_problem_id')
+  AND NOT EXISTS(SELECT 1 FROM notebook_merges nm WHERE nm.source_id=m.id AND nm.user_id=$1)
+  AND regexp_replace(lower(coalesce(m.content->>'stem_text','')),'[[:space:]]','','g') = sqlc.arg(stem)::text
+ORDER BY m.created_at, m.id
+LIMIT 1
+FOR UPDATE;
 
 -- name: ApplyRecognizedContent :one
 -- One OCR result per mistake; user edits and confirmation are authoritative.

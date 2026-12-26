@@ -100,6 +100,15 @@ abstract interface class LocalStore {
     String? mutationId,
   });
 
+  Future<void> applyDuplicate({
+    required String scope,
+    required String entityType,
+    required String discardedEntityId,
+    required String existingEntityId,
+    required JsonObject serverVersion,
+    required int syncSeq,
+  });
+
   Future<void> applyChanges(
     String scope,
     List<PullChange> changes,

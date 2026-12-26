@@ -148,8 +148,12 @@ func TestLateRecognitionCannotOverwriteHumanContentSmoke(t *testing.T) {
 				t.Fatalf("replayed recognition was applied again: %v", err)
 			}
 		}
+		humanStem := "human-after-recognition"
+		if !recognizeFirst {
+			humanStem = "human-before-recognition"
+		}
 		if _, err := srv.ConfirmOcr(smokeCtx(uid), &mistakev1.ConfirmOcrRequest{
-			Id: id.String(), Accepted: true, Content: &commonv1.ProblemContent{StemText: "human", Images: []string{"original"}},
+			Id: id.String(), Accepted: true, Content: &commonv1.ProblemContent{StemText: humanStem, Images: []string{"original"}},
 		}); err != nil {
 			t.Fatal(err)
 		}
@@ -170,7 +174,7 @@ func TestLateRecognitionCannotOverwriteHumanContentSmoke(t *testing.T) {
 		if err := pool.QueryRow(ctx, `SELECT content->>'stem_text',content->'images'->>0 FROM mistakes WHERE id=$1`, id).Scan(&stem, &image); err != nil {
 			t.Fatal(err)
 		}
-		if stem != "human" || image != "original" {
+		if stem != humanStem || image != "original" {
 			t.Fatalf("human content overwritten: %q, %q", stem, image)
 		}
 		var suggestions int

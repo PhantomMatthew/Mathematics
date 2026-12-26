@@ -148,6 +148,28 @@ class SqlDelightLocalStoreTest {
     }
 
     @Test
+    fun duplicateCreateDiscardsCandidateAndQueue() = runTest {
+        val server = JsonObject(mapOf("id" to JsonPrimitive("existing"), "source" to JsonPrimitive("server")))
+        val api = FakeSyncApi()
+        api.pushResponse = PushResponse(scope, listOf(
+            MutationResult(
+                mutationId = "create", status = MutationStatus.DUPLICATE, entityId = "existing",
+                entityType = "mistake", syncSeq = 8, serverVersion = server, code = "DUPLICATE_MISTAKE",
+            ),
+        ))
+        store.applyChanges(scope, listOf(pullChange(5, "existing").copy(payload = server)))
+        store.enqueueLocalChange(scope, pendingMutation("create", "candidate"))
+        store.enqueueLocalChange(scope, pendingMutation("later-edit", "candidate", SyncOps.UPDATE))
+
+        SyncEngine(api, store).pushPending(scope)
+
+        assertEquals(1, api.pushedBatches.size)
+        assertNull(store.getEntity(scope, "candidate"))
+        assertEquals(server, store.getEntity(scope, "existing")?.payload)
+        assertEquals(0, store.pendingMutations(scope, 10).size)
+    }
+
+    @Test
     fun pullAppliesDeleteAsTombstone() = runTest {
         val api = FakeSyncApi()
         api.pullScript += { s, _ -> PullResponse(s, listOf(pullChange(1, "a"), pullChange(2, "a", SyncOps.DELETE)), nextCursor = 2) }

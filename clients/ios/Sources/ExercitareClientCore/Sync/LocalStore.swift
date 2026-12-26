@@ -42,6 +42,15 @@ public protocol LocalStore: Sendable {
         syncSeq: Int64
     ) async throws
 
+    /// 重复创建：删除候选及其待上行队列，保留服务端返回的既有实体。
+    func resolveDuplicate(
+        entityType: String,
+        discardedEntityID: UUID,
+        existingEntityID: UUID,
+        serverVersion: JSONValue,
+        syncSeq: Int64
+    ) async throws
+
     // MARK: 下行应用
 
     /// 单事务应用一批下行变更并提交新游标（§5.2：按 sync_seq 顺序、全部成功才提交）。

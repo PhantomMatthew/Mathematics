@@ -114,6 +114,22 @@ public actor SyncEngine {
             for result in response.results {
                 guard let mutation = batch.first(where: { $0.mutationID == result.mutationID }) else { continue }
                 adjudicated.insert(result.mutationID)
+                if result.status == .duplicate && result.code == "DUPLICATE_MISTAKE" {
+                    guard scope == .userData, mutation.entityType == "mistake",
+                          let existingID = result.entityID, let serverVersion = result.serverVersion else {
+                        try await store.markFailed(mutationID: result.mutationID,
+                                                   code: "DUPLICATE_WITHOUT_SERVER_VERSION", message: result.message)
+                        continue
+                    }
+                    try await store.resolveDuplicate(
+                        entityType: mutation.entityType,
+                        discardedEntityID: mutation.entityID,
+                        existingEntityID: existingID,
+                        serverVersion: serverVersion,
+                        syncSeq: result.syncSeq ?? 0
+                    )
+                    continue
+                }
                 switch result.status {
                 case .applied, .duplicate:
                     // duplicate 是幂等命中，与 applied 同等对待（§4.2）

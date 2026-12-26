@@ -1875,7 +1875,7 @@ paths:
     post:
       tags: [mistakes]
       summary: 确认/修正 OCR 识别结果（在线动作）
-      description: 确认后 mistake-svc 发事件，review-svc 创建复习计划
+      description: 确认后 mistake-svc 发事件，review-svc 创建复习计划。若同科题干去空白并忽略大小写后与既有非变式错题重复，则软删本次候选并返回既有错题（响应 id 可不同于路径 id），不另建复习计划。
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
       requestBody:
@@ -4011,8 +4011,8 @@ components:
               status:         { type: string, enum: [applied, duplicate, conflict, error] }
               entity_id:      { type: string, format: uuid }
               sync_seq:       { type: integer, format: int64 }
-              server_version: { type: object, description: status=conflict 时返回 }
-              code:           { type: string, description: status=error 时返回 }
+              server_version: { type: object, description: status=conflict 或 code=DUPLICATE_MISTAKE 时返回已有完整实体 }
+              code:           { type: string, description: status=error 时返回；重复文本创建为 DUPLICATE_MISTAKE，此时 entity_id 指向已有错题 }
               message:        { type: string }
         server_time: { type: string, format: date-time }
 

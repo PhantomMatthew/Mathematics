@@ -1669,8 +1669,8 @@ type MutationResult struct {
 	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"` // applied / duplicate / conflict / error
 	EntityId      string                 `protobuf:"bytes,3,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
 	SyncSeq       int64                  `protobuf:"varint,4,opt,name=sync_seq,json=syncSeq,proto3" json:"sync_seq,omitempty"`
-	ServerVersion []byte                 `protobuf:"bytes,5,opt,name=server_version,json=serverVersion,proto3" json:"server_version,omitempty"` // conflict 时返回
-	Code          string                 `protobuf:"bytes,6,opt,name=code,proto3" json:"code,omitempty"`                                        // error 时返回
+	ServerVersion []byte                 `protobuf:"bytes,5,opt,name=server_version,json=serverVersion,proto3" json:"server_version,omitempty"` // conflict 或 DUPLICATE_MISTAKE 时返回
+	Code          string                 `protobuf:"bytes,6,opt,name=code,proto3" json:"code,omitempty"`                                        // error 或重复内容裁决时返回
 	Message       string                 `protobuf:"bytes,7,opt,name=message,proto3" json:"message,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

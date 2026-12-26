@@ -213,8 +213,8 @@ message MutationResult {
   string status = 2;                     // applied / duplicate / conflict / error
   string entity_id = 3;
   int64 sync_seq = 4;
-  bytes server_version = 5;              // conflict 时返回
-  string code = 6;                       // error 时返回
+  bytes server_version = 5;              // conflict 或 DUPLICATE_MISTAKE 时返回
+  string code = 6;                       // error 或重复内容裁决时返回
   string message = 7;
 }
 

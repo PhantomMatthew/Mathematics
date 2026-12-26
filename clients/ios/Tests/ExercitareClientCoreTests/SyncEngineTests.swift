@@ -154,6 +154,27 @@ struct SyncEngineTests {
             try await markSynced(mutationID: mutationID, syncSeq: syncSeq)
         }
 
+        func resolveDuplicate(
+            entityType: String,
+            discardedEntityID: UUID,
+            existingEntityID: UUID,
+            serverVersion: JSONValue,
+            syncSeq: Int64
+        ) async throws {
+            let discarded = EntityKey(scope: .userData, type: entityType, id: discardedEntityID.uuidString.lowercased())
+            queue[.userData]?.removeAll {
+                EntityKey(scope: .userData, type: $0.entityType, id: $0.entityID.uuidString.lowercased()) == discarded
+            }
+            entities.removeValue(forKey: discarded)
+            let existing = EntityKey(scope: .userData, type: entityType, id: existingEntityID.uuidString.lowercased())
+            if matching(existing).isEmpty {
+                entities[existing] = Entity(payload: serverVersion,
+                                            syncSeq: max(entities[existing]?.syncSeq ?? 0, syncSeq), status: "SYNCED")
+            } else {
+                refresh(existing, syncSeq: syncSeq)
+            }
+        }
+
         func applyChanges(_ changes: [PullChange], nextCursor: Int64, scope: SyncScope) async throws {
             appliedBatches.append(AppliedBatch(changes: changes, nextCursor: nextCursor))
             for change in changes.sorted(by: { $0.syncSeq < $1.syncSeq }) {
@@ -405,6 +426,37 @@ struct SyncEngineTests {
 
         let remaining = try await store.pendingMutations(for: .userData, limit: 10)
         #expect(remaining.isEmpty, "全部裁决完成后 PENDING 队列应清空")
+    }
+
+    @Test("push：重复文本创建删除候选及其队列，保留既有错题")
+    func pushDuplicateCreate() async throws {
+        let store = InMemoryLocalStore()
+        let api = StubSyncAPI()
+        let engine = SyncEngine(store: store, api: api)
+        let create = makeMutation()
+        let later = Mutation(entityType: "mistake", entityID: create.entityID, op: .update, payload: .object([:]))
+        let existingID = UUID()
+        await store.enqueue([create, later], scope: .userData)
+        let serverVersion: JSONValue = .object([
+            "id": .string(existingID.uuidString.lowercased()), "source": .string("server"),
+        ])
+        api.pushHandler = { scope, _ in
+            PushBatchResult(scope: scope, results: [
+                MutationResult(mutationID: create.mutationID, status: .duplicate, entityID: existingID,
+                               syncSeq: 8, serverVersion: serverVersion, code: "DUPLICATE_MISTAKE"),
+            ])
+        }
+
+        try await engine.pushPending(scope: .userData)
+
+        let candidateKey = InMemoryLocalStore.EntityKey(scope: .userData, type: "mistake", id: create.entityID.uuidString.lowercased())
+        let existingKey = InMemoryLocalStore.EntityKey(scope: .userData, type: "mistake", id: existingID.uuidString.lowercased())
+        let entities = await store.entities
+        #expect(entities[candidateKey] == nil)
+        #expect(entities[existingKey]?.payload == serverVersion)
+        let remaining = try await store.pendingMutations(for: .userData, limit: 10)
+        #expect(remaining.isEmpty)
+        #expect(api.pushCallCount == 1)
     }
 
     @Test("CURSOR_EXPIRED：清空 scope → 游标归 0 → 全量重拉（§8.2）")

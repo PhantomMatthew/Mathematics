@@ -188,6 +188,30 @@ class SqlDelightLocalStore(
         }
     }
 
+    override suspend fun applyDuplicate(
+        scope: String,
+        entityType: String,
+        discardedEntityId: String,
+        existingEntityId: String,
+        serverVersion: JsonObject,
+        syncSeq: Long,
+    ) {
+        val table = tables[scope to canonicalEntityType(entityType)] ?: return
+        db.transaction {
+            db.syncQueries.selectEntityMutations(scope, entityTypeAliases(entityType), discardedEntityId)
+                .executeAsList().forEach { db.syncQueries.deleteMutation(it.mutation_id) }
+            table.delete(discardedEntityId)
+            val local = table.byId(existingEntityId)
+            val queue = db.syncQueries.selectEntityMutations(scope, entityTypeAliases(entityType), existingEntityId).executeAsList()
+            val seq = maxOf(syncSeq, local?.syncSeq ?: 0)
+            if (queue.isNotEmpty()) {
+                refreshOverlay(scope, entityType, existingEntityId, seq)
+            } else {
+                table.upsert(existingEntityId, serverVersion.toString(), seq, LocalSyncStatus.SYNCED.name, nowIso())
+            }
+        }
+    }
+
     override suspend fun applyChanges(scope: String, changes: List<PullChange>) {
         val scopeTables = tablesByScope[scope] ?: return
         db.transaction {
@@ -580,6 +604,24 @@ class SqlDelightLocalStore(
                 clientUpdatedAt = nowIso,
                 payload = null,
                 status = "PENDING",
+            )
+        }
+    }
+
+    /** OCR 命中既有错题：删除本次候选及其创建队列，保留服务端返回的既有记录。 */
+    fun applyDuplicateOcrConfirmation(candidateId: String, mistake: Mistake) {
+        db.transaction {
+            db.syncQueries.selectEntityMutations(
+                SyncScopes.USER_DATA, listOf("mistake", "mistakes"), candidateId,
+            ).executeAsList().forEach { db.syncQueries.deleteMutation(it.mutation_id) }
+            db.user_dataQueries.mistakesDelete(candidateId)
+            val syncSeq = db.user_dataQueries.mistakesById(mistake.id).executeAsOneOrNull()?.sync_seq ?: 0
+            db.user_dataQueries.mistakesUpsert(
+                id = mistake.id,
+                payload = json.encodeToString(Mistake.serializer(), mistake),
+                syncSeq = syncSeq,
+                syncStatus = LocalSyncStatus.SYNCED.name,
+                localUpdatedAt = nowIso(),
             )
         }
     }

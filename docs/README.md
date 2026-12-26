@@ -20,6 +20,7 @@
 
 ## 功能与客户端
 
+- [MNEMONIC_LEARNING_AID_PLAN.md](MNEMONIC_LEARNING_AID_PLAN.md)：知识点助记的内容治理、AI 生成、主动回忆、应用验证与分阶段实施设计。
 - [TEXTBOOK_IMPORT.md](TEXTBOOK_IMPORT.md)：Apple、Flutter、Kotlin 的教材导入、阅读、OCR 和持久化。
 - [Apple 客户端](../clients/ios/README.md)：SwiftUI、XcodeGen、通用 macOS 二进制和平台构建。
 - [Kotlin 客户端](../clients/android/README.md)：Android 与 Compose Desktop。

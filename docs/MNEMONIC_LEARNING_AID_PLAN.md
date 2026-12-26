@@ -2,7 +2,7 @@
 
 > 日期：2026-12-26
 >
-> 状态：设计草案，尚未实施。
+> 状态：已实施 P0–P3 及 P4 评估基础；独立复习排程仍按 §9 P4 的证据门槛评审。
 >
 > 参考项目：[bcefghj/math-education-agent](https://github.com/bcefghj/math-education-agent)
 >
@@ -413,3 +413,43 @@ make seed-validate
 - 系统成本：缓存命中率、每人生成次数、fallback 比例、延迟和配额消耗。
 
 指标解释保留证据来源。生成点击率、自评“记住”或页面停留时间不能单独作为掌握或学习效果认证。
+
+## 12. 实施记录
+
+### 12.1 已交付
+
+- 迁移 `000056`：内容平台增加 `mnemonic`，沿用知识点归属、独立审核和发布索引。
+- 迁移 `000057`：学习 AI 账本增加 `learning_mnemonic_v1`，用于预览、授权和幂等生成。
+- 迁移 `000058`：增加独立同意的最小助记回忆事件及聚合，撤回立即清理，90 天保留。
+- `MnemonicBody` 使用嵌套 `mnemonic` 字段；来源与权利信息沿用 `source_title/source_url/license/change_note`。
+- `GetMnemonicContext` 仅允许 mistake-svc 内部调用，返回权威知识点、公式、示例、路径和目录版本。
+- llm-gateway 增加 `GENERATE_MNEMONIC=9` 和 `generate_mnemonic` 路由；devstack 提供确定性 `mock-mnemonic`。
+- 生成结果先通过 `learningai.ParseMnemonic` 校验，再由用户显式保存为个人草稿；模型来源在 `ai_assistance` 中记录。
+- Apple、Android/Desktop、Flutter 均提供知识点助记入口、策略选择、预览授权、草稿保存、主动回忆和知识点练习。
+- 回忆分析使用独立 `mnemonic-recall-v1` 同意，按内容、策略、延迟区间、自报结果和提示聚合，不保存答案正文，不修改掌握度。
+
+### 12.2 关键实现位置
+
+- 内容模型与校验：`services/knowledge/internal/content/mnemonic.go`
+- 内容治理复用：`services/knowledge/internal/content/lesson.go`
+- 权威上下文：`services/knowledge/internal/server/mnemonic.go`
+- 生成契约：`services/mistake/internal/learningai/mnemonic.go`
+- 生成编排：`services/mistake/internal/server/learning_mnemonic.go`
+- 回忆证据：`services/mistake/internal/server/learning_mnemonic_recalls.go`
+- REST：`services/gateway/internal/server/handlers_learning_coordination.go`
+- Flutter：`clients/flutter/lib/features/knowledge/mnemonic_page.dart`
+- Apple：`clients/ios/App/SharedApp/MnemonicView.swift`
+- Compose：`clients/android/shared/src/commonMain/kotlin/com/exercitare/shared/ui/MnemonicSection.kt`
+
+### 12.3 保留决策
+
+独立复习排程没有随首版自动扩张。先通过真实使用频率、延迟回忆和应用练习证据评估需求；若后续需要通用复习目标，再按 §8 完成协议、迁移和四端兼容性评审。
+
+### 12.4 验证记录
+
+- `go test ./... -count=1` 与 `go vet ./...` 通过。
+- 真实 PostgreSQL 空库应用全部迁移，并按 `000058 → 000057 → 000056` 回滚后重建通过；knowledge 与 mistake 全量数据库测试通过。
+- Flutter 格式检查、静态分析和全量测试通过；Android/Desktop `:shared:jvmTest` 通过。
+- Swift 237 项核心测试通过；macOS App 构建通过；iPhone 17 模拟器 6 项 App 测试通过，1 项按既有条件跳过。
+- devstack 真实 HTTP 联调完成：知识点上下文、预览、mock 生成、个人草稿、独立审核发布和回忆聚合全部通过，标记 `MNEMONIC_E2E_OK`。
+- 真实模型的数学质量、适龄性和专业审核仍需单独验收，mock 结果不作为内容质量认证。

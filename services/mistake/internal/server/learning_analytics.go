@@ -19,26 +19,30 @@ const analyticsSourceLimit = 200
 const analyticsPolicy = "in-app-v1"
 
 type analyticsPreferences struct {
-	Enabled               bool   `json:"enabled"`
-	Revision              int64  `json:"revision"`
-	PolicyVersion         string `json:"policy_version"`
-	RetentionDays         int    `json:"retention_days"`
-	RawEventsCollected    bool   `json:"raw_events_collected"`
-	EventsPolicyVersion   string `json:"events_policy_version"`
-	SemanticEventsEnabled bool   `json:"semantic_events_enabled"`
+	Enabled                     bool   `json:"enabled"`
+	Revision                    int64  `json:"revision"`
+	PolicyVersion               string `json:"policy_version"`
+	RetentionDays               int    `json:"retention_days"`
+	RawEventsCollected          bool   `json:"raw_events_collected"`
+	EventsPolicyVersion         string `json:"events_policy_version"`
+	SemanticEventsEnabled       bool   `json:"semantic_events_enabled"`
+	MnemonicRecallPolicyVersion string `json:"mnemonic_recall_policy_version"`
+	MnemonicRecallsEnabled      bool   `json:"mnemonic_recalls_enabled"`
 }
 
 func analyticsLoadPreferences(ctx context.Context, tx pgx.Tx, uid uuid.UUID) (analyticsPreferences, error) {
 	p := analyticsPreferences{PolicyVersion: analyticsPolicy, RetentionDays: 90}
-	err := tx.QueryRow(ctx, `SELECT enabled,revision,events_policy_version FROM learning_analytics_preferences WHERE user_id=$1 FOR UPDATE`, uid).Scan(&p.Enabled, &p.Revision, &p.EventsPolicyVersion)
+	err := tx.QueryRow(ctx, `SELECT enabled,revision,events_policy_version,mnemonic_recall_policy_version FROM learning_analytics_preferences WHERE user_id=$1 FOR UPDATE`, uid).Scan(&p.Enabled, &p.Revision, &p.EventsPolicyVersion, &p.MnemonicRecallPolicyVersion)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = nil
 	}
 	if !p.Enabled {
 		p.EventsPolicyVersion = ""
+		p.MnemonicRecallPolicyVersion = ""
 	}
 	p.SemanticEventsEnabled = p.Enabled && p.EventsPolicyVersion == semanticEventsPolicy
-	p.RawEventsCollected = p.SemanticEventsEnabled
+	p.MnemonicRecallsEnabled = p.Enabled && p.MnemonicRecallPolicyVersion == mnemonicRecallPolicy
+	p.RawEventsCollected = p.SemanticEventsEnabled || p.MnemonicRecallsEnabled
 	return p, err
 }
 
@@ -63,7 +67,7 @@ func learningAnalyticsOperation(ctx context.Context, tx pgx.Tx, uid uuid.UUID, o
 		}
 		if op == "learning.analytics.delete" {
 			_, err = tx.Exec(ctx, `INSERT INTO learning_analytics_preferences(user_id,enabled,revision) VALUES($1,false,1)
-				ON CONFLICT(user_id) DO UPDATE SET enabled=false,events_policy_version='',revision=learning_analytics_preferences.revision+1,updated_at=$2`, uid, now)
+				ON CONFLICT(user_id) DO UPDATE SET enabled=false,events_policy_version='',mnemonic_recall_policy_version='',revision=learning_analytics_preferences.revision+1,updated_at=$2`, uid, now)
 			if err != nil {
 				return nil, err
 			}
@@ -72,9 +76,10 @@ func learningAnalyticsOperation(ctx context.Context, tx pgx.Tx, uid uuid.UUID, o
 		return notebookValue(p), err
 	case "learning.analytics.preferences.update":
 		var req struct {
-			Enabled             *bool   `json:"enabled"`
-			ExpectedRevision    *int64  `json:"expected_revision"`
-			EventsPolicyVersion *string `json:"events_policy_version,omitempty"`
+			Enabled                     *bool   `json:"enabled"`
+			ExpectedRevision            *int64  `json:"expected_revision"`
+			EventsPolicyVersion         *string `json:"events_policy_version,omitempty"`
+			MnemonicRecallPolicyVersion *string `json:"mnemonic_recall_policy_version,omitempty"`
 		}
 		if err := notebookDecode(payload, &req); err != nil {
 			return nil, err
@@ -92,12 +97,20 @@ func learningAnalyticsOperation(ctx context.Context, tx pgx.Tx, uid uuid.UUID, o
 				return nil, notebookInvalid("unsupported events_policy_version")
 			}
 		}
+		mnemonicPolicy := p.MnemonicRecallPolicyVersion
+		if req.MnemonicRecallPolicyVersion != nil {
+			mnemonicPolicy = *req.MnemonicRecallPolicyVersion
+			if mnemonicPolicy != "" && mnemonicPolicy != mnemonicRecallPolicy {
+				return nil, notebookInvalid("unsupported mnemonic_recall_policy_version")
+			}
+		}
 		if !*req.Enabled {
 			policy = ""
+			mnemonicPolicy = ""
 		}
-		if *req.Enabled != p.Enabled || policy != p.EventsPolicyVersion {
-			_, err = tx.Exec(ctx, `INSERT INTO learning_analytics_preferences(user_id,enabled,revision,updated_at,events_policy_version) VALUES($1,$2,1,$3,$4)
-				ON CONFLICT(user_id) DO UPDATE SET enabled=$2,revision=learning_analytics_preferences.revision+1,updated_at=$3,events_policy_version=$4`, uid, *req.Enabled, now, policy)
+		if *req.Enabled != p.Enabled || policy != p.EventsPolicyVersion || mnemonicPolicy != p.MnemonicRecallPolicyVersion {
+			_, err = tx.Exec(ctx, `INSERT INTO learning_analytics_preferences(user_id,enabled,revision,updated_at,events_policy_version,mnemonic_recall_policy_version) VALUES($1,$2,1,$3,$4,$5)
+				ON CONFLICT(user_id) DO UPDATE SET enabled=$2,revision=learning_analytics_preferences.revision+1,updated_at=$3,events_policy_version=$4,mnemonic_recall_policy_version=$5`, uid, *req.Enabled, now, policy, mnemonicPolicy)
 			if err != nil {
 				return nil, err
 			}
@@ -124,6 +137,8 @@ func learningAnalyticsOperation(ctx context.Context, tx pgx.Tx, uid uuid.UUID, o
 		return notebookValue(result), err
 	case "learning.analytics.events.record", "learning.analytics.events.list":
 		return learningSemanticEvents(ctx, tx, uid, p, op, payload, now)
+	case "learning.mnemonic.recall", "learning.mnemonic.recall.summary":
+		return learningMnemonicRecalls(ctx, tx, uid, p, op, payload, now)
 	case "learning.analytics.feedback":
 		if !p.Enabled {
 			return nil, status.Error(codes.FailedPrecondition, "optional learning analytics are disabled")

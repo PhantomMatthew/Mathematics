@@ -88,6 +88,10 @@ routes:
     label: 系统默认导师模型
     primary:  { provider: deepseek, model: deepseek-chat }
     fallback: { provider: qwen,     model: qwen-plus }
+  generate_mnemonic:
+    label: 系统默认助记模型
+    primary:  { provider: deepseek, model: deepseek-chat }
+    fallback: { provider: qwen,     model: qwen-plus }
     alternatives:                       # 客户端只能选择这里的命名 route_id，不能传 provider/model
       qwen:
         label: 通义千问 · qwen-plus

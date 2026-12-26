@@ -233,6 +233,8 @@ routes:
   arbitration:         { primary: { provider: mock-a, model: mock-arbitrate } }
   suggest_edges:       { primary: { provider: mock-a, model: mock-suggest-edges } }
   embed:               { primary: { provider: mock-a, model: mock-embed } }
+  learning_tutor:      { primary: { provider: mock-a, model: mock-tutor } }
+  generate_mnemonic:   { primary: { provider: mock-a, model: mock-mnemonic } }
 YAML
     else
         echo "devstack: 使用外部 LLM 配置 ${LLM_GATEWAY_CONFIG}（跳过 mock 生成）"

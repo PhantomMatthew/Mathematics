@@ -41,6 +41,11 @@ func (c *learningAISmokeClient) ListRoutes(context.Context, *llmgatewayv1.ListRo
 		Alternatives: []*llmgatewayv1.RouteOption{{
 			RouteId: "alternate", Label: "备用导师", Primary: "alternate-mock/mock-tutor",
 		}},
+	}, {
+		TaskType: "generate_mnemonic", Primary: "service-smoke-mock/mock-mnemonic",
+		Alternatives: []*llmgatewayv1.RouteOption{{
+			RouteId: "alternate", Label: "备用助记", Primary: "alternate-mock/mock-mnemonic",
+		}},
 	}}}, nil
 }
 

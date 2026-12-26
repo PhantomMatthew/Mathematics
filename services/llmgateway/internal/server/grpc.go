@@ -60,6 +60,8 @@ func taskTypeName(t llmv1.TaskType) string {
 		return "embed"
 	case llmv1.TaskType_LEARNING_TUTOR:
 		return "learning_tutor"
+	case llmv1.TaskType_GENERATE_MNEMONIC:
+		return "generate_mnemonic"
 	default:
 		return ""
 	}

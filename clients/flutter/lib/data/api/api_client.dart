@@ -125,6 +125,7 @@ class ApiClient implements SyncApi, NotebookApi, NotebookImageApi {
   static const Duration _baseBackoff = Duration(seconds: 1);
   static const Duration _maxBackoff = Duration(minutes: 5);
 
+  @override
   final String deviceId;
   final int maxRetries;
   final String _baseUrl;

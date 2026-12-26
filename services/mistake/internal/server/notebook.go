@@ -175,7 +175,8 @@ func (s *MistakeServer) Notebook(ctx context.Context, req *mistakev1.NotebookReq
 		"learning.tutor.models", "learning.tutor.select-model",
 		"learning.assessment.create", "learning.assessment.list", "learning.assessment.get", "learning.assessment.delete", "learning.assessment.delete-all",
 		"learning.assessment.preview", "learning.assessment.transcription", "learning.assessment.rubric", "learning.assessment.grade",
-		"learning.assessment.feedback", "learning.assessment.finalize":
+		"learning.assessment.feedback", "learning.assessment.finalize",
+		"learning.mnemonic.preview", "learning.mnemonic.generate":
 		raw, err = s.learningAIOperation(ctx, tx, uid, req.Operation, req.Payload, s.learningLLM)
 	case "learning.session.current", "learning.session.start", "learning.session.get",
 		"learning.session.heartbeat", "learning.session.command", "learning.session.delete":
@@ -184,7 +185,8 @@ func (s *MistakeServer) Notebook(ctx context.Context, req *mistakev1.NotebookReq
 		"learning.analytics.get", "learning.analytics.delete", "learning.analytics.feedback", "learning.analytics.feedback.list",
 		"learning.analytics.events.record", "learning.analytics.events.list",
 		"learning.report.subscription.get", "learning.report.subscription.update",
-		"learning.report.list", "learning.report.get":
+		"learning.report.list", "learning.report.get",
+		"learning.mnemonic.recall", "learning.mnemonic.recall.summary":
 		raw, err = learningAnalyticsOperation(ctx, tx, uid, req.Operation, req.Payload, time.Now().UTC())
 	case "learning.daily.get", "learning.progress.get", "learning.diagnosis.get",
 		"learning.plan-proposal.create", "learning.plan-proposal.list", "learning.plan-proposal.respond",

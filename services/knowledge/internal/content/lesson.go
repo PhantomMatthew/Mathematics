@@ -20,15 +20,16 @@ import (
 )
 
 type contentBody struct {
-	Title          string `json:"title"`
-	Explanation    string `json:"explanation"`
-	WorkedExample  string `json:"worked_example"`
-	PracticePrompt string `json:"practice_prompt"`
-	PracticeAnswer string `json:"practice_answer"`
-	SourceTitle    string `json:"source_title"`
-	SourceURL      string `json:"source_url,omitempty"`
-	License        string `json:"license"`
-	ChangeNote     string `json:"change_note,omitempty"`
+	Title          string        `json:"title"`
+	Explanation    string        `json:"explanation"`
+	WorkedExample  string        `json:"worked_example"`
+	PracticePrompt string        `json:"practice_prompt"`
+	PracticeAnswer string        `json:"practice_answer"`
+	SourceTitle    string        `json:"source_title"`
+	SourceURL      string        `json:"source_url,omitempty"`
+	License        string        `json:"license"`
+	ChangeNote     string        `json:"change_note,omitempty"`
+	Mnemonic       *MnemonicBody `json:"mnemonic,omitempty"`
 }
 
 type contentRequest struct {
@@ -64,6 +65,7 @@ type contentRequest struct {
 type contentDocument struct {
 	contentBody
 	ID                string     `json:"id"`
+	Kind              string     `json:"kind"`
 	KpID              int64      `json:"kp_id"`
 	AuthorID          *string    `json:"author_id,omitempty"`
 	Revision          int        `json:"revision"`
@@ -128,6 +130,9 @@ func contentUUID(text string) bool {
 }
 
 func validateContentBody(b contentBody) error {
+	if b.Mnemonic != nil {
+		return validateMnemonicContribution(b)
+	}
 	if strings.TrimSpace(b.Title) == "" || utf8.RuneCountInString(b.Title) > 160 ||
 		strings.TrimSpace(b.SourceTitle) == "" || utf8.RuneCountInString(b.SourceTitle) > 200 ||
 		utf8.RuneCountInString(b.ChangeNote) > 2000 {
@@ -167,12 +172,12 @@ func (c *contentSession) load(id string, published bool) (*contentDocument, erro
 	var doc contentDocument
 	var raw []byte
 	err := c.tx.QueryRow(c.ctx, `SELECT d.id::text,d.kp_id,d.author_id::text,r.revision,r.status,r.payload,
-		r.reviewer_id::text,r.reviewed_at,r.review_note,d.created_at,d.updated_at,d.published_revision
+		r.reviewer_id::text,r.reviewed_at,r.review_note,d.created_at,d.updated_at,d.published_revision,d.kind
 		FROM knowledge_content_documents d JOIN knowledge_content_revisions r ON r.content_id=d.id
 		AND r.revision=CASE WHEN $2 THEN d.published_revision ELSE d.current_revision END WHERE d.id=$1
 		AND (NOT $2 OR EXISTS(SELECT 1 FROM users a WHERE a.id=d.author_id AND a.deleted_at IS NULL))`, id, published).
 		Scan(&doc.ID, &doc.KpID, &doc.AuthorID, &doc.Revision, &doc.Status, &raw,
-			&doc.ReviewerID, &doc.ReviewedAt, &doc.ReviewNote, &doc.CreatedAt, &doc.UpdatedAt, &doc.PublishedRevision)
+			&doc.ReviewerID, &doc.ReviewedAt, &doc.ReviewNote, &doc.CreatedAt, &doc.UpdatedAt, &doc.PublishedRevision, &doc.Kind)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, status.Error(codes.NotFound, "CONTENT_NOT_FOUND")
 	}
@@ -198,12 +203,15 @@ func requestKind(p contentRequest) (string, error) {
 		kind = "lesson"
 	}
 	switch kind {
-	case "lesson", "problem", "paper":
+	case "lesson", "problem", "paper", "mnemonic":
 	default:
 		return "", status.Error(codes.InvalidArgument, "CONTENT_KIND_INVALID")
 	}
-	flat := p.Title != "" || p.Explanation != "" || p.WorkedExample != "" || p.PracticePrompt != "" || p.PracticeAnswer != "" || p.SourceTitle != "" || p.SourceURL != "" || p.License != ""
-	if kind == "lesson" && (p.Problem != nil || p.Paper != nil) || kind != "lesson" && (flat || (kind == "problem" && p.Paper != nil) || (kind == "paper" && p.Problem != nil)) {
+	lessonFields := p.Title != "" || p.Explanation != "" || p.WorkedExample != "" || p.PracticePrompt != "" || p.PracticeAnswer != ""
+	flat := lessonFields || p.SourceTitle != "" || p.SourceURL != "" || p.License != ""
+	bank := kind == "problem" || kind == "paper"
+	if !bank && (p.Problem != nil || p.Paper != nil) || bank && (flat || p.Mnemonic != nil || (kind == "problem" && p.Paper != nil) || (kind == "paper" && p.Problem != nil)) ||
+		kind == "lesson" && p.Mnemonic != nil || kind == "mnemonic" && lessonFields {
 		return "", status.Error(codes.InvalidArgument, "CONTENT_BODY_KIND_MISMATCH")
 	}
 	return kind, nil
@@ -223,17 +231,21 @@ func (c *contentSession) document(op string, raw []byte) (any, error) {
 	if p.KpID < 0 || p.BaseRevision < 0 || p.TargetRevision < 0 {
 		return nil, status.Error(codes.InvalidArgument, "CONTENT_INVALID_REFERENCE")
 	}
+	if p.Kind == "" && op != "content.list" && op != "content.create" && p.ID != "" {
+		_ = c.tx.QueryRow(c.ctx, `SELECT kind FROM knowledge_content_documents WHERE id=$1`, p.ID).Scan(&p.Kind)
+	}
 	kind, err := requestKind(p)
 	if err != nil {
 		return nil, err
 	}
+	p.Kind = kind
 	if op == "content.list" {
-		if kind != "lesson" {
+		if kind == "problem" || kind == "paper" {
 			return c.listBank(p, kind)
 		}
 		return c.list(p)
 	}
-	if kind != "lesson" {
+	if kind == "problem" || kind == "paper" {
 		return c.documentBank(op, p, kind)
 	}
 	switch op {
@@ -245,6 +257,9 @@ func (c *contentSession) document(op string, raw []byte) (any, error) {
 		return nil, status.Error(codes.InvalidArgument, "CONTENT_UUID_REQUIRED")
 	}
 	if op == "content.create" || op == "content.update" {
+		if kind == "mnemonic" && p.Mnemonic == nil {
+			return nil, status.Error(codes.InvalidArgument, "MNEMONIC_BODY_REQUIRED")
+		}
 		if err := validateContentBody(p.contentBody); err != nil {
 			return nil, err
 		}
@@ -276,6 +291,14 @@ func (c *contentSession) document(op string, raw []byte) (any, error) {
 	doc, err := c.load(p.ID, false)
 	if err != nil {
 		return nil, err
+	}
+	if doc.Kind != kind {
+		return nil, status.Error(codes.InvalidArgument, "CONTENT_BODY_KIND_MISMATCH")
+	}
+	if kind == "mnemonic" && op == "content.update" {
+		if err := validateMnemonicKp(c.ctx, c.tx, doc.KpID, p.Mnemonic); err != nil {
+			return nil, err
+		}
 	}
 	allowed, err := c.lessonAllows(p.ID)
 	if err != nil {
@@ -455,7 +478,7 @@ func (c *contentSession) create(p contentRequest) (any, error) {
 		return nil, err
 	}
 	var count int
-	err = c.tx.QueryRow(c.ctx, `SELECT count(*) FROM knowledge_content_documents WHERE author_id=$1 AND kind='lesson' AND origin <> 'operator_import'`, c.uid).Scan(&count)
+	err = c.tx.QueryRow(c.ctx, `SELECT count(*) FROM knowledge_content_documents WHERE author_id=$1 AND kind IN ('lesson','mnemonic') AND origin <> 'operator_import'`, c.uid).Scan(&count)
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if !errors.As(err, &pgErr) || pgErr.Code != "42703" {
@@ -475,7 +498,12 @@ func (c *contentSession) create(p contentRequest) (any, error) {
 	if !exists {
 		return nil, status.Error(codes.InvalidArgument, "CONTENT_ACTIVE_LEAF_REQUIRED")
 	}
-	if _, err := c.tx.Exec(c.ctx, `INSERT INTO knowledge_content_documents(id,kp_id,author_id,current_revision) VALUES($1,$2,$3,1)`, p.ID, p.KpID, c.uid); err != nil {
+	if p.Kind == "mnemonic" {
+		if err := validateMnemonicKp(c.ctx, c.tx, p.KpID, p.Mnemonic); err != nil {
+			return nil, err
+		}
+	}
+	if _, err := c.tx.Exec(c.ctx, `INSERT INTO knowledge_content_documents(id,kp_id,author_id,current_revision,kind) VALUES($1,$2,$3,1,$4)`, p.ID, p.KpID, c.uid, p.Kind); err != nil {
 		return nil, err
 	}
 	if _, err := c.tx.Exec(c.ctx, `INSERT INTO knowledge_content_revisions(content_id,revision,status,payload) VALUES($1,1,'draft',$2)`, p.ID, body); err != nil {
@@ -494,15 +522,16 @@ func (c *contentSession) lessonAllows(id string) (bool, error) {
 	var subject int16
 	var track pgtype.Int2
 	var lower, upper pgtype.Int4
-	err := c.tx.QueryRow(c.ctx, `SELECT k.subject_id, k.track_id, lower(k.grade_range), upper(k.grade_range)-1
+	var kind string
+	err := c.tx.QueryRow(c.ctx, `SELECT k.subject_id, k.track_id, lower(k.grade_range), upper(k.grade_range)-1,d.kind
 		FROM knowledge_content_documents d JOIN knowledge_points k ON k.id=d.kp_id WHERE d.id=$1`, id).
-		Scan(&subject, &track, &lower, &upper)
+		Scan(&subject, &track, &lower, &upper, &kind)
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "42703" {
-			err = c.tx.QueryRow(c.ctx, `SELECT k.subject_id, lower(k.grade_range), upper(k.grade_range)-1
+			err = c.tx.QueryRow(c.ctx, `SELECT k.subject_id, lower(k.grade_range), upper(k.grade_range)-1,d.kind
 				FROM knowledge_content_documents d JOIN knowledge_points k ON k.id=d.kp_id WHERE d.id=$1`, id).
-				Scan(&subject, &lower, &upper)
+				Scan(&subject, &lower, &upper, &kind)
 		}
 		if errors.Is(err, pgx.ErrNoRows) {
 			return false, nil
@@ -515,7 +544,7 @@ func (c *contentSession) lessonAllows(id string) (bool, error) {
 	if track.Valid {
 		tracks = []int16{track.Int16}
 	}
-	return c.covers("lesson", subject, tracks, stagesForGrades(lower, upper))
+	return c.covers(kind, subject, tracks, stagesForGrades(lower, upper))
 }
 
 func (c *contentSession) list(p contentRequest) (any, error) {
@@ -541,10 +570,10 @@ func (c *contentSession) list(p contentRequest) (any, error) {
 		p.Cursor = uuid.Nil.String()
 	}
 	rows, err := c.tx.Query(c.ctx, `SELECT id::text FROM knowledge_content_documents
-		WHERE id>$1 AND ($2::bigint=0 OR kp_id=$2) AND
+		WHERE id>$1 AND ($2::bigint=0 OR kp_id=$2) AND kind=$6 AND
 		(($3='published' AND published_revision IS NOT NULL AND EXISTS(SELECT 1 FROM users a WHERE a.id=author_id AND a.deleted_at IS NULL))
 		OR ($3='mine' AND author_id=$4) OR $3='review')
-		ORDER BY id LIMIT $5`, p.Cursor, p.KpID, p.Scope, c.uid, p.Limit+1)
+		ORDER BY id LIMIT $5`, p.Cursor, p.KpID, p.Scope, c.uid, p.Limit+1, p.Kind)
 	if err != nil {
 		return nil, err
 	}

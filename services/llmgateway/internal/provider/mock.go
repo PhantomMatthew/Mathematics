@@ -50,6 +50,7 @@ const (
 	mockModelSuggestEdges = "mock-suggest-edges"
 	mockModelEmbed        = "mock-embed"
 	mockModelTutor        = "mock-tutor"
+	mockModelMnemonic     = "mock-mnemonic"
 	mockGenerateResponse  = `{"variants":[` +
 		`{"stem":"方程 x - 2 = 0 的解是（ ）",` +
 		`"options":[{"key":"A","text":"x = -2"},{"key":"B","text":"x = 2"},{"key":"C","text":"x = 0"},{"key":"D","text":"x = 1/2"}],` +
@@ -80,7 +81,7 @@ var defaultMockResponses = map[string]string{
 func defaultMockModels() []ModelInfo {
 	ids := []string{
 		mockModelGenerate, mockModelVerify, mockModelArbitrate,
-		mockModelGrade, mockModelTag, mockModelSuggestEdges, mockModelEmbed, mockModelTutor,
+		mockModelGrade, mockModelTag, mockModelSuggestEdges, mockModelEmbed, mockModelTutor, mockModelMnemonic,
 	}
 	models := make([]ModelInfo, len(ids))
 	for i, id := range ids {

@@ -130,7 +130,7 @@ func (c *contentSession) grantReviewer(p contentRequest) (any, error) {
 	if !contentUUID(p.ID) || !contentUUID(p.UserID) || strings.TrimSpace(p.EvidenceNote) == "" || utf8.RuneCountInString(p.EvidenceNote) > maxEvidence {
 		return nil, status.Error(codes.InvalidArgument, "CONTENT_REVIEWER_GRANT_INVALID")
 	}
-	if p.Kind != "" && p.Kind != "lesson" && p.Kind != "problem" && p.Kind != "paper" {
+	if p.Kind != "" && p.Kind != "lesson" && p.Kind != "problem" && p.Kind != "paper" && p.Kind != "mnemonic" {
 		return nil, status.Error(codes.InvalidArgument, "CONTENT_REVIEWER_GRANT_INVALID")
 	}
 	if p.Stage != "" && !education.ValidStage(p.Stage) {

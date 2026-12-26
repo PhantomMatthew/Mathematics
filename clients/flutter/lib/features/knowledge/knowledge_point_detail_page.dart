@@ -8,6 +8,7 @@ import 'package:exercitare/core/models/practice.dart';
 import 'package:exercitare/data/repository/knowledge_repository.dart';
 import 'package:exercitare/features/knowledge/knowledge_diagnosis_page.dart';
 import 'package:exercitare/features/knowledge/knowledge_lineage_page.dart';
+import 'package:exercitare/features/knowledge/mnemonic_page.dart';
 import 'package:exercitare/features/mistakes/mistakes_page.dart';
 import 'package:exercitare/features/practice/practice_create_page.dart';
 import 'package:exercitare/shared/app_controller.dart';
@@ -155,6 +156,17 @@ class _KnowledgePointDetailPageState extends State<KnowledgePointDetailPage> {
           ),
           icon: const Icon(Icons.error_outline),
           label: const Text('查看关联错题'),
+        ),
+        const SizedBox(height: 8),
+        FilledButton.tonalIcon(
+          key: const ValueKey('knowledgeMnemonicButton'),
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => MnemonicPage(pointId: widget.pointId),
+            ),
+          ),
+          icon: const Icon(Icons.psychology_outlined),
+          label: const Text('知识点助记'),
         ),
         const SizedBox(height: 8),
         FilledButton.tonalIcon(

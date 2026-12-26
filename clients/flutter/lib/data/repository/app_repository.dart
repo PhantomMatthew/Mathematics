@@ -321,6 +321,11 @@ class AppRepository {
     return sts.objectKey;
   }
 
+  String? get deviceId {
+    final api = _api;
+    return api is NotebookApi ? (api as NotebookApi).deviceId : null;
+  }
+
   String? get notebookScope {
     final api = _api;
     final account = _currentUser?.id ?? _notebookAccountId;

@@ -106,24 +106,24 @@ func main() {
 	defer llmConnection.Close()
 
 	svc := server.NewMistakeServer(pool).WithLearningAI(llmClient)
-	if competitionTagSyncEnabled() {
-		knowledgeAddr := strings.TrimSpace(os.Getenv("KNOWLEDGE_SVC_ADDR_INTERNAL"))
-		if knowledgeAddr == "" {
-			log.Printf("competition tag sync skipped: KNOWLEDGE_SVC_ADDR_INTERNAL is empty")
-		} else {
-			client, err := knowledgeclient.New(knowledgeAddr, authMgr)
-			if err != nil {
-				log.Fatalf("competition tag mirror: %v", err)
-			}
-			knowledgeClient = client
-			svc = svc.WithCompetitionTags(client)
-			done := make(chan struct{})
-			syncDone = done
-			go func() {
-				defer close(done)
-				svc.RunCompetitionTagSync(ctx, competitionTagSyncInterval())
-			}()
-		}
+	knowledgeAddr := strings.TrimSpace(os.Getenv("KNOWLEDGE_SVC_ADDR_INTERNAL"))
+	if knowledgeAddr == "" {
+		knowledgeAddr = "localhost:9104"
+	}
+	client, err := knowledgeclient.New(knowledgeAddr, authMgr)
+	if err != nil {
+		log.Fatalf("knowledge client: %v", err)
+	}
+	knowledgeClient = client
+	svc = svc.WithMnemonicKnowledge(client)
+	if competitionTagSyncEnabled() && knowledgeClient != nil {
+		svc = svc.WithCompetitionTags(knowledgeClient)
+		done := make(chan struct{})
+		syncDone = done
+		go func() {
+			defer close(done)
+			svc.RunCompetitionTagSync(ctx, competitionTagSyncInterval())
+		}()
 	}
 
 	grpcx.ServeWithOptions(addr, func(gs *grpc.Server) {

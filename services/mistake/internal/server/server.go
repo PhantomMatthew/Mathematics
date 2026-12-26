@@ -30,6 +30,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	commonv1 "github.com/phantommatthew/mathematics/gen/common/v1"
+	knowledgev1 "github.com/phantommatthew/mathematics/gen/knowledge/v1"
 	llmgatewayv1 "github.com/phantommatthew/mathematics/gen/llmgateway/v1"
 	mistakev1 "github.com/phantommatthew/mathematics/gen/mistake/v1"
 	"github.com/phantommatthew/mathematics/services/mistake/internal/repo/sqlcdb"
@@ -41,16 +42,26 @@ const (
 	maxPullLimit = 500 // §5.2
 )
 
+type mnemonicKnowledge interface {
+	MnemonicContext(ctx context.Context, kpID int64) (*knowledgev1.MnemonicContext, error)
+}
+
 type MistakeServer struct {
 	mistakev1.UnimplementedMistakeServiceServer
 	pool        *pgxpool.Pool
 	pub         *outbox.Publisher
 	learningLLM llmgatewayv1.LLMGatewayServiceClient
 	tagMirror   competitionTagMirror
+	knowledge   mnemonicKnowledge
 }
 
 func (s *MistakeServer) WithLearningAI(client llmgatewayv1.LLMGatewayServiceClient) *MistakeServer {
 	s.learningLLM = client
+	return s
+}
+
+func (s *MistakeServer) WithMnemonicKnowledge(client mnemonicKnowledge) *MistakeServer {
+	s.knowledge = client
 	return s
 }
 

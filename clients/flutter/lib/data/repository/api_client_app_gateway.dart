@@ -34,6 +34,8 @@ class ApiClientAppGateway
       _client.learnerLogin(credentials);
   @override
   String get notebookEnvironment => _client.notebookEnvironment;
+  @override
+  String get deviceId => _client.deviceId;
 
   @override
   Future<Map<String, dynamic>> notebookRequest(

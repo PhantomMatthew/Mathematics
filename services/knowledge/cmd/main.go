@@ -75,4 +75,5 @@ func main() {
 var internalOnlyMethods = []string{
 	knowledgev1.KnowledgeService_MirrorCompetitionTags_FullMethodName,
 	knowledgev1.KnowledgeService_GetContentSnapshot_FullMethodName,
+	knowledgev1.KnowledgeService_GetMnemonicContext_FullMethodName,
 }

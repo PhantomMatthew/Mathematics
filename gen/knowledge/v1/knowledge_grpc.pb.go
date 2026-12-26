@@ -37,6 +37,7 @@ const (
 	KnowledgeService_ListCompetitionTags_FullMethodName      = "/knowledge.v1.KnowledgeService/ListCompetitionTags"
 	KnowledgeService_MirrorCompetitionTags_FullMethodName    = "/knowledge.v1.KnowledgeService/MirrorCompetitionTags"
 	KnowledgeService_GetContentSnapshot_FullMethodName       = "/knowledge.v1.KnowledgeService/GetContentSnapshot"
+	KnowledgeService_GetMnemonicContext_FullMethodName       = "/knowledge.v1.KnowledgeService/GetMnemonicContext"
 )
 
 // KnowledgeServiceClient is the client API for KnowledgeService service.
@@ -69,6 +70,8 @@ type KnowledgeServiceClient interface {
 	MirrorCompetitionTags(ctx context.Context, in *MirrorCompetitionTagsRequest, opts ...grpc.CallOption) (*MirrorCompetitionTagsResponse, error)
 	// 仅限内部（practice-svc）：以学生身份取已发布题目/试卷快照
 	GetContentSnapshot(ctx context.Context, in *GetContentSnapshotRequest, opts ...grpc.CallOption) (*GetContentSnapshotResponse, error)
+	// 仅限内部（mistake-svc）：生成助记所需的权威知识点上下文
+	GetMnemonicContext(ctx context.Context, in *GetMnemonicContextRequest, opts ...grpc.CallOption) (*MnemonicContext, error)
 }
 
 type knowledgeServiceClient struct {
@@ -259,6 +262,16 @@ func (c *knowledgeServiceClient) GetContentSnapshot(ctx context.Context, in *Get
 	return out, nil
 }
 
+func (c *knowledgeServiceClient) GetMnemonicContext(ctx context.Context, in *GetMnemonicContextRequest, opts ...grpc.CallOption) (*MnemonicContext, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MnemonicContext)
+	err := c.cc.Invoke(ctx, KnowledgeService_GetMnemonicContext_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // KnowledgeServiceServer is the server API for KnowledgeService service.
 // All implementations must embed UnimplementedKnowledgeServiceServer
 // for forward compatibility.
@@ -289,6 +302,8 @@ type KnowledgeServiceServer interface {
 	MirrorCompetitionTags(context.Context, *MirrorCompetitionTagsRequest) (*MirrorCompetitionTagsResponse, error)
 	// 仅限内部（practice-svc）：以学生身份取已发布题目/试卷快照
 	GetContentSnapshot(context.Context, *GetContentSnapshotRequest) (*GetContentSnapshotResponse, error)
+	// 仅限内部（mistake-svc）：生成助记所需的权威知识点上下文
+	GetMnemonicContext(context.Context, *GetMnemonicContextRequest) (*MnemonicContext, error)
 	mustEmbedUnimplementedKnowledgeServiceServer()
 }
 
@@ -352,6 +367,9 @@ func (UnimplementedKnowledgeServiceServer) MirrorCompetitionTags(context.Context
 }
 func (UnimplementedKnowledgeServiceServer) GetContentSnapshot(context.Context, *GetContentSnapshotRequest) (*GetContentSnapshotResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetContentSnapshot not implemented")
+}
+func (UnimplementedKnowledgeServiceServer) GetMnemonicContext(context.Context, *GetMnemonicContextRequest) (*MnemonicContext, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMnemonicContext not implemented")
 }
 func (UnimplementedKnowledgeServiceServer) mustEmbedUnimplementedKnowledgeServiceServer() {}
 func (UnimplementedKnowledgeServiceServer) testEmbeddedByValue()                          {}
@@ -698,6 +716,24 @@ func _KnowledgeService_GetContentSnapshot_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _KnowledgeService_GetMnemonicContext_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMnemonicContextRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(KnowledgeServiceServer).GetMnemonicContext(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: KnowledgeService_GetMnemonicContext_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(KnowledgeServiceServer).GetMnemonicContext(ctx, req.(*GetMnemonicContextRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // KnowledgeService_ServiceDesc is the grpc.ServiceDesc for KnowledgeService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -776,6 +812,10 @@ var KnowledgeService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetContentSnapshot",
 			Handler:    _KnowledgeService_GetContentSnapshot_Handler,
+		},
+		{
+			MethodName: "GetMnemonicContext",
+			Handler:    _KnowledgeService_GetMnemonicContext_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

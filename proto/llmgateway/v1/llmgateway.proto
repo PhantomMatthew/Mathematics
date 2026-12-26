@@ -28,6 +28,7 @@ enum TaskType {
   ARBITRATION = 6; // 交叉验证不一致时的第三方仲裁（§9.3，路由到 reasoner 级模型）
   EMBED = 7;       // 文本向量化（§9.3 第④层语义去重；只路由到支持 embeddings API 的 provider）
   LEARNING_TUTOR = 8; // 引导式辅导（§10.17；与变式出题独立配置）
+  GENERATE_MNEMONIC = 9; // 知识点助记（与导师、变式出题独立配置）
 }
 
 // Embed 单向量请求：向量维度大（1024），直接走 repeated float 内嵌数组，

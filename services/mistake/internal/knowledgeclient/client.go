@@ -37,6 +37,19 @@ func (c *Client) Close() error {
 	return c.conn.Close()
 }
 
+func (c *Client) MnemonicContext(ctx context.Context, kpID int64) (*knowledgev1.MnemonicContext, error) {
+	uid, err := userID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	ctx = c.auth.AppendInternalCall(ctx, "mistake-svc", "knowledge", uid)
+	return c.cli.GetMnemonicContext(ctx, &knowledgev1.GetMnemonicContextRequest{Id: kpID})
+}
+
+func userID(ctx context.Context) (uuid.UUID, error) {
+	return auth.UserIDFromContext(ctx)
+}
+
 func (c *Client) MirrorCompetitionTags(ctx context.Context, after time.Time, afterID, limit int32) (*knowledgev1.MirrorCompetitionTagsResponse, error) {
 	ctx = c.auth.AppendInternalCall(ctx, "mistake-svc", "knowledge", uuid.Nil)
 	req := &knowledgev1.MirrorCompetitionTagsRequest{AfterId: afterID, Limit: limit}

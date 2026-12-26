@@ -30,7 +30,7 @@ func (m *MockProvider) learningChat(model string, req ChatRequest) (*ChatRespons
 // provider or fallback router. Existing task routes remain unchanged.
 func learningMockResponse(req ChatRequest) (string, bool, error) {
 	purpose := req.Metadata["purpose"]
-	if purpose != "learning_tutor_v1" && purpose != "learning_assessment_v1" {
+	if purpose != "learning_tutor_v1" && purpose != "learning_assessment_v1" && purpose != "learning_mnemonic_v1" {
 		return "", false, nil
 	}
 	if req.Metadata["purpose_version"] != "1" || len(req.Messages) < 2 {
@@ -47,6 +47,8 @@ func learningMockResponse(req ChatRequest) (string, bool, error) {
 	requiredProperty := "citations"
 	if purpose == "learning_assessment_v1" {
 		requiredProperty = "steps"
+	} else if purpose == "learning_mnemonic_v1" {
+		requiredProperty = "mnemonic"
 	}
 	if len(req.ResponseJSONSchema) > 16384 || json.Unmarshal([]byte(req.ResponseJSONSchema), &schema) != nil ||
 		schema.Type != "object" || schema.AdditionalProperties == nil || *schema.AdditionalProperties ||
@@ -56,6 +58,49 @@ func learningMockResponse(req ChatRequest) (string, bool, error) {
 	last := req.Messages[len(req.Messages)-1].Content
 	if len(last) > 400000 {
 		return "", true, errors.New("learning mock input too large")
+	}
+	if purpose == "learning_mnemonic_v1" {
+		var data struct {
+			Strategy       string `json:"strategy"`
+			KnowledgePoint struct {
+				Code           string   `json:"code"`
+				Name           string   `json:"name"`
+				CatalogVersion int64    `json:"catalog_version"`
+				Formulas       []string `json:"formulas"`
+			} `json:"knowledge_point"`
+		}
+		if err := json.Unmarshal([]byte(last), &data); err != nil || data.KnowledgePoint.Code == "" {
+			return "", true, errors.New("learning mnemonic mock requires authoritative knowledge context")
+		}
+		switch data.Strategy {
+		case "rhyme", "chunking", "comparison", "story", "association":
+		default:
+			return "", true, errors.New("learning mnemonic mock requires a valid strategy")
+		}
+		anchors := []string{}
+		if len(data.KnowledgePoint.Formulas) > 0 {
+			anchors = append(anchors, data.KnowledgePoint.Formulas[0])
+		}
+		raw, err := json.Marshal(map[string]any{
+			"source_title": "MOCK 原创助记草稿", "license": "original", "change_note": "确定性联调内容，未经专业审核",
+			"mnemonic": map[string]any{
+				"title": "【MOCK】" + data.KnowledgePoint.Name + "助记", "strategy": data.Strategy,
+				"lines": []map[string]any{{
+					"text": "先拆条件，再记结论", "meaning": "这是确定性演示提示，请回到知识点摘要核对数学含义，不将 mock 当作专业讲解。",
+					"formula_anchors": anchors,
+				}},
+				"cautions": []string{"MOCK 内容未做数学正确性或适龄性认证。"},
+				"recall_cards": []map[string]any{{
+					"kind": "reconstruct", "cue": "不看提示，先复述这个知识点的定义和一个适用条件。",
+					"answer": "请对照权威知识点摘要与公式检查自己的复述。",
+				}},
+				"source_context": map[string]any{
+					"catalog_version": data.KnowledgePoint.CatalogVersion,
+					"kp_code":         data.KnowledgePoint.Code, "formulas": data.KnowledgePoint.Formulas,
+				},
+			},
+		})
+		return string(raw), true, err
 	}
 	if purpose == "learning_tutor_v1" {
 		var data struct {

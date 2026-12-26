@@ -94,6 +94,9 @@ func (s *MistakeServer) learningAIOperation(ctx context.Context, tx pgx.Tx, uid 
 	if strings.HasPrefix(op, "learning.assessment.") {
 		return s.learningAssessment(ctx, tx, uid, strings.TrimPrefix(op, "learning.assessment."), payload, llm)
 	}
+	if strings.HasPrefix(op, "learning.mnemonic.") {
+		return s.learningMnemonic(ctx, tx, uid, strings.TrimPrefix(op, "learning.mnemonic."), payload, llm)
+	}
 	return nil, notebookInvalid("unknown assisted learning operation")
 }
 
@@ -134,8 +137,13 @@ func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, e
 		return out, nil
 	}
 	task, schema := llmgatewayv1.TaskType_LEARNING_TUTOR, learningai.TutorSchema
-	if purpose == learningai.AssessmentPurpose {
+	temperature := float32(0.2)
+	switch purpose {
+	case learningai.AssessmentPurpose:
 		task, schema = llmgatewayv1.TaskType_GRADE_ANSWER, learningai.AssessmentSchema
+	case learningai.MnemonicPurpose:
+		task, schema = llmgatewayv1.TaskType_GENERATE_MNEMONIC, learningai.MnemonicSchema
+		temperature = 0.6
 	}
 	protoMessages := make([]*llmgatewayv1.ChatMessage, 0, len(messages))
 	for _, m := range messages {
@@ -144,7 +152,7 @@ func (s *MistakeServer) learningAIComplete(ctx context.Context, uid uuid.UUID, e
 	callCtx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	resp, callErr := llm.Chat(callCtx, &llmgatewayv1.ChatRequest{
-		TaskType: task, Messages: protoMessages, Temperature: 0.2, MaxTokens: 4096,
+		TaskType: task, Messages: protoMessages, Temperature: temperature, MaxTokens: 4096,
 		ResponseJsonSchema: schema, RouteId: routeID,
 		Metadata: map[string]string{
 			"user_id": uid.String(), "task_id": requestID, "request_id": requestID,

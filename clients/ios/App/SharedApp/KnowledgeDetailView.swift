@@ -37,6 +37,13 @@ struct KnowledgeDetailView: View {
                     KnowledgePointLinks(title: "后继", points: detail.successors)
                     KnowledgeMappingsSection(pointID: pointID)
                     NavigationLink {
+                        MnemonicView(pointID: pointID)
+                    } label: {
+                        Label("知识点助记", systemImage: "lightbulb")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    NavigationLink {
                         KnowledgeLineageView(pointID: pointID)
                     } label: {
                         Label("查看前后置脉络", systemImage: "point.3.connected.trianglepath.dotted")

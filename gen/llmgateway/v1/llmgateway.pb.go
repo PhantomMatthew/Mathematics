@@ -37,6 +37,7 @@ const (
 	TaskType_ARBITRATION           TaskType = 6 // 交叉验证不一致时的第三方仲裁（§9.3，路由到 reasoner 级模型）
 	TaskType_EMBED                 TaskType = 7 // 文本向量化（§9.3 第④层语义去重；只路由到支持 embeddings API 的 provider）
 	TaskType_LEARNING_TUTOR        TaskType = 8 // 引导式辅导（§10.17；与变式出题独立配置）
+	TaskType_GENERATE_MNEMONIC     TaskType = 9 // 知识点助记（与导师、变式出题独立配置）
 )
 
 // Enum value maps for TaskType.
@@ -51,6 +52,7 @@ var (
 		6: "ARBITRATION",
 		7: "EMBED",
 		8: "LEARNING_TUTOR",
+		9: "GENERATE_MNEMONIC",
 	}
 	TaskType_value = map[string]int32{
 		"TASK_TYPE_UNSPECIFIED": 0,
@@ -62,6 +64,7 @@ var (
 		"ARBITRATION":           6,
 		"EMBED":                 7,
 		"LEARNING_TUTOR":        8,
+		"GENERATE_MNEMONIC":     9,
 	}
 )
 
@@ -992,7 +995,7 @@ const file_llmgateway_v1_llmgateway_proto_rawDesc = "" +
 	"\x0ecost_micro_usd\x18\x05 \x01(\x03R\fcostMicroUsd\x12!\n" +
 	"\fsuccess_rate\x18\x06 \x01(\x01R\vsuccessRate\"M\n" +
 	"\x15GetUsageStatsResponse\x124\n" +
-	"\abuckets\x18\x01 \x03(\v2\x1a.llmgateway.v1.UsageBucketR\abuckets*\xaf\x01\n" +
+	"\abuckets\x18\x01 \x03(\v2\x1a.llmgateway.v1.UsageBucketR\abuckets*\xc6\x01\n" +
 	"\bTaskType\x12\x19\n" +
 	"\x15TASK_TYPE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10GENERATE_VARIANT\x10\x01\x12\x11\n" +
@@ -1003,7 +1006,8 @@ const file_llmgateway_v1_llmgateway_proto_rawDesc = "" +
 	"\rSUGGEST_EDGES\x10\x05\x12\x0f\n" +
 	"\vARBITRATION\x10\x06\x12\t\n" +
 	"\x05EMBED\x10\a\x12\x12\n" +
-	"\x0eLEARNING_TUTOR\x10\b2\xc7\x02\n" +
+	"\x0eLEARNING_TUTOR\x10\b\x12\x15\n" +
+	"\x11GENERATE_MNEMONIC\x10\t2\xc7\x02\n" +
 	"\x11LLMGatewayService\x12?\n" +
 	"\x04Chat\x12\x1a.llmgateway.v1.ChatRequest\x1a\x1b.llmgateway.v1.ChatResponse\x12B\n" +
 	"\x05Embed\x12\x1b.llmgateway.v1.EmbedRequest\x1a\x1c.llmgateway.v1.EmbedResponse\x12Q\n" +

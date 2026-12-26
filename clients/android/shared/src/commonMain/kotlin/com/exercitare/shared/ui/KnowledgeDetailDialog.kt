@@ -72,7 +72,7 @@ fun KnowledgeDetailDialog(state: AppState, initialPointId: Long, onDismiss: () -
                 Spacer(Modifier.height(12.dp))
                 Column(Modifier.height(460.dp).verticalScroll(rememberScrollState())) {
                     when (selectedTab) {
-                        0 -> KnowledgePointContent(detail, mappings, curricula, busy, onOpen = { pointId = it }, onRetry = { state.refreshKnowledgePoint(pointId) })
+                        0 -> KnowledgePointContent(state, detail, mappings, curricula, busy, onOpen = { pointId = it }, onRetry = { state.refreshKnowledgePoint(pointId) })
                         1 -> KnowledgeLineageContent(lineage, busy, onOpen = { pointId = it }, onRetry = { state.refreshKnowledgeLineage(pointId) })
                         else -> KnowledgeDiagnosisContent(diagnosis, busy, onOpen = { pointId = it }, onRetry = { state.refreshKnowledgeDiagnosis(pointId) })
                     }
@@ -85,6 +85,7 @@ fun KnowledgeDetailDialog(state: AppState, initialPointId: Long, onDismiss: () -
 
 @Composable
 private fun KnowledgePointContent(
+    state: AppState,
     detail: KnowledgePointDetail?,
     mappings: KpMappingsResponse?,
     curricula: List<Curriculum>,
@@ -111,6 +112,7 @@ private fun KnowledgePointContent(
         KnowledgeSection("示例") {
             Text(if (value.examples.isEmpty()) "暂无示例" else value.examples.joinToString("\n\n"))
         }
+        MnemonicSection(state = state, pointId = value.kp.id)
         KnowledgePointLinks("前置", value.prereqs, onOpen)
         KnowledgePointLinks("后继", value.successors, onOpen)
         val curriculumNames = curricula.associate { it.id to it.name }
@@ -201,7 +203,7 @@ private fun KnowledgeOnlineContent(
 }
 
 @Composable
-private fun KnowledgeSection(title: String, content: @Composable () -> Unit) {
+internal fun KnowledgeSection(title: String, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(12.dp))
         Text(title, style = MaterialTheme.typography.titleMedium)

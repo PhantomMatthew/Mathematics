@@ -18,6 +18,7 @@ String? notebookAccountFromToken(String token) {
 
 abstract interface class NotebookApi {
   String get notebookEnvironment;
+  String get deviceId;
   Future<Map<String, dynamic>> notebookRequest(
     String path, {
     String method = 'GET',

@@ -26,7 +26,7 @@ func (c *contentSession) refreshPublishedIndex(id string) error {
 		return nil
 	}
 	switch kind {
-	case "lesson":
+	case "lesson", "mnemonic":
 		return ignoreMissingIndex(c.indexLesson(id, *published))
 	case "problem":
 		return ignoreMissingIndex(c.indexProblem(id, *published))
@@ -60,20 +60,21 @@ func (c *contentSession) deletePublishedIndex(id string) error {
 func (c *contentSession) indexLesson(id string, revision int) error {
 	var subject int16
 	var track pgtype.Int2
-	var title string
+	var title, kind string
 	var lower, upper pgtype.Int4
-	err := c.tx.QueryRow(c.ctx, `SELECT k.subject_id, k.track_id, r.payload->>'title',
-		lower(k.grade_range), upper(k.grade_range)-1
+	err := c.tx.QueryRow(c.ctx, `SELECT k.subject_id, k.track_id,
+		CASE WHEN d.kind='mnemonic' THEN r.payload->'mnemonic'->>'title' ELSE r.payload->>'title' END,
+		lower(k.grade_range), upper(k.grade_range)-1,d.kind
 		FROM knowledge_content_documents d
 		JOIN knowledge_content_revisions r ON r.content_id=d.id AND r.revision=$2
 		JOIN knowledge_points k ON k.id=d.kp_id
-		WHERE d.id=$1`, id, revision).Scan(&subject, &track, &title, &lower, &upper)
+		WHERE d.id=$1`, id, revision).Scan(&subject, &track, &title, &lower, &upper, &kind)
 	if err != nil {
 		return err
 	}
 	stages := stagesForGrades(lower, upper)
 	if _, err := c.tx.Exec(c.ctx, `INSERT INTO knowledge_content_published_meta(content_id, kind, subject_id, track_id, stages, title)
-		VALUES($1,'lesson',$2,$3,$4,$5)`, id, subject, track, stages, title); err != nil {
+		VALUES($1,$6,$2,$3,$4,$5)`, id, subject, track, stages, title, kind); err != nil {
 		return err
 	}
 	_, err = c.tx.Exec(c.ctx, `INSERT INTO knowledge_content_published_kps(content_id, kp_id)

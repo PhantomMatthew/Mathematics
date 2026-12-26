@@ -258,6 +258,11 @@ func RunLearningReports(ctx context.Context, pool *pgxpool.Pool, now time.Time) 
 		now.AddDate(0, 0, -90)); err != nil {
 		return err
 	}
+	if _, err := pool.Exec(ctx, `DELETE FROM learning_mnemonic_recalls WHERE (user_id,id) IN
+		(SELECT user_id,id FROM learning_mnemonic_recalls WHERE recorded_at < $1 ORDER BY recorded_at LIMIT 1000)`,
+		now.AddDate(0, 0, -90)); err != nil {
+		return err
+	}
 	rows, err := pool.Query(ctx, `SELECT s.user_id FROM learning_report_subscriptions s
 		JOIN learning_analytics_preferences p ON p.user_id=s.user_id AND p.enabled
 		JOIN users u ON u.id=s.user_id AND u.deleted_at IS NULL

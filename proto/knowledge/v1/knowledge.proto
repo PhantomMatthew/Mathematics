@@ -35,6 +35,8 @@ service KnowledgeService {
   rpc MirrorCompetitionTags(MirrorCompetitionTagsRequest) returns (MirrorCompetitionTagsResponse);
   // 仅限内部（practice-svc）：以学生身份取已发布题目/试卷快照
   rpc GetContentSnapshot(GetContentSnapshotRequest) returns (GetContentSnapshotResponse);
+  // 仅限内部（mistake-svc）：生成助记所需的权威知识点上下文
+  rpc GetMnemonicContext(GetMnemonicContextRequest) returns (MnemonicContext);
 }
 
 message ContentRequest {
@@ -67,6 +69,19 @@ message GetKpPathsRequest {
 
 message GetKpPathsResponse {
   map<int64, string> paths = 1; // kp_id → "初中数学 / 九年级 / 一元二次方程"（学科名起，" / " 分隔）
+}
+
+message GetMnemonicContextRequest {
+  int64 id = 1;
+}
+
+message MnemonicContext {
+  KnowledgePoint kp = 1;
+  string summary = 2;
+  repeated string formulas = 3;
+  repeated string examples = 4;
+  string path = 5;
+  int64 catalog_version = 6;
 }
 
 message KnowledgePoint {

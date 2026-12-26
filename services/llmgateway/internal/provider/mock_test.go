@@ -208,7 +208,7 @@ func TestMockUnknownModel(t *testing.T) {
 
 func TestMockDefaultModels(t *testing.T) {
 	p := provider.NewMock("mock", nil, nil)
-	want := []string{"mock-generate", "mock-verify", "mock-arbitrate", "mock-grade", "mock-tag", "mock-suggest-edges", "mock-embed", "mock-tutor"}
+	want := []string{"mock-generate", "mock-verify", "mock-arbitrate", "mock-grade", "mock-tag", "mock-suggest-edges", "mock-embed", "mock-tutor", "mock-mnemonic"}
 	models := p.Models()
 	if len(models) != len(want) {
 		t.Fatalf("默认模型数 = %d, want %d", len(models), len(want))

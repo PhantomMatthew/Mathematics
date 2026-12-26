@@ -52,9 +52,9 @@ clients/ios/
 │   └── SyncSchedulerTests.swift   # 防抖合并 / 运行期触发补轮 / syncNow 等待收尾
 └── App/                           # SwiftUI App 骨架（XcodeGen 双 target，不参与 swift build）
     ├── SharedApp/                 #   跨平台视图 + ViewModel + DI 容器 + mock 服务 + 生产接线（LiveServices）
-    │   └── Zhiyue/                #   学而时习共享设计系统、页面、状态与真实后端映射
+    │   └── Exercitare/                #   Exercitare 共享设计系统、页面、状态与真实后端映射
     ├── iOS/                       #   Exercitare.swift（@main）+ BackgroundSync.swift（BGTaskScheduler）
-    │   ├── Zhiyue/                #   iPhone 底部导航、iPad 侧栏、相机/相册/文件导入
+    │   ├── Exercitare/                #   iPhone 底部导航、iPad 侧栏、相机/相册/文件导入
     │   └── DocumentScannerView.swift
     └── macOS/                     #   ExercitareMac.swift（@main：WindowGroup×2 + MenuBarExtra）
                                    #   + MacDesktopInteraction.swift（菜单命令/菜单栏/全局快捷键/关窗不退出）
@@ -133,18 +133,18 @@ open Exercitare.xcodeproj
 两个 App target：`Exercitare`（iOS 16+）/ `ExercitareMac`（macOS 13+），都依赖本地包
 `ExercitareClientCore`。
 
-- **iPhone / iPad**：使用原生 SwiftUI「学而时习」界面。`App/iOS/Zhiyue/` 负责平台外壳，
+- **iPhone / iPad**：使用原生 SwiftUI「Exercitare」界面。`App/iOS/Exercitare/` 负责平台外壳，
   iPhone 使用底部主导航、单栏内容和详情弹层，iPad 使用侧栏并按内容区宽度切换单栏/多栏。
-  `App/SharedApp/Zhiyue/` 与 macOS 共享页面、设计系统、状态及 `ZYLive.swift` 真实后端映射。
+  `App/SharedApp/Exercitare/` 与 macOS 共享页面、设计系统、状态及 `ExercitareLive.swift` 真实后端映射。
   支持手机号登录、错题与原图、LaTeX、今日复习、标签、知识图谱、相机/相册录入和同步；
-  AI 导师、资料库、学习计划、竞赛、班级与家庭、模型设置仍是演示数据。启动参数 `-ZYDemo`
-  使用全部演示数据并跳过推送注册，`-ZYPage review` 等参数可直接打开指定页面用于调试。
+  AI 导师、资料库、学习计划、竞赛、班级与家庭、模型设置仍是演示数据。启动参数 `-ExercitareDemo`
+  使用全部演示数据并跳过推送注册，`-ExercitarePage review` 等参数可直接打开指定页面用于调试。
   资料库的“导入教材”和“导入资料”支持 PDF、Markdown、TXT 及 JPG、PNG、HEIC、WebP、GIF、BMP、TIFF；
   文档在本机提取文字并切分段落，图片直接显示并用系统 Vision OCR 建立纯文字索引。教材会进入阅读目录，
   教材与资料均可检索和供 AI 导师引用；提取结果与原图保存在本机并在重启后恢复。扫描版 PDF 需先 OCR。
-- **macOS**：主窗口使用同一套「学而时习」共享模块（视觉参考 Dribbble 教育仪表盘：
+- **macOS**：主窗口使用同一套「Exercitare」共享模块（视觉参考 Dribbble 教育仪表盘：
   悬浮侧栏、亮蓝主色、AI 导师与教材/错题并排）。默认连本机后端（`AppEnvironment.live`），
-  演示页面页头显示「演示数据」。启动参数 `-ZYDemo` 则完全用 `ZYSeed.swift` 的演示数据。
+  演示页面页头显示「演示数据」。启动参数 `-ExercitareDemo` 则完全用 `ExercitareSeed.swift` 的演示数据。
   菜单、菜单栏、全局快捷键、错题独立窗口在 `MacDesktopInteraction.swift` / `ExercitareMac.swift`。
 
 真实后端模式下，主导航和错题侧边面板的 AI 导师共用会话与模型选择。顶部选择器通过
@@ -168,7 +168,7 @@ iPhone / iPad 的逻辑与双尺寸渲染测试（`Tests/iOSAppTests/`，宿主�
 ```bash
 cd clients/ios
 xcodebuild test -project Exercitare.xcodeproj -scheme Exercitare -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
-# 设置 ZY_LIVE_PHONE / ZY_LIVE_CODE（经 TEST_RUNNER_ 前缀注入）可额外验证真实后端登录、样例数据与原图。
+# 设置 EXERCITARE_LIVE_PHONE / EXERCITARE_LIVE_CODE（经 TEST_RUNNER_ 前缀注入）可额外验证真实后端登录、样例数据与原图。
 ```
 
 `ExercitareMac` 的 Debug 与 Release 均配置为 `arm64 + x86_64` 通用二进制（`ONLY_ACTIVE_ARCH=NO`）。
@@ -185,8 +185,8 @@ macOS 界面的测试（`Tests/MacAppTests/`，宿主为 `ExercitareMac`）：
 cd clients/ios
 xcodebuild test -project Exercitare.xcodeproj -scheme ExercitareMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
 # 同时把各页面渲染成 PNG 以便目视检查（注意 TEST_RUNNER_ 前缀才会传给测试进程）：
-TEST_RUNNER_ZY_SNAPSHOT_DIR=/tmp/zy-snap xcodebuild test ...同上
-# 再加 TEST_RUNNER_ZY_LIVE_PHONE=13800001212，会额外跑 ZYLiveTests：连本机后端，用内存令牌和内存库登录、
+TEST_RUNNER_EXERCITARE_SNAPSHOT_DIR=/tmp/exercitare-snap xcodebuild test ...同上
+# 再加 TEST_RUNNER_EXERCITARE_LIVE_PHONE=13800001212，会额外跑 ExercitareLiveTests：连本机后端，用内存令牌和内存库登录、
 # 拉取样例数据、读受保护原图、拍照录入、真实 AI 对话与分步评估（测试数据会清理）。
 ```
 
@@ -215,21 +215,21 @@ SWIFTMATH_IOS=.build/SwiftMath/.build/out/Intermediates.noindex/SwiftMath.build/
 # macOS 13 SDK（显式 Swift 6；再以 Swift 5 严格并发模式跑一遍，共四组合）
 xcrun swiftc -typecheck -swift-version 6 -target arm64-apple-macosx13 -sdk $(xcrun --show-sdk-path) \
   -I .build/out/Products/Debug -I "$SWIFTMATH_MAC" -Xcc -fmodule-map-file=$GRDBMAP \
-  App/SharedApp/*.swift App/SharedApp/Zhiyue/*.swift App/macOS/*.swift
+  App/SharedApp/*.swift App/SharedApp/Exercitare/*.swift App/macOS/*.swift
 xcrun swiftc -typecheck -swift-version 5 -strict-concurrency=complete \
   -target arm64-apple-macosx13 -sdk $(xcrun --show-sdk-path) \
   -I .build/out/Products/Debug -I "$SWIFTMATH_MAC" -Xcc -fmodule-map-file=$GRDBMAP \
-  App/SharedApp/*.swift App/SharedApp/Zhiyue/*.swift App/macOS/*.swift
+  App/SharedApp/*.swift App/SharedApp/Exercitare/*.swift App/macOS/*.swift
 # iOS 16 SDK（模拟器，同样两种语言模式各一遍）
 xcrun swiftc -typecheck -swift-version 6 -target arm64-apple-ios16.0-simulator \
   -sdk $(xcrun --sdk iphonesimulator --show-sdk-path) \
   -I .build/out/Products/Debug-iphonesimulator -I "$SWIFTMATH_IOS" -Xcc -fmodule-map-file=$GRDBMAP \
-  App/SharedApp/*.swift App/SharedApp/Zhiyue/*.swift App/iOS/*.swift App/iOS/Zhiyue/*.swift
+  App/SharedApp/*.swift App/SharedApp/Exercitare/*.swift App/iOS/*.swift App/iOS/Exercitare/*.swift
 xcrun swiftc -typecheck -swift-version 5 -strict-concurrency=complete \
   -target arm64-apple-ios16.0-simulator \
   -sdk $(xcrun --sdk iphonesimulator --show-sdk-path) \
   -I .build/out/Products/Debug-iphonesimulator -I "$SWIFTMATH_IOS" -Xcc -fmodule-map-file=$GRDBMAP \
-  App/SharedApp/*.swift App/SharedApp/Zhiyue/*.swift App/iOS/*.swift App/iOS/Zhiyue/*.swift
+  App/SharedApp/*.swift App/SharedApp/Exercitare/*.swift App/iOS/*.swift App/iOS/Exercitare/*.swift
 ```
 
 ## 连接本地后端
@@ -276,7 +276,7 @@ APNs：App 启动申请通知权限并注册远程通知，device token 经 `PUT
   缺省/空白不显示，反馈不依赖 attempt 同步下发。
 
 - 拍照扫描多页逐页独立录入（多页拼接不做）；端侧识别只出纯文字（公式以服务端 OCR 为准）
-- 「学而时习」原生拍照录入最长等待 5 分钟，每次 OCR 状态推进都会通过 `ZYStore` 发布到错题列表、当前详情和录入表单；完成后显示题干、图片中明确展示的答案和解析。
+- 「Exercitare」原生拍照录入最长等待 5 分钟，每次 OCR 状态推进都会通过 `ExercitareStore` 发布到错题列表、当前详情和录入表单；完成后显示题干、图片中明确展示的答案和解析。
 - 题干展示优先使用 OCR 的 `stem_latex` 并由 SwiftMath 排版分式、根式和上下标，`stem_text` 继续用于检索；编辑题干时同步更新两个字段，避免旧 LaTeX 覆盖修改。题干数学渲染入口统一兼容 `$...$`、`$$...$$`、`\(...\)` 与 `\[...\]`；AI 导师消息还兼容模型未写定界符的变量、分数、等式和不等式，服务端提示词要求新回复全部使用 LaTeX。
 - 「文件夹批量导入」支持 macOS 文件夹和 iPhone/iPad 文件选择器，递归扫描 JPG、PNG、HEIC、WebP、BMP、GIF。开始前选择画圈、打叉、红笔批改条件，OCR 用 `question_count` 区分单题与多题：单题图片无需标记直接进入可导入列表，多题图片由 `mistake_marks` 命中任一条件才进入；其他多题候选和识别失败候选会删除。扫描结果逐张展示，用户勾选确认后才批量调用 OCR 确认并生成复习计划。识别过程中可暂停/继续，暂停时不上传下一张；切换页面任务和进度保留，取消会清理未导入候选。
 - 「错题组卷」支持全部错题、未掌握和知识点范围，可自定义 1–500 题并保持或打乱顺序，范围内不足时按实际题数生成，通过 `RETEST_PAPER` 异步生成 A4 PDF。整卷含姓名、班级、日期栏，每题独立留白，不附答案解析；完成后可在应用内预览、打印、分享或保存。

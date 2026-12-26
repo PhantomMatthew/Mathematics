@@ -437,7 +437,7 @@ void main() {
     ];
     await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
-    await openZhiyueSection(tester, 'graph');
+    await openExercitareSection(tester, 'graph');
     await tester.tap(find.byKey(const ValueKey('knowledgePoint_11')));
     await tester.pumpAndSettle();
 
@@ -584,7 +584,7 @@ Future<void> _openSettingsTile(
 ) async {
   await tester.pumpWidget(ExercitareApp(repository: harness.repository));
   await tester.pumpAndSettle();
-  await openZhiyueSection(tester, 'settings');
+  await openExercitareSection(tester, 'settings');
   final tile = find.byKey(ValueKey(key));
   await tester.ensureVisible(tile);
   await tester.tap(tile);

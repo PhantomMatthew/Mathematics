@@ -16,7 +16,7 @@
     -->
     <application
         android:name=".ExercitareApplication"
-        android:label="学而时习"
+        android:label="Exercitare"
         android:icon="@drawable/ic_launcher"
         android:roundIcon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"

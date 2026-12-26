@@ -12,15 +12,15 @@ import 'package:exercitare/features/practice/practice_home_page.dart';
 import 'package:exercitare/features/review/review_page.dart';
 import 'package:exercitare/features/settings/settings_page.dart';
 import 'package:exercitare/features/stats/stats_page.dart';
-import 'package:exercitare/features/zhiyue/zhiyue_home_page.dart';
-import 'package:exercitare/features/zhiyue/zhiyue_section.dart';
-import 'package:exercitare/features/zhiyue/zhiyue_shell_widgets.dart';
-import 'package:exercitare/features/zhiyue/zhiyue_theme.dart';
-import 'package:exercitare/features/zhiyue/zhiyue_workspace_pages.dart';
+import 'package:exercitare/features/exercitare/exercitare_home_page.dart';
+import 'package:exercitare/features/exercitare/exercitare_section.dart';
+import 'package:exercitare/features/exercitare/exercitare_shell_widgets.dart';
+import 'package:exercitare/features/exercitare/exercitare_theme.dart';
+import 'package:exercitare/features/exercitare/exercitare_workspace_pages.dart';
 import 'package:exercitare/shared/app_controller.dart';
 import 'package:exercitare/shared/error_message.dart';
 
-export 'package:exercitare/features/zhiyue/zhiyue_section.dart';
+export 'package:exercitare/features/exercitare/exercitare_section.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -32,8 +32,8 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   static const double _wideLayoutBreakpoint = 720;
 
-  ZhiyueSection _section = ZhiyueSection.home;
-  final List<ZhiyueSection> _visited = [ZhiyueSection.home];
+  ExercitareSection _section = ExercitareSection.home;
+  final List<ExercitareSection> _visited = [ExercitareSection.home];
   String? _tutorPrompt;
   int _dueCount = 0;
   int _loadedRevision = -1;
@@ -90,12 +90,12 @@ class _AppShellState extends State<AppShell> {
         );
         if (wide) {
           return Scaffold(
-            backgroundColor: ZhiyueColors.frame,
+            backgroundColor: ExercitareColors.frame,
             body: SafeArea(
-              child: ZhiyueWindowFrame(
+              child: ExercitareWindowFrame(
                 child: Row(
                   children: [
-                    ZhiyueSidebar(
+                    ExercitareSidebar(
                       mini: mini,
                       selected: _section,
                       dueCount: _dueCount,
@@ -107,7 +107,7 @@ class _AppShellState extends State<AppShell> {
                     Expanded(
                       child: Column(
                         children: [
-                          if (!(railHome && _section == ZhiyueSection.home))
+                          if (!(railHome && _section == ExercitareSection.home))
                             _buildHeader(compact: false),
                           Expanded(child: pageStack),
                         ],
@@ -133,12 +133,12 @@ class _AppShellState extends State<AppShell> {
             selectedIndex: _mobileIndex,
             onDestinationSelected: _selectMobile,
             destinations: [
-              for (final section in ZhiyueSection.primary)
+              for (final section in ExercitareSection.primary)
                 NavigationDestination(
                   icon: Badge.count(
                     count: _dueCount,
                     isLabelVisible:
-                        section == ZhiyueSection.review && _dueCount > 0,
+                        section == ExercitareSection.review && _dueCount > 0,
                     child: Icon(section.icon),
                   ),
                   selectedIcon: Icon(section.selectedIcon),
@@ -159,56 +159,60 @@ class _AppShellState extends State<AppShell> {
   }
 
   int get _mobileIndex {
-    final index = ZhiyueSection.primary.indexOf(_section);
-    return index < 0 ? ZhiyueSection.primary.length : index;
+    final index = ExercitareSection.primary.indexOf(_section);
+    return index < 0 ? ExercitareSection.primary.length : index;
   }
 
-  String _shortTitle(ZhiyueSection section) => switch (section) {
-    ZhiyueSection.home => '首页',
-    ZhiyueSection.review => '复习',
-    ZhiyueSection.mistakes => '错题',
-    ZhiyueSection.capture => '录入',
-    ZhiyueSection.tutor => 'AI 导师',
+  String _shortTitle(ExercitareSection section) => switch (section) {
+    ExercitareSection.home => '首页',
+    ExercitareSection.review => '复习',
+    ExercitareSection.mistakes => '错题',
+    ExercitareSection.capture => '录入',
+    ExercitareSection.tutor => 'AI 导师',
     _ => section.title,
   };
 
   Widget _buildPage(
-    ZhiyueSection section, {
+    ExercitareSection section, {
     bool railHome = false,
     bool wide = false,
   }) {
     return KeyedSubtree(
-      key: ValueKey('zhiyuePage_$section'),
+      key: ValueKey('exercitarePage_$section'),
       child: switch (section) {
-        ZhiyueSection.home => ZhiyueHomePage(
+        ExercitareSection.home => ExercitareHomePage(
           onNavigate: _selectPage,
           onAskTutor: _askTutor,
           railLayout: railHome,
           header: railHome ? _buildHeader(compact: false) : null,
         ),
-        ZhiyueSection.review => const ReviewPage(embedded: true),
-        ZhiyueSection.mistakes => const MistakesPage(embedded: true),
-        ZhiyueSection.capture => ImageCapturePage(
+        ExercitareSection.review => const ReviewPage(embedded: true),
+        ExercitareSection.mistakes => const MistakesPage(embedded: true),
+        ExercitareSection.capture => ImageCapturePage(
           embedded: true,
-          onCompleted: () => _selectPage(ZhiyueSection.mistakes),
+          onCompleted: () => _selectPage(ExercitareSection.mistakes),
         ),
-        ZhiyueSection.tutor => ZhiyueTutorPage(initialPrompt: _tutorPrompt),
-        ZhiyueSection.practice => const PracticeHomePage(embedded: true),
-        ZhiyueSection.graph => const KnowledgePage(embedded: true),
-        ZhiyueSection.library => ZhiyueLibraryPage(onAskTutor: _askTutor),
-        ZhiyueSection.plan => const ZhiyuePlanPage(),
-        ZhiyueSection.stats => const StatsPage(embedded: true),
-        ZhiyueSection.compete => const CompetitionPage(embedded: true),
-        ZhiyueSection.groups => const ZhiyueGroupsPage(),
-        ZhiyueSection.settings when wide => Column(
+        ExercitareSection.tutor => ExercitareTutorPage(
+          initialPrompt: _tutorPrompt,
+        ),
+        ExercitareSection.practice => const PracticeHomePage(embedded: true),
+        ExercitareSection.graph => const KnowledgePage(embedded: true),
+        ExercitareSection.library => ExercitareLibraryPage(
+          onAskTutor: _askTutor,
+        ),
+        ExercitareSection.plan => const ExercitarePlanPage(),
+        ExercitareSection.stats => const StatsPage(embedded: true),
+        ExercitareSection.compete => const CompetitionPage(embedded: true),
+        ExercitareSection.groups => const ExercitareGroupsPage(),
+        ExercitareSection.settings when wide => Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(38, 4, 28, 4),
               child: Row(
                 children: [
                   for (final target in const [
-                    ZhiyueSection.models,
-                    ZhiyueSection.export,
+                    ExercitareSection.models,
+                    ExercitareSection.export,
                   ]) ...[
                     OutlinedButton.icon(
                       key: ValueKey('settings_open_${target.name}'),
@@ -224,9 +228,11 @@ class _AppShellState extends State<AppShell> {
             const Expanded(child: SettingsPage(embedded: true)),
           ],
         ),
-        ZhiyueSection.settings => const SettingsPage(embedded: true),
-        ZhiyueSection.models => ZhiyueModelsPage(onNavigate: _selectPage),
-        ZhiyueSection.export => const ExportPage(embedded: true),
+        ExercitareSection.settings => const SettingsPage(embedded: true),
+        ExercitareSection.models => ExercitareModelsPage(
+          onNavigate: _selectPage,
+        ),
+        ExercitareSection.export => const ExportPage(embedded: true),
       },
     );
   }
@@ -238,17 +244,17 @@ class _AppShellState extends State<AppShell> {
     final name = user?.nickname.trim().isNotEmpty == true
         ? user!.nickname.trim()
         : '同学';
-    final title = _section == ZhiyueSection.home
+    final title = _section == ExercitareSection.home
         ? '${_greeting()}，$name'
         : _section.title;
-    final subtitle = _section == ZhiyueSection.home
+    final subtitle = _section == ExercitareSection.home
         ? _dueCount > 0
               ? '今天有 $_dueCount 道错题待复习'
               : '今日复习已完成，继续保持'
         : _section.subtitle;
     if (!compact) {
-      final home = _section == ZhiyueSection.home;
-      return ZhiyueHeader(
+      final home = _section == ExercitareSection.home;
+      return ExercitareHeader(
         title: home
             ? '${_greeting()}，$name\n${_dueCount > 0 ? '今天有 $_dueCount 道错题待复习 ✍️' : '今日复习已完成 🎉'}'
             : _section.title,
@@ -257,17 +263,17 @@ class _AppShellState extends State<AppShell> {
         syncing: controller.isSyncing,
         hasUnread: _dueCount > 0,
         onSync: _sync,
-        onSearch: () => _selectPage(ZhiyueSection.mistakes),
+        onSearch: () => _selectPage(ExercitareSection.mistakes),
         onNotifications: _showNotifications,
       );
     }
     return Material(
-      color: ZhiyueColors.window,
+      color: ExercitareColors.window,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 12, 8),
         child: Row(
           children: [
-            const ZhiyueLogo(size: 34),
+            const ExercitareLogo(size: 34),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -280,16 +286,16 @@ class _AppShellState extends State<AppShell> {
                     style: const TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.w600,
-                      color: ZhiyueColors.ink,
+                      color: ExercitareColors.ink,
                     ),
                   ),
-                  if (_section != ZhiyueSection.home)
+                  if (_section != ExercitareSection.home)
                     Text(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: ZhiyueColors.sub,
+                        color: ExercitareColors.sub,
                         fontSize: 11,
                       ),
                     ),
@@ -299,7 +305,7 @@ class _AppShellState extends State<AppShell> {
             IconButton(
               key: const ValueKey('shellSearchButton'),
               tooltip: '搜索错题',
-              onPressed: () => _selectPage(ZhiyueSection.mistakes),
+              onPressed: () => _selectPage(ExercitareSection.mistakes),
               icon: const Icon(Icons.search),
             ),
             IconButton(
@@ -374,27 +380,27 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _selectMobile(int index) {
-    if (index == ZhiyueSection.primary.length) {
+    if (index == ExercitareSection.primary.length) {
       _showMore();
       return;
     }
-    _selectPage(ZhiyueSection.primary[index]);
+    _selectPage(ExercitareSection.primary[index]);
   }
 
-  void _selectPage(ZhiyueSection section) {
+  void _selectPage(ExercitareSection section) {
     setState(() {
       _section = section;
       if (!_visited.contains(section)) _visited.add(section);
-      if (section != ZhiyueSection.tutor) _tutorPrompt = null;
+      if (section != ExercitareSection.tutor) _tutorPrompt = null;
     });
   }
 
   void _askTutor(String question) {
     setState(() {
       _tutorPrompt = question;
-      _section = ZhiyueSection.tutor;
-      if (!_visited.contains(ZhiyueSection.tutor)) {
-        _visited.add(ZhiyueSection.tutor);
+      _section = ExercitareSection.tutor;
+      if (!_visited.contains(ExercitareSection.tutor)) {
+        _visited.add(ExercitareSection.tutor);
       }
     });
   }
@@ -417,10 +423,10 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _showMore() async {
-    final selected = await showModalBottomSheet<ZhiyueSection>(
+    final selected = await showModalBottomSheet<ExercitareSection>(
       context: context,
       showDragHandle: true,
-      backgroundColor: ZhiyueColors.window,
+      backgroundColor: ExercitareColors.window,
       builder: (context) => SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -429,10 +435,10 @@ class _AppShellState extends State<AppShell> {
             Text('学习工具', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             for (final section in [
-              ...ZhiyueSection.navigation.where(
-                (item) => !ZhiyueSection.primary.contains(item),
+              ...ExercitareSection.navigation.where(
+                (item) => !ExercitareSection.primary.contains(item),
               ),
-              ZhiyueSection.export,
+              ExercitareSection.export,
             ])
               Card(
                 child: ListTile(
@@ -452,8 +458,8 @@ class _AppShellState extends State<AppShell> {
             Text('账号与偏好', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             for (final section in [
-              ZhiyueSection.settings,
-              ZhiyueSection.models,
+              ExercitareSection.settings,
+              ExercitareSection.models,
             ])
               Card(
                 child: ListTile(
@@ -489,7 +495,7 @@ class _AppShellState extends State<AppShell> {
                 child: ListTile(
                   leading: const Icon(
                     Icons.today_outlined,
-                    color: ZhiyueColors.blue,
+                    color: ExercitareColors.blue,
                   ),
                   title: const Text('今日复习'),
                   subtitle: Text(
@@ -498,13 +504,16 @@ class _AppShellState extends State<AppShell> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     Navigator.pop(context);
-                    _selectPage(ZhiyueSection.review);
+                    _selectPage(ExercitareSection.review);
                   },
                 ),
               ),
               Card(
                 child: ListTile(
-                  leading: const Icon(Icons.sync, color: ZhiyueColors.green),
+                  leading: const Icon(
+                    Icons.sync,
+                    color: ExercitareColors.green,
+                  ),
                   title: Text(
                     AppScope.controllerOf(context).isSyncing
                         ? '正在同步'
@@ -537,7 +546,7 @@ class _FocusButton extends StatelessWidget {
       child: FilledButton.icon(
         key: const ValueKey('openFocusSessionButton'),
         style: FilledButton.styleFrom(
-          backgroundColor: ZhiyueColors.navy,
+          backgroundColor: ExercitareColors.navy,
           padding: EdgeInsets.symmetric(
             horizontal: extended ? 16 : 12,
             vertical: 14,

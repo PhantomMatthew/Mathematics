@@ -64,7 +64,7 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
     val focusControls by state.focusControls.collectAsState()
     val focusSession by state.focusSession.collectAsState()
 
-    ZhiyueTheme {
+    ExercitareTheme {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = isWideLayout(maxWidth.value)
             if (screen == Screen.Login) {
@@ -75,10 +75,10 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
                 Screen.Classes, Screen.Family -> Screen.Community
                 else -> screen
             }
-            ZhiyueShell(
+            ExercitareShell(
                 current = shellDestination,
                 wide = wide,
-                onNavigate = { destination -> navigateZhiyue(state, destination) },
+                onNavigate = { destination -> navigateExercitare(state, destination) },
             ) {
                 Column(Modifier.fillMaxSize()) {
                     FocusHost(state)
@@ -93,31 +93,31 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
                     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     Box(Modifier.weight(1f)) {
                         if (focusControls && focusSession != null) {
-                            ZhiyuePage { FocusWorkspace(focusSession!!, state, onBack = { state.focusControls.value = false }) }
+                            ExercitarePage { FocusWorkspace(focusSession!!, state, onBack = { state.focusControls.value = false }) }
                         } else when (screen) {
-                            Screen.Home -> ZhiyueHomePage(state, wide)
-                            Screen.Tutor -> ZhiyueTutorPage(state)
-                            Screen.More -> ZhiyueMorePage { destination -> navigateZhiyue(state, destination) }
-                            Screen.Community -> ZhiyueCommunityPage { destination -> navigateZhiyue(state, destination) }
-                            Screen.ModelPrivacy -> ZhiyueModelPrivacyPage()
-                            Screen.TodayReview -> ZhiyuePage { ConstrainedWidth(wide) { TodayReviewScreen(state) } }
-                            Screen.Mistakes -> ZhiyuePage { MistakeListScreen(state, wide) }
-                            Screen.Capture -> ZhiyuePage { ConstrainedWidth(wide) { CaptureScreen(state, onCapture, onCamera = onCamera ?: onCapture) } }
-                            Screen.Practice -> ZhiyuePage { PracticeScreen(state, wide) }
-                            Screen.Competition -> ZhiyuePage { ConstrainedWidth(wide) { CompetitionWorkspace(state) } }
-                            Screen.Knowledge -> ZhiyuePage { ConstrainedWidth(wide) { KnowledgeScreen(state) } }
+                            Screen.Home -> ExercitareHomePage(state, wide)
+                            Screen.Tutor -> ExercitareTutorPage(state)
+                            Screen.More -> ExercitareMorePage { destination -> navigateExercitare(state, destination) }
+                            Screen.Community -> ExercitareCommunityPage { destination -> navigateExercitare(state, destination) }
+                            Screen.ModelPrivacy -> ExercitareModelPrivacyPage()
+                            Screen.TodayReview -> ExercitarePage { ConstrainedWidth(wide) { TodayReviewScreen(state) } }
+                            Screen.Mistakes -> ExercitarePage { MistakeListScreen(state, wide) }
+                            Screen.Capture -> ExercitarePage { ConstrainedWidth(wide) { CaptureScreen(state, onCapture, onCamera = onCamera ?: onCapture) } }
+                            Screen.Practice -> ExercitarePage { PracticeScreen(state, wide) }
+                            Screen.Competition -> ExercitarePage { ConstrainedWidth(wide) { CompetitionWorkspace(state) } }
+                            Screen.Knowledge -> ExercitarePage { ConstrainedWidth(wide) { KnowledgeScreen(state) } }
                             Screen.Library -> TextbookLibraryWorkspace(state, onAskTutor = { question -> state.openTutor(question) })
                             Screen.LearningPlan -> NotebookWorkspace(state, initialSection = "plans")
-                            Screen.Stats -> ZhiyuePage { ConstrainedWidth(wide) { StatsScreen(state) } }
-                            Screen.Export -> ZhiyuePage { ConstrainedWidth(wide) { ExportScreen(state, onOpenUrl) } }
-                            Screen.Settings -> ZhiyuePage { ConstrainedWidth(wide) { SettingsScreen(state) } }
-                            Screen.Family -> ZhiyuePage { ConstrainedWidth(wide) { FamilyWorkspace(state, onCapture) } }
-                            Screen.Profile -> ZhiyuePage { ConstrainedWidth(wide) { ProfileScreen(state) } }
-                            Screen.Curricula -> ZhiyuePage { ConstrainedWidth(wide) { CurriculaScreen(state) } }
-                            Screen.Notifications -> ZhiyuePage { ConstrainedWidth(wide) { NotificationSettingsScreen(state) } }
-                            Screen.Classes -> ZhiyuePage { ConstrainedWidth(wide) { ClassesScreen(state) } }
-                            Screen.Notebook -> ZhiyuePage { NotebookWorkspace(state) }
-                            Screen.SheetImport -> ZhiyuePage { ConstrainedWidth(wide) { SheetImportScreen(state) } }
+                            Screen.Stats -> ExercitarePage { ConstrainedWidth(wide) { StatsScreen(state) } }
+                            Screen.Export -> ExercitarePage { ConstrainedWidth(wide) { ExportScreen(state, onOpenUrl) } }
+                            Screen.Settings -> ExercitarePage { ConstrainedWidth(wide) { SettingsScreen(state) } }
+                            Screen.Family -> ExercitarePage { ConstrainedWidth(wide) { FamilyWorkspace(state, onCapture) } }
+                            Screen.Profile -> ExercitarePage { ConstrainedWidth(wide) { ProfileScreen(state) } }
+                            Screen.Curricula -> ExercitarePage { ConstrainedWidth(wide) { CurriculaScreen(state) } }
+                            Screen.Notifications -> ExercitarePage { ConstrainedWidth(wide) { NotificationSettingsScreen(state) } }
+                            Screen.Classes -> ExercitarePage { ConstrainedWidth(wide) { ClassesScreen(state) } }
+                            Screen.Notebook -> ExercitarePage { NotebookWorkspace(state) }
+                            Screen.SheetImport -> ExercitarePage { ConstrainedWidth(wide) { SheetImportScreen(state) } }
                             Screen.Login -> Unit
                         }
                     }
@@ -128,11 +128,11 @@ fun App(state: AppState, onCapture: () -> Unit = {}, onOpenUrl: (String) -> Unit
 }
 
 @Composable
-private fun ZhiyuePage(content: @Composable () -> Unit) {
+private fun ExercitarePage(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().padding(16.dp), content = { content() })
 }
 
-private fun navigateZhiyue(state: AppState, destination: Screen) {
+private fun navigateExercitare(state: AppState, destination: Screen) {
     state.focusControls.value = false
     if (destination == Screen.Tutor) state.openTutor() else state.navigate(destination)
     when (destination) {
@@ -199,7 +199,7 @@ private fun LoginScreen(state: AppState) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("学而时习", style = MaterialTheme.typography.headlineMedium)
+        Text("Exercitare", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
         OutlinedTextField(value = phone, onValueChange = { phone = it }, label = { Text("手机号") })
         Spacer(Modifier.height(8.dp))

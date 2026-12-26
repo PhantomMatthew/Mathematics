@@ -36,7 +36,7 @@ targets:
       path: App/iOS/Info.plist
       properties:
         CFBundleName: Exercitare
-        CFBundleDisplayName: 学而时习
+        CFBundleDisplayName: Exercitare
         UILaunchScreen: { }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # 拍照录入（Capture 模块）需要相机权限
@@ -74,7 +74,7 @@ targets:
       path: App/macOS/Info.plist
       properties:
         CFBundleName: Exercitare
-        CFBundleDisplayName: 学而时习
+        CFBundleDisplayName: Exercitare
         LSMinimumSystemVersion: "13.0"
         NSPrincipalClass: NSApplication
         # 网关地址（同 iOS target；xcconfig 注入 EXERCITARE_API_BASE_URL）
@@ -98,7 +98,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.phantommatthew.exercitare.ios.tests
         GENERATE_INFOPLIST_FILE: YES
 
-  # macOS 界面（学而时习）的逻辑与渲染测试：以 ExercitareMac 为宿主
+  # macOS 界面（Exercitare）的逻辑与渲染测试：以 ExercitareMac 为宿主
   ExercitareMacTests:
     type: bundle.unit-test
     platform: macOS

@@ -39,7 +39,7 @@ void main() {
 
     await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
-    await openZhiyueSection(tester, 'mistakes');
+    await openExercitareSection(tester, 'mistakes');
 
     expect(
       tester

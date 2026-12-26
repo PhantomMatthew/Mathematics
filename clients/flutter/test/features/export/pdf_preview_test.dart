@@ -106,7 +106,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await openZhiyueSection(tester, 'export');
+      await openExercitareSection(tester, 'export');
       return (harness, fake, opened);
     }
 

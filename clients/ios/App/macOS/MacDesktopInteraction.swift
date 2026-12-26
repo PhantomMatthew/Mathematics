@@ -18,7 +18,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
 /// 唤起主窗口并激活 App（菜单命令 / 菜单栏 / 全局快捷键共用）
 @MainActor
-func activateMainWindow(store: ZYStore, openWindow: OpenWindowAction, page: ZYPage? = nil) {
+func activateMainWindow(store: ExercitareStore, openWindow: OpenWindowAction, page: ExercitarePage? = nil) {
     if let page {
         store.go(page)
     }
@@ -34,7 +34,7 @@ func activateMainWindow(store: ZYStore, openWindow: OpenWindowAction, page: ZYPa
 
 /// 应用内菜单：文件（快速录入/搜索/打开主窗口）+ 视图（页面切换）+ 操作（立即同步/专注）。
 struct MacMenuCommands: Commands {
-    let store: ZYStore
+    let store: ExercitareStore
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
@@ -59,7 +59,7 @@ struct MacMenuCommands: Commands {
         // 视图：前九个页面 ⌘1…⌘9，其余通过侧栏或搜索进入
         CommandGroup(after: .sidebar) {
             Divider()
-            ForEach(Array(ZYPage.navigation.prefix(9).enumerated()), id: \.element) { i, page in
+            ForEach(Array(ExercitarePage.navigation.prefix(9).enumerated()), id: \.element) { i, page in
                 Button(page.title) {
                     activateMainWindow(store: store, openWindow: openWindow, page: page)
                 }
@@ -87,7 +87,7 @@ struct MacMenuCommands: Commands {
 
 /// 菜单栏图标内容：今日待复习数 + 快速操作（打开主窗口/快速录入/立即同步/退出）。
 struct MacMenuBarContent: View {
-    @ObservedObject var store: ZYStore
+    @ObservedObject var store: ExercitareStore
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -108,7 +108,7 @@ struct MacMenuBarContent: View {
 
         Divider()
 
-        Button("退出学而时习") {
+        Button("退出 Exercitare") {
             NSApp.terminate(nil)
         }
         .keyboardShortcut("q")

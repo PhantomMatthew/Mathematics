@@ -17,7 +17,7 @@ Apple 原生、Flutter 和 Kotlin 客户端的“资料库”均提供独立教�
 
 | 客户端 | 共享实现 | PDF 与 OCR | 本机存储 |
 |---|---|---|---|
-| Apple | `clients/ios/App/SharedApp/Zhiyue/ZYLibraryImport.swift`、`ZYStore+Learn.swift` | PDFKit、Vision | Application Support 下的 `Exercitare/imported-library.json`；换号和登出时删除清单及原图数据 |
+| Apple | `clients/ios/App/SharedApp/Exercitare/ExercitareLibraryImport.swift`、`ExercitareStore+Learn.swift` | PDFKit、Vision | Application Support 下的 `Exercitare/imported-library.json`；换号和登出时删除清单及原图数据 |
 | Flutter | `clients/flutter/lib/features/library/textbook_library.dart`、`textbook_library_page.dart` | `printing` 单页渲染；Apple 使用 PDFKit/Vision，Android 使用 PDFBox/ML Kit，Windows/Linux 使用 `pdftotext`/`tesseract` | 应用支持目录 `textbooks/<账号作用域>/library.json` 及按 UUID 命名的原文件 |
 | Kotlin | `clients/android/shared/src/commonMain/kotlin/com/exercitare/shared/textbook/`、`ui/TextbookLibraryWorkspace.kt` | Android/Desktop 使用 PDFBox；Android 使用 ML Kit，Desktop 使用 `tesseract` | Android 应用私有目录 `files/textbooks/<账号作用域>`；Desktop 为 `~/.exercitare/textbooks/<账号作用域>` |
 

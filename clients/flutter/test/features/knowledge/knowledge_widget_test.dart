@@ -64,7 +64,7 @@ void main() {
     );
     await _pumpApp(tester, harness);
 
-    await openZhiyueSection(tester, 'graph');
+    await openExercitareSection(tester, 'graph');
     expect(find.text('服务端权威掌握数据'), findsOneWidget);
     expect(find.textContaining('错题 5 · 未掌握 2 · WEAK'), findsOneWidget);
 
@@ -113,7 +113,7 @@ void main() {
     harness.api.knowledgeDiagnosisError = StateError('offline');
     await _pumpApp(tester, harness);
 
-    await openZhiyueSection(tester, 'graph');
+    await openExercitareSection(tester, 'graph');
     expect(find.text('本地近似染色（非服务端诊断）'), findsOneWidget);
     expect(
       find.textContaining('错题 1 · 未掌握 1 · HAS_MISTAKES'),

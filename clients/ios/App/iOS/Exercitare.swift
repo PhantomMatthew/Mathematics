@@ -1,24 +1,24 @@
 import ExercitareClientCore
 import SwiftUI
 
-/// iPhone / iPad 入口：原生 SwiftUI「学而时习」，与 macOS 共享数据层和页面模块。
+/// iPhone / iPad 入口：原生 SwiftUI「Exercitare」，与 macOS 共享数据层和页面模块。
 @main
 struct Exercitare: App {
     @StateObject private var env: AppEnvironment
-    @StateObject private var store: ZYStore
+    @StateObject private var store: ExercitareStore
     @UIApplicationDelegateAdaptor(PushNotificationManager.self) private var pushManager
     private let demo: Bool
 
     init() {
-        let demo = ProcessInfo.processInfo.arguments.contains("-ZYDemo")
+        let demo = ProcessInfo.processInfo.arguments.contains("-ExercitareDemo")
         self.demo = demo
         let environment = demo ? AppEnvironment.mock : AppEnvironment.live()
         _env = StateObject(wrappedValue: environment)
-        let store = ZYStore(env: demo ? nil : environment, libraryStorageURL: ZYLibraryPersistence.defaultURL)
+        let store = ExercitareStore(env: demo ? nil : environment, libraryStorageURL: ExercitareLibraryPersistence.defaultURL)
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
-        if let index = arguments.firstIndex(of: "-ZYPage"), arguments.indices.contains(index + 1),
-           let page = ZYPage(rawValue: arguments[index + 1]) {
+        if let index = arguments.firstIndex(of: "-ExercitarePage"), arguments.indices.contains(index + 1),
+           let page = ExercitarePage(rawValue: arguments[index + 1]) {
             store.go(page)
         }
         #endif
@@ -37,7 +37,7 @@ struct Exercitare: App {
 
     var body: some Scene {
         WindowGroup {
-            ZYiOSRootView()
+            ExercitareIOSRootView()
                 .environmentObject(env)
                 .environmentObject(store)
                 .onChange(of: env.isLoggedIn) { loggedIn in

@@ -124,7 +124,7 @@ void main() {
     harness.api.getPracticeResultHandler = (id) async => _finishedResult(id);
     await _pumpApp(tester, harness);
 
-    await openZhiyueSection(tester, 'practice');
+    await openExercitareSection(tester, 'practice');
     await tester.tap(find.byKey(const ValueKey('createPracticeButton')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('practiceMistake_m1')));
@@ -196,7 +196,7 @@ void main() {
     harness.api.getPracticeResultHandler = (id) async => _finishedResult(id);
     await _pumpApp(tester, harness);
 
-    await openZhiyueSection(tester, 'practice');
+    await openExercitareSection(tester, 'practice');
     await tester.tap(find.byKey(const ValueKey('practiceSetCard_set-timer')));
     for (
       var index = 0;
@@ -225,7 +225,7 @@ void main() {
     harness.api.getPracticeSetError = StateError('offline');
     await _pumpApp(tester, harness);
 
-    await openZhiyueSection(tester, 'practice');
+    await openExercitareSection(tester, 'practice');
     expect(find.textContaining('离线只读缓存'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('practiceSetCard_cached-set')));
     await tester.pumpAndSettle();

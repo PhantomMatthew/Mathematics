@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:exercitare/data/api/api_models.dart';
 import 'package:exercitare/shared/app_controller.dart';
 import 'package:exercitare/shared/error_message.dart';
-import 'package:exercitare/features/zhiyue/zhiyue_theme.dart';
+import 'package:exercitare/features/exercitare/exercitare_theme.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -45,25 +45,25 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const ZhiyueLogo(size: 72),
+                    const ExercitareLogo(size: 72),
                     const SizedBox(height: 16),
                     Text(
-                      '学而时习',
+                      'Exercitare',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(
-                            color: ZhiyueColors.blueDark,
+                            color: ExercitareColors.blueDark,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 2,
                           ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '知阅 · 个人学习空间',
+                      'Exercitare · 个人学习空间',
                       textAlign: TextAlign.center,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleSmall?.copyWith(color: ZhiyueColors.sub),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        color: ExercitareColors.sub,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(

@@ -9,7 +9,7 @@ import 'package:exercitare/features/capture/image_capture_service.dart';
 import 'package:exercitare/features/export/export_link_opener.dart';
 import 'package:exercitare/features/export/pdf_preview_services.dart';
 import 'package:exercitare/features/shell/app_shell.dart';
-import 'package:exercitare/features/zhiyue/zhiyue_theme.dart';
+import 'package:exercitare/features/exercitare/exercitare_theme.dart';
 import 'package:exercitare/shared/app_controller.dart';
 import 'package:exercitare/features/notebook/focus_page.dart';
 
@@ -167,9 +167,9 @@ class _ExercitareAppState extends State<ExercitareApp> {
             );
           },
         ),
-        title: '学而时习',
+        title: 'Exercitare',
         debugShowCheckedModeBanner: false,
-        theme: buildZhiyueTheme(),
+        theme: buildExercitareTheme(),
         home: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {

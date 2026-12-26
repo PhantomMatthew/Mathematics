@@ -24,9 +24,9 @@
 
 Firebase 配置属于部署输入：Android 将 `google-services.json` 放到 `android/app/`，iOS 配置 `GoogleService-Info.plist`、签名与 APNs 凭证。配置缺失时推送停用并记录错误，离线功能仍可使用；平台收发和后台任务需另行验收。
 
-## 知阅 · 学而时习界面
+## Exercitare 界面
 
-当前界面与 `docs/design/zhiyue-v2/` 和原生 Apple 客户端使用同一套知阅视觉与信息架构：手机底部保留首页、复习、错题、录入、AI 导师和更多，宽屏显示可滚动完整侧栏。主入口包括首页、今日复习、错题本、录入、AI 导师、举一反三、知识图谱、资料库、学习计划、学习报告、竞赛、班级与家庭、设置及模型与隐私，PDF 导出位于更多菜单。
+当前界面与 `docs/design/exercitare-v2/` 和原生 Apple 客户端使用同一套 Exercitare 视觉与信息架构：手机底部保留首页、复习、错题、录入、AI 导师和更多，宽屏显示可滚动完整侧栏。主入口包括首页、今日复习、错题本、录入、AI 导师、举一反三、知识图谱、资料库、学习计划、学习报告、竞赛、班级与家庭、设置及模型与隐私，PDF 导出位于更多菜单。
 
 首页通过现有 `AppRepository` 读取个人资料、统计、到期复习、错题和薄弱知识点，不使用独立演示数据。首页提问会预填到本人 AI 引导页；仍需选择授权来源、预览完整外发内容并明确确认。各业务页复用既有离线库、同步、OCR、练习、家庭授权与导出实现。图片录入在嵌入外壳保存、放弃或离线排队完成后返回错题列表。
 
@@ -143,7 +143,7 @@ flutter config --jdk-dir="<jdk-17-home>"
 练习成绩通过 REST 可选字段 `grading_comment` 展示纯文本「判分反馈」，仅在套卷 FINISHED 且该题已判分时显示；
 旧响应缺省兼容，反馈不依赖同步下发。
 
-当前实测基线：格式和静态分析无问题，354 项单元/Widget 测试通过、1 项跳过；devstack 八步冒烟此前全绿，iOS 模拟器与 macOS 构建此前通过，Flutter 3.47.8 Linux x86_64 Release 构建及启动检查通过。Android 当前构建阻断见「知阅 · 学而时习界面」一节。
+当前实测基线：格式和静态分析无问题，354 项单元/Widget 测试通过、1 项跳过；devstack 八步冒烟此前全绿，iOS 模拟器与 macOS 构建此前通过，Flutter 3.47.8 Linux x86_64 Release 构建及启动检查通过。Android 当前构建阻断见「Exercitare 界面」一节。
 
 Android 构建仍会显示 Firebase Core、Workmanager 的旧 KGP 迁移警告，以及 NDK 27 与插件建议 NDK 28.2 的版本提示；本次未因此扩大依赖或 NDK 升级。后续 Flutter/AGP 大版本升级前需处理相关兼容警告。
 

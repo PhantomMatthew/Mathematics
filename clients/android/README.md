@@ -1,9 +1,9 @@
-# Exercitare · 知阅 · 学而时习原生界面
+# Exercitare Android / Desktop 客户端
 
 Android 使用 Kotlin Multiplatform + Compose，与 Desktop 共用最新界面和真实 `AppState` / `AppRepository` 数据链路。手机底部为首页、复习、错题、录入、AI 导师、更多；宽屏显示 14 个完整侧栏入口，PDF 导出位于更多菜单。首页读取个人资料、统计、今日到期队列、错题与薄弱知识点，不使用独立演示数据。
 应用英文名统一为 **Exercitare**，Kotlin package 为 `com.exercitare`；Desktop 首次启动会将旧 `~/.mathmistakes` 数据目录复制到 `~/.exercitare`。
 
-新增 `ZhiyueTheme.kt`、`ZhiyueShell.kt`、`ZhiyueHome.kt`、`ZhiyueTutor.kt`。现有错题、复习、练习、知识图谱、笔记、学习计划、统计、竞赛、班级、家庭、设置与导出页面继续复用。AI 首页提问只预填，仍需选择来源、预览完整外发载荷并明确确认；模型与隐私页展示实际边界，不提供虚构模型配置。
+新增 `ExercitareTheme.kt`、`ExercitareShell.kt`、`ExercitareHome.kt`、`ExercitareTutor.kt`。现有错题、复习、练习、知识图谱、笔记、学习计划、统计、竞赛、班级、家庭、设置与导出页面继续复用。AI 首页提问只预填，仍需选择来源、预览完整外发载荷并明确确认；模型与隐私页展示实际边界，不提供虚构模型配置。
 
 资料库新增教材页，Android / Desktop 共用导入、检索、删除和持久化实现，支持 PDF、Markdown、TXT 与常见图片。
 Android 使用 PDFBox 与 ML Kit，Desktop 使用 PDFBox 及系统 `tesseract`（含 `chi_sim` 语言包）；

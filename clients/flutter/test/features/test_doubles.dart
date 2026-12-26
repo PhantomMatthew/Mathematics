@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:exercitare/features/zhiyue/zhiyue_shell_widgets.dart';
+import 'package:exercitare/features/exercitare/exercitare_shell_widgets.dart';
 import 'package:exercitare/core/upload/pending_upload_file_store.dart';
 import 'package:exercitare/core/upload/upload_queue.dart';
 import 'package:dio/dio.dart';
@@ -1039,7 +1039,7 @@ class AppWidgetHarness {
   int localChangeCalls = 0;
 }
 
-Future<void> openZhiyueSection(WidgetTester tester, String section) async {
+Future<void> openExercitareSection(WidgetTester tester, String section) async {
   const primaryLabels = {
     'home': '首页',
     'review': '复习',
@@ -1082,7 +1082,7 @@ Future<void> openZhiyueSection(WidgetTester tester, String section) async {
     200,
     scrollable: find
         .descendant(
-          of: find.byType(ZhiyueSidebar),
+          of: find.byType(ExercitareSidebar),
           matching: find.byType(Scrollable),
         )
         .first,

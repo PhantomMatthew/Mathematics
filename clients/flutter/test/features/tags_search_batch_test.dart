@@ -141,7 +141,7 @@ void main() {
     ]);
     await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
-    await openZhiyueSection(tester, 'practice');
+    await openExercitareSection(tester, 'practice');
     await tester.tap(find.byKey(const ValueKey('createPracticeButton')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('practiceMistake_a')), findsOneWidget);
@@ -465,7 +465,7 @@ void main() {
     );
     await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
-    await openZhiyueSection(tester, 'settings');
+    await openExercitareSection(tester, 'settings');
     await tester.tap(find.byKey(const ValueKey('manageDeadMutationsButton')));
     await tester.pumpAndSettle();
     expect(find.text('失败码：TAG_NAME_DUPLICATE'), findsOneWidget);

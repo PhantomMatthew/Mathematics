@@ -47,7 +47,7 @@ void main() {
     await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
 
-    await openZhiyueSection(tester, 'stats');
+    await openExercitareSection(tester, 'stats');
 
     expect(find.text('学习报告'), findsOneWidget);
     expect(find.text('一元二次方程'), findsOneWidget);
@@ -69,7 +69,7 @@ void main() {
     harness.api.statsOverviewError = StateError('offline');
     await tester.pumpWidget(ExercitareApp(repository: harness.repository));
     await tester.pumpAndSettle();
-    await openZhiyueSection(tester, 'stats');
+    await openExercitareSection(tester, 'stats');
 
     expect(find.byKey(const ValueKey('retryStatsButton')), findsOneWidget);
     harness.api.statsOverviewError = null;

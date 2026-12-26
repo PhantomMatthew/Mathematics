@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:exercitare/features/zhiyue/zhiyue_shell_widgets.dart';
+import 'package:exercitare/features/exercitare/exercitare_shell_widgets.dart';
 import 'package:exercitare/app.dart';
 import 'package:exercitare/core/models/catalog.dart';
 import 'package:exercitare/core/models/mistake.dart';
@@ -121,11 +121,11 @@ void main() {
     final harness = AppWidgetHarness();
     await _pumpApp(tester, harness.repository);
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(ZhiyueSidebar), findsNothing);
+    expect(find.byType(ExercitareSidebar), findsNothing);
 
     tester.view.physicalSize = const Size(1100, 900);
     await tester.pump();
-    expect(find.byType(ZhiyueSidebar), findsOneWidget);
+    expect(find.byType(ExercitareSidebar), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
 

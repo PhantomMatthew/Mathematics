@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 import 'package:exercitare/features/export/pdf_preview_services.dart';
 import 'package:exercitare/features/notebook/notebook_workspace.dart';
-import 'package:exercitare/features/zhiyue/zhiyue_theme.dart';
+import 'package:exercitare/features/exercitare/exercitare_theme.dart';
 import 'package:exercitare/shared/app_controller.dart';
 
 import 'textbook_library.dart';
 
-class ZhiyueLibraryPage extends StatelessWidget {
-  const ZhiyueLibraryPage({super.key, this.store, this.onAskTutor});
+class ExercitareLibraryPage extends StatelessWidget {
+  const ExercitareLibraryPage({super.key, this.store, this.onAskTutor});
 
   final TextbookLibraryStore? store;
   final ValueChanged<String>? onAskTutor;
@@ -291,7 +291,7 @@ class _TextbookLibraryPageState extends State<TextbookLibraryPage> {
       itemBuilder: (context, index) {
         final item = store.items[index];
         return Card(
-          color: _selected?.id == item.id ? ZhiyueColors.blueSoft : null,
+          color: _selected?.id == item.id ? ExercitareColors.blueSoft : null,
           child: ListTile(
             key: ValueKey('textbook_${item.id}'),
             leading: Icon(_icon(item.kind)),

@@ -3,9 +3,9 @@ import SwiftUI
 
 /// macOS 平台入口（双 target 之一：ExercitareMac）。
 ///
-/// 主窗口是「学而时习」界面（SharedApp/Zhiyue/ 目录）：悬浮侧栏 + 学习首页/复习/错题/AI 导师/资料库等全部页面。
-/// 默认连接本机后端（AppEnvironment.live：登录、错题、复习、标签、知识图谱、拍照录入都是真实数据，见 ZYLive.swift）；
-/// 启动参数加 `-ZYDemo`（或测试环境变量 `ZY_DEMO=1`）则完全使用演示数据。AI 导师、资料库、学习计划、竞赛、班级与家庭、模型设置目前仍是演示数据。
+/// 主窗口是「Exercitare」界面（SharedApp/Exercitare/ 目录）：悬浮侧栏 + 学习首页/复习/错题/AI 导师/资料库等全部页面。
+/// 默认连接本机后端（AppEnvironment.live：登录、错题、复习、标签、知识图谱、拍照录入都是真实数据，见 ExercitareLive.swift）；
+/// 启动参数加 `-ExercitareDemo`（或测试环境变量 `EXERCITARE_DEMO=1`）则完全使用演示数据。AI 导师、资料库、学习计划、竞赛、班级与家庭、模型设置目前仍是演示数据。
 ///
 /// 桌面独有交互（§4.4，实现见 MacDesktopInteraction.swift）：
 /// - 菜单命令与快捷键：⌘1…9 切页、⌘N 快速录入、⌘K 搜索、⌘R 立即同步、⌘0 打开主窗口
@@ -16,10 +16,10 @@ import SwiftUI
 @main
 struct ExercitareMac: App {
     private static var isDemo: Bool {
-        ProcessInfo.processInfo.arguments.contains("-ZYDemo") || ProcessInfo.processInfo.environment["ZY_DEMO"] == "1"
+        ProcessInfo.processInfo.arguments.contains("-ExercitareDemo") || ProcessInfo.processInfo.environment["EXERCITARE_DEMO"] == "1"
     }
 
-    @StateObject private var store = ZYStore(env: isDemo ? nil : AppEnvironment.live(), libraryStorageURL: ZYLibraryPersistence.defaultURL)
+    @StateObject private var store = ExercitareStore(env: isDemo ? nil : AppEnvironment.live(), libraryStorageURL: ExercitareLibraryPersistence.defaultURL)
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
     @Environment(\.openWindow) private var openWindow
     /// 全局快捷键监听器（首次主窗口出现时启动，App 生命周期内常驻）
@@ -27,7 +27,7 @@ struct ExercitareMac: App {
 
     var body: some Scene {
         WindowGroup(id: "main") {
-            ZYRootView()
+            ExercitareRootView()
                 .environmentObject(store)
                 .onAppear { startGlobalHotKey() }
                 .task { await store.bootstrapLive() }
@@ -41,7 +41,7 @@ struct ExercitareMac: App {
         // 错题详情独立窗口：按 mistake id 开窗
         WindowGroup("错题详情", id: "mistake-detail", for: String.self) { $mistakeID in
             if let mistakeID {
-                ZYMistakeWindow(mistakeID: mistakeID)
+                ExercitareMistakeWindow(mistakeID: mistakeID)
                     .environmentObject(store)
             }
         }
@@ -49,7 +49,7 @@ struct ExercitareMac: App {
         .defaultSize(width: 760, height: 680)
 
         // 菜单栏常驻（macOS 13+）：待复习数 + 快速操作 + 退出
-        MenuBarExtra("学而时习", systemImage: "book.closed") {
+        MenuBarExtra("Exercitare", systemImage: "book.closed") {
             MacMenuBarContent(store: store)
         }
     }

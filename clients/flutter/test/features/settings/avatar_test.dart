@@ -138,10 +138,13 @@ void main() {
     final capture = FakeImageCaptureService()
       ..results.addAll([testCapturedImage(), testCapturedImage()]);
     await tester.pumpWidget(
-      ExercitareApp(repository: harness.repository, imageCaptureService: capture),
+      ExercitareApp(
+        repository: harness.repository,
+        imageCaptureService: capture,
+      ),
     );
     await tester.pumpAndSettle();
-    await openZhiyueSection(tester, 'settings');
+    await openExercitareSection(tester, 'settings');
     await tester.tap(find.byKey(const ValueKey('profileTile')));
     await tester.pumpAndSettle();
 

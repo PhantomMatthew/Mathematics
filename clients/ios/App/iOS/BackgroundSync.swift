@@ -3,7 +3,7 @@ import BackgroundTasks
 import Foundation
 import ExercitareClientCore
 
-private struct ZYBackgroundRefreshBox: @unchecked Sendable {
+private struct ExercitareBackgroundRefreshBox: @unchecked Sendable {
     let task: BGAppRefreshTask
 }
 
@@ -20,7 +20,7 @@ enum BackgroundSync {
             using: .main
         ) { task in
             guard let refreshTask = task as? BGAppRefreshTask else { return }
-            handle(refreshTask: ZYBackgroundRefreshBox(task: refreshTask), scheduler: scheduler)
+            handle(refreshTask: ExercitareBackgroundRefreshBox(task: refreshTask), scheduler: scheduler)
         }
         scheduleNext()
     }
@@ -32,7 +32,7 @@ enum BackgroundSync {
         try? BGTaskScheduler.shared.submit(request)
     }
 
-    private static func handle(refreshTask: ZYBackgroundRefreshBox, scheduler: SyncScheduler) {
+    private static func handle(refreshTask: ExercitareBackgroundRefreshBox, scheduler: SyncScheduler) {
         scheduleNext()
         let syncTask = Task { @MainActor in
             await scheduler.syncNow()

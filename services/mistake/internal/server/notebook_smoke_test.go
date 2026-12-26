@@ -285,11 +285,17 @@ func TestNotebookBackupStudyCatalogMappingOnceSmoke(t *testing.T) {
 	uid := smokeUser(t, pool)
 	s := server.NewMistakeServer(pool)
 	var subject int16
-	var subjectName, kpName, kpCode string
+	subjectName := "backup-" + uid.String()[:8]
+	kpName := "Backup catalog knowledge"
+	kpCode := "backup-" + uid.String()
+	if err := pool.QueryRow(ctx, `INSERT INTO subjects(id,name)
+		SELECT n::smallint,$1 FROM generate_series(32001,32767) n
+		WHERE NOT EXISTS(SELECT 1 FROM subjects WHERE id=n) ORDER BY n LIMIT 1 RETURNING id`, subjectName).Scan(&subject); err != nil {
+		t.Fatal(err)
+	}
 	var kp int64
-	if err := pool.QueryRow(ctx, `SELECT s.id,s.name,k.id,k.name,coalesce(k.code,'')
-			FROM subjects s JOIN knowledge_points k ON k.subject_id=s.id ORDER BY k.id LIMIT 1`).
-		Scan(&subject, &subjectName, &kp, &kpName, &kpCode); err != nil {
+	if err := pool.QueryRow(ctx, `INSERT INTO knowledge_points(subject_id,name,level,code)
+		VALUES($1,$2,3,$3) RETURNING id`, subject, kpName, kpCode).Scan(&kp); err != nil {
 		t.Fatal(err)
 	}
 	const oldSubject = 32000

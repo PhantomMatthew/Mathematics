@@ -287,7 +287,7 @@ go test ./services/<service>/...        # 变更服务的定向回归
 - `SMOKE_REDIS_ADDR`：Redis 延迟队列/提醒冒烟。
 - `SMOKE_KAFKA_BROKERS`：Kafka、事件和 outbox 冒烟，通常还需数据库 DSN。
 
-本地共享 PG 容器为 `mistake-pg`（localhost:55432）。建独立测试库、应用迁移及身份注入方法见根 `README.md` 的“测试说明”。多个包临时共用同一冒烟库时使用 `-p 1`，避免夹具互相清理。CI 对 practice 的 PostgreSQL 测试也使用 `go test ./services/practice/... -p 1 -count=1`。
+本地共享 PG 容器为 `mistake-pg`（localhost:55432）。建独立测试库、应用迁移及身份注入方法见根 `README.md` 的“测试说明”。多个包临时共用同一冒烟库时使用 `-p 1`，避免夹具互相清理。CI 的 PostgreSQL 测试按 practice、mistake、review、outbox/syncguard 分为独立空库任务，均使用 `go test <packages> -p 1 -count=1`。
 
 涉及完整跨服务链路时，优先运行 `make devstack-up && make devstack-e2e`。内容发布正向分支要求启动前配置专用 `DEVSTACK_CONTENT_REVIEWER_ID` 和 `KNOWLEDGE_CONTENT_REVIEWER_IDS`；人工案件正向分支还需 `FAMILY_CASE_OPERATOR_IDS`。未配置时脚本会明确跳过对应分支，不能将其记作已验证。
 
@@ -306,11 +306,12 @@ make flutter-smoke
 `.github/workflows/ci.yml` 在 main push 和 PR 上运行：
 
 1. Go build、vet、gofmt 检查和 `go test ./...`。
-2. 带真实 pgvector/PostgreSQL 的 practice 数据库测试。
-3. `seedctl validate ./seed`。
-4. Flutter analyze 和 test。
-5. macOS 上的 SwiftPM test。
-6. Ubuntu/JDK 17 上的 Android `:shared:jvmTest`。
+2. 带真实 pgvector/PostgreSQL 的 practice、mistake、review、outbox 和 syncguard 数据库测试。
+3. 真实 Redis 的 delayqueue 和通知提醒测试，以及真实 Kafka + PostgreSQL 的 eventbus、outbox、practice worker 和 export 事件链路测试。
+4. `seedctl validate ./seed`。
+5. Flutter analyze 和 test。
+6. macOS 上的 SwiftPM test。
+7. Ubuntu/JDK 17 上的 Android `:shared:jvmTest`。
 
 CI 不运行 devstack e2e、App UI/真机测试、桌面安装包构建或部署。修改这些范围时须补充前述本地命令和对应平台验证。
 

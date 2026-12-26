@@ -355,13 +355,18 @@ func TestLearningClassAssignmentGuardsSmoke(t *testing.T) {
 	f := newCoordinationFixture(t)
 	ctx := f.ctx(f.owner)
 	var kp int64
-	if err := f.pool.QueryRow(context.Background(), `SELECT id FROM knowledge_points WHERE NOT deprecated ORDER BY id LIMIT 1`).Scan(&kp); err != nil {
+	if err := f.pool.QueryRow(context.Background(), `INSERT INTO knowledge_points(subject_id,name,level,code)
+		VALUES($1,'Class assignment knowledge',3,$2) RETURNING id`, f.subject, "class-"+f.owner.String()).Scan(&kp); err != nil {
 		t.Fatal(err)
 	}
 	set, assignment := uuid.New(), uuid.New()
 	f.exec(`INSERT INTO practice_sets(id,user_id,title,source,status,total_count,subject_id) VALUES($1,$2,'Class practice','KP','READY',2,$3)`, set, f.owner, f.subject)
 	f.exec(`INSERT INTO assignments(id,class_id,org_id,title,kp_id,created_by,due_at) VALUES($1,$2,$3,'Future real assignment',$4,$5,now()+interval '10 days')`, assignment, f.class, f.org, kp, f.teacher)
 	f.exec(`INSERT INTO assignment_students(assignment_id,user_id,practice_set_id,status) VALUES($1,$2,$3,'ASSIGNED')`, assignment, f.owner, set)
+	t.Cleanup(func() {
+		f.exec(`DELETE FROM assignments WHERE id=$1`, assignment)
+		f.exec(`DELETE FROM knowledge_points WHERE id=$1`, kp)
+	})
 	dailyInput := map[string]any{"date": time.Now().UTC().Format("2006-01-02"), "time_zone": "UTC", "minutes": 240}
 	count := func() int {
 		daily := f.must(ctx, "learning.daily.get", dailyInput)

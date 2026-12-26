@@ -32,7 +32,7 @@ func TestRetentionSmoke(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer pool.Close()
+	t.Cleanup(pool.Close)
 	exec := func(sql string, args ...any) {
 		t.Helper()
 		if _, err := pool.Exec(ctx, sql, args...); err != nil {
@@ -43,8 +43,43 @@ func TestRetentionSmoke(t *testing.T) {
 	if err := pool.QueryRow(ctx, `SELECT min_cursor FROM sync_retention WHERE scope='user_data'`).Scan(&oldFloor); err != nil {
 		t.Fatal(err)
 	}
-	defer pool.Exec(ctx, `UPDATE sync_retention SET min_cursor=$1 WHERE scope='user_data'`, oldFloor)
-	defer pool.Exec(ctx, `DELETE FROM sync_retention_checkpoints WHERE scope='user_data'`)
+	type checkpoint struct {
+		headSeq    int64
+		recordedAt time.Time
+	}
+	var checkpoints []checkpoint
+	rows, err := pool.Query(ctx, `SELECT head_seq,recorded_at FROM sync_retention_checkpoints WHERE scope='user_data'`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var cp checkpoint
+		if err := rows.Scan(&cp.headSeq, &cp.recordedAt); err != nil {
+			rows.Close()
+			t.Fatal(err)
+		}
+		checkpoints = append(checkpoints, cp)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		t.Fatal(err)
+	}
+	rows.Close()
+	t.Cleanup(func() {
+		if _, err := pool.Exec(ctx, `DELETE FROM sync_retention_checkpoints WHERE scope='user_data'`); err != nil {
+			t.Error(err)
+		}
+		for _, cp := range checkpoints {
+			if _, err := pool.Exec(ctx, `INSERT INTO sync_retention_checkpoints(scope,head_seq,recorded_at)
+				VALUES('user_data',$1,$2)`, cp.headSeq, cp.recordedAt); err != nil {
+				t.Error(err)
+			}
+		}
+		if _, err := pool.Exec(ctx, `UPDATE sync_retention SET min_cursor=$1 WHERE scope='user_data'`, oldFloor); err != nil {
+			t.Error(err)
+		}
+	})
+	exec(`DELETE FROM sync_retention_checkpoints WHERE scope='user_data'`)
 
 	uid := uuid.New()
 	exec(`INSERT INTO users (id, phone) VALUES ($1, $2)`, uid, "8"+uid.String()[:10])
@@ -87,15 +122,26 @@ func TestRetentionSmoke(t *testing.T) {
 		t.Fatal("tombstone purged before any checkpoint aged past retention")
 	}
 
-	// 空闲但已排空的客户端：cursor 被推进到 head，之后不会被边界误判过期
+	// 空闲但已排空的客户端：cursor 被推进到 head，之后不会被边界误判过期。
+	// 共享库可能已有超过一页的历史，必须拉到末页而不是假设第一页即排空。
 	srv := server.NewMistakeServer(pool)
 	sctx := auth.ContextWithClaims(ctx, &auth.Claims{UserID: uid})
-	pull, err := srv.SyncPull(sctx, &mistakev1.SyncPullRequest{Cursor: 0, Limit: 500})
-	if err != nil || pull.HasMore {
-		t.Fatalf("pull: %v hasMore=%v", err, pull.GetHasMore())
+	var drainedCursor int64
+	for page := 0; ; page++ {
+		if page >= 100 {
+			t.Fatal("pull did not drain after 100 pages")
+		}
+		pull, err := srv.SyncPull(sctx, &mistakev1.SyncPullRequest{Cursor: drainedCursor, Limit: 500})
+		if err != nil {
+			t.Fatalf("pull page %d: %v", page, err)
+		}
+		drainedCursor = pull.NextCursor
+		if !pull.HasMore {
+			break
+		}
 	}
-	if pull.NextCursor < tombSeq {
-		t.Fatalf("drained pull cursor %d must reach head >= %d", pull.NextCursor, tombSeq)
+	if drainedCursor < tombSeq {
+		t.Fatalf("drained pull cursor %d must reach head >= %d", drainedCursor, tombSeq)
 	}
 
 	res, err = syncretention.RunOnce(ctx, pool, cfg, time.Now())
@@ -122,7 +168,7 @@ func TestRetentionSmoke(t *testing.T) {
 	}
 
 	// 已在边界之上的客户端继续正常拉取；边界之下才 410
-	if _, err := srv.SyncPull(sctx, &mistakev1.SyncPullRequest{Cursor: pull.NextCursor, Limit: 500}); err != nil {
+	if _, err := srv.SyncPull(sctx, &mistakev1.SyncPullRequest{Cursor: drainedCursor, Limit: 500}); err != nil {
 		t.Fatalf("up-to-date client got %v", err)
 	}
 	if res.Floor > 1 {

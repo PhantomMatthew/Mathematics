@@ -114,12 +114,12 @@ func TestWorkerTriggeredByGenerationRequested(t *testing.T) {
 		uid).Scan(&setID); err != nil {
 		t.Fatalf("insert set: %v", err)
 	}
-	// 任务 id 取极小 uuid：共享库有历史遗留 PENDING 任务，
-	// ClaimGenerationTask 按 id 升序认领，保证本任务被首个 tick 认领
+	// 共享库有历史遗留 PENDING 任务；认领按 created_at, id 排序，
+	// 固定最早创建时间保证本任务被首个 tick 认领。
 	taskID := uuid.MustParse("00000000-0000-4000-8000-" + strings.ReplaceAll(uuid.NewString(), "-", "")[:12])
 	if _, err := pool.Exec(ctx,
-		`INSERT INTO generation_tasks (id, user_id, mistake_id, gen_type, count, template_id, template_ver, practice_set_id)
-		 VALUES ($1, $2, $3, 'VARIANT', 1, 'math_variant', 1, $4)`,
+		`INSERT INTO generation_tasks (id, user_id, mistake_id, gen_type, count, template_id, template_ver, practice_set_id, created_at)
+		 VALUES ($1, $2, $3, 'VARIANT', 1, 'math_variant', 1, $4, '2000-01-01T00:00:00Z')`,
 		taskID, uid, mistakeID, setID); err != nil {
 		t.Fatalf("insert task: %v", err)
 	}

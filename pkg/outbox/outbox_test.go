@@ -27,6 +27,20 @@ func (c *capturePublisher) Publish(_ context.Context, topic, _ string, e eventbu
 	return nil
 }
 
+func drainOutbox(t *testing.T, pool *pgxpool.Pool) {
+	t.Helper()
+	for i := 0; i < 100; i++ {
+		n, err := NewRelay(pool, &capturePublisher{}).flushOnce(context.Background())
+		if err != nil {
+			t.Fatalf("drain outbox: %v", err)
+		}
+		if n == 0 {
+			return
+		}
+	}
+	t.Fatal("outbox did not drain after 100 batches")
+}
+
 func TestRelayFlushSmoke(t *testing.T) {
 	dsn := os.Getenv("SMOKE_DATABASE_URL")
 	if dsn == "" {
@@ -38,6 +52,7 @@ func TestRelayFlushSmoke(t *testing.T) {
 		t.Fatalf("connect: %v", err)
 	}
 	defer pool.Close()
+	drainOutbox(t, pool)
 
 	// 业务侧：同事务写 outbox
 	pub := NewPublisher()
@@ -125,6 +140,7 @@ func TestRelayFlushFailurePathSmoke(t *testing.T) {
 		t.Fatalf("connect: %v", err)
 	}
 	defer pool.Close()
+	drainOutbox(t, pool)
 
 	pub := NewPublisher()
 	// 关键次序：先落待失败事件，再落正常事件（失败者在 batch 前部）
@@ -179,6 +195,7 @@ func TestRelayMultiInstanceSmoke(t *testing.T) {
 		t.Fatalf("connect: %v", err)
 	}
 	defer pool.Close()
+	drainOutbox(t, pool)
 
 	pub := NewPublisher()
 	marker := "multi-" + uuid.New().String()[:8]
@@ -274,6 +291,7 @@ func TestRelayPoisonMessageSmoke(t *testing.T) {
 		t.Fatalf("connect: %v", err)
 	}
 	defer pool.Close()
+	drainOutbox(t, pool)
 
 	pub := NewPublisher()
 	poison, _ := eventbus.NewEvent(eventbus.TopicMistakeCreated, map[string]string{"case": "poison"})
@@ -329,6 +347,7 @@ func TestRelayDeadLetterSmoke(t *testing.T) {
 		t.Fatalf("connect: %v", err)
 	}
 	defer pool.Close()
+	drainOutbox(t, pool)
 
 	pub := NewPublisher()
 	e, _ := eventbus.NewEvent(eventbus.TopicMistakeCreated, map[string]string{"case": "dead-letter"})

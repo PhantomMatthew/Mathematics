@@ -172,6 +172,7 @@ func (s *MistakeServer) Notebook(ctx context.Context, req *mistakev1.NotebookReq
 	switch req.Operation {
 	case "learning.tutor.create", "learning.tutor.list", "learning.tutor.get", "learning.tutor.delete", "learning.tutor.delete-all",
 		"learning.tutor.preview", "learning.tutor.send", "learning.tutor.feedback",
+		"learning.tutor.models", "learning.tutor.select-model",
 		"learning.assessment.create", "learning.assessment.list", "learning.assessment.get", "learning.assessment.delete", "learning.assessment.delete-all",
 		"learning.assessment.preview", "learning.assessment.transcription", "learning.assessment.rubric", "learning.assessment.grade",
 		"learning.assessment.feedback", "learning.assessment.finalize":

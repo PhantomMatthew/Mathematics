@@ -91,7 +91,9 @@ struct ZYTutorModelPicker: View {
                 if s.isLive {
                     Picker(selection: Binding(get: { session.routeID }, set: { s.selectTutorModel($0, sessionID: session.id) })) {
                         if s.tutorModelOptions.isEmpty {
-                            Text(verbatim: "正在加载…").tag("")
+                            Text(verbatim: s.tutorModelLoadFailed ? "加载失败" : "正在加载…").tag(session.routeID)
+                        } else if !s.tutorModelOptions.contains(where: { $0.id == session.routeID }) {
+                            Text(verbatim: "所选模型已下线，请重新选择").tag(session.routeID)
                         }
                         ForEach(s.tutorModelOptions) { option in
                             Text(verbatim: option.label).tag(option.id)
@@ -103,6 +105,11 @@ struct ZYTutorModelPicker: View {
                     .disabled(session.busy || s.tutorModelOptions.isEmpty)
                     .accessibilityLabel("导师模型")
                     .task { await s.liveLoadTutorModels() }
+                    if s.tutorModelLoadFailed, s.tutorModelOptions.isEmpty {
+                        Button { Task { await s.liveLoadTutorModels() } } label: { Text(verbatim: "重试") }
+                            .buttonStyle(.plain).foregroundStyle(ZY.blueDark)
+                            .accessibilityLabel("重新加载导师模型")
+                    }
                 } else {
                     Button { s.go(.models) } label: {
                         Text(verbatim: s.route(.tutor).label).lineLimit(1)

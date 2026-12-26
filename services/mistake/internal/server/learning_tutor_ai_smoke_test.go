@@ -118,7 +118,7 @@ func TestLearningAITutorConsentPreviewAndStableRequestSmoke(t *testing.T) {
 	if call.TaskType != llmgatewayv1.TaskType_LEARNING_TUTOR ||
 		call.Metadata["purpose"] != "learning_tutor_v1" || call.Metadata["purpose_version"] != "1" ||
 		call.Metadata["user_id"] != f.owner.String() || call.Metadata["request_id"] != req["request_id"] ||
-		call.ResponseJsonSchema == "" || client.timeout <= 0 || client.timeout > 25*time.Second {
+		call.ResponseJsonSchema == "" || client.timeout <= 0 || client.timeout > 90*time.Second {
 		t.Fatalf("invalid actual model call contract: %+v, timeout=%v", call, client.timeout)
 	}
 	previewMessages := preview["messages"].([]any)

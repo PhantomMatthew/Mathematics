@@ -15,6 +15,21 @@ import kotlinx.serialization.json.*
 internal fun tutorPreviewMatches(preview: JsonObject, routeID: String, previewRouteID: String?, reveal: Boolean, previewReveal: Boolean): Boolean =
     previewRouteID == routeID && previewReveal == reveal && preview["route_id"].familyText() == routeID
 
+internal class TutorRouteUnavailable : Exception("所选模型已下线，请重新选择导师模型")
+
+internal fun requireTutorRoute(options: List<JsonObject>, routeID: String) {
+    if (routeID.isNotEmpty() && options.none { it["route_id"].familyText() == routeID }) throw TutorRouteUnavailable()
+}
+
+internal fun tutorRouteLabel(options: List<JsonObject>, routeID: String): String =
+    options.firstOrNull { it["route_id"].familyText() == routeID }?.get("label").familyText().ifEmpty {
+        when {
+            routeID.isEmpty() -> "跟随系统设置"
+            options.isEmpty() -> "已保存的模型（加载模型列表后显示名称）"
+            else -> "所选模型已下线，请重新选择"
+        }
+    }
+
 @Composable
 fun AssistedLearningWorkspace(state: AppState, identity: String, store: LearningStore, mistakeId: String?, onBack: () -> Unit,
     onAssisted:(String,String)->Unit={_,_->}, initialQuestion: String = "") {
@@ -76,7 +91,8 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, store: Learning
         if (busy) return
         busy = true; error = ""
         scope.launch {
-            try { action() } catch (_: Exception) { error = "请求未完成。请刷新后手动重试；不会自动发送或保存敏感内容。" }
+            try { action() } catch (e: TutorRouteUnavailable) { error = e.message.orEmpty() }
+            catch (_: Exception) { error = "请求未完成。请刷新后手动重试；不会自动发送或保存敏感内容。" }
             finally { busy = false }
         }
     }
@@ -85,6 +101,15 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, store: Learning
         if (text("question_id").isNotEmpty()) put("question_id",text("question_id"))
     }
     fun tutorPath(suffix: String = "") = "/learning/tutor/sessions/${tutor?.get("id").familyText()}$suffix"
+    suspend fun loadTutorModels() {
+        modelOptions = request("/learning/tutor/models")["items"].familyRows()
+        if (tutor == null) routeID = lastRouteID
+    }
+    // 保存过的模型可能已从服务端移除，使用前重新核对，不擅自换成别的模型
+    suspend fun ensureTutorRoute(id: String) {
+        if (id.isEmpty()) return
+        loadTutorModels(); requireTutorRoute(modelOptions, id)
+    }
     fun assessmentPath(suffix: String = "") = "/learning/assessments/${assessment?.get("id").familyText()}$suffix"
     @Composable fun Input(key: String, label: String) {
         OutlinedTextField(text(key), {
@@ -152,10 +177,9 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, store: Learning
         }
         Json(JsonArray(sources))
         Action("清空所选来源") { sources.clear();resetPreview() }
-        Action("加载 / 刷新导师模型") {
-            modelOptions=request("/learning/tutor/models")["items"].familyRows()
-            if(tutor==null)routeID=lastRouteID
-        }
+        Action("加载 / 刷新导师模型") { loadTutorModels() }
+        if (modelOptions.isNotEmpty() && modelOptions.none { it["route_id"].familyText()==routeID })
+            Text(tutorRouteLabel(modelOptions,routeID),color=MaterialTheme.colorScheme.error)
         modelOptions.forEach { option ->
             val id=option["route_id"].familyText()
             FilterChip(routeID==id,{
@@ -169,6 +193,7 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, store: Learning
         }
         Action("创建本人引导对话") {
             check(optIn && sources.isNotEmpty())
+            ensureTutorRoute(lastRouteID)
             val key="create_tutor:${JsonArray(sources)}"
             tutor=request("/learning/tutor/sessions","POST",buildJsonObject {
                 put("id",stableId(key));put("sources",JsonArray(sources));put("opt_in",true);put("route_id",lastRouteID)
@@ -182,7 +207,7 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, store: Learning
         }
         tutor?.let { value ->
             Text("AI 辅助回答、引用与不确定性：请核对来源，不计认证掌握")
-            Text("当前路由：${modelOptions.firstOrNull{it["route_id"].familyText()==routeID}?.get("label").familyText().ifEmpty{"跟随系统设置"}}；回答中的 provenance 展示实际模型")
+            Text("当前路由：${tutorRouteLabel(modelOptions,routeID)}；回答中的 provenance 展示实际模型")
             Json(value)
             val speechSources=value["messages"].familyRows().filter { it["role"]==JsonPrimitive("assistant") }
                 .mapIndexedNotNull { index,message -> (message["text"] as? JsonPrimitive)?.contentOrNull?.let { "对话 $index" to it } }.toMap()
@@ -191,6 +216,7 @@ fun AssistedLearningWorkspace(state: AppState, identity: String, store: Learning
             Row { Checkbox(reveal,{reveal=it;resetPreview()});Text("本轮明确请求揭示答案（默认只引导）") }
             Action("预览本轮完整外发载荷") {
                 check(optIn) {"先由本人明确选择使用 AI 引导"}
+                ensureTutorRoute(routeID)
                 preview=request(tutorPath("/preview"),"POST",buildJsonObject {
                     put("message",text("message"));put("reveal_answer",reveal)
                 });previewKind="tutor";previewRouteID=routeID;previewReveal=reveal;external=false

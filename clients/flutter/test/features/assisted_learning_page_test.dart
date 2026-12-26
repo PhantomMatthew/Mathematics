@@ -239,4 +239,80 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets('保存的模型已下线时提示重新选择且不创建对话', (tester) async {
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final directory = Directory.systemTemp.createTempSync('tutor-removed-test');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final store = (await tester.runAsync(() async {
+      final value = await LearningStore.open('api|alice', directory: directory);
+      await value.saveTutorRouteID('removed');
+      return value;
+    }))!;
+    final calls = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AssistedLearningPage(
+          store: store,
+          sameAccount: () async => true,
+          send: (path, {required method, body}) async {
+            calls.add('$method $path');
+            if (path == '/learning/tutor/models') {
+              return {
+                'items': [
+                  {
+                    'route_id': '',
+                    'label': '跟随系统设置',
+                    'provider': 'kimi',
+                    'model': 'k3',
+                  },
+                ],
+              };
+            }
+            return {
+              'content': {'stem_text': '题干'},
+            };
+          },
+        ),
+      ),
+    );
+    Future<void> tapButton(String label) async {
+      final target = find.widgetWithText(OutlinedButton, label);
+      await tester.scrollUntilVisible(
+        target,
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.enterText(
+      find.widgetWithText(TextField, '本人授权来源 UUID（评估仅当前本人错题）'),
+      '22222222-2222-4222-8222-222222222222',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, '明确选取的授权原文（最多4000字）'),
+      '题干',
+    );
+    await tester.ensureVisible(find.byType(CheckboxListTile).first);
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.pumpAndSettle();
+    await tapButton('在线读取并检查所选来源');
+    await tapButton('加入对话来源（最多4个 / 共8000字）');
+    await tapButton('创建本人引导对话');
+
+    expect(calls, contains('GET /learning/tutor/models'));
+    expect(calls, isNot(contains('POST /learning/tutor/sessions')));
+    expect(find.text('所选模型已下线，请重新选择'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('所选模型已下线，请重新选择导师模型'),
+      -240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(store.tutorRouteID, 'removed');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

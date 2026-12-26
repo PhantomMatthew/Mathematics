@@ -6,6 +6,10 @@ import 'package:uuid/uuid.dart';
 import 'learning_store.dart';
 import 'material_speech.dart';
 
+class _TutorRouteUnavailable implements Exception {
+  const _TutorRouteUnavailable();
+}
+
 /// Online owner-only workspace. Sensitive prompts never enter drafts/outbox.
 class AssistedLearningPage extends StatefulWidget {
   const AssistedLearningPage({
@@ -174,6 +178,8 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
     });
     try {
       await action();
+    } on _TutorRouteUnavailable {
+      error = '所选模型已下线，请重新选择导师模型';
     } catch (_) {
       error = '请求未完成。请刷新后手动重试；不会自动发送或保存敏感内容。';
     }
@@ -215,6 +221,35 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
   };
   String tutorPath([String suffix = '']) =>
       '/learning/tutor/sessions/${Uri.encodeComponent('${tutor['id']}')}$suffix';
+  bool get routeAvailable =>
+      modelOptions.any((item) => item['route_id'] == routeID);
+  String get routeLabel {
+    for (final item in modelOptions) {
+      if (item['route_id'] == routeID) return '${item['label']}';
+    }
+    if (routeID.isEmpty) return '跟随系统设置';
+    return modelOptions.isEmpty ? '已保存的模型（加载模型列表后显示名称）' : '所选模型已下线，请重新选择';
+  }
+
+  Future<void> loadTutorModels() async {
+    final response = await request('/learning/tutor/models');
+    modelOptions = (response['items'] as List? ?? [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
+    if (tutor.isEmpty) routeID = lastRouteID;
+  }
+
+  /// A saved route may have been removed on the server. Recheck before use and
+  /// let the learner choose again instead of silently switching models.
+  Future<void> ensureTutorRoute(String id) async {
+    if (id.isEmpty) return;
+    await loadTutorModels();
+    if (!modelOptions.any((item) => item['route_id'] == id)) {
+      throw const _TutorRouteUnavailable();
+    }
+  }
+
   Future<void> selectTutorModel(String value) async {
     if (tutor.isNotEmpty) {
       tutor = await request(
@@ -369,21 +404,12 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
             external = false;
           }),
         ],
-        button('加载 / 刷新导师模型', () async {
-          final response = await request('/learning/tutor/models');
-          modelOptions = (response['items'] as List? ?? [])
-              .whereType<Map>()
-              .map((item) => Map<String, dynamic>.from(item))
-              .toList();
-          if (tutor.isEmpty) routeID = lastRouteID;
-        }),
+        button('加载 / 刷新导师模型', loadTutorModels),
         if (modelOptions.isNotEmpty)
           DropdownButton<String>(
             key: const ValueKey('tutorModelSelector'),
-            value: modelOptions.any((item) => item['route_id'] == routeID)
-                ? routeID
-                : null,
-            hint: const Text('当前模型路由不可用，请重新选择'),
+            value: routeAvailable ? routeID : null,
+            hint: const Text('所选模型已下线，请重新选择'),
             isExpanded: true,
             items: modelOptions
                 .map(
@@ -404,6 +430,7 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
           ),
         button('创建本人引导对话', () async {
           if (!optIn || sources.isEmpty) throw StateError('须本人明确选择与添加来源');
+          await ensureTutorRoute(lastRouteID);
           final key = 'tutor:${jsonEncode(sources)}';
           tutor = await request(
             '/learning/tutor/sessions',
@@ -435,9 +462,7 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
             }),
         if (tutor.isNotEmpty) ...[
           Text('本人对话 ${tutor['id']} · AI 辅助，不计认证掌握'),
-          Text(
-            '当前路由：${modelOptions.where((item) => item['route_id'] == routeID).map((item) => item['label']).firstOrNull ?? '跟随系统设置'}；消息 provenance 展示实际模型',
-          ),
+          Text('当前路由：$routeLabel；消息 provenance 展示实际模型'),
           for (final message
               in (tutor['messages'] as List? ?? [])
                   .take(40)
@@ -471,6 +496,7 @@ class _AssistedLearningPageState extends State<AssistedLearningPage>
           ),
           button('预览本轮完整外发载荷', () async {
             if (!optIn) throw StateError('先由本人明确选择使用 AI 引导');
+            await ensureTutorRoute(routeID);
             preview = await request(
               tutorPath('/preview'),
               method: 'POST',

@@ -197,10 +197,7 @@ extension ZYStore {
         guard previous != routeID else { return }
         sessions[index].routeID = routeID
         if tutorPreviewSessionID == sid {
-            tutorPreview = nil
-            tutorPreviewSessionID = nil
-            tutorPreviewQuestion = ""
-            tutorPreviewRouteID = ""
+            clearTutorPreview()
         }
         if isLive, liveSessionIDs.contains(sid) {
             sessions[index].busy = true

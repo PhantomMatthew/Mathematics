@@ -231,6 +231,7 @@ extension ZYStore {
         }
         sessions = []
         assess = ZYAssessState()
+        resetLiveLearningState()
         user = ZYUser(name: "", grade: "", track: "", phone: "", book: "", avatar: 0, image: nil)
     }
 

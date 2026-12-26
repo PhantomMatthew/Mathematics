@@ -22,6 +22,11 @@ func (c *learningModelRPC) Chat(ctx context.Context, _ *llmgatewayv1.ChatRequest
 	return &llmgatewayv1.ChatResponse{Content: "{}"}, nil
 }
 
+func (c *learningModelRPC) ListRoutes(ctx context.Context, _ *llmgatewayv1.ListRoutesRequest, _ ...grpc.CallOption) (*llmgatewayv1.ListRoutesResponse, error) {
+	c.md, _ = metadata.FromOutgoingContext(ctx)
+	return &llmgatewayv1.ListRoutesResponse{}, nil
+}
+
 func TestLearningModelUsesOwnerScopedInternalCredentials(t *testing.T) {
 	manager := auth.NewManager(strings.Repeat("test-only-key-", 4), "mistake-app")
 	rpc := &learningModelRPC{}
@@ -29,15 +34,24 @@ func TestLearningModelUsesOwnerScopedInternalCredentials(t *testing.T) {
 	owner := uuid.New()
 	ctx := sessionTestContext(owner, uuid.New())
 	ctx = metadata.NewOutgoingContext(ctx, metadata.Pairs("authorization", "Bearer stale-access-token", "x-user-id", uuid.NewString()))
-	if _, err := client.Chat(ctx, &llmgatewayv1.ChatRequest{}); err != nil {
-		t.Fatal(err)
+	calls := map[string]func() error{
+		"Chat":       func() error { _, err := client.Chat(ctx, &llmgatewayv1.ChatRequest{}); return err },
+		"ListRoutes": func() error { _, err := client.ListRoutes(ctx, &llmgatewayv1.ListRoutesRequest{}); return err },
 	}
-	tokens := rpc.md.Get("authorization")
-	if len(tokens) != 1 || len(rpc.md.Get("x-user-id")) != 0 {
-		t.Fatal("end-user credentials were forwarded alongside internal authentication")
-	}
-	claims, err := manager.ParseServer(strings.TrimPrefix(tokens[0], "Bearer "))
-	if err != nil || claims.Type != auth.TokenInternal || claims.Aud != "llmgateway" || claims.UserID != owner {
-		t.Fatalf("model call lacks authorized owner/service scope: %v", err)
+	for name, call := range calls {
+		t.Run(name, func(t *testing.T) {
+			rpc.md = nil
+			if err := call(); err != nil {
+				t.Fatal(err)
+			}
+			tokens := rpc.md.Get("authorization")
+			if len(tokens) != 1 || len(rpc.md.Get("x-user-id")) != 0 {
+				t.Fatal("end-user credentials were forwarded alongside internal authentication")
+			}
+			claims, err := manager.ParseServer(strings.TrimPrefix(tokens[0], "Bearer "))
+			if err != nil || claims.Type != auth.TokenInternal || claims.Aud != "llmgateway" || claims.UserID != owner {
+				t.Fatalf("model call lacks authorized owner/service scope: %v", err)
+			}
+		})
 	}
 }

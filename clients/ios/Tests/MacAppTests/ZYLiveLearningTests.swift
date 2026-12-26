@@ -142,6 +142,132 @@ final class ZYLiveLearningTests: XCTestCase {
         XCTAssertEqual(update["route_id"], .string(""))
     }
 
+    private func sessionValue(_ sid: String, _ body: [String: JSONValue]?) -> JSONValue {
+        .object(["id": .string(sid), "sources": body?["sources"] ?? .array([]), "messages": .array([]),
+                 "route_id": body?["route_id"] ?? .string("")])
+    }
+
+    func testLogoutClearsTutorStateAndHistoryReloadsForNextAccount() async throws {
+        let (s, _) = try makeStore()
+        var account = "alice-session"
+        s.learningRequestOverride = { path, _, _ in
+            if path == "/learning/tutor/sessions" { return .object(["items": .array([.object(["id": .string(account)])])]) }
+            if path == "/learning/tutor/models" {
+                return .object(["items": .array([.object(["route_id": .string(""), "label": .string("默认")])])])
+            }
+            return self.sessionValue(account, nil)
+        }
+        await s.liveLoadTutorSessions()
+        await s.liveLoadTutorModels()
+        s.setTutorDraft("alice 的草稿", for: account)
+
+        s.liveLogout()
+        XCTAssertTrue(s.sessions.isEmpty)
+        XCTAssertTrue(s.tutorDrafts.isEmpty)
+        XCTAssertTrue(s.tutorModelOptions.isEmpty)
+
+        account = "bob-session"
+        await s.liveLoadTutorSessions()
+        XCTAssertEqual(s.sessions.map(\.id), ["bob-session"])
+    }
+
+    func testLogoutDuringPreviewDiscardsLateResponse() async throws {
+        let (s, mistakeID) = try makeStore()
+        var release: CheckedContinuation<Void, Never>?
+        var paths: [String] = []
+        s.learningRequestOverride = { path, _, body in
+            paths.append(path)
+            await withCheckedContinuation { release = $0 }
+            return self.sessionValue(body?["id"]?.stringValue ?? "", body)
+        }
+        let sid = s.newSession(sources: [ZYLink(kind: .mistake, id: mistakeID)])
+        s.sendTutor("给我提示", to: sid)
+        try await wait { release != nil }
+        s.liveLogout()
+        release?.resume()
+        try await Task.sleep(nanoseconds: 200_000_000)
+
+        XCTAssertTrue(s.sessions.isEmpty)
+        XCTAssertNil(s.tutorPreview)
+        XCTAssertEqual(paths, ["/learning/tutor/sessions"])
+    }
+
+    func testDeletingSessionDuringPreviewDoesNotCrash() async throws {
+        let (s, mistakeID) = try makeStore()
+        var release: CheckedContinuation<Void, Never>?
+        s.learningRequestOverride = { path, _, body in
+            if path.hasSuffix("/preview") {
+                await withCheckedContinuation { release = $0 }
+                return .object(["preview_token": .string("late")])
+            }
+            return self.sessionValue(body?["id"]?.stringValue ?? "", body)
+        }
+        let sid = s.newSession(sources: [ZYLink(kind: .mistake, id: mistakeID)])
+        s.sendTutor("给我提示", to: sid)
+        try await wait { release != nil }
+        s.sessions = []
+        release?.resume()
+        try await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertNil(s.tutorPreview)
+        XCTAssertNil(s.modal)
+    }
+
+    func testFirstPreviewKeepsRevealChoice() async throws {
+        let (s, mistakeID) = try makeStore()
+        var previewBody: [String: JSONValue]?
+        s.learningRequestOverride = { path, _, body in
+            if path.hasSuffix("/preview") { previewBody = body; return .object(["preview_token": .string("t")]) }
+            return self.sessionValue(body?["id"]?.stringValue ?? "", body)
+        }
+        let sid = s.newSession(sources: [ZYLink(kind: .mistake, id: mistakeID)])
+        s.toggleReveal(sid)
+        s.sendTutor("给我答案", to: sid)
+        try await wait { s.tutorPreview != nil }
+        XCTAssertEqual(previewBody?["reveal_answer"], .bool(true))
+        XCTAssertEqual(s.session(sid)?.reveal, true)
+    }
+
+    func testModelListCanRetryAfterFailure() async throws {
+        let (s, _) = try makeStore()
+        var fail = true
+        s.learningRequestOverride = { _, _, _ in
+            if fail { throw ZYLearningFailure.message("offline") }
+            return .object(["items": .array([.object(["route_id": .string(""), "label": .string("默认")])])])
+        }
+        await s.liveLoadTutorModels()
+        XCTAssertTrue(s.tutorModelLoadFailed)
+        fail = false
+        await s.liveLoadTutorModels()
+        XCTAssertFalse(s.tutorModelLoadFailed)
+        XCTAssertEqual(s.tutorModelOptions.count, 1)
+    }
+
+    func testRemovedModelBlocksNewSessionWithClearMessage() async throws {
+        let (s, mistakeID) = try makeStore()
+        var paths: [String] = []
+        s.learningRequestOverride = { path, _, _ in
+            paths.append(path)
+            return .object(["items": .array([.object(["route_id": .string(""), "label": .string("默认")])])])
+        }
+        s.lastTutorRouteID = "removed"
+        let sid = s.newSession(sources: [ZYLink(kind: .mistake, id: mistakeID)])
+        s.sendTutor("给我提示", to: sid)
+        try await wait { s.toastText != nil }
+        XCTAssertTrue(s.toastText?.contains("所选模型已下线") == true)
+        XCTAssertEqual(paths, ["/learning/tutor/models"])
+    }
+
+    func testFailedModelSwitchRestoresPreviousPreference() async throws {
+        let (s, _) = try makeStore()
+        s.learningRequestOverride = { _, _, _ in throw ZYLearningFailure.message("offline") }
+        s.applyTutorSession(.object(["id": .string("old"), "route_id": .string("kimi")]))
+        s.lastTutorRouteID = "glm"
+        s.selectTutorModel("", sessionID: "old")
+        try await wait { s.session("old")?.busy == false }
+        XCTAssertEqual(s.session("old")?.routeID, "kimi")
+        XCTAssertEqual(s.lastTutorRouteID, "glm")
+    }
+
     func testAssessmentPreviewGradeAndManualFinalize() async throws {
         let (s, mistakeID) = try makeStore()
         var calls: [(String, String, [String: JSONValue]?)] = []

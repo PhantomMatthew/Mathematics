@@ -11,6 +11,18 @@ enum ZYLearningFailure: LocalizedError {
 
 extension ZYStore {
     func learningRequest(_ path: String, _ method: String = "GET", _ body: [String: JSONValue]? = nil) async throws -> JSONValue {
+        let generation = learningGeneration
+        do {
+            let value = try await performLearningRequest(path, method, body)
+            guard generation == learningGeneration else { throw CancellationError() }
+            return value
+        } catch {
+            guard generation == learningGeneration else { throw CancellationError() }
+            throw error
+        }
+    }
+
+    private func performLearningRequest(_ path: String, _ method: String, _ body: [String: JSONValue]?) async throws -> JSONValue {
         if let learningRequestOverride {
             return try await learningRequestOverride(path, method, body)
         }
@@ -18,6 +30,34 @@ extension ZYStore {
             throw ZYLearningFailure.message("在线服务尚未连接，请联网重试")
         }
         return try await notebook.scopedNotebookRequest(path: path, method: method, body: body.map(JSONValue.object), scope: scope)
+    }
+
+    func learningToast(_ prefix: String, _ error: Error) {
+        if error is CancellationError { return }
+        toast("\(prefix)：\(error.localizedDescription)")
+    }
+
+    /// 清掉只属于当前账号的在线学习状态，避免带到下一个账号
+    func resetLiveLearningState() {
+        learningGeneration += 1
+        liveTutorLoaded = false
+        liveSessionIDs = []
+        tutorModelOptions = []
+        tutorModelOptionsLoaded = false
+        tutorModelOptionsLoading = false
+        tutorModelLoadFailed = false
+        tutorDrafts = [:]
+        clearTutorPreview()
+        assessmentPreview = nil
+        learningRequestIDs = [:]
+    }
+
+    func clearTutorPreview() {
+        tutorPreview = nil
+        tutorPreviewSessionID = nil
+        tutorPreviewQuestion = ""
+        tutorPreviewRouteID = ""
+        tutorPreviewReveal = false
     }
 
     func stableLearningRequestID(_ key: String) -> String {
@@ -93,6 +133,7 @@ extension ZYStore {
             updated.busy = sessions[index].busy
             updated.context = sessions[index].context
             updated.stage = sessions[index].stage
+            updated.reveal = sessions[index].reveal
             if sessions[index].title != "新对话", mapped.title == "新对话" {
                 updated.title = sessions[index].title
             }
@@ -123,18 +164,34 @@ extension ZYStore {
         guard !tutorModelOptionsLoaded, !tutorModelOptionsLoading else { return }
         tutorModelOptionsLoading = true
         defer { tutorModelOptionsLoading = false }
+        tutorModelLoadFailed = false
         do {
-            let value = try await learningRequest("/learning/tutor/models")
-            tutorModelOptions = value["items"]?.familyRows.compactMap { row in
-                guard let id = row["route_id"]?.stringValue,
-                      let label = row["label"]?.stringValue else { return nil }
-                return ZYTutorModelOption(id: id, label: label,
-                                          provider: row["provider"]?.stringValue ?? "",
-                                          model: row["model"]?.stringValue ?? "")
-            } ?? []
-            tutorModelOptionsLoaded = true
+            try await fetchTutorModels()
         } catch {
-            toast("模型列表加载失败：\(error.localizedDescription)")
+            if !(error is CancellationError) { tutorModelLoadFailed = true }
+            learningToast("模型列表加载失败", error)
+        }
+    }
+
+    private func fetchTutorModels() async throws {
+        let value = try await learningRequest("/learning/tutor/models")
+        tutorModelOptions = value["items"]?.familyRows.compactMap { row in
+            guard let id = row["route_id"]?.stringValue,
+                  let label = row["label"]?.stringValue else { return nil }
+            return ZYTutorModelOption(id: id, label: label,
+                                      provider: row["provider"]?.stringValue ?? "",
+                                      model: row["model"]?.stringValue ?? "")
+        } ?? []
+        tutorModelOptionsLoaded = true
+        tutorModelLoadFailed = false
+    }
+
+    /// 保存过的模型可能已从服务端移除，使用前重新核对，不擅自换成别的模型
+    private func ensureTutorRouteAvailable(_ routeID: String) async throws {
+        guard !routeID.isEmpty else { return }
+        try await fetchTutorModels()
+        guard tutorModelOptions.contains(where: { $0.id == routeID }) else {
+            throw ZYLearningFailure.message("所选模型已下线，请重新选择模型")
         }
     }
 
@@ -158,7 +215,7 @@ extension ZYStore {
                         persistTutorModelPreference()
                     }
                 }
-                toast("模型切换失败：\(error.localizedDescription)")
+                learningToast("模型切换失败", error)
             }
         }
     }
@@ -175,17 +232,20 @@ extension ZYStore {
             }
             liveTutorLoaded = true
         } catch {
-            toast("对话历史加载失败：\(error.localizedDescription)")
+            learningToast("对话历史加载失败", error)
         }
     }
 
     func liveSendTutor(_ question: String, to sid: String, confirmed: Bool) {
         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, let index = sessions.firstIndex(where: { $0.id == sid }), !sessions[index].busy else { return }
+        // 等待网络期间对话可能被删除或清空，下面的任务只用这里取好的值，不再用 index
+        let reveal = sessions[index].reveal
+        let routeID = sessions[index].routeID
         if confirmed {
             guard tutorPreviewSessionID == sid, tutorPreviewQuestion == text,
-                  tutorPreviewRouteID == sessions[index].routeID,
-                  tutorPreviewReveal == sessions[index].reveal,
+                  tutorPreviewRouteID == routeID,
+                  tutorPreviewReveal == reveal,
                   let token = tutorPreview?["preview_token"] else {
                 toast("预览已变化，请重新预览后再发送")
                 return
@@ -201,19 +261,16 @@ extension ZYStore {
                     let value = try await learningRequest("/learning/tutor/sessions/\(sid)/messages", "POST", [
                         "request_id": .string(stableLearningRequestID("tutor:\(token.pretty)")),
                         "message": .string(text),
-                        "reveal_answer": .bool(sessions[index].reveal),
+                        "reveal_answer": .bool(reveal),
                         "preview_token": token,
                         "external_consent": .bool(true),
                     ])
+                    guard session(sid) != nil else { return }
                     applyTutorSession(value)
-                    tutorPreview = nil
-                    tutorPreviewSessionID = nil
-                    tutorPreviewQuestion = ""
-                    tutorPreviewRouteID = ""
-                    tutorPreviewReveal = false
+                    clearTutorPreview()
                     clearTutorDraft(for: sid)
                 } catch {
-                    toast("发送失败：\(error.localizedDescription)")
+                    learningToast("发送失败", error)
                 }
             }
             return
@@ -227,19 +284,21 @@ extension ZYStore {
                 }
             }
             do {
+                try await ensureTutorRouteAvailable(routeID)
                 try await ensureLiveTutorSession(sid)
                 let preview = try await learningRequest("/learning/tutor/sessions/\(sid)/preview", "POST", [
                     "message": .string(text),
-                    "reveal_answer": .bool(sessions[index].reveal),
+                    "reveal_answer": .bool(reveal),
                 ])
+                guard session(sid) != nil else { return }
                 tutorPreview = preview
                 tutorPreviewSessionID = sid
                 tutorPreviewQuestion = text
-                tutorPreviewRouteID = sessions.first { $0.id == sid }?.routeID ?? ""
-                tutorPreviewReveal = sessions.first { $0.id == sid }?.reveal ?? false
+                tutorPreviewRouteID = routeID
+                tutorPreviewReveal = reveal
                 modal = .preview(question: text, session: sid)
             } catch {
-                toast("无法生成发送预览：\(error.localizedDescription)")
+                learningToast("无法生成发送预览", error)
             }
         }
     }
@@ -258,7 +317,7 @@ extension ZYStore {
                     tutorSession = first.id
                 }
             } catch {
-                toast("删除对话失败：\(error.localizedDescription)")
+                learningToast("删除对话失败", error)
             }
         }
     }

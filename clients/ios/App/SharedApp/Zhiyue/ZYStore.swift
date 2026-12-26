@@ -417,6 +417,9 @@ final class ZYStore: ObservableObject {
     @Published var tutorModelOptions: [ZYTutorModelOption] = []
     var tutorModelOptionsLoaded = false
     var tutorModelOptionsLoading = false
+    @Published var tutorModelLoadFailed = false
+    /// 退出登录时递增，让上一个账号未完成的在线请求作废
+    var learningGeneration = 0
     var lastTutorRouteID = ""
     var tutorPreferenceScope: String?
     var tutorPreview: JSONValue?

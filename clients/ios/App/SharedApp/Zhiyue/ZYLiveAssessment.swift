@@ -68,7 +68,7 @@ extension ZYStore {
                 applyLiveAssessment(value)
             } catch {
                 assess.remoteID = nil
-                toast("创建评估失败：\(error.localizedDescription)")
+                learningToast("创建评估失败", error)
             }
         }
     }
@@ -115,8 +115,8 @@ extension ZYStore {
                 try await confirmAssessmentTranscript()
                 assess.step = 2
             } catch {
-                liveError = String(describing: error)
-                toast("提交评估文字失败：\(error.localizedDescription)")
+                if !(error is CancellationError) { liveError = String(describing: error) }
+                learningToast("提交评估文字失败", error)
             }
         }
     }
@@ -146,7 +146,7 @@ extension ZYStore {
                 assessmentPreview = try await learningRequest(assessmentPath("/preview"), "POST", [:])
                 modal = .assessmentPreview
             } catch {
-                toast("生成评分预览失败：\(error.localizedDescription)")
+                learningToast("生成评分预览失败", error)
             }
         }
     }
@@ -166,7 +166,7 @@ extension ZYStore {
                 assessmentPreview = nil
                 assess.step = 3
             } catch {
-                toast("评分失败：\(error.localizedDescription)")
+                learningToast("评分失败", error)
             }
         }
     }
@@ -200,7 +200,7 @@ extension ZYStore {
                 }
                 toast("复核已保存")
             } catch {
-                toast("保存复核失败：\(error.localizedDescription)")
+                learningToast("保存复核失败", error)
             }
         }
     }
